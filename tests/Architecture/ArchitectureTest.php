@@ -57,7 +57,22 @@ final class ArchitectureTest extends TestCase
 
         // Update this list deliberately when adding a public endpoint.
         sort($public);
-        self::assertSame(['GET /', 'GET /install', 'POST /install'], $public);
+        self::assertSame([
+            'GET /',
+            'GET /install',
+            'GET /invite/{token:[a-f0-9]{64}}',
+            'GET /login',
+            'GET /login/2fa',
+            'GET /password/forgot',
+            'GET /password/reset/{token:[a-f0-9]{64}}',
+            'POST /install',
+            'POST /invite/{token:[a-f0-9]{64}}',
+            'POST /login',
+            'POST /login/2fa',
+            'POST /logout',
+            'POST /password/forgot',
+            'POST /password/reset/{token:[a-f0-9]{64}}',
+        ], $public);
     }
 
     public function testEverySourceFileDeclaresStrictTypes(): void

@@ -27,10 +27,12 @@
         <h2 class="h5" id="next-title">{{ i18n.t('install.done.next') }}</h2>
         <ul class="mb-0">
             <li>{{ i18n.t('install.done.secure_config') }}</li>
-            <li>{{ i18n.t('install.done.admin_pending') }}</li>
+            <li>{{ i18n.t('install.done.admin_ready', {email: admin_email}) }}</li>
+            <li>{{ i18n.t('install.done.two_factor') }}</li>
         </ul>
     </div>
 </section>
 
-<a class="btn btn-primary" href="{{ site_url }}">{{ i18n.t('install.done.visit') }}</a>
+<a class="btn btn-primary" href="{{ base_path }}/login">{{ i18n.t('install.done.sign_in') }}</a>
+<a class="btn btn-outline-secondary" href="{{ site_url }}">{{ i18n.t('install.done.visit') }}</a>
 {% endblock %}

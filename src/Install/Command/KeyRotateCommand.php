@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Cms\Install\Command;
 
+use Cms\Contracts\Audit\AuditLoggerInterface;
 use Cms\Contracts\Auth\AuthorizerInterface;
-use Cms\Foundation\Uid\IdGenerator;
+use Cms\Foundation\Application;
 use Cms\Install\ConfigWriter;
-use Cms\Platform\Identity\IdentityRepository;
-use Cms\Platform\Identity\IdentityService;
 use Cms\Security\Crypto\AppKey;
 use Cms\Security\Crypto\Encrypter;
 use Cms\Security\Crypto\Keyring;
-use Psr\Clock\ClockInterface;
+use Cms\Security\Crypto\ReencryptorInterface;
+use Cms\Security\Crypto\ReencryptorProviderInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -30,16 +30,16 @@ final class KeyRotateCommand extends Command
 
     public function __construct(
         private readonly ConfigWriter $writer,
-        private readonly IdentityRepository $identities,
-        private readonly IdGenerator $ids,
-        private readonly ClockInterface $clock,
+        private readonly Application $app,
         private readonly AuthorizerInterface $authorizer,
+        private readonly AuditLoggerInterface $audit,
     ) {
         parent::__construct();
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        $this->authorizer->authorize('system.identity.manage');
         $config = $this->writer->read();
         $app = is_array($config['app'] ?? null) ? $config['app'] : [];
         $current = is_string($app['key'] ?? null) ? $app['key'] : '';
@@ -57,11 +57,21 @@ final class KeyRotateCommand extends Command
         $config['app'] = $app;
         $this->writer->write($config);
 
-        $service = new IdentityService($this->identities, new Encrypter(new Keyring($new, $old)), $this->ids, $this->clock, $this->authorizer);
-        $reencrypted = $this->identities->exists() && $service->reencryptPrivateKey();
-
         $output->writeln('<info>The application key was rotated.</info>');
-        $output->writeln($reencrypted ? 'The installation private key was re-encrypted with the new key.' : 'No stored secrets needed re-encryption.');
+        $encrypter = new Encrypter(new Keyring($new, $old));
+        $report = [];
+        foreach ($this->app->providersImplementing(ReencryptorProviderInterface::class) as $provider) {
+            foreach ($provider->reencryptors() as $class) {
+                $reencryptor = $this->app->make($class);
+                if (!$reencryptor instanceof ReencryptorInterface) {
+                    throw new \LogicException(sprintf('%s is not a re-encryptor.', $class));
+                }
+                $count = $reencryptor->reencrypt($encrypter);
+                $report[$reencryptor->describe()] = $count;
+                $output->writeln(sprintf('Re-encrypted %s: %d.', $reencryptor->describe(), $count));
+            }
+        }
+        $this->audit->record('system.key_rotated', null, null, ['reencrypted' => $report, 'previous_keys_kept' => count($app['previous_keys'])]);
         $output->writeln(sprintf('Previous keys kept for decryption: %d (oldest dropped beyond %d).', count($app['previous_keys']), self::KEEP_PREVIOUS));
 
         return Command::SUCCESS;

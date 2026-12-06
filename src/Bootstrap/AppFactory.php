@@ -29,6 +29,7 @@ final class AppFactory
         \Cms\Session\SessionServiceProvider::class,
         \Cms\Mail\MailServiceProvider::class,
         \Cms\Audit\AuditServiceProvider::class,
+        \Cms\Auth\AuthServiceProvider::class,
         \Cms\Install\InstallServiceProvider::class,
         \Cms\Console\ConsoleServiceProvider::class,
         \Cms\Frontend\FrontendServiceProvider::class,

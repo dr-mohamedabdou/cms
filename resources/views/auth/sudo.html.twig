@@ -1,0 +1,14 @@
+{% extends 'auth/layout.html.twig' %}
+{% import 'auth/_macros.html.twig' as f %}
+{% block title %}{{ i18n.t('sudo.title') }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">{{ i18n.t('sudo.title') }}</h1>
+<p>{{ i18n.t('sudo.intro') }}</p>
+{{ f.errors(i18n, errors) }}
+<form method="post" action="{{ base_path }}/sudo" class="card card-body" novalidate>
+    {{ f.csrf(csrf_field, csrf_token) }}
+    <input type="hidden" name="next" value="{{ next }}">
+    {{ f.field(i18n, values, errors, 'password', 'password', {required: 'required', autocomplete: 'current-password', autofocus: 'autofocus'}) }}
+    <button type="submit" class="btn btn-primary">{{ i18n.t('sudo.submit') }}</button>
+</form>
+{% endblock %}

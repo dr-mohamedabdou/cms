@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms\Install;
 
+use Cms\Auth\Password\PasswordPolicy;
 use Cms\Contracts\Validation\ValidationException;
 use Cms\Database\DatabaseConfig;
 use Cms\Foundation\Environment;
@@ -26,18 +27,24 @@ final readonly class InstallRequest
         public array $languages,
         public string $timezone,
         public Environment $environment,
+        public string $adminEmail,
+        public string $adminName,
+        #[\SensitiveParameter]
+        public string $adminPassword,
     ) {}
 
     /**
      * Field names match the web form: db_host, db_port, db_name, db_user,
      * db_password, db_prefix, site_name, base_url, default_language,
-     * languages (list), timezone, environment.
+     * languages (list), timezone, environment, admin_email, admin_name,
+     * admin_password and (web form only) admin_password_confirmation.
      *
      * @param array<string, mixed> $input
+     * @param PasswordPolicy|null $passwords checks the administrator password's strength when given
      *
      * @throws ValidationException with all field errors at once
      */
-    public static function fromArray(array $input): self
+    public static function fromArray(array $input, ?PasswordPolicy $passwords = null): self
     {
         $errors = [];
         $text = static function (string $field, int $max, bool $required = true) use ($input, &$errors): string {
@@ -106,6 +113,21 @@ final readonly class InstallRequest
             $errors['environment'] = 'validation.invalid';
         }
 
+        $adminEmail = mb_strtolower($text('admin_email', 191));
+        if ($adminEmail !== '' && !isset($errors['admin_email']) && filter_var($adminEmail, FILTER_VALIDATE_EMAIL) === false) {
+            $errors['admin_email'] = 'validation.email';
+        }
+        $adminName = $text('admin_name', 191);
+        $adminPassword = $input['admin_password'] ?? '';
+        if (!is_string($adminPassword) || $adminPassword === '') {
+            $errors['admin_password'] = 'validation.required';
+            $adminPassword = '';
+        } elseif (array_key_exists('admin_password_confirmation', $input) && $input['admin_password_confirmation'] !== $adminPassword) {
+            $errors['admin_password_confirmation'] = 'password.error.mismatch';
+        } elseif ($passwords !== null && ($problem = $passwords->problem($adminPassword, [$adminEmail, $adminName])) !== null) {
+            $errors['admin_password'] = $problem;
+        }
+
         if ($errors !== []) {
             throw new ValidationException($errors);
         }
@@ -125,6 +147,9 @@ final readonly class InstallRequest
             $languageList,
             $site['timezone'],
             $environment,
+            $adminEmail,
+            $adminName,
+            $adminPassword,
         );
     }
 

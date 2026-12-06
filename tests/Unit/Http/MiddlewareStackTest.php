@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms\Tests\Unit\Http;
 
+use Cms\Auth\Http\AuthenticationMiddleware;
 use Cms\Http\Middleware\AuthorizationMiddleware;
 use Cms\Http\Middleware\ErrorHandlerMiddleware;
 use Cms\Http\Middleware\MiddlewareStack;
@@ -38,6 +39,7 @@ final class MiddlewareStackTest extends TestCase
             SiteContextMiddleware::class,
             SessionMiddleware::class,
             CsrfMiddleware::class,
+            AuthenticationMiddleware::class,
             RoutingMiddleware::class,
             AuthorizationMiddleware::class,
         ], $stack->all());

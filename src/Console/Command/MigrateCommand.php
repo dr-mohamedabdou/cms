@@ -8,6 +8,7 @@ use Cms\Database\Migrations\Migrator;
 use Cms\Foundation\Application;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -62,6 +63,12 @@ final class MigrateCommand extends Command
         }
         $io->listing($applied);
         $io->success(sprintf('Applied %d migration(s).', count($applied)));
+
+        // New code may define new permissions; register them (the command lives in the Auth module).
+        $application = $this->getApplication();
+        if ($application !== null && $application->has('rbac:sync')) {
+            return $application->find('rbac:sync')->run(new ArrayInput([]), $output);
+        }
 
         return self::SUCCESS;
     }

@@ -1,0 +1,17 @@
+{% extends 'auth/layout.html.twig' %}
+{% import 'auth/_macros.html.twig' as f %}
+{% block title %}{{ i18n.t('password.reset.title') }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">{{ i18n.t('password.reset.title') }}</h1>
+{% if invalid is defined and invalid %}
+    <div class="alert alert-warning" role="alert">{{ i18n.t('password.error.invalid_token') }}</div>
+    <p><a href="{{ base_path }}/password/forgot">{{ i18n.t('password.reset.request_new') }}</a></p>
+{% else %}
+    {{ f.errors(i18n, errors) }}
+    <form method="post" action="{{ base_path }}/password/reset/{{ token }}" class="card card-body" novalidate>
+        {{ f.csrf(csrf_field, csrf_token) }}
+        {% include 'auth/_new_password.html.twig' %}
+        <button type="submit" class="btn btn-primary">{{ i18n.t('password.reset.submit') }}</button>
+    </form>
+{% endif %}
+{% endblock %}

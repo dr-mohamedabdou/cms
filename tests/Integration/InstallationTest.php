@@ -41,6 +41,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[CoversClass(SettingsService::class)]
 final class InstallationTest extends DatabaseTestCase
 {
+    private const string ADMIN_PASSWORD = 'quiet lantern orchard 42';
+
     private string $siteRoot;
 
     protected function setUp(): void
@@ -78,10 +80,12 @@ final class InstallationTest extends DatabaseTestCase
     {
         $config = $this->db->config();
         putenv('CMS_TEST_INSTALL_PASSWORD=' . $config->password);
+        putenv('CMS_TEST_ADMIN_PASSWORD=' . self::ADMIN_PASSWORD);
         $file = $this->siteRoot . '/site.json';
         file_put_contents($file, json_encode([
             'database' => ['host' => $config->host, 'port' => $config->port, 'name' => $config->database, 'user' => $config->username, 'password_env' => 'CMS_TEST_INSTALL_PASSWORD', 'prefix' => $config->prefix],
             'site' => ['name' => 'Ministry Portal', 'base_url' => 'https://portal.example.gov', 'default_language' => 'en', 'languages' => ['en', 'ar'], 'timezone' => 'UTC', 'environment' => 'production'],
+            'admin' => ['email' => 'ops@example.gov', 'name' => 'Operations', 'password_env' => 'CMS_TEST_ADMIN_PASSWORD'],
         ], JSON_THROW_ON_ERROR));
 
         $tester = new CommandTester($this->app()->make(ConsoleKernel::class)->command(InstallCommand::class));
@@ -92,12 +96,14 @@ final class InstallationTest extends DatabaseTestCase
         self::assertIsString($result['public_key_fingerprint'] ?? null);
         self::assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-/', $result['installation_uuid'], 'UUIDv7');
         self::assertStringStartsWith('SHA256:', $result['public_key_fingerprint']);
+        self::assertSame(['email' => 'ops@example.gov'], array_intersect_key(is_array($result['administrator'] ?? null) ? $result['administrator'] : [], ['email' => true]));
 
         // Running it again is refused.
         $again = new CommandTester($this->app()->make(ConsoleKernel::class)->command(InstallCommand::class));
         self::assertSame(1, $again->execute(['--config' => $file, '--force' => true]));
         self::assertStringContainsString('already installed', $again->getDisplay());
         putenv('CMS_TEST_INSTALL_PASSWORD');
+        putenv('CMS_TEST_ADMIN_PASSWORD');
     }
 
     public function testCliRejectsPlaintextPasswordsAndUnsupportedSections(): void
@@ -109,9 +115,13 @@ final class InstallationTest extends DatabaseTestCase
         self::assertSame(1, $tester->execute(['--config' => $file]));
         self::assertStringContainsString('password_env', $tester->getDisplay());
 
-        file_put_contents($file, json_encode(['admin' => ['email' => 'a@b.c']], JSON_THROW_ON_ERROR));
+        file_put_contents($file, json_encode(['admin' => ['email' => 'a@b.c', 'password' => 'plain text']], JSON_THROW_ON_ERROR));
         self::assertSame(1, $tester->execute(['--config' => $file]));
-        self::assertStringContainsString('Phase 4', $tester->getDisplay());
+        self::assertStringContainsString('admin.password_env', $tester->getDisplay());
+
+        file_put_contents($file, json_encode(['starter_pack' => 'corporate'], JSON_THROW_ON_ERROR));
+        self::assertSame(1, $tester->execute(['--config' => $file]));
+        self::assertStringContainsString('Phase 10', $tester->getDisplay());
     }
 
     public function testANonEmptyPrefixIsRefused(): void
@@ -169,7 +179,7 @@ final class InstallationTest extends DatabaseTestCase
         // Key rotation re-encrypts the private key; the old key is kept for decryption only.
         $rotate = new CommandTester($console->command(KeyRotateCommand::class));
         self::assertSame(0, $rotate->execute([]), $rotate->getDisplay());
-        self::assertStringContainsString('re-encrypted', $rotate->getDisplay());
+        self::assertStringContainsString('Re-encrypted installation private key: 1.', $rotate->getDisplay());
         $rotated = TestApplication::create([], $this->siteRoot, installed: false)->make(IdentityService::class);
         self::assertTrue($rotated->verify('payload', $rotated->sign('payload')));
 
@@ -216,6 +226,8 @@ final class InstallationTest extends DatabaseTestCase
             'db_user' => $config->username, 'db_password' => $config->password, 'db_prefix' => $config->prefix,
             'site_name' => 'بوابة الوزارة', 'base_url' => 'http://portal.test', 'languages' => ['en', 'ar'],
             'default_language' => 'ar', 'timezone' => 'Asia/Riyadh', 'environment' => 'production',
+            'admin_email' => 'admin@portal.test', 'admin_name' => 'مدير البوابة',
+            'admin_password' => self::ADMIN_PASSWORD, 'admin_password_confirmation' => self::ADMIN_PASSWORD,
         ];
     }
 }

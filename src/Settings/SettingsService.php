@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms\Settings;
 
+use Cms\Contracts\Audit\AuditLoggerInterface;
 use Cms\Contracts\Auth\AuthorizerInterface;
 use Cms\Contracts\Validation\ValidationException;
 use Cms\Database\Connection;
@@ -26,6 +27,7 @@ final class SettingsService
         private readonly AuthorizerInterface $authorizer,
         private readonly ClockInterface $clock,
         private readonly Connection $connection,
+        private readonly AuditLoggerInterface $audit,
     ) {}
 
     public function get(string $namespace, string $key): mixed
@@ -104,5 +106,7 @@ final class SettingsService
             }
         });
         $this->cache = null;
+        // After the commit: the audit log never records a change that was rolled back.
+        $this->audit->record('settings.updated', 'settings', $namespace, ['values' => array_map(static fn(array $pair): mixed => $pair[1], $normalized)]);
     }
 }

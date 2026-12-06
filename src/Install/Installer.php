@@ -4,6 +4,15 @@ declare(strict_types=1);
 
 namespace Cms\Install;
 
+use Cms\Audit\AuditLogger;
+use Cms\Auth\Password\PasswordHasher;
+use Cms\Auth\Password\PasswordPolicy;
+use Cms\Auth\Rbac\PermissionRegistry;
+use Cms\Auth\Rbac\RbacAuthorizer;
+use Cms\Auth\Rbac\RbacSynchronizer;
+use Cms\Auth\Rbac\SystemRoles;
+use Cms\Auth\User\UserRepository;
+use Cms\Auth\User\UserStatus;
 use Cms\Contracts\Auth\Actor;
 use Cms\Contracts\Validation\ValidationException;
 use Cms\Database\Connection;
@@ -13,11 +22,11 @@ use Cms\Database\Migrations\MigrationSource;
 use Cms\Database\Migrations\Migrator;
 use Cms\Database\Schema\Schema;
 use Cms\Foundation\Paths;
+use Cms\Foundation\RequestContext;
 use Cms\Foundation\Uid\IdGenerator;
 use Cms\Install\Requirements\RequirementsChecker;
 use Cms\Platform\Identity\IdentityRepository;
 use Cms\Platform\Identity\IdentityService;
-use Cms\Security\ActorAuthorizer;
 use Cms\Security\ActorContext;
 use Cms\Security\Crypto\AppKey;
 use Cms\Security\Crypto\Encrypter;
@@ -37,11 +46,13 @@ use Psr\Log\LoggerInterface;
  *  3. Generate the app key; run core migrations.
  *  4. Create the installation identity (UUIDv7, Ed25519 key pair, fingerprint).
  *  5. Store the site settings.
- *  6. Write config/app.php (chmod 600), then storage/installed.lock.
+ *  6. Register permissions and system roles; create the Super Administrator.
+ *  7. Write config/app.php (chmod 600), then storage/installed.lock.
+ *  8. Record the installation in the audit log.
  *
  * Any failure after step 2 drops the tables created, removes the written
- * config and lock, and throws InstallationFailedException. Phase 4 adds the
- * administrator step and Phase 10 the starter-pack step.
+ * config and lock, and throws InstallationFailedException. Phase 10 adds the
+ * starter-pack step.
  */
 final readonly class Installer
 {
@@ -53,7 +64,11 @@ final readonly class Installer
         private ConfigWriter $configWriter,
         private LockFile $lock,
         private SettingsRegistry $settingsRegistry,
+        private PermissionRegistry $permissions,
+        private PasswordHasher $hasher,
+        private PasswordPolicy $passwords,
         private ActorContext $actors,
+        private RequestContext $requestContext,
         private IdGenerator $ids,
         private ClockInterface $clock,
         private LoggerInterface $logger,
@@ -77,6 +92,11 @@ final readonly class Installer
             throw new InstallationFailedException('config/app.php already exists. Remove it or use --force to replace it.');
         }
 
+        $problem = $this->passwords->problem($request->adminPassword, [$request->adminEmail, $request->adminName]);
+        if ($problem !== null) {
+            throw ValidationException::single('admin_password', $problem);
+        }
+
         $connection = new Connection($request->database);
         $this->inspector->inspect($connection);
 
@@ -94,11 +114,14 @@ final readonly class Installer
             $applied = $migrator->migrate(MigrationSource::CORE);
             $schemaVersion = $applied === [] ? 'none' : $applied[array_key_last($applied)];
 
-            $authorizer = new ActorAuthorizer($this->actors);
+            $audit = new AuditLogger($connection, $this->actors, $this->requestContext, $this->ids, $this->clock);
+            $users = new UserRepository($connection, $this->ids, $this->clock);
+            // The installer runs as the system actor, which RBAC allows everything.
+            $authorizer = new RbacAuthorizer($this->actors, $users);
             $identity = (new IdentityService(new IdentityRepository($connection), new Encrypter(new Keyring($key)), $this->ids, $this->clock, $authorizer))
                 ->create($request->baseUrl, $request->database->database, $request->environment->value, $schemaVersion);
 
-            (new SettingsService(new SettingsRepository($connection), $this->settingsRegistry, $authorizer, $this->clock, $connection))
+            (new SettingsService(new SettingsRepository($connection), $this->settingsRegistry, $authorizer, $this->clock, $connection, $audit))
                 ->setMany(CoreSettings::SITE, [
                     'name' => $request->siteName,
                     'base_url' => $request->baseUrl,
@@ -107,9 +130,16 @@ final readonly class Installer
                     'timezone' => $request->timezone,
                 ]);
 
+            (new RbacSynchronizer($connection, $this->permissions, $this->clock))->sync();
+            $admin = $users->create($request->adminEmail, $request->adminName, $this->hasher->hash($request->adminPassword), UserStatus::Active, $request->defaultLanguage);
+            $users->setRoles($admin->id, [SystemRoles::SUPER_ADMIN]);
+
             $this->configWriter->write($this->config($request, $key));
             $configWritten = true;
             $this->lock->write($identity->uuid, $identity->installedAt);
+
+            $audit->record('system.installed', 'installation', $identity->uuid, ['schema_version' => $schemaVersion, 'environment' => $request->environment->value]);
+            $audit->record('user.created', 'user', $admin->uuid, ['email' => $admin->email, 'roles' => [SystemRoles::SUPER_ADMIN], 'status' => 'active']);
         } catch (\Throwable $e) {
             $this->rollBack($connection, $configWritten, $e);
 
@@ -118,7 +148,7 @@ final readonly class Installer
 
         $this->logger->notice('CMS installed: installation {uuid}, schema {schema}.', ['uuid' => $identity->uuid, 'schema' => $schemaVersion]);
 
-        return new InstallResult($identity, $applied);
+        return new InstallResult($identity, $applied, $admin->email, $admin->uuid);
     }
 
     /**

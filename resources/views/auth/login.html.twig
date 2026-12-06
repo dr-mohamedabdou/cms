@@ -1,0 +1,16 @@
+{% extends 'auth/layout.html.twig' %}
+{% import 'auth/_macros.html.twig' as f %}
+{% block title %}{{ i18n.t('login.title') }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">{{ i18n.t('login.title') }}</h1>
+{% if notice %}<div class="alert alert-success" role="status">{{ i18n.t('login.notice.' ~ notice) }}</div>{% endif %}
+{{ f.errors(i18n, errors) }}
+<form method="post" action="{{ base_path }}/login" class="card card-body" novalidate>
+    {{ f.csrf(csrf_field, csrf_token) }}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {{ f.field(i18n, values, errors|filter((v, k) => k != '_form'), 'email', 'email', {required: 'required', autocomplete: 'username', dir: 'ltr', autofocus: 'autofocus'}) }}
+    {{ f.field(i18n, values, {}, 'password', 'password', {required: 'required', autocomplete: 'current-password'}) }}
+    <button type="submit" class="btn btn-primary">{{ i18n.t('login.submit') }}</button>
+</form>
+<p class="mt-3"><a href="{{ base_path }}/password/forgot">{{ i18n.t('login.forgot') }}</a></p>
+{% endblock %}

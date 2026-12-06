@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms\Tests\Unit\Install;
 
+use Cms\Auth\Password\PasswordPolicy;
 use Cms\Contracts\Validation\ValidationException;
 use Cms\Foundation\Paths;
 use Cms\Install\InstallRequest;
@@ -15,6 +16,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(InstallRequest::class)]
+#[CoversClass(PasswordPolicy::class)]
 #[CoversClass(RequirementsChecker::class)]
 #[CoversClass(WebRootExposureCheck::class)]
 final class InstallInputTest extends TestCase
@@ -28,6 +30,7 @@ final class InstallInputTest extends TestCase
             'db_host' => 'localhost', 'db_port' => '3306', 'db_name' => 'site_db', 'db_user' => 'site', 'db_password' => 'p@ss',
             'db_prefix' => 'cms_', 'site_name' => ' بوابة الوزارة ', 'base_url' => 'https://portal.example.gov/',
             'languages' => ['en', 'ar'], 'default_language' => 'ar', 'timezone' => 'Asia/Riyadh', 'environment' => 'production',
+            'admin_email' => ' Admin@Portal.Example.gov ', 'admin_name' => 'مدير البوابة', 'admin_password' => 'correct horse battery staple',
         ];
     }
 
@@ -40,12 +43,35 @@ final class InstallInputTest extends TestCase
         self::assertSame(['ar', 'en'], $request->languages, 'The default language comes first');
         self::assertSame('site_db', $request->database->database);
         self::assertSame('p@ss', $request->database->password);
+        self::assertSame('admin@portal.example.gov', $request->adminEmail);
+        self::assertSame('مدير البوابة', $request->adminName);
+    }
+
+    public function testTheAdministratorPasswordIsCheckedAgainstThePolicy(): void
+    {
+        $policy = new PasswordPolicy(Paths::detect(dirname(__DIR__, 3), dirname(__DIR__, 3) . '/public', dirname(__DIR__, 3)));
+        $cases = [
+            'too short' => [['admin_password' => 'short-pw'], ['admin_password' => 'password.too_short']],
+            'common' => [['admin_password' => 'password1234'], ['admin_password' => 'password.too_common']],
+            'personal' => [['admin_password' => 'my-admin@portal-is-safe'], ['admin_password' => 'password.contains_personal']],
+            'mismatch' => [['admin_password_confirmation' => 'something else entirely'], ['admin_password_confirmation' => 'password.error.mismatch']],
+        ];
+        foreach ($cases as $name => [$override, $expected]) {
+            try {
+                InstallRequest::fromArray($override + self::validInput(), $policy);
+                self::fail('Expected a validation error: ' . $name);
+            } catch (ValidationException $e) {
+                self::assertSame($expected, $e->errors, $name);
+            }
+        }
+        self::assertSame('correct horse battery staple', InstallRequest::fromArray(['admin_password_confirmation' => 'correct horse battery staple'] + self::validInput(), $policy)->adminPassword);
     }
 
     public function testAllErrorsAreReportedTogether(): void
     {
         $input = ['db_port' => '99999', 'db_prefix' => 'Bad-Prefix', 'base_url' => 'ftp://x', 'languages' => ['en'], 'default_language' => 'ar', 'environment' => 'testing'] + self::validInput();
-        unset($input['db_name'], $input['site_name']);
+        unset($input['db_name'], $input['site_name'], $input['admin_password']);
+        $input['admin_email'] = 'not-an-email';
 
         try {
             InstallRequest::fromArray($input);
@@ -59,6 +85,8 @@ final class InstallInputTest extends TestCase
                 'base_url' => 'validation.url',
                 'default_language' => 'validation.default_language',
                 'environment' => 'validation.invalid',
+                'admin_email' => 'validation.email',
+                'admin_password' => 'validation.required',
             ], $e->errors);
         }
     }

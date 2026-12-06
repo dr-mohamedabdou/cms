@@ -1,0 +1,15 @@
+{% extends 'auth/layout.html.twig' %}
+{% import 'auth/_macros.html.twig' as f %}
+{% block title %}{{ i18n.t('two_factor.challenge.title') }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">{{ i18n.t('two_factor.challenge.title') }}</h1>
+<p>{{ i18n.t('two_factor.challenge.intro') }}</p>
+{{ f.errors(i18n, errors) }}
+<form method="post" action="{{ base_path }}/login/2fa" class="card card-body" novalidate>
+    {{ f.csrf(csrf_field, csrf_token) }}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {{ f.field(i18n, values, errors, 'code', 'text', {required: 'required', autocomplete: 'one-time-code', inputmode: 'numeric', dir: 'ltr', autofocus: 'autofocus'}) }}
+    <button type="submit" class="btn btn-primary">{{ i18n.t('two_factor.challenge.submit') }}</button>
+</form>
+<p class="mt-3 text-body-secondary">{{ i18n.t('two_factor.challenge.recovery_hint') }}</p>
+{% endblock %}

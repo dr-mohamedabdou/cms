@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms\Install\Command;
 
+use Cms\Auth\Password\PasswordPolicy;
 use Cms\Contracts\Validation\ValidationException;
 use Cms\Http\Response\Responses;
 use Cms\Install\InstallationFailedException;
@@ -23,9 +24,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 final class InstallCommand extends Command
 {
     /** Sections a later phase will support; rejected instead of silently ignored (ADR-022). */
-    private const array NOT_YET_SUPPORTED = ['admin' => 'Phase 4', 'starter_pack' => 'Phase 10'];
+    private const array NOT_YET_SUPPORTED = ['starter_pack' => 'Phase 10'];
 
-    public function __construct(private readonly Installer $installer)
+    public function __construct(private readonly Installer $installer, private readonly PasswordPolicy $passwords)
     {
         parent::__construct();
     }
@@ -46,7 +47,7 @@ final class InstallCommand extends Command
         }
 
         try {
-            $request = InstallRequest::fromArray($this->toFields((string) file_get_contents($path)));
+            $request = InstallRequest::fromArray($this->toFields((string) file_get_contents($path)), $this->passwords);
             $result = $this->installer->install($request, (bool) $input->getOption('force'));
         } catch (ValidationException $e) {
             foreach ($e->errors as $field => $error) {
@@ -87,14 +88,16 @@ final class InstallCommand extends Command
             throw new \InvalidArgumentException('Put the database password in an environment variable and name it in "database.password_env".');
         }
 
-        $password = '';
-        if (is_string($db['password_env'] ?? null)) {
-            $env = getenv($db['password_env']);
-            if ($env === false) {
-                throw new \InvalidArgumentException(sprintf('The environment variable %s is not set.', $db['password_env']));
-            }
-            $password = $env;
+        $password = is_string($db['password_env'] ?? null) ? self::env($db['password_env']) : '';
+
+        $admin = is_array($data['admin'] ?? null) ? $data['admin'] : [];
+        if (array_key_exists('password', $admin)) {
+            throw new \InvalidArgumentException('Put the administrator password in an environment variable and name it in "admin.password_env".');
         }
+        if (!is_string($admin['password_env'] ?? null)) {
+            throw new \InvalidArgumentException('Name the environment variable holding the administrator password in "admin.password_env".');
+        }
+        $adminPassword = self::env($admin['password_env']);
 
         return [
             'db_host' => $db['host'] ?? null,
@@ -109,6 +112,19 @@ final class InstallCommand extends Command
             'languages' => $site['languages'] ?? null,
             'timezone' => $site['timezone'] ?? 'UTC',
             'environment' => $site['environment'] ?? 'production',
+            'admin_email' => $admin['email'] ?? null,
+            'admin_name' => $admin['name'] ?? null,
+            'admin_password' => $adminPassword,
         ];
+    }
+
+    private static function env(string $name): string
+    {
+        $value = getenv($name);
+        if ($value === false) {
+            throw new \InvalidArgumentException(sprintf('The environment variable %s is not set.', $name));
+        }
+
+        return $value;
     }
 }

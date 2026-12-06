@@ -101,7 +101,18 @@
         </div>
     </fieldset>
 
-    <p class="text-body-secondary">{{ i18n.t('install.admin_later') }}</p>
+    <fieldset class="card mb-4">
+        <div class="card-body">
+            <legend class="h5">{{ i18n.t('install.admin') }}</legend>
+            <p class="text-body-secondary">{{ i18n.t('install.admin_intro') }}</p>
+            {{ f.field(i18n, values, errors, 'admin_name', 'text', {required: 'required', autocomplete: 'name'}) }}
+            {{ f.field(i18n, values, errors, 'admin_email', 'email', {required: 'required', autocomplete: 'email', dir: 'ltr'}) }}
+            {{ f.field(i18n, values, errors, 'admin_password', 'password', {required: 'required', autocomplete: 'new-password', minlength: 12, 'aria-describedby': 'admin-password-hint'}) }}
+            <p class="form-text mt-n2 mb-3" id="admin-password-hint">{{ i18n.t('password.hint') }}</p>
+            {{ f.field(i18n, values, errors, 'admin_password_confirmation', 'password', {required: 'required', autocomplete: 'new-password'}) }}
+        </div>
+    </fieldset>
+
     <button type="submit" class="btn btn-primary btn-lg">{{ i18n.t('install.submit') }}</button>
 </form>
 {% else %}

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Cms\Http;
 
-use Cms\Contracts\Auth\PermissionCheckerInterface;
 use Cms\Foundation\Container\ServiceProviderInterface;
-use Cms\Http\Authorization\PublicOnlyPermissionChecker;
 use Cms\Http\Middleware\AuthorizationMiddleware;
 use Cms\Http\Middleware\ErrorHandlerMiddleware;
 use Cms\Http\Middleware\MiddlewareProviderInterface;
@@ -44,8 +42,6 @@ final class HttpServiceProvider implements ServiceProviderInterface, MiddlewareP
             MiddlewareStack::class => factory([MiddlewareStackFactory::class, 'create']),
             HttpKernel::class => autowire(),
             RouteDispatcher::class => autowire(),
-            // Replaced by the RBAC implementation in Phase 4.
-            PermissionCheckerInterface::class => get(PublicOnlyPermissionChecker::class),
         ];
     }
 

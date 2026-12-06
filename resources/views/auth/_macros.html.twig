@@ -1,0 +1,26 @@
+{% macro field(i18n, values, errors, name, type = 'text', attrs = {}) %}
+    {% set error = errors[name] ?? null %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ name }}">{{ i18n.t('auth.field.' ~ name) }}</label>
+        <input class="form-control{% if error %} is-invalid{% endif %}" id="{{ name }}" name="{{ name }}" type="{{ type }}"
+               {% if type != 'password' %}value="{{ values[name] ?? '' }}"{% endif %}
+               {% if error %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}
+               {% for key, value in attrs %} {{ key }}="{{ value }}"{% endfor %}>
+        {% if error %}<div class="invalid-feedback" id="{{ name }}-error">{{ i18n.t(error) }}</div>{% endif %}
+    </div>
+{% endmacro %}
+
+{% macro errors(i18n, errors) %}
+    {% if errors is not empty %}
+    <div class="alert alert-danger" role="alert" aria-labelledby="error-summary-title" tabindex="-1">
+        <h2 class="h6" id="error-summary-title">{{ i18n.t('auth.errors_title') }}</h2>
+        <ul class="mb-0">
+            {% for field, error in errors %}
+                {% if field starts with '_' or field in ['token', 'user', 'two_factor'] %}<li>{{ i18n.t(error) }}</li>{% else %}<li><a href="#{{ field }}">{{ i18n.t('auth.field.' ~ field) }}: {{ i18n.t(error) }}</a></li>{% endif %}
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+{% endmacro %}
+
+{% macro csrf(field, token) %}<input type="hidden" name="{{ field }}" value="{{ token }}">{% endmacro %}

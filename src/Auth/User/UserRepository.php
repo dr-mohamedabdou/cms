@@ -1,0 +1,181 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cms\Auth\User;
+
+use Cms\Auth\Rbac\SystemRoles;
+use Cms\Database\Connection;
+use Cms\Database\Row;
+use Cms\Foundation\Uid\IdGenerator;
+use Psr\Clock\ClockInterface;
+
+/**
+ * Data access for users and their roles. No authorization here: callers are
+ * services that have already authorized.
+ *
+ * @internal
+ */
+final readonly class UserRepository
+{
+    public const string TABLE = 'users';
+
+    public function __construct(private Connection $db, private IdGenerator $ids, private ClockInterface $clock) {}
+
+    public function findByEmail(string $email): ?User
+    {
+        $row = $this->db->table(self::TABLE)->where('email', self::normalizeEmail($email))->whereNull('deleted_at')->first();
+
+        return $row === null ? null : User::fromRow($row);
+    }
+
+    public function findByUuid(string $uuid): ?User
+    {
+        try {
+            $bytes = IdGenerator::uuidToBytes($uuid);
+        } catch (\InvalidArgumentException) {
+            return null;
+        }
+        $row = $this->db->table(self::TABLE)->where('uuid', $bytes)->whereNull('deleted_at')->first();
+
+        return $row === null ? null : User::fromRow($row);
+    }
+
+    public function findById(int $id): ?User
+    {
+        $row = $this->db->table(self::TABLE)->where('id', $id)->whereNull('deleted_at')->first();
+
+        return $row === null ? null : User::fromRow($row);
+    }
+
+    public function emailExists(string $email): bool
+    {
+        return $this->db->table(self::TABLE)->where('email', self::normalizeEmail($email))->exists();
+    }
+
+    /**
+     * @return list<User>
+     */
+    public function all(): array
+    {
+        return array_map(User::fromRow(...), $this->db->table(self::TABLE)->whereNull('deleted_at')->orderBy('email')->get());
+    }
+
+    public function create(string $email, string $displayName, ?string $passwordHash, UserStatus $status, string $locale): User
+    {
+        $now = $this->now();
+        $id = $this->db->table(self::TABLE)->insertGetId([
+            'uuid' => $this->ids->uuidBytes(),
+            'email' => self::normalizeEmail($email),
+            'display_name' => $displayName,
+            'password_hash' => $passwordHash,
+            'status' => $status->value,
+            'admin_locale' => $locale,
+            'password_changed_at' => $passwordHash !== null ? $now : null,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        return $this->findById($id) ?? throw new \LogicException('The new user could not be read back.');
+    }
+
+    /**
+     * @param array<string, scalar|null> $values
+     */
+    public function update(int $id, array $values): void
+    {
+        $this->db->table(self::TABLE)->where('id', $id)->update($values + ['updated_at' => $this->now()]);
+    }
+
+    public function setPassword(int $id, string $hash): void
+    {
+        $this->update($id, ['password_hash' => $hash, 'password_changed_at' => $this->now()]);
+    }
+
+    /**
+     * @return list<string> role slugs
+     */
+    public function roleSlugs(int $userId): array
+    {
+        $rows = $this->db->select(
+            'SELECT r.slug FROM ' . $this->db->quoteTable('user_roles') . ' ur JOIN ' . $this->db->quoteTable('roles') . ' r ON r.id = ur.role_id WHERE ur.user_id = ? ORDER BY r.slug',
+            [$userId],
+        );
+
+        return array_map(static fn(array $row): string => Row::string($row, 'slug'), $rows);
+    }
+
+    /**
+     * @param list<string> $slugs
+     */
+    public function setRoles(int $userId, array $slugs): void
+    {
+        $ids = [];
+        foreach ($slugs === [] ? [] : $this->db->table('roles')->whereIn('slug', $slugs)->select('id', 'slug')->get() as $row) {
+            $ids[Row::string($row, 'slug')] = Row::int($row, 'id');
+        }
+        $missing = array_diff($slugs, array_keys($ids));
+        if ($missing !== []) {
+            throw new \InvalidArgumentException(sprintf('Unknown role(s): %s.', implode(', ', $missing)));
+        }
+        $this->db->transaction(function () use ($userId, $ids): void {
+            $this->db->table('user_roles')->where('user_id', $userId)->delete();
+            foreach ($ids as $roleId) {
+                $this->db->table('user_roles')->insert(['user_id' => $userId, 'role_id' => $roleId]);
+            }
+        });
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function existingRoleSlugs(): array
+    {
+        return array_map(static fn(array $row): string => Row::string($row, 'slug'), $this->db->table('roles')->select('slug')->orderBy('slug')->get());
+    }
+
+    /**
+     * @return list<string> permission keys granted through the user's roles
+     */
+    public function permissionKeys(int $userId): array
+    {
+        $rows = $this->db->select(
+            'SELECT DISTINCT p.`key` FROM ' . $this->db->quoteTable('user_roles') . ' ur'
+            . ' JOIN ' . $this->db->quoteTable('role_permissions') . ' rp ON rp.role_id = ur.role_id'
+            . ' JOIN ' . $this->db->quoteTable('permissions') . ' p ON p.id = rp.permission_id'
+            . ' WHERE ur.user_id = ?',
+            [$userId],
+        );
+
+        return array_map(static fn(array $row): string => Row::string($row, 'key'), $rows);
+    }
+
+    public function requiresTwoFactor(int $userId): bool
+    {
+        return Row::scalarInt($this->db->scalar(
+            'SELECT COUNT(*) FROM ' . $this->db->quoteTable('user_roles') . ' ur JOIN ' . $this->db->quoteTable('roles') . ' r ON r.id = ur.role_id WHERE ur.user_id = ? AND r.requires_2fa = 1',
+            [$userId],
+        )) > 0;
+    }
+
+    public function countActiveSuperAdmins(): int
+    {
+        return Row::scalarInt($this->db->scalar(
+            'SELECT COUNT(*) FROM ' . $this->db->quoteTable(self::TABLE) . ' u'
+            . ' JOIN ' . $this->db->quoteTable('user_roles') . ' ur ON ur.user_id = u.id'
+            . ' JOIN ' . $this->db->quoteTable('roles') . ' r ON r.id = ur.role_id'
+            . " WHERE r.slug = ? AND u.status = 'active' AND u.deleted_at IS NULL",
+            [SystemRoles::SUPER_ADMIN],
+        ));
+    }
+
+    public static function normalizeEmail(string $email): string
+    {
+        return mb_strtolower(trim($email));
+    }
+
+    private function now(): string
+    {
+        return $this->clock->now()->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s.u');
+    }
+}

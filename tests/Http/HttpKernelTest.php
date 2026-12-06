@@ -174,18 +174,22 @@ final class HttpKernelTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string, int}>
+     * @return iterable<string, array{string}>
      */
     public static function protectedRoutes(): iterable
     {
-        yield 'permission key' => ['/_test/private', 401];
-        yield 'authenticated' => ['/_test/members', 401];
+        yield 'permission key' => ['/_test/private'];
+        yield 'authenticated' => ['/_test/members'];
     }
 
     #[DataProvider('protectedRoutes')]
-    public function testNonPublicRoutesAreDeniedUntilRbacExists(string $path, int $expectedStatus): void
+    public function testAnonymousVisitorsAreSentToSignInOrRefused(string $path): void
     {
-        self::assertSame($expectedStatus, $this->request($this->app(), 'GET', $path)->getStatusCode());
+        $page = $this->request($this->app(), 'GET', $path . '?a=1', ['Accept' => 'text/html']);
+        self::assertSame(303, $page->getStatusCode(), 'Browsers are sent to the sign-in page');
+        self::assertSame('/login?next=' . rawurlencode($path . '?a=1'), $page->getHeaderLine('Location'));
+
+        self::assertSame(401, $this->request($this->app(), 'GET', $path, ['Accept' => 'application/json'])->getStatusCode(), 'Other clients get 401');
     }
 
     public function testRouteParametersAreDecodedAndPassedAsAttributes(): void

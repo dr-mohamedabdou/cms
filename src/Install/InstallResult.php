@@ -11,7 +11,7 @@ final readonly class InstallResult
     /**
      * @param list<string> $migrations applied core migrations
      */
-    public function __construct(public InstallationIdentity $identity, public array $migrations) {}
+    public function __construct(public InstallationIdentity $identity, public array $migrations, public string $adminEmail = '', public string $adminUuid = '') {}
 
     /**
      * @return array<string, mixed>
@@ -26,6 +26,7 @@ final readonly class InstallResult
             'schema_version' => $this->identity->schemaVersion,
             'environment' => $this->identity->environment,
             'installed_at' => $this->identity->installedAt->format(DATE_ATOM),
+            'administrator' => ['email' => $this->adminEmail, 'uuid' => $this->adminUuid],
         ];
     }
 }

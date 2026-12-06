@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace Cms\Tests\Unit\Security;
 
+use Cms\Auth\Rbac\RbacAuthorizer;
+use Cms\Auth\User\UserRepository;
 use Cms\Contracts\Auth\Actor;
 use Cms\Contracts\Auth\AuthorizationException;
-use Cms\Security\ActorAuthorizer;
+use Cms\Database\Connection;
+use Cms\Database\DatabaseConfig;
+use Cms\Foundation\Clock\FrozenClock;
+use Cms\Foundation\Uid\IdGenerator;
 use Cms\Security\ActorContext;
 use Cms\Security\Crypto\AppKey;
 use Cms\Security\Crypto\CryptoException;
@@ -18,7 +23,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(AppKey::class)]
 #[CoversClass(Encrypter::class)]
 #[CoversClass(Keyring::class)]
-#[CoversClass(ActorAuthorizer::class)]
+#[CoversClass(RbacAuthorizer::class)]
 #[CoversClass(ActorContext::class)]
 final class SecurityTest extends TestCase
 {
@@ -60,12 +65,14 @@ final class SecurityTest extends TestCase
         (new Encrypter(new Keyring(AppKey::generate())))->decrypt($ciphertext);
     }
 
-    public function testOnlyTheSystemActorIsAuthorizedBeforeRbac(): void
+    public function testTheSystemActorIsAllowedAndAnonymousDeniedWithoutTouchingTheDatabase(): void
     {
         $context = new ActorContext();
-        $authorizer = new ActorAuthorizer($context);
+        // The connection is lazy and points nowhere: neither actor may need it.
+        $users = new UserRepository(new Connection(new DatabaseConfig('127.0.0.1', 1, 'none', 'none', '', 'x_')), new IdGenerator(), new FrozenClock('2026-12-07 00:00:00'));
+        $authorizer = new RbacAuthorizer($context, $users);
         self::assertFalse($authorizer->isAllowed('system.settings.manage'));
-        self::assertTrue($context->runAs(Actor::system(), static fn(): bool => $authorizer->isAllowed('system.settings.manage')));
+        self::assertTrue($context->runAs(Actor::system(), static fn(): bool => $authorizer->isAllowed('system.settings.manage')) === true);
         self::assertSame('anonymous', $context->actor()->describe(), 'runAs restores the previous actor');
 
         $this->expectException(AuthorizationException::class);

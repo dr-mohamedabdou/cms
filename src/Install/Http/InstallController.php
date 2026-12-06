@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms\Install\Http;
 
+use Cms\Auth\Password\PasswordPolicy;
 use Cms\Contracts\I18n\TranslatorInterface;
 use Cms\Contracts\Validation\ValidationException;
 use Cms\Http\RequestAttribute;
@@ -36,6 +37,7 @@ final readonly class InstallController
         private TranslatorInterface $translator,
         private RequirementsChecker $requirements,
         private Installer $installer,
+        private PasswordPolicy $passwords,
     ) {}
 
     public function show(ServerRequestInterface $request): ResponseInterface
@@ -54,10 +56,10 @@ final readonly class InstallController
         }
         $locale = $this->locale($request);
         $values = $input;
-        unset($values['db_password'], $values[CsrfMiddleware::FIELD]);
+        unset($values['db_password'], $values['admin_password'], $values['admin_password_confirmation'], $values[CsrfMiddleware::FIELD]);
 
         try {
-            $install = InstallRequest::fromArray($input);
+            $install = InstallRequest::fromArray($input, $this->passwords);
             $result = $this->installer->install($install, false, $this->documentRoot($request));
         } catch (ValidationException $e) {
             return $this->form($request, $locale, $values + $this->defaults($request, $locale), $e->errors, 422);
@@ -72,6 +74,7 @@ final readonly class InstallController
             'base_path' => BasePath::fromRequest($request),
             'result' => $result->toArray(),
             'site_url' => $install->baseUrl,
+            'admin_email' => $result->adminEmail,
         ]));
     }
 
@@ -117,6 +120,8 @@ final readonly class InstallController
             'db_user' => '',
             'db_prefix' => 'cms_',
             'site_name' => '',
+            'admin_email' => '',
+            'admin_name' => '',
             'base_url' => $this->publicUrl($request),
             'default_language' => $locale,
             'languages' => self::LANGUAGES,
