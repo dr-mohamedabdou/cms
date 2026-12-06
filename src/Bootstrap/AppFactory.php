@@ -31,6 +31,7 @@ final class AppFactory
         \Cms\Audit\AuditServiceProvider::class,
         \Cms\Notification\NotificationServiceProvider::class,
         \Cms\Auth\AuthServiceProvider::class,
+        \Cms\Content\ContentServiceProvider::class,
         \Cms\Admin\AdminServiceProvider::class,
         \Cms\Install\InstallServiceProvider::class,
         \Cms\Console\ConsoleServiceProvider::class,

@@ -17,6 +17,7 @@ use Cms\Console\CommandProviderInterface;
 use Cms\Contracts\Auth\AuthorizerInterface;
 use Cms\Contracts\Auth\PermissionCheckerInterface;
 use Cms\Contracts\Auth\PermissionProviderInterface;
+use Cms\Contracts\Auth\PermissionRegistrarInterface;
 use Cms\Foundation\Container\ServiceProviderInterface;
 use Cms\Http\Middleware\MiddlewareProviderInterface;
 use Cms\Http\Middleware\MiddlewareStack;
@@ -35,6 +36,7 @@ final class AuthServiceProvider implements ServiceProviderInterface, RouteProvid
         return [
             AuthorizerInterface::class => get(RbacAuthorizer::class),
             PermissionCheckerInterface::class => get(RbacPermissionChecker::class),
+            PermissionRegistrarInterface::class => get(Rbac\DatabasePermissionRegistrar::class),
             PermissionRegistry::class => factory([PermissionRegistry::class, 'fromProviders']),
         ];
     }
