@@ -16,7 +16,7 @@ _Last updated: 2026-12-06_
 |---|---|---|
 | 1. Architecture & planning | **Complete** | Approved 2026-12-06. Reconciliation with the original specification is blocked until it is supplied (Q1). |
 | 2. Foundation | **In progress** (owner-approved) | All exit criteria met and CI green. Still unverified: building the Docker environment, and serving through Apache. An attempt to set up Apache in the development container was not permitted by the session's permission settings. |
-| 3. Installation & identity | **In progress** | All roadmap exit criteria met locally. Open items are listed in the checklist below. |
+| 3. Installation & identity | **In progress** | All roadmap exit criteria met and CI green. Not marked Complete because the web-root HTTP probe is untested; the deferred steps are tracked by ADR-022. |
 | 4. Authentication & RBAC | Not started | Must add the installer's administrator step and `user:create` (ADR-022) |
 | 5. Admin shell & i18n | Not started | |
 | 6. Content engine | Not started | |
@@ -48,10 +48,10 @@ _Last updated: 2026-12-06_
 | Administrator step | **Deferred to Phase 4** | ADR-022. `admin` is rejected by the CLI. |
 | Starter-pack step | **Deferred to Phase 10** | ADR-022 |
 | Audit-log entry for installation | **Deferred to Phase 4** | Logged to `storage/logs` until the audit log exists |
-| Exit criterion: fresh installs via web and CLI pass E2E tests | Done locally | `InstallationTest`. CI run pending. |
+| Exit criterion: fresh installs via web and CLI pass E2E tests | Done | `InstallationTest`, green in CI on MySQL 8.0/8.4 and MariaDB 10.6/10.11 |
 | Exit criterion: installer unreachable after install | Done | HTTP and integration tests |
 | Exit criterion: clone detection unit-tested | Done | `FingerprintTest` |
-| CI green | **Pending** | |
+| CI green | Done | Commit fe44638: all 9 jobs |
 
 ## Phase 2 checklist
 
