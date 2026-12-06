@@ -1,0 +1,178 @@
+import { test, expect } from '@playwright/test';
+import { expectAccessible, seriousViolations, signInWithKeyboard, tabTo, totp } from './helpers.js';
+
+/*
+ * The super administrator's journey, keyboard only: sign in, enrol in
+ * two-step verification, then every admin screen is checked with axe-core
+ * in English and in Arabic (RTL).
+ */
+test.describe.configure({ mode: 'serial' });
+
+/** @type {import('@playwright/test').Page} */
+let page;
+
+const SCREENS = [
+    '/admin',
+    '/admin/users',
+    '/admin/users/invite',
+    '/admin/roles',
+    '/admin/roles/new',
+    '/admin/roles/editor',
+    '/admin/languages',
+    '/admin/languages/new',
+    '/admin/languages/ar',
+    '/admin/settings',
+    '/admin/audit',
+    '/admin/audit/verify',
+    '/account',
+    '/account/notifications',
+    '/account/2fa',
+];
+
+test.beforeAll(async ({ browser }) => {
+    const context = await browser.newContext();
+    page = await context.newPage();
+    page.on('dialog', (dialog) => dialog.accept());
+});
+
+test.afterAll(async () => {
+    await page.context().close();
+});
+
+test('signs in and enrols in two-step verification with the keyboard', async () => {
+    await expectAccessibleAfter(() => page.goto('/login'), 'en /login');
+    await signInWithKeyboard(page, 'root@example.test');
+
+    // Super administrators must enrol before reaching the admin.
+    await expect(page).toHaveURL(/\/account\/2fa$/);
+    await expect(page.locator('img.qr-code')).toHaveAttribute('alt', /.+/);
+    await expect(page.locator('#admin-nav')).toHaveCount(0);
+    await expectAccessible(page, 'en /account/2fa (enrolment)');
+
+    const secret = (await page.locator('#secret').textContent()) ?? '';
+    await tabTo(page, page.locator('#code'));
+    await page.keyboard.type(totp(secret));
+    await page.keyboard.press('Enter');
+
+    await expect(page.locator('h1')).toHaveText('Your recovery codes');
+    await expect(page.locator('ul[dir="ltr"] li')).toHaveCount(10);
+    await expectAccessible(page, 'en recovery codes');
+    await tabTo(page, page.getByRole('link', { name: 'I have stored my codes' }));
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/admin$/);
+});
+
+test('the skip link is the first stop and moves focus to the main content', async () => {
+    await page.goto('/admin');
+    await page.keyboard.press('Tab');
+    const skip = page.getByRole('link', { name: 'Skip to main content' });
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#main')).toBeFocused();
+});
+
+test('every admin screen is accessible in English', async () => {
+    await sweep('en', 'ltr');
+});
+
+test('the menu, forms and confirmations work with the keyboard', async () => {
+    await page.goto('/admin');
+    await tabTo(page, page.locator('#admin-nav').getByRole('link', { name: 'Languages' }));
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/admin\/languages$/);
+    await expect(page.locator('#admin-nav').getByRole('link', { name: 'Languages' })).toHaveAttribute('aria-current', 'page');
+
+    // A form with an error: the summary receives focus and links to the field.
+    await page.goto('/admin/settings');
+    await tabTo(page, page.locator('#name'));
+    await page.keyboard.press('Control+A');
+    await page.keyboard.press('Delete');
+    await tabTo(page, page.getByRole('button', { name: 'Save changes' }));
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#error-summary')).toBeFocused();
+    await expect(page.locator('#name')).toHaveAttribute('aria-invalid', 'true');
+    await expectAccessible(page, 'en /admin/settings with errors');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#name')).toBeFocused();
+    await page.keyboard.type('Test Portal');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status').filter({ hasText: 'The settings were saved.' })).toBeVisible();
+
+    // Invite a user without the mouse.
+    await page.goto('/admin/users/invite');
+    await tabTo(page, page.locator('#email'));
+    await page.keyboard.type('invitee@example.test');
+    await tabTo(page, page.locator('#display_name'));
+    await page.keyboard.type('Invited Person');
+    await tabTo(page, page.getByRole('checkbox', { name: 'Author' }));
+    await page.keyboard.press('Space');
+    await tabTo(page, page.getByRole('button', { name: 'Send invitation' }));
+    await page.keyboard.press('Enter');
+    await expect(page.locator('h1')).toHaveText('Invited Person');
+    await expectAccessible(page, 'en invited user');
+
+    // A confirmed action (the dialog is accepted) with the keyboard.
+    await page.goto('/admin/languages');
+    await tabTo(page, page.getByRole('button', { name: 'Make default' }));
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status').filter({ hasText: 'is now the default language' })).toBeVisible();
+    await tabTo(page, page.getByRole('button', { name: 'Make default' }));
+    await page.keyboard.press('Enter');
+    await expect(page.locator('tbody tr').filter({ hasText: 'English' })).toContainText('default');
+});
+
+test('on a small screen the menu opens and closes from the keyboard', async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/admin/users');
+    const toggle = page.getByRole('button', { name: 'Menu' });
+    await tabTo(page, toggle);
+    await page.keyboard.press('Enter');
+    const panel = page.locator('#admin-nav');
+    await expect(panel).toBeVisible();
+    // Once open, Bootstrap moves focus into the panel.
+    await expect(panel).toHaveClass(/(^|\s)show(\s|$)/);
+    await expect(panel).toBeFocused();
+    await expect(panel.getByRole('link', { name: 'Users' })).toHaveAttribute('aria-current', 'page');
+    // The page behind the open panel is covered by the backdrop and focus is
+    // trapped in the panel, so the panel itself is what must pass.
+    await expectAccessible(page, 'en mobile menu open', '#admin-nav');
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(toggle).toBeFocused();
+    await expectAccessible(page, 'en mobile /admin/users');
+    await page.setViewportSize({ width: 1280, height: 720 });
+});
+
+test('switching to Arabic from the header and every screen in RTL', async () => {
+    await page.goto('/admin');
+    await tabTo(page, page.getByRole('button', { name: 'العربية' }));
+    await page.keyboard.press('Enter');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(page.locator('h1')).toHaveText('لوحة التحكم');
+    await sweep('ar', 'rtl');
+});
+
+async function sweep(lang, dir) {
+    const userLink = async () => {
+        await page.goto('/admin/users');
+        return page.locator('tbody a').first().getAttribute('href');
+    };
+    const screens = [...SCREENS, await userLink()];
+    const problems = [];
+    for (const path of screens) {
+        await page.goto(path);
+        await expect(page.locator('html')).toHaveAttribute('lang', lang);
+        await expect(page.locator('html')).toHaveAttribute('dir', dir);
+        await expect(page.locator('h1')).toHaveCount(1);
+        problems.push(...(await seriousViolations(page, `${lang} ${path}`)));
+    }
+    // Every screen is checked before failing, so one run lists every problem.
+    expect(problems, problems.join('\n')).toEqual([]);
+}
+
+async function expectAccessibleAfter(action, label) {
+    await action();
+    await expectAccessible(page, label);
+}

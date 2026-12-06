@@ -52,7 +52,7 @@ Planned steps (design):
 1. **Language:** Arabic or English for the installer UI.
 2. **Requirements check:** PHP version, extensions, writable `config/` and `storage/`, rewrite working, **web-root exposure probe**.
 3. **Database:** host, port, name, user, password and table prefix. The installer tests the connection, checks the version, charset support and privileges, and refuses a non-empty database that has the same prefix.
-4. **Site:** site name, default language, enabled languages, timezone, base URL (detected, confirmable) and environment (production/staging/development).
+4. **Site:** site name, default language, enabled languages (Arabic and English at installation; more can be added afterwards under *Languages*), timezone, base URL (detected, confirmable) and environment (production/staging/development).
 5. **Administrator:** name, email and password (at least 12 characters, not a common password and not containing the name or email). The account becomes the Super Administrator. **Implemented:** two-factor authentication is required for that role, so the first sign-in asks the administrator to enrol an authenticator app before anything else.
 6. **Starter pack (optional):** Corporate, Government Portal, University, General Business, Blog & Publishing or *Blank*. Shows the recommended theme and modules, and whether they are available. Optional sample content.
 7. **Finalize:**
@@ -149,11 +149,13 @@ Point the integration tests at a database the test user may create and drop tabl
 export CMS_TEST_DB_HOST=127.0.0.1 CMS_TEST_DB_PORT=3306 CMS_TEST_DB_DATABASE=cms_test CMS_TEST_DB_USERNAME=cms CMS_TEST_DB_PASSWORD=cms
 ```
 
-To run the site locally, serve `public/` only, open it in a browser and complete the installer (choose the *Development* environment):
+To run the site locally, serve `public/` only, open it in a browser and complete the installer (choose the *Development* environment). The router script serves files under `public/` (CSS, JavaScript) directly and sends everything else to `public/index.php`, as the `.htaccess` rules do on Apache:
 
 ```bash
-php -S 127.0.0.1:8000 -t public public/index.php
+php -S 127.0.0.1:8000 -t public tests/e2e/server/router.php
 ```
+
+To keep a development site's configuration and storage out of the checkout, set `CMS_SITE_ROOT` to another directory before installing and serving.
 
 Alternatively, install from the command line with `php bin/cms install --config=site.json` (§4).
 
@@ -174,6 +176,20 @@ Operator commands:
 | `php bin/cms audit:verify` | Check the audit log's hash chain. Prints the head hash; record it elsewhere to detect deletion of the newest entries. |
 
 Migrations: `php bin/cms migrate:status`, `php bin/cms migrate`, then `php bin/cms migrate:rollback --source=core`. Production requires `--force`.
+
+### Accessibility and keyboard tests (Node, development only)
+
+`tests/e2e/` holds Playwright and axe-core tests (ADR-024). They need Node 22, Chromium for Playwright and a database the test user may create and drop tables in (default `cms_e2e`, set with `E2E_DB_HOST`, `E2E_DB_PORT`, `E2E_DB_DATABASE`, `E2E_DB_USERNAME`, `E2E_DB_PASSWORD`). Each run drops the `e2e_` tables, installs a fresh site into a temporary site root and serves it on port 8099 (`E2E_PORT`). Production sites never need Node.
+
+```bash
+cd tests/e2e && npm ci && npx playwright install chromium
+```
+
+```bash
+cd tests/e2e && npx playwright test --trace off
+```
+
+A run fails on any serious or critical axe-core violation on an admin or sign-in screen, in Arabic or English.
 
 ### Docker (unverified)
 

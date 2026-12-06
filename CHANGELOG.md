@@ -45,10 +45,26 @@ All notable changes to this project are documented here. The format follows [Kee
   - `key:rotate` re-encrypts every registered encrypted value, including two-factor secrets, and is audited.
   - Minimal `/admin` landing page; Arabic and English sign-in pages.
 
+- Phase 5 admin shell & i18n (in progress, not released):
+  - Admin layout with Bootstrap 5.3 (LTR and RTL), landmarks, a skip link, a sidebar that becomes an off-canvas panel on small screens, breadcrumbs and flash messages, under a strict nonce-based Content-Security-Policy.
+  - Contracts for extensions: admin menu items, dashboard widgets and shared view context.
+  - Dashboard with account, site, health, users and recent-activity widgets, each shown only with its permission.
+  - Screens for users (invite, resend invitation, roles, suspend, reactivate, unlock, reset two-factor), roles (create, edit permissions, delete custom roles), languages, general settings, the audit log (filter, verify the chain), the user's account (profile, admin language, timezone, password) and notifications.
+  - Languages move to a `languages` table with per-language digits (Latin or Arabic-Indic), calendar (Gregorian or Hijri Umm al-Qura) and date pattern; new permission `languages.manage`.
+  - `LocaleFormatter` for dates and numbers in the user's or site's timezone; the translator accepts ICU locale keywords.
+  - Per-recipient notifications: account locked, invitation accepted, roles changed, two-factor reset.
+  - QR code on the two-factor setup page (`bacon/bacon-qr-code`, drawn as SVG without image extensions).
+  - Sudo for changing roles, inviting with roles, suspending, resetting two-factor, role changes and password changes; role editing cannot grant or revoke permissions the editor lacks.
+  - Accessibility gate: Playwright and axe-core tests in `tests/e2e/` (Node is a development and CI dependency only) and an `accessibility` CI job.
+
 ### Fixed
 - Anchored validation regexes accepted a value with a trailing newline (PCRE `$`), for example a redirect target of `/admin\n`. All such patterns now use the `D` modifier.
 
 ### Changed
+- Phase 4 approved. ADR-024 records the Phase 5 scope and choices.
+- Enabled languages and the default language are stored in the `languages` table instead of `core.site` settings; a migration moves existing values.
+- Links and outline buttons use darker shades of Bootstrap's colours to meet WCAG 2.2 AA contrast.
+- The authorization matrix test requests real paths for routes with parameters, so a refusal must come from authorization rather than a 404.
 - Phase 3 approved. ADR-023 records the Phase 4 scope and choices.
 - The installer's CSRF protection now uses the session token instead of a double-submit cookie.
 - Phase 2 approved. ADR-022 records the Phase 3 scope.

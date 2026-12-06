@@ -1,0 +1,13 @@
+{
+  "name": "cms-e2e",
+  "private": true,
+  "description": "Accessibility and keyboard end-to-end tests for the admin (development and CI only; never needed in production).",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test --trace off"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.11.0",
+    "@playwright/test": "1.63.0"
+  }
+}

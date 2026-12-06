@@ -121,7 +121,7 @@ Abbreviations: `PK` primary key, `UQ` unique, `IX` index, `FK` foreign key, `ULI
 
 **scheduler_runs**: `task` VARCHAR(96) PK, `last_started_at`, `last_finished_at`, `last_status`, `last_output` TEXT.
 
-**notifications**: `id`, `uuid`, `user_id` FK NULL (NULL = all admins), `level`, `type`, `data` JSON, `read_at`, `created_at`.
+**notifications**: `id`, `uuid` BINARY(16) UQ, `user_id` FK users (cascade), `type` VARCHAR(96) (translation key suffix, e.g. `auth.account_locked`), `level` ENUM(`info`,`success`,`warning`,`danger`), `data` JSON (message parameters), `link` VARCHAR(512) NULL (site-relative path), `read_at` NULL, `created_at`. IX(`user_id`,`read_at`), IX(`created_at`). *(Implemented in Phase 5. One row per recipient: the planned `user_id NULL` broadcast row could not record who has read it, so a notification to every holder of a permission is written once per holder (ADR-024).)*
 
 ### 5.2 Users and access
 
@@ -158,7 +158,7 @@ Abbreviations: `PK` primary key, `UQ` unique, `IX` index, `FK` foreign key, `ULI
 
 ### 5.3 Languages
 
-**languages**: `code` VARCHAR(16) PK (`ar`, `en`), `locale` VARCHAR(32) (`ar_EG`, `en_US`), `name` VARCHAR(64), `native_name` VARCHAR(64), `direction` ENUM(`ltr`,`rtl`), `url_prefix` VARCHAR(16), `is_default` BOOL, `is_enabled` BOOL, `date_format` VARCHAR(64) NULL, `digits` ENUM(`latn`,`arab`), `calendar` ENUM(`gregorian`,`islamic-umalqura`), `sort` SMALLINT.
+**languages**: `code` VARCHAR(16) PK (`ar`, `en`), `locale` VARCHAR(32) (`ar_EG`, `en_US`), `name` VARCHAR(64), `native_name` VARCHAR(64), `direction` ENUM(`ltr`,`rtl`), `url_prefix` VARCHAR(16), `is_default` BOOL, `is_enabled` BOOL, `date_format` VARCHAR(64) NULL, `digits` ENUM(`latn`,`arab`), `calendar` ENUM(`gregorian`,`islamic-umalqura`), `sort` SMALLINT, `created_at`, `updated_at`. UQ(`url_prefix`). Exactly one row has `is_default`, and it is enabled. *(Implemented in Phase 5, seeded with `ar` and `en`. It replaces the Phase 3 `core.site` settings `languages` and `default_language`, which the migration copies and removes. Rows are never deleted (ADR-024).)*
 
 ### 5.4 Content
 

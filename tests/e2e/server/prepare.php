@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Prepares a throwaway site for the end-to-end tests: empties the test
+ * database tables with the e2e prefix, installs the CMS into a temporary site
+ * root (CMS_SITE_ROOT) and creates the users the specs sign in as.
+ * Prints the site root. Development and CI only.
+ */
+$env = static fn(string $name, string $default): string => is_string(getenv($name)) && getenv($name) !== '' ? (string) getenv($name) : $default;
+$host = $env('E2E_DB_HOST', '127.0.0.1');
+$port = (int) $env('E2E_DB_PORT', '3306');
+$database = $env('E2E_DB_DATABASE', 'cms_e2e');
+$user = $env('E2E_DB_USERNAME', 'cms');
+$password = $env('E2E_DB_PASSWORD', 'cms');
+$baseUrl = $env('E2E_BASE_URL', 'http://127.0.0.1:8099');
+$prefix = 'e2e_';
+$root = dirname(__DIR__, 3);
+$site = $env('E2E_SITE_ROOT', sys_get_temp_dir() . '/cms-e2e-site');
+
+$pdo = new PDO("mysql:host={$host};port={$port};dbname={$database};charset=utf8mb4", $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
+$statement = $pdo->prepare('SHOW TABLES LIKE ?');
+$statement->execute([$prefix . '%']);
+foreach ($statement->fetchAll(PDO::FETCH_COLUMN) as $table) {
+    if (is_string($table)) {
+        $pdo->exec('DROP TABLE `' . str_replace('`', '', $table) . '`');
+    }
+}
+$pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
+
+$remove = static function (string $path) use (&$remove): void {
+    if (is_dir($path) && !is_link($path)) {
+        foreach (scandir($path) ?: [] as $entry) {
+            if ($entry !== '.' && $entry !== '..') {
+                $remove($path . '/' . $entry);
+            }
+        }
+        rmdir($path);
+    } elseif (file_exists($path) || is_link($path)) {
+        unlink($path);
+    }
+};
+$remove($site);
+mkdir($site, 0o700, true);
+file_put_contents($site . '/install.json', json_encode([
+    'database' => ['host' => $host, 'port' => $port, 'name' => $database, 'user' => $user, 'password_env' => 'E2E_DB_PASSWORD', 'prefix' => $prefix],
+    'site' => ['name' => 'Test Portal', 'base_url' => $baseUrl, 'default_language' => 'en', 'languages' => ['en', 'ar'], 'timezone' => 'Asia/Riyadh', 'environment' => 'development'],
+    'admin' => ['email' => 'root@example.test', 'name' => 'Root Admin', 'password_env' => 'E2E_ADMIN_PASSWORD'],
+], JSON_THROW_ON_ERROR));
+
+$run = static function (string $command) use ($root, $site, $password): void {
+    $environment = getenv() + ['CMS_SITE_ROOT' => $site, 'E2E_DB_PASSWORD' => $password, 'E2E_ADMIN_PASSWORD' => 'quiet lantern orchard 42'];
+    $environment['CMS_SITE_ROOT'] = $site;
+    $process = proc_open($command, [1 => STDERR, 2 => STDERR], $pipes, $root, $environment);
+    if (!is_resource($process) || proc_close($process) !== 0) {
+        fwrite(STDERR, "Failed: {$command}\n");
+        exit(1);
+    }
+};
+$php = escapeshellarg(PHP_BINARY);
+$run("{$php} bin/cms install --config=" . escapeshellarg($site . '/install.json') . ' --no-interaction');
+$run("{$php} bin/cms user:create editor@example.test --name='Nadia Editor' --role=editor --locale=ar --password-env=E2E_ADMIN_PASSWORD --no-interaction");
+
+echo $site, PHP_EOL;

@@ -1,4 +1,39 @@
-/* Admin shell (ADR-024). Logical properties only, so RTL needs no overrides. */
+/* Admin shell (ADR-024). Logical properties only, so RTL needs no overrides.
+   Also loaded by the sign-in screens. */
+
+/* Bootstrap's default link blue is below 4.5:1 on the light page background
+   (WCAG 2.2 SC 1.4.3); use the darker shade of the same blue. */
+:root,
+[data-bs-theme="light"] {
+    --bs-link-color: #0a58ca;
+    --bs-link-color-rgb: 10, 88, 202;
+    --bs-link-hover-color: #084298;
+    --bs-link-hover-color-rgb: 8, 66, 152;
+    --bs-code-color: #a12360;
+}
+
+/* The same for outline buttons, whose text uses the theme colour on the page
+   background. */
+.btn-outline-primary {
+    --bs-btn-color: #0a58ca;
+    --bs-btn-border-color: #0a58ca;
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: #565e64;
+    --bs-btn-border-color: #565e64;
+}
+
+.btn-outline-success {
+    --bs-btn-color: #146c43;
+    --bs-btn-border-color: #146c43;
+}
+
+.btn-outline-danger {
+    --bs-btn-color: #b02a37;
+    --bs-btn-border-color: #b02a37;
+}
+
 .admin-sidebar {
     min-block-size: calc(100vh - 3.5rem);
 }

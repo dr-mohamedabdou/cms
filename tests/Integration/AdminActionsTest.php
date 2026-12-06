@@ -77,18 +77,37 @@ final class AdminActionsTest extends AuthTestCase
         self::assertSame(['role.created', 'role.deleted', 'role.updated'], array_column($this->db->table('audit_log')->where('action', 'LIKE', 'role.%')->orderBy('action')->get(), 'action'));
     }
 
-    public function testRoleChangesNeedARecentPassword(): void
+    public function testDangerousActionsNeedARecentPassword(): void
     {
         $user = $this->createUser('root@example.test', [SystemRoles::SUPER_ADMIN], twoFactor: true);
+        $target = $this->createUser('target@example.test', [SystemRoles::EDITOR], twoFactor: true);
         $client = $this->client();
         $client->startSession([
             AuthenticationService::SESSION_USER => $user->uuid,
             AuthenticationService::SESSION_FINGERPRINT => $user->sessionFingerprint(),
             AuthenticationService::SESSION_AUTHENTICATED_AT => $this->clock()->now()->getTimestamp(),
         ]);
-        $response = $client->post('/admin/roles', ['slug' => 'reviewer', 'name' => ['en' => 'Reviewer'], 'permissions' => []]);
-        self::assertSame('/sudo?next=%2Fadmin%2Froles%2Fnew', $response->getHeaderLine('Location'));
+        $requests = [
+            ['/admin/roles', ['slug' => 'reviewer', 'name' => ['en' => 'Reviewer'], 'permissions' => []], '/admin/roles/new'],
+            ['/admin/roles/editor', ['permissions' => []], '/admin/roles/editor'],
+            ['/admin/roles/editor/delete', [], '/admin/roles/editor'],
+            ['/admin/users/' . $target->uuid . '/roles', ['roles' => [SystemRoles::ADMINISTRATOR]], '/admin/users/' . $target->uuid],
+            ['/admin/users/' . $target->uuid . '/suspend', [], '/admin/users/' . $target->uuid],
+            ['/admin/users/' . $target->uuid . '/reset-2fa', [], '/admin/users/' . $target->uuid],
+            ['/admin/users/invite', ['email' => 'x@example.test', 'display_name' => 'X', 'admin_locale' => 'en', 'roles' => [SystemRoles::EDITOR]], '/admin/users/invite'],
+            ['/account/password', ['password' => 'violet harbour engine 77', 'password_confirmation' => 'violet harbour engine 77'], '/account'],
+        ];
+        foreach ($requests as [$path, $body, $return]) {
+            $response = $client->post($path, $body);
+            self::assertSame('/sudo?next=' . rawurlencode($return), $response->getHeaderLine('Location'), $path);
+        }
+
         self::assertNull($this->app->make(RoleRepository::class)->find('reviewer'));
+        $stored = $this->app->make(UserRepository::class)->findById($target->id);
+        self::assertSame(UserStatus::Active, $stored?->status);
+        self::assertTrue($stored->hasTwoFactor());
+        self::assertNull($this->app->make(UserRepository::class)->findByEmail('x@example.test'));
+        self::assertSame(0, $this->db->table('audit_log')->where('action', 'LIKE', 'role.%')->count());
     }
 
     public function testRoleManagersCannotGrantOrDropPermissionsTheyDoNotHold(): void

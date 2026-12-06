@@ -391,12 +391,12 @@ Every private directory also contains a deny-all `.htaccess` and an empty `index
 - Content references media **by UUID**, never by absolute URL (ADR-014).
 
 ### 6.6 Internationalization (ADR-008)
-- `languages` table: code, ICU locale, direction, native name, URL prefix, enabled and default. Arabic and English are seeded, and more can be added without code changes.
+- `languages` table: code, ICU locale, direction, native name, URL prefix, enabled and default, digits, calendar and date pattern. Arabic and English are seeded, and more can be added without code changes. *(Implemented in Phase 5, with the admin screen under* Languages*. Languages are never deleted.)*
 - **Content:** each translation is its own `content_items` row with its own slug, status, workflow, revisions and SEO, linked by `translation_group_uuid`. Translating the admin UI never translates content.
 - **URLs:** `/{prefix}/...` per language. Whether the default language carries a prefix is configurable. `hreflang` alternates are generated from translation groups.
 - **Navigation:** menus are per language, and theme menu locations are assigned per language.
-- **Admin UI:** ICU MessageFormat catalogs in `resources/lang/{locale}`, with plugins and themes shipping their own. Each user chooses an admin language independently of the content language.
-- **Formatting:** `ext-intl` (`IntlDateFormatter`, `NumberFormatter`). There are options for Arabic-Indic or Latin digits and for Gregorian or Hijri (Umm al-Qura) calendar display per language.
+- **Admin UI:** ICU MessageFormat catalogs in `resources/lang/{locale}`, with plugins and themes shipping their own (Phase 10). Each user chooses an admin language independently of the content language. The admin language is any language with a catalog; a signed-in user's preference wins, and guests use `?lang=`, the session or the browser's language.
+- **Formatting:** `LocaleFormatter` (`ext-intl`) formats dates and numbers in the user's or the site's timezone, with Arabic-Indic or Latin digits and Gregorian or Hijri (Umm al-Qura) calendar per language. Templates receive it as `fmt`; values are stored in UTC.
 - **RTL:** the admin loads `bootstrap.rtl.min.css` when the direction is RTL. Core CSS uses logical properties (`margin-inline-start`), and themes declare `supports.rtl`.
 - All text is UTF-8 and stored in `utf8mb4`.
 
@@ -434,7 +434,7 @@ These abstractions are built in Release 1 so Release 3 needs **no rewrite of the
 | Seam | Release 1 implementation | Release 3 implementation |
 |---|---|---|
 | `InstallationIdentity`: installation UUIDv7, Ed25519 key pair, fingerprint, core version | Generated at install and stored in `system_identity` (private key encrypted with the app key) | Same identity, registered with the central platform |
-| `SiteContext`: immutable per-request object (site name, base URL, languages, default language, timezone, active theme, installation ID, environment) | `SingleSiteContextResolver` reads config and settings | Unchanged. Central tooling uses the same object through the API. |
+| `SiteContext`: immutable per-request object (site name, base URL, languages, default language, timezone, active theme, installation ID, environment) | `SingleSiteContextResolver` reads config, settings and the `languages` table | Unchanged. Central tooling uses the same object through the API. |
 | `LicenseProviderInterface` | `LocalLicenseProvider`: community edition by default, plus **offline signed license file** verification | `OnlineLicenseProvider` decorating the offline one (online validation with grace period) |
 | `UpdateProviderInterface` | `ManualUpdateProvider`: upload a signed package or use CLI | `RemoteUpdateProvider`: package feed from central, applied by the same signed-update pipeline |
 | `BackupProviderInterface` | `LocalBackupProvider` (PDO SQL dump + files zip, optionally encrypted) | Remote/off-site targets (S3-compatible, SFTP) plus status reporting |

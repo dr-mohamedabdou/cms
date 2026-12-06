@@ -4,7 +4,7 @@
 A modular, commercial PHP 8.3+ CMS (corporate, government and general websites), built single-site first and multisite-ready. The governing requirements are the Architecture & Product Strategy Addendum. Design is in `docs/`. Start with `docs/ARCHITECTURE_REVIEW.md`.
 
 ## Current state
-- Phases 1 to 3 were approved on 2026-12-06 (see `docs/DECISIONS.md`). **Phase 4 (Authentication & RBAC) is in progress** (see ADR-023 for its scope and choices). Open question Q1 remains: the original specification has not been supplied.
+- Phases 1 to 4 were approved on 2026-12-06 (see `docs/DECISIONS.md`). **Phase 5 (Admin shell & i18n) is in progress** (see ADR-024 for its scope and choices). Open question Q1 remains: the original specification has not been supplied.
 - Check `docs/PROGRESS.md` before starting any work, and update it when you finish.
 
 ## Non-negotiable rules
@@ -45,9 +45,11 @@ Integration tests need MySQL 8+ or MariaDB 10.6+. Set `CMS_TEST_DB_HOST`, `CMS_T
 
 Tests: `TestApplication::create()` simulates an installed site (a lock file and a fixed `SiteContext`, no database). Pass `installed: false` to exercise the installer or the real settings-backed site context.
 
-Auth tests: extend `AuthTestCase` (integration). It runs migrations and `rbac:sync`, freezes the clock and captures mail (`ArrayMailer`). Use `createUser()`, `signIn()` and `TestClient`, which keeps cookies and adds the CSRF token to unsafe requests. A new route must pass `AuthorizationMatrixTest`.
+Auth tests: extend `AuthTestCase` (integration). It runs migrations and `rbac:sync`, freezes the clock and captures mail (`ArrayMailer`). Use `createUser()`, `signIn()` and `TestClient`, which keeps cookies and adds the CSRF token to unsafe requests. A new route must pass `AuthorizationMatrixTest`; a new route placeholder needs a test value in its `fill()` method.
 
 Mutating services take `AuthorizerInterface` and call `authorize()`, then record an audit entry (`AuditLoggerInterface`). The console and the installer run as the system actor. HTTP requests run as the signed-in user, or anonymous. Object-level rules (such as `UserPolicy`) sit beside the permission check.
+
+Admin screens: controllers in `src/Admin/Http/` use `AdminPage` (render in the admin layout, flash, redirect, input, pagination, `requireSudo()` for dangerous actions). Templates extend `admin/layout.html.twig`, use the macros in `admin/_macros.html.twig` and set `page_title` (a translation key). No inline scripts, `style` attributes or event handlers: the CSP forbids them. Add each new UI string to both `resources/lang/en` and `resources/lang/ar`. New admin screens go into the E2E sweep (`tests/e2e/specs/admin.spec.js`); run it with `cd tests/e2e && npx playwright test --trace off` (Node 22; development and CI only).
 
 Every state-changing HTTP request outside `/api/` needs the session CSRF token (`_csrf` field or `X-CSRF-Token` header), or it gets 419 before routing.
 

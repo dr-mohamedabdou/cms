@@ -5,9 +5,9 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-06_
 
 ## Current phase
-**Phase 4: Authentication & RBAC. In progress (awaiting owner review).**
-- Phases 1 to 3 were approved on 2026-12-06 (see the [approval record](DECISIONS.md#approval-record)).
-- Phase 4 scope and choices: [ADR-023](DECISIONS.md#adr-023-phase-4-authentication-scope-and-implementation-choices).
+**Phase 5: Admin shell & i18n. In progress (awaiting CI and owner review).**
+- Phases 1 to 4 were approved on 2026-12-06 (see the [approval record](DECISIONS.md#approval-record)).
+- Phase 5 scope and choices: [ADR-024](DECISIONS.md#adr-024-phase-5-admin-shell-language-management-and-accessibility-gate).
 - Open question Q1 remains: the original specification is not in the repository.
 
 ## Phase status
@@ -17,8 +17,8 @@ _Last updated: 2026-12-06_
 | 1. Architecture & planning | **Complete** | Approved 2026-12-06. Reconciliation with the original specification is blocked until it is supplied (Q1). |
 | 2. Foundation | **In progress** (owner-approved) | All exit criteria met and CI green. Still unverified: building the Docker environment, and serving through Apache. An attempt to set up Apache in the development container was not permitted by the session's permission settings. |
 | 3. Installation & identity | **In progress** (owner-approved) | All roadmap exit criteria met and CI green. Not marked Complete because the web-root HTTP probe is untested. The administrator step and audit entry were delivered in Phase 4; the starter-pack step waits for Phase 10. |
-| 4. Authentication & RBAC | **In progress** | All three exit criteria pass and CI is green (see the checklist). Awaiting owner review. Real SMTP delivery is untested. |
-| 5. Admin shell & i18n | Not started | |
+| 4. Authentication & RBAC | **In progress** (owner-approved) | All three exit criteria pass and CI is green. Real SMTP delivery is untested. |
+| 5. Admin shell & i18n | **In progress** | Both exit criteria pass locally (see the checklist). Awaiting CI and owner review. |
 | 6. Content engine | Not started | |
 | 7. Media library | Not started | |
 | 8. Themes, frontend, menus & routing | Not started | |
@@ -26,6 +26,32 @@ _Last updated: 2026-12-06_
 | 10. Extensions & starter packs | Not started | Must add the installer's starter-pack step (ADR-022) |
 | 11. Operations (scheduler, backup, updates, management API) | Not started | Replaces the null backup and update providers from Phase 3 |
 | 12. Hardening & release | Not started | Candidate: optional install token (ADR-022 known risk) |
+
+## Phase 5 checklist
+
+| Item | Status | Evidence / notes |
+|---|---|---|
+| Admin layout: Bootstrap 5.3 LTR/RTL, landmarks, skip link, sidebar becoming an off-canvas panel, breadcrumbs, flash messages, works without JavaScript | Done | `AdminScreensTest`; E2E skip-link and small-screen tests |
+| Strict CSP with a per-response nonce on admin and sign-in pages (no inline scripts, styles or handlers) | Done | `AdminScreensTest` checks every screen |
+| Contracts: admin menu, dashboard widgets, view context | Done | `AdminMenuTest`; core screens use them. No extension uses them yet (Phase 10). |
+| Dashboard and widget registry (account, site, health, users, recent activity), each widget behind a permission; a failing widget is isolated | Done | `AdminScreensTest` (per-role visibility) |
+| Translator: ICU locale keywords; ar/en catalogs with identical key sets | Done | `TranslatorTest`; every screen is scanned for untranslated keys in both languages |
+| Language management (`languages` table; add, edit, enable, disable, default; no delete), migration of the Phase 3 settings | Done | `AdminActionsTest`, installer and integration tests |
+| Locale formatting: Arabic-Indic or Latin digits, Gregorian or Hijri (Umm al-Qura), per-language date pattern, user or site timezone | Done | `LocaleFormatterTest`, `AdminScreensTest` |
+| Admin-language preference (profile and header switch; the user's preference wins) | Done | `AdminActionsTest`; E2E switches to Arabic with the keyboard |
+| Notifications (per recipient): account locked, invitation accepted, roles changed, two-factor reset; unread badge, mark read | Done | `AdminActionsTest`. Retention pruning waits for the Phase 11 scheduler. |
+| Screens: users, roles, languages, settings, audit log (filter, verify), account, notifications, two-factor setup with QR code | Done | `AdminScreensTest`, `AdminActionsTest`, `QrCodeSvgTest`, authorization matrix |
+| Sudo for dangerous actions; no privilege escalation through role editing | Done | `AdminActionsTest` (every sudo action, anti-escalation and the disabled-checkbox regression) |
+| Authorization matrix fills route placeholders with matching values (refusals must come from authorization, not a 404) | Done | `AuthorizationMatrixTest` |
+| Exit criterion: zero serious/critical axe-core violations on all admin screens in ar and en | Done locally | `tests/e2e`: 16 admin screens plus a user page, and the sign-in screens, in both languages. **CI run pending.** Six contrast failures from Bootstrap's default colours were found and fixed. |
+| Exit criterion: keyboard-only E2E pass | Done locally | `tests/e2e/specs/admin.spec.js`: sign-in, 2FA enrolment, skip link, menu, form errors, invitation, confirmation, small-screen menu, language switch. **CI run pending.** |
+| CI green | **Pending** | New `accessibility` job |
+
+Known limitations:
+- axe-core finds only part of WCAG failures. No manual screen-reader test (NVDA, VoiceOver) has been done.
+- The Arabic texts have not been reviewed by a native speaker.
+- An extension's own menu sections and labels cannot be translated until Phase 10 lets extensions ship catalogs.
+- Read notifications are kept until the Phase 11 scheduler adds pruning.
 
 ## Phase 4 checklist
 
@@ -57,7 +83,7 @@ _Last updated: 2026-12-06_
 
 Known limitations:
 - A locked account answers 429, so 5 failed attempts reveal that an address has an account (SECURITY.md §4).
-- Custom role names (not system roles) appear as translation keys on `/admin` until Phase 5 adds role management.
+- Custom role names (not system roles) appeared as translation keys on `/admin`. Fixed in Phase 5: role names are stored per language.
 - The Arabic texts have not been reviewed by a native speaker.
 
 ## Phase 3 checklist
