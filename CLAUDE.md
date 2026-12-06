@@ -4,7 +4,7 @@
 A modular, commercial PHP 8.3+ CMS (corporate, government and general websites), built single-site first and multisite-ready. The governing requirements are the Architecture & Product Strategy Addendum. Design is in `docs/`. Start with `docs/ARCHITECTURE_REVIEW.md`.
 
 ## Current state
-- Phases 1 to 5 were approved on 2026-12-06 (see `docs/DECISIONS.md`). **Phase 6 (Content engine) is in progress** (see ADR-025 for its scope and choices). All its exit criteria pass locally; it awaits CI and owner review. Open question Q1 remains: the original specification has not been supplied.
+- Phases 1 to 5 were approved on 2026-12-06 (see `docs/DECISIONS.md`). **Phase 6 (Content engine) is in progress** (see ADR-025 for its scope and choices). All its exit criteria pass and CI is green; it awaits owner review. Open question Q1 remains: the original specification has not been supplied.
 - Check `docs/PROGRESS.md` before starting any work, and update it when you finish.
 
 ## Non-negotiable rules

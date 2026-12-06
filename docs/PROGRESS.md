@@ -19,7 +19,7 @@ _Last updated: 2026-12-06_
 | 3. Installation & identity | **In progress** (owner-approved) | All roadmap exit criteria met and CI green. Not marked Complete because the web-root HTTP probe is untested. The administrator step and audit entry were delivered in Phase 4; the starter-pack step waits for Phase 10. |
 | 4. Authentication & RBAC | **In progress** (owner-approved) | All three exit criteria pass and CI is green. Real SMTP delivery is untested. |
 | 5. Admin shell & i18n | **In progress** (owner-approved) | Both exit criteria pass, locally and in CI. Not marked Complete: no manual screen-reader test, and the Arabic texts are not natively reviewed. |
-| 6. Content engine | **In progress** | All exit criteria pass locally; waiting for CI and owner review. See the checklist |
+| 6. Content engine | **In progress** | All exit criteria pass, locally and in CI; waiting for owner review. See the checklist |
 | 7. Media library | Not started | |
 | 8. Themes, frontend, menus & routing | Not started | |
 | 9. SEO | Not started | |
@@ -36,11 +36,11 @@ _Last updated: 2026-12-06_
 | Block and field type SPIs, core blocks and fields, inline markup | Done | `InlineMarkupTest`, `FieldTypesTest`, `BlocksTest` |
 | Content services: revisions, workflow, scheduling, trash, translations, relations, field index, visibility, taxonomies | Done | `ContentServicesTest` (13 tests) |
 | Admin screens: content list and editor, revisions, translations, trash, preview, terms, types and field groups | Done | `ContentAdminTest`, `AdminScreensTest` (every content screen in en and ar, CSP, one h1), `EditorOperationTest` |
-| Exit criterion: pages and posts fully manageable in ar and en | Done (locally) | `ContentAdminTest`: create, edit blocks, publish, translate to Arabic, edit the translation, preview, revisions, trash, restore. E2E: a page written with the keyboard alone; every content screen passes axe-core in en and ar |
-| Exit criterion: workflow and permission tests pass | Done (locally) | `ContentServicesTest`, `ContentAdminTest` (authors and contributors), `AuthorizationMatrixTest` (all content routes, every role) |
-| Exit criterion: 50k-item performance smoke test within budget | Done (locally) | `ContentPerformanceTest`: 50,000 items. The slowest admin list (sort by title) takes about 110 ms, against a 500 ms budget |
+| Exit criterion: pages and posts fully manageable in ar and en | Done | `ContentAdminTest`: create, edit blocks, publish, translate to Arabic, edit the translation, preview, revisions, trash, restore. E2E: a page written with the keyboard alone; every content screen passes axe-core in en and ar |
+| Exit criterion: workflow and permission tests pass | Done | `ContentServicesTest`, `ContentAdminTest` (authors and contributors), `AuthorizationMatrixTest` (all content routes, every role) |
+| Exit criterion: 50k-item performance smoke test within budget | Done | `ContentPerformanceTest`: 50,000 items. The slowest admin list (sort by title) takes about 110 ms, against a 500 ms budget |
 | Docs: ADR-025 implementation notes, DATABASE_SCHEMA §5.4, SECURITY §6, CHANGELOG | Done | |
-| CI green | Pending | Waiting for the CI run of this commit |
+| CI green | Done | Commit 2b8c0cb: all 10 jobs (PHP 8.3 and 8.4 on MySQL 8.0 and 8.4 and MariaDB 10.6 and 10.11, static checks, accessibility). The run of 5a3149c had failed on MySQL: its JSON type reorders object keys, which made the no-change check see changes. Fixed with `Json::same()` and a regression test. |
 
 Known limitations:
 - No WYSIWYG editor: text uses a small inline-markup syntax (owner's choice, ADR-025). There are no image, gallery, file or raw-HTML blocks yet (Phase 7 and later).
