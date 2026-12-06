@@ -28,6 +28,12 @@ All notable changes to this project are documented here. The format follows [Kee
   - Actor-based authorization for mutating services (system/anonymous until Phase 4).
   - Maintenance mode (HTTP 503 with `Retry-After`, IP allow-list).
   - ICU translator with English and Arabic catalogs; Twig for core views; Bootstrap 5.3.9 bundled locally.
+
+- Phase 4 authentication & RBAC (in progress, not released):
+  - Schema: users, roles, permissions, role/user links, single-use tokens, external identities, rate limits, hash-chained audit log; `settings.updated_by` foreign key.
+  - File-based sessions (hashed IDs, `HttpOnly`/`SameSite=Lax`/`__Host-` cookies, idle and absolute timeouts) and synchronizer-token CSRF on every state change outside `/api` (HTTP 419). The installer now uses it instead of a double-submit cookie.
+  - Mail contract with SMTP, native and null transports (Symfony Mailer) and a development-only log transport.
+  - Audit log on a dedicated connection with a SHA-256 hash chain; `audit:verify` detects modified and removed entries.
   - Console commands are now registered lazily.
 
 ### Changed

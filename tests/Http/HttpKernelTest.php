@@ -8,6 +8,7 @@ use Cms\Foundation\Application;
 use Cms\Http\HttpKernel;
 use Cms\Tests\Fixtures\TestRoutesProvider;
 use Cms\Tests\Support\TestApplication;
+use Cms\Tests\Support\TestClient;
 use Nyholm\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -104,10 +105,17 @@ final class HttpKernelTest extends TestCase
 
     public function testMethodNotAllowedListsAllowedMethods(): void
     {
-        $response = $this->request($this->app(), 'POST', '/');
+        $client = new TestClient($this->app());
+        $token = $client->startSession();
+        $response = $client->send($client->request('POST', '/')->withHeader('X-CSRF-Token', $token));
 
         self::assertSame(405, $response->getStatusCode());
         self::assertSame('GET, HEAD', $response->getHeaderLine('Allow'));
+    }
+
+    public function testUnsafeRequestsWithoutACsrfTokenAreRejectedBeforeRouting(): void
+    {
+        self::assertSame(419, $this->request($this->app(), 'POST', '/')->getStatusCode());
     }
 
     public function testHeadIsAnsweredByGetRoutes(): void

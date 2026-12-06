@@ -26,6 +26,7 @@ use Cms\Settings\CoreSettings;
 use Cms\Settings\SettingsService;
 use Cms\Tests\Support\DatabaseTestCase;
 use Cms\Tests\Support\TestApplication;
+use Cms\Tests\Support\TestClient;
 use Nyholm\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -50,12 +51,9 @@ final class InstallationTest extends DatabaseTestCase
 
     public function testFreshInstallThroughTheWebInstaller(): void
     {
-        $app = $this->app();
-        $token = str_repeat('d', 64);
-        $request = (new ServerRequest('POST', 'http://portal.test/install', [], null, '1.1', ['SCRIPT_NAME' => '/index.php']))
-            ->withCookieParams(['cms_csrf' => $token])
-            ->withParsedBody(['_csrf' => $token] + $this->input());
-        $response = $app->make(HttpKernel::class)->handle($request);
+        $client = new TestClient($this->app());
+        self::assertSame(200, $client->get('http://portal.test/install')->getStatusCode());
+        $response = $client->post('http://portal.test/install', $this->input());
 
         self::assertSame(200, $response->getStatusCode(), (string) $response->getBody());
         self::assertStringContainsString('SHA256:', (string) $response->getBody());

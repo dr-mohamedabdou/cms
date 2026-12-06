@@ -8,6 +8,7 @@ use Cms\Foundation\Application;
 use Cms\Http\HttpKernel;
 use Cms\Maintenance\MaintenanceMode;
 use Cms\Tests\Support\TestApplication;
+use Cms\Tests\Support\TestClient;
 use Nyholm\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
@@ -32,7 +33,7 @@ final class InstallerHttpTest extends TestCase
         self::assertSame(503, $this->handle($app, $this->request('GET', '/api/v1/items'))->getStatusCode(), 'APIs get 503, not a redirect');
     }
 
-    public function testTheFormRendersInArabicRtlWithACsrfCookie(): void
+    public function testTheFormRendersInArabicRtlWithASessionCsrfToken(): void
     {
         $response = $this->handle(TestApplication::create(installed: false), $this->request('GET', '/install?lang=ar'));
         $html = (string) $response->getBody();
@@ -42,26 +43,28 @@ final class InstallerHttpTest extends TestCase
         self::assertStringContainsString('bootstrap.rtl.min.css', $html);
         self::assertStringContainsString('<label class="form-label" for="db_host">خادم قاعدة البيانات</label>', $html);
         self::assertMatchesRegularExpression('/name="_csrf" value="[a-f0-9]{64}"/', $html);
-        self::assertStringStartsWith('cms_csrf=', $response->getHeaderLine('Set-Cookie'));
+        self::assertMatchesRegularExpression('/^cms_session=[a-f0-9]{64}; Path=\/; HttpOnly; SameSite=Lax$/', $response->getHeaderLine('Set-Cookie'));
         self::assertSame('no-store', $response->getHeaderLine('Cache-Control'));
         self::assertStringContainsString('<html lang="en" dir="ltr">', (string) $this->handle(TestApplication::create(installed: false), $this->request('GET', '/install'))->getBody());
     }
 
     public function testSubmissionsWithoutAValidCsrfTokenAreRejected(): void
     {
-        $app = TestApplication::create(installed: false);
-        $request = $this->request('POST', '/install')->withParsedBody(['_csrf' => str_repeat('a', 64)])->withCookieParams(['cms_csrf' => str_repeat('b', 64)]);
+        $client = new TestClient(TestApplication::create(installed: false));
+        $client->get('/install');
 
-        self::assertSame(403, $this->handle($app, $request)->getStatusCode());
+        self::assertSame(419, $client->post('/install', ['_csrf' => str_repeat('a', 64)])->getStatusCode(), 'Wrong token');
+        self::assertSame(419, $client->post('/install', [], withCsrf: false)->getStatusCode(), 'Missing token');
+
+        $other = new TestClient(TestApplication::create(installed: false));
+        self::assertSame(419, $other->post('/install', ['_csrf' => $client->csrfToken()])->getStatusCode(), 'A token without its session');
     }
 
     public function testInvalidInputIsReportedFieldByFieldWithoutEchoingThePassword(): void
     {
-        $token = str_repeat('c', 64);
-        $request = $this->request('POST', '/install')
-            ->withCookieParams(['cms_csrf' => $token])
-            ->withParsedBody(['_csrf' => $token, 'db_password' => 'Secret-Pw-123', 'base_url' => 'javascript:alert(1)', 'site_name' => '<script>x</script>']);
-        $response = $this->handle(TestApplication::create(installed: false), $request);
+        $client = new TestClient(TestApplication::create(installed: false));
+        $client->get('/install');
+        $response = $client->post('/install', ['db_password' => 'Secret-Pw-123', 'base_url' => 'javascript:alert(1)', 'site_name' => '<script>x</script>']);
         $html = (string) $response->getBody();
 
         self::assertSame(422, $response->getStatusCode());

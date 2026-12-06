@@ -26,6 +26,8 @@ final class ArchitectureTest extends TestCase
         'FastRoute\\',
         'Monolog\\',
         'Symfony\\Component\\Console\\',
+        'Symfony\\Component\\Mailer\\',
+        'Symfony\\Component\\Mime\\',
         'Symfony\\Component\\Uid\\',
         'Twig\\',
     ];

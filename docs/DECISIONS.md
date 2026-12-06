@@ -111,6 +111,7 @@ Format: context → decision → consequences. The status is one of **Proposed**
   - `symfony/uid` 7.4
   - `symfony/console` 7.4 (added: the `bin/cms` console kernel)
   - `twig/twig` 3 (brought forward to Phase 3 for the installer UI, ADR-022)
+  - `symfony/mailer` 7.4 (Phase 4, ADR-023)
   - the PSR interface packages, including `psr/clock`
 
   Twig, the HTML sanitizer, the mailer, the image library and the TOTP library are added in the phase that first uses them. Dev tools: PHPUnit 11, PHPStan 2 (max level, no baseline), PHP-CS-Fixer (PER-CS 2.0) and deptrac 3. `src/` may import only the vendor namespaces on the allow-list in `tests/Architecture/ArchitectureTest.php`.
@@ -128,6 +129,39 @@ Format: context → decision → consequences. The status is one of **Proposed**
   - **Installer access.** The installer is reachable only when `storage/installed.lock` is absent **and** `system_identity` has no row. Deleting the lock alone therefore cannot reopen it: the site then answers 503 until the operator restores the lock (`bin/cms install:lock`).
 - **Consequences:** Phase 3 installs produce a working, identified site with no administrator account. That is acceptable because no admin UI exists before Phase 4, which must add the administrator step and a CLI `user:create` for sites already installed. **Known risk:** between uploading the files and finishing the web installer, anyone who reaches the site can run the installer. This is mitigated by documenting that operators should install immediately or use the CLI installer. An optional install token is a candidate for Phase 12 hardening.
 
+### ADR-023: Phase 4 authentication scope and implementation choices
+- **Status:** Accepted (the owner approved starting Phase 4 on 2026-12-06; this records how it was built).
+- **Decision:**
+  - **Web pages in Phase 4:**
+    - sign-in
+    - two-factor challenge and setup
+    - sign-out
+    - forgotten and reset password
+    - accept invitation
+    - re-authentication ("sudo")
+    - a minimal `/admin` landing page
+
+    The admin screens for managing users and roles come with the Phase 5 admin shell. Until then, users and roles are managed through services and `bin/cms user:*` commands, which apply the same authorization and audit logging.
+  - **Sessions.** The session store is our own file-based store in `storage/sessions`, not PHP's native session. It works with PSR-7, is testable in-process, and stores only a hash of the session ID on disk. Cookies are `HttpOnly`, `SameSite=Lax`, `Secure` and `__Host-` over HTTPS. Sessions have idle and absolute timeouts and are regenerated on sign-in and on privilege changes. A database session driver can be added later behind `SessionStoreInterface`.
+  - **CSRF.** Session-bound synchronizer tokens (form field `_csrf` or the `X-CSRF-Token` header) protect every state-changing request outside `/api/`. They replace the installer's interim double-submit token (ADR-022).
+  - **TOTP (RFC 6238)** is implemented in-house: HMAC-SHA1, 30-second steps, 6 digits, ±1 step tolerance, replay protection. It is verified against the RFC test vectors, instead of adding `spomky-labs/otphp` (ADR-003). Setup shows the secret and the `otpauth://` URI as text; a QR code image is deferred to the Phase 5 admin UI. Recovery codes are stored as SHA-256 hashes, encrypted with the app key. Schema addition: `users.two_factor_last_step`.
+  - **Mail** uses `symfony/mailer` behind `Cms\Contracts\Mail\MailerInterface`, configured by `mail.dsn`:
+    - `smtp://…` or `native://default` in production
+    - `log://default` writes messages to the log, for development only
+    - `null://null` sends nothing
+  - **Common-password check.** A bundled list of about 12,000 passwords of 12 or more characters (from SecLists, MIT) is used alongside the 12-character minimum. There are no composition rules (NIST SP 800-63B).
+  - **Rate limits** are database-backed (`rate_limits`), so they work on shared hosting:
+    - per IP: 20 sign-in attempts per 15 minutes
+    - per account: progressive lockout after 5 failures (2, 4, 8 … up to 60 minutes), with an email notification
+
+    Password-reset requests and two-factor attempts are also limited.
+  - **Audit chain.** `hash = SHA-256(prev_hash ‖ canonical JSON)`. Rows are appended under a MySQL/MariaDB named lock (`GET_LOCK`), so the chain never forks. `audit:verify` checks it. Limitation: deleting the newest rows is only detectable against an externally recorded head hash (`audit:verify` prints it for that purpose). Schema addition: `actor_type` also allows `anonymous`, for failed sign-ins.
+  - **Deferred to the phase that needs them:**
+    - `api_tokens` (Phase 10, content API)
+    - the `sessions` table (database session driver)
+    - email verification tokens
+- **Consequences:** Phase 4 is usable from the command line and the sign-in pages. User and role administration in the browser arrives in Phase 5.
+
 ---
 
 ## Approval record
@@ -136,3 +170,4 @@ Format: context → decision → consequences. The status is one of **Proposed**
 |---|---|---|---|
 | 2026-12-06 | Project owner | Approved ("proceed") | Approved the Phase 1 package with the recommended defaults, including ADR-003 (thin kernel) and ADR-010 (Twig-only themes). Q1 is still open: the original specification is not in the repository and must be reconciled once supplied (ADR-001). Phase 2 started. |
 | 2026-12-06 | Project owner | Approved Phase 2 ("approve, start Phase 3 now") | Phase 2 accepted with two items still to verify: building the Docker environment and serving through Apache. Phase 3 started. |
+| 2026-12-06 | Project owner | Approved Phase 3 ("approve, start Phase 4 now") | Phase 3 accepted with the web-root HTTP probe still untested against a real web server. Phase 4 started. |

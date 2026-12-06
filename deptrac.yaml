@@ -55,6 +55,15 @@ deptrac:
     - name: Install
       collectors:
         - { type: classLike, value: '^Cms\\Install\\.*' }
+    - name: Session
+      collectors:
+        - { type: classLike, value: '^Cms\\Session\\.*' }
+    - name: Mail
+      collectors:
+        - { type: classLike, value: '^Cms\\Mail\\.*' }
+    - name: Audit
+      collectors:
+        - { type: classLike, value: '^Cms\\Audit\\.*' }
     - name: Bootstrap
       collectors:
         - { type: classLike, value: '^Cms\\Bootstrap\\.*' }
@@ -73,6 +82,9 @@ deptrac:
     Site: [Foundation, Contracts, Http, Settings, Platform]
     Maintenance: [Foundation, Contracts, Http, Console]
     Console: [Foundation, Contracts, Http, Database, Logging, Security]
-    Install: [Foundation, Contracts, Http, Console, Database, Security, Settings, Platform, I18n, View]
+    Install: [Foundation, Contracts, Http, Console, Database, Security, Settings, Platform, I18n, View, Session]
+    Session: [Foundation, Contracts, Http]
+    Mail: [Foundation, Contracts]
+    Audit: [Foundation, Contracts, Database, Logging, Security, Console]
     Frontend: [Foundation, Contracts, Http]
-    Bootstrap: [Contracts, Foundation, Events, Logging, Database, Security, Settings, Platform, I18n, View, Http, Site, Maintenance, Console, Install, Frontend]
+    Bootstrap: [Contracts, Foundation, Events, Logging, Database, Security, Settings, Platform, I18n, View, Http, Site, Maintenance, Session, Mail, Audit, Console, Install, Frontend]

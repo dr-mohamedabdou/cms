@@ -20,9 +20,10 @@ final class MiddlewareStack
     public const int INSTALL_GUARD = 700;
     public const int SITE_CONTEXT = 600;
     public const int LOCALE = 500;             // Phase 5
-    public const int SESSION = 400;            // Phase 4
-    public const int AUTHENTICATION = 300;     // Phase 4
-    public const int RATE_LIMIT = 200;         // Phase 4
+    public const int SESSION = 400;
+    public const int CSRF = 390;
+    public const int AUTHENTICATION = 300;
+    public const int RATE_LIMIT = 200;         // reserved
     public const int ROUTING = 100;
     public const int AUTHORIZATION = 50;
 

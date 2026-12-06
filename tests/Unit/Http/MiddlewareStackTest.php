@@ -13,6 +13,8 @@ use Cms\Http\Middleware\SecurityHeadersMiddleware;
 use Cms\Http\Response\Responses;
 use Cms\Install\Http\InstallGuardMiddleware;
 use Cms\Maintenance\MaintenanceMiddleware;
+use Cms\Session\CsrfMiddleware;
+use Cms\Session\SessionMiddleware;
 use Cms\Site\SiteContextMiddleware;
 use Cms\Tests\Support\TestApplication;
 use Nyholm\Psr7\Factory\Psr17Factory;
@@ -34,6 +36,8 @@ final class MiddlewareStackTest extends TestCase
             MaintenanceMiddleware::class,
             InstallGuardMiddleware::class,
             SiteContextMiddleware::class,
+            SessionMiddleware::class,
+            CsrfMiddleware::class,
             RoutingMiddleware::class,
             AuthorizationMiddleware::class,
         ], $stack->all());

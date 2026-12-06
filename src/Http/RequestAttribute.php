@@ -12,6 +12,8 @@ final class RequestAttribute
     public const string REQUEST_ID = 'cms.request_id';
     public const string ROUTE_MATCH = 'cms.route_match';
     public const string SITE = 'cms.site';
+    public const string SESSION = 'cms.session';
+    public const string USER = 'cms.user';
 
     private function __construct() {}
 }

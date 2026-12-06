@@ -6,15 +6,12 @@ namespace Cms\Tests\Unit\Security;
 
 use Cms\Contracts\Auth\Actor;
 use Cms\Contracts\Auth\AuthorizationException;
-use Cms\Http\Csrf\DoubleSubmitCsrf;
 use Cms\Security\ActorAuthorizer;
 use Cms\Security\ActorContext;
 use Cms\Security\Crypto\AppKey;
 use Cms\Security\Crypto\CryptoException;
 use Cms\Security\Crypto\Encrypter;
 use Cms\Security\Crypto\Keyring;
-use Nyholm\Psr7\Response;
-use Nyholm\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -23,7 +20,6 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Keyring::class)]
 #[CoversClass(ActorAuthorizer::class)]
 #[CoversClass(ActorContext::class)]
-#[CoversClass(DoubleSubmitCsrf::class)]
 final class SecurityTest extends TestCase
 {
     public function testAppKeyRoundTripsAndNeverPrintsItsValue(): void
@@ -74,24 +70,5 @@ final class SecurityTest extends TestCase
 
         $this->expectException(AuthorizationException::class);
         $authorizer->authorize('system.settings.manage');
-    }
-
-    public function testDoubleSubmitCsrfRequiresMatchingCookieAndField(): void
-    {
-        $csrf = new DoubleSubmitCsrf();
-        $request = new ServerRequest('POST', 'https://example.com/install');
-        $token = $csrf->token($request);
-        self::assertMatchesRegularExpression('/^[a-f0-9]{64}$/', $token);
-
-        $cookie = $csrf->withCookie(new Response(), $request, $token)->getHeaderLine('Set-Cookie');
-        self::assertStringStartsWith('__Host-cms_csrf=' . $token, $cookie);
-        self::assertStringContainsString('HttpOnly; SameSite=Strict; Secure', $cookie);
-
-        $withCookie = $request->withCookieParams(['__Host-cms_csrf' => $token]);
-        self::assertTrue($csrf->isValid($withCookie->withParsedBody(['_csrf' => $token])));
-        self::assertFalse($csrf->isValid($withCookie->withParsedBody(['_csrf' => str_repeat('0', 64)])));
-        self::assertFalse($csrf->isValid($withCookie->withParsedBody([])));
-        self::assertFalse($csrf->isValid($request->withParsedBody(['_csrf' => $token])));
-        self::assertSame($token, $csrf->token($withCookie), 'An existing valid cookie token is reused');
     }
 }

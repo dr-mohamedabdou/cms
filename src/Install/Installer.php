@@ -80,7 +80,7 @@ final readonly class Installer
         $connection = new Connection($request->database);
         $this->inspector->inspect($connection);
 
-        return $this->actors->runAs(Actor::system(), fn(): InstallResult => $this->run($request, $connection));
+        return $this->actors->runAs(Actor::system('installer'), fn(): InstallResult => $this->run($request, $connection));
     }
 
     private function run(InstallRequest $request, Connection $connection): InstallResult

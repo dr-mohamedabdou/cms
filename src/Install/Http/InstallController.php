@@ -6,8 +6,7 @@ namespace Cms\Install\Http;
 
 use Cms\Contracts\I18n\TranslatorInterface;
 use Cms\Contracts\Validation\ValidationException;
-use Cms\Http\Csrf\DoubleSubmitCsrf;
-use Cms\Http\Exception\HttpException;
+use Cms\Http\RequestAttribute;
 use Cms\Http\Response\Responses;
 use Cms\Http\Routing\BasePath;
 use Cms\I18n\LocalizedTranslator;
@@ -16,13 +15,15 @@ use Cms\Install\Installer;
 use Cms\Install\InstallRequest;
 use Cms\Install\Requirements\RequirementResult;
 use Cms\Install\Requirements\RequirementsChecker;
+use Cms\Session\CsrfMiddleware;
+use Cms\Session\Session;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Twig\Environment;
 
 /**
  * Web installer: one accessible form (requirements, database, site) that works
- * without sessions or JavaScript. Reachable only before installation
+ * without JavaScript; CSRF comes from the session (CsrfMiddleware). Reachable only before installation
  * (InstallGuardMiddleware).
  */
 final readonly class InstallController
@@ -35,7 +36,6 @@ final readonly class InstallController
         private TranslatorInterface $translator,
         private RequirementsChecker $requirements,
         private Installer $installer,
-        private DoubleSubmitCsrf $csrf,
     ) {}
 
     public function show(ServerRequestInterface $request): ResponseInterface
@@ -47,9 +47,6 @@ final readonly class InstallController
 
     public function submit(ServerRequestInterface $request): ResponseInterface
     {
-        if (!$this->csrf->isValid($request)) {
-            throw new HttpException(403, 'The form has expired or was not submitted from this site. Reload the page and try again.');
-        }
         $body = $request->getParsedBody();
         $input = [];
         foreach (is_array($body) ? $body : [] as $key => $value) {
@@ -57,7 +54,7 @@ final readonly class InstallController
         }
         $locale = $this->locale($request);
         $values = $input;
-        unset($values['db_password'], $values[DoubleSubmitCsrf::FIELD]);
+        unset($values['db_password'], $values[CsrfMiddleware::FIELD]);
 
         try {
             $install = InstallRequest::fromArray($input);
@@ -85,7 +82,10 @@ final readonly class InstallController
     private function form(ServerRequestInterface $request, string $locale, array $values, array $errors, int $status = 200): ResponseInterface
     {
         $results = $this->requirements->check($this->documentRoot($request), $this->publicUrl($request));
-        $token = $this->csrf->token($request);
+        $session = $request->getAttribute(RequestAttribute::SESSION);
+        if (!$session instanceof Session) {
+            throw new \LogicException('The installer needs the session middleware.');
+        }
         $html = $this->twig->render('install/form.html.twig', [
             'i18n' => new LocalizedTranslator($this->translator, $locale),
             'base_path' => BasePath::fromRequest($request),
@@ -95,15 +95,14 @@ final readonly class InstallController
             'requirements_pass' => RequirementsChecker::passes($results),
             'values' => $values,
             'errors' => $errors,
-            'csrf_field' => DoubleSubmitCsrf::FIELD,
-            'csrf_token' => $token,
+            'csrf_field' => CsrfMiddleware::FIELD,
+            'csrf_token' => $session->csrfToken(),
             'languages' => self::LANGUAGES,
             'timezones' => \DateTimeZone::listIdentifiers(),
             'environments' => ['production', 'staging', 'development'],
         ]);
 
-        return $this->csrf->withCookie($this->responses->html($html, $status), $request, $token)
-            ->withHeader('Cache-Control', 'no-store');
+        return $this->responses->html($html, $status)->withHeader('Cache-Control', 'no-store');
     }
 
     /**

@@ -10,21 +10,27 @@ namespace Cms\Contracts\Auth;
  */
 final readonly class Actor
 {
-    private function __construct(public ActorType $type, public ?string $id) {}
+    /**
+     * @param string $label human-readable snapshot for audit entries (survives user deletion)
+     */
+    private function __construct(public ActorType $type, public ?string $id, public string $label) {}
 
-    public static function system(): self
+    /**
+     * @param string $label what is acting, e.g. "console" or "installer"
+     */
+    public static function system(string $label = 'system'): self
     {
-        return new self(ActorType::System, null);
+        return new self(ActorType::System, null, $label);
     }
 
     public static function anonymous(): self
     {
-        return new self(ActorType::Anonymous, null);
+        return new self(ActorType::Anonymous, null, 'anonymous');
     }
 
-    public static function user(string $uuid): self
+    public static function user(string $uuid, string $label = ''): self
     {
-        return new self(ActorType::User, $uuid);
+        return new self(ActorType::User, $uuid, $label !== '' ? $label : $uuid);
     }
 
     public function describe(): string

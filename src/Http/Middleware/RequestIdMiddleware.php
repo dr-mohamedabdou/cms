@@ -28,6 +28,8 @@ final class RequestIdMiddleware implements MiddlewareInterface
     {
         $id = $this->ids->ulid();
         $this->context->setRequestId($id);
+        $ip = $request->getServerParams()['REMOTE_ADDR'] ?? null;
+        $this->context->setClient(is_string($ip) ? $ip : null, $request->getHeaderLine('User-Agent'));
 
         return $handler
             ->handle($request->withAttribute(RequestAttribute::REQUEST_ID, $id))
