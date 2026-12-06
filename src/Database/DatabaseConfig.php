@@ -21,10 +21,10 @@ final readonly class DatabaseConfig
         public string $collation = self::DEFAULT_COLLATION,
         public ?string $socket = null,
     ) {
-        if (preg_match('/^[a-z0-9_]{0,24}$/', $prefix) !== 1) {
+        if (preg_match('/^[a-z0-9_]{0,24}$/D', $prefix) !== 1) {
             throw new \InvalidArgumentException('The table prefix may contain only a-z, 0-9 and "_" (max 24 characters).');
         }
-        if (preg_match('/^utf8mb4_[a-z0-9_]+$/', $collation) !== 1) {
+        if (preg_match('/^utf8mb4_[a-z0-9_]+$/D', $collation) !== 1) {
             throw new \InvalidArgumentException('Only utf8mb4 collations are supported.');
         }
     }

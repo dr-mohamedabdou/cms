@@ -55,7 +55,7 @@ final class Config
         if (is_int($value)) {
             return $value;
         }
-        if (is_string($value) && preg_match('/^-?\d+$/', $value) === 1) {
+        if (is_string($value) && preg_match('/^-?\d+$/D', $value) === 1) {
             return (int) $value;
         }
         if ($value === null) {

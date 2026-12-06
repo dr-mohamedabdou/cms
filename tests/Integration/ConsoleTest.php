@@ -47,6 +47,10 @@ final class ConsoleTest extends DatabaseTestCase
     {
         $migrate = $this->tester('migrate');
         self::assertSame(Command::SUCCESS, $migrate->execute([]));
+        // migrate also registers permissions and system roles (rbac:sync).
+        $roles = $this->db->select('SELECT slug FROM ' . $this->db->quoteTable('roles') . ' WHERE is_system = 1');
+        self::assertContains('super_admin', array_column($roles, 'slug'));
+        self::assertNotNull($this->db->selectOne('SELECT id FROM ' . $this->db->quoteTable('permissions') . ' WHERE `key` = ?', ['admin.access']));
 
         $status = $this->tester('migrate:status');
         self::assertSame(Command::SUCCESS, $status->execute([]));

@@ -156,6 +156,19 @@ Format: context → decision → consequences. The status is one of **Proposed**
 
     Password-reset requests and two-factor attempts are also limited.
   - **Audit chain.** `hash = SHA-256(prev_hash ‖ canonical JSON)`. Rows are appended under a MySQL/MariaDB named lock (`GET_LOCK`), so the chain never forks. `audit:verify` checks it. Limitation: deleting the newest rows is only detectable against an externally recorded head hash (`audit:verify` prints it for that purpose). Schema addition: `actor_type` also allows `anonymous`, for failed sign-ins.
+  - **RBAC.** Permissions come from `PermissionProviderInterface` implementations (core and, later, plugins) and are written to the database by `rbac:sync`, which `migrate` and the installer also run. System roles and their default grants:
+
+    | Role | Default permissions |
+    |---|---|
+    | `super_admin` | every permission, implicitly; two-factor authentication is required |
+    | `administrator` | `admin.access`, `users.view`, `users.manage`, `users.manage_roles`, `system.settings.manage`, `audit.read` |
+    | `editor`, `author`, `contributor`, `viewer` | `admin.access` (content permissions arrive in Phase 6) |
+
+    `roles.manage` and `system.identity.manage` are held only by super administrators. The system actor is allowed everything; anonymous and suspended users hold nothing. `UserPolicy` adds rules that permissions cannot express: nobody changes their own roles or status, only a super administrator touches another super administrator or grants that role, and the last active super administrator cannot be demoted or suspended.
+  - **Enforced two-factor enrolment.** A user holding a role with `requires_2fa` who has not enrolled can reach only the enrolment, sudo and sign-out pages until they do.
+  - **Sessions are bound to the password.** The session stores a fingerprint derived from the password hash, so changing or resetting a password signs out every other session.
+  - **Key rotation re-encrypts everything.** Modules that store app-key-encrypted data register a `ReencryptorInterface` through `ReencryptorProviderInterface`; `key:rotate` runs them all (identity key, two-factor secrets and recovery codes) and is audited.
+  - **Installer administrator step.** Both installers create the first super administrator. The CLI reads the password from an environment variable named by `admin.password_env` and refuses a plaintext password in the file. `user:create` covers sites installed during Phase 3.
   - **Deferred to the phase that needs them:**
     - `api_tokens` (Phase 10, content API)
     - the `sessions` table (database session driver)
@@ -170,4 +183,5 @@ Format: context → decision → consequences. The status is one of **Proposed**
 |---|---|---|---|
 | 2026-12-06 | Project owner | Approved ("proceed") | Approved the Phase 1 package with the recommended defaults, including ADR-003 (thin kernel) and ADR-010 (Twig-only themes). Q1 is still open: the original specification is not in the repository and must be reconciled once supplied (ADR-001). Phase 2 started. |
 | 2026-12-06 | Project owner | Approved Phase 2 ("approve, start Phase 3 now") | Phase 2 accepted with two items still to verify: building the Docker environment and serving through Apache. Phase 3 started. |
+| 2026-12-06 | Project owner | Approved Phase 3 ("approve, start Phase 4 now") | Phase 3 accepted with the web-root HTTP probe still untested against a real web server. Phase 4 started (ADR-023). |
 | 2026-12-06 | Project owner | Approved Phase 3 ("approve, start Phase 4 now") | Phase 3 accepted with the web-root HTTP probe still untested against a real web server. Phase 4 started. |

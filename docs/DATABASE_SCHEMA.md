@@ -111,7 +111,7 @@ Abbreviations: `PK` primary key, `UQ` unique, `IX` index, `FK` foreign key, `ULI
 | environment | VARCHAR(16) | production / staging / development |
 | installed_at, updated_at | DATETIME(6) | |
 
-**settings**: `id` PK, `namespace` VARCHAR(64), `key` VARCHAR(128), `value` JSON, `autoload` BOOL, `updated_by` FK users NULL, `updated_at`. UQ(`namespace`,`key`). *(Implemented in Phase 3. The `updated_by` foreign key is added with the `users` table in Phase 4.)*
+**settings**: `id` PK, `namespace` VARCHAR(64), `key` VARCHAR(128), `value` JSON, `autoload` BOOL, `updated_by` FK users NULL, `updated_at`. UQ(`namespace`,`key`). *(Implemented in Phase 3. The `updated_by` foreign key was added in Phase 4.)*
 
 **migrations**: `id` PK, `source` VARCHAR(96) (`core` or `plugin:{slug}`), `name` VARCHAR(191), `batch` INT, `checksum` CHAR(64), `applied_at`. UQ(`source`,`name`).
 
@@ -125,6 +125,8 @@ Abbreviations: `PK` primary key, `UQ` unique, `IX` index, `FK` foreign key, `ULI
 
 ### 5.2 Users and access
 
+*Implemented in Phase 4* (`users`, `roles`, `permissions`, `role_permissions`, `user_roles`, `user_tokens`, `user_identities`, `rate_limits`). `api_tokens` and `sessions` are deferred (ADR-023).
+
 **users**
 | Column | Type | Notes |
 |---|---|---|
@@ -133,13 +135,14 @@ Abbreviations: `PK` primary key, `UQ` unique, `IX` index, `FK` foreign key, `ULI
 | email | VARCHAR(191) UQ | stored lower-cased |
 | username | VARCHAR(64) UQ NULL | |
 | display_name | VARCHAR(191) | |
-| password_hash | VARCHAR(255) | Argon2id |
+| password_hash | VARCHAR(255) NULL | Argon2id (bcrypt if unavailable). NULL until an invited user sets a password. |
 | status | ENUM(`active`,`invited`,`suspended`) | |
 | admin_locale | VARCHAR(16) | admin UI language, independent of content |
 | timezone | VARCHAR(64) NULL | |
 | two_factor_secret_enc | VARBINARY(255) NULL | encrypted |
 | two_factor_recovery_enc | VARBINARY(1024) NULL | hashed recovery codes, encrypted |
 | two_factor_enabled_at | DATETIME(6) NULL | |
+| two_factor_last_step | BIGINT UNSIGNED NULL | last accepted TOTP time step (replay protection; added in Phase 4) |
 | failed_logins | SMALLINT | |
 | locked_until, last_login_at, password_changed_at | DATETIME(6) NULL | |
 | created_at, updated_at, deleted_at | DATETIME(6) | |
@@ -230,20 +233,22 @@ Indexes: UQ(`content_type_id`,`language_code`,`parent_id`,`slug`), IX(`status`,`
 
 ### 5.8 Security and audit
 
+*Implemented in Phase 4.* Rows are appended under a named lock on a separate connection, so the chain never forks and an entry survives a rolled-back business transaction.
+
 **audit_log**
 | Column | Type | Notes |
 |---|---|---|
 | id | BIGINT PK | |
 | uuid | BINARY(16) | |
 | occurred_at | DATETIME(6) | |
-| actor_type | ENUM(`user`,`api_token`,`management`,`system`,`plugin`,`cli`) | |
+| actor_type | ENUM(`user`,`api_token`,`management`,`system`,`plugin`,`cli`,`anonymous`) | `anonymous` (added in Phase 4) records failed sign-ins and reset requests |
 | actor_id | VARCHAR(64) NULL | |
 | actor_label | VARCHAR(191) | snapshot (survives user deletion) |
 | action | VARCHAR(96) | `auth.login.failed`, `content.item.published`, `extension.activated` |
 | subject_type, subject_id | VARCHAR(64), VARCHAR(64) NULL | |
 | ip | VARBINARY(16) NULL | |
 | user_agent | VARCHAR(255) NULL | |
-| request_id | CHAR(26) | |
+| request_id | CHAR(26) NULL | NULL for console actions |
 | context | JSON | before/after diff with secrets redacted |
 | prev_hash, hash | BINARY(32) | tamper-evident chain |
 

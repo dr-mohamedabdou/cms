@@ -2,7 +2,7 @@
 
 Status:
 - **Implemented in Phase 3:** the web installer (§3) and the non-interactive installer (§4), apart from the administrator and starter-pack steps.
-- **Phase 4:** the administrator step.
+- **Implemented in Phase 4:** the administrator step and the audit-log entry for the installation.
 - **Phase 10:** the starter-pack step.
 - **Still planned:** cron and the scheduler (§5), and upgrades (§7).
 
@@ -45,7 +45,7 @@ Never upload the whole project into `public_html`. The installer detects this an
 
 ## 3. Web installer
 
-Open the site in a browser; every page redirects to `/install` until the CMS is installed. The installer is a single form (it needs neither JavaScript nor sessions), available in Arabic and English. **Implemented now:** the requirements check, database, site and finalize steps. **Not yet:** the administrator (Phase 4) and starter-pack (Phase 10) steps, and the audit-log entry (the audit log arrives in Phase 4; the installation is logged to `storage/logs` meanwhile). If any step after the database check fails, the installer drops the tables it created, removes the files it wrote and reports the failure.
+Open the site in a browser; every page redirects to `/install` until the CMS is installed. The installer is a single form that needs no JavaScript, available in Arabic and English. It needs cookies, because its CSRF token is held in the session. **Implemented now:** the requirements check, database, site, administrator and finalize steps, and the audit-log entry. **Not yet:** the starter-pack step (Phase 10). If any step after the database check fails, the installer drops the tables it created, removes the files it wrote and reports the failure.
 
 Planned steps (design):
 
@@ -53,7 +53,7 @@ Planned steps (design):
 2. **Requirements check:** PHP version, extensions, writable `config/` and `storage/`, rewrite working, **web-root exposure probe**.
 3. **Database:** host, port, name, user, password and table prefix. The installer tests the connection, checks the version, charset support and privileges, and refuses a non-empty database that has the same prefix.
 4. **Site:** site name, default language, enabled languages, timezone, base URL (detected, confirmable) and environment (production/staging/development).
-5. **Administrator:** name, email and password (strength-checked). Option to enable 2FA immediately (recommended).
+5. **Administrator:** name, email and password (at least 12 characters, not a common password and not containing the name or email). The account becomes the Super Administrator. **Implemented:** two-factor authentication is required for that role, so the first sign-in asks the administrator to enrol an authenticator app before anything else.
 6. **Starter pack (optional):** Corporate, Government Portal, University, General Business, Blog & Publishing or *Blank*. Shows the recommended theme and modules, and whether they are available. Optional sample content.
 7. **Finalize:**
    - Generate the app key, installation UUID and Ed25519 key pair.
@@ -65,7 +65,7 @@ Planned steps (design):
 
 ## 4. Non-interactive installation
 
-Implemented. Until Phase 4 and Phase 10, the `admin` and `starter_pack` sections are **rejected** with an error rather than silently ignored, so remove them from the file for now. A plaintext `database.password` is also rejected: put the password in an environment variable and name it in `password_env`. `--force` replaces an existing `config/app.php`.
+Implemented. The `admin` section is required. Until Phase 10 the `starter_pack` section is **rejected** with an error rather than silently ignored, so remove it from the file for now. Plaintext `database.password` and `admin.password` are rejected: put each password in an environment variable and name it in `password_env`. `--force` replaces an existing `config/app.php`.
 
 Used for automation, CI and, in Release 3, central provisioning:
 ```bash
@@ -75,11 +75,11 @@ php bin/cms install --config=/secure/path/site.json --no-interaction
 {
   "database": { "host": "localhost", "port": 3306, "name": "site_db", "user": "site_user", "password_env": "CMS_DB_PASSWORD", "prefix": "cms_" },
   "site": { "name": "Ministry Portal", "base_url": "https://portal.example.gov", "default_language": "ar", "languages": ["ar", "en"], "timezone": "Asia/Riyadh", "environment": "production" },
-  "admin": { "email": "admin@example.gov", "display_name": "Administrator", "password_env": "CMS_ADMIN_PASSWORD" },
+  "admin": { "email": "admin@example.gov", "name": "Administrator", "password_env": "CMS_ADMIN_PASSWORD" },
   "starter_pack": { "slug": "government-portal", "sample_content": false }
 }
 ```
-Secrets are read from environment variables, never from the JSON file. The command outputs the installation UUID and public-key fingerprint as JSON.
+Secrets are read from environment variables, never from the JSON file. The command outputs the installation UUID, the public-key fingerprint and the administrator's email and UUID as JSON.
 
 ## 5. Cron
 
@@ -96,6 +96,28 @@ Without cron, a pseudo-cron fallback runs due tasks after page responses, and th
 - [ ] Backup schedule configured, with a test restore performed
 - [ ] `config/security.php` → `extensions.install_mode` reviewed (default `filesystem_only`)
 - [ ] SMTP configured and a test email sent
+
+### Mail configuration (implemented in Phase 4)
+
+Password resets, invitations and lockout notices are sent by email. Configure the transport in `config/mail.php` (outside the web root; keep it chmod 600 when it holds an SMTP password):
+
+```php
+<?php
+return [
+    'dsn' => 'smtp://user:pass@smtp.example.gov:587',
+    'from_address' => 'no-reply@example.gov',
+    'from_name' => 'Ministry Portal',
+];
+```
+
+| `dsn` | Use |
+|---|---|
+| `native://default` (default) | The server's sendmail, as configured for PHP; works on most cPanel hosts |
+| `smtp://user:pass@host:port` | An SMTP server |
+| `null://null` | Send nothing |
+| `log://default` | Write messages to the log. Development only: refused in production |
+
+Without `from_address`, mail is sent from `no-reply@` the site's host. A failed send is logged and never blocks the request that triggered it.
 
 ## 7. Upgrading
 See [SECURITY.md §10](SECURITY.md#10-updates-r1-manual-r3-remote). Upload the signed package in *System → Updates*, or run `php bin/cms update:apply /path/to/cms-1.1.0.zip`.
@@ -144,6 +166,12 @@ Operator commands:
 | `php bin/cms install:lock` | Restore a deleted `storage/installed.lock` (the site answers 503 until you do) |
 | `php bin/cms down --retry=300 --allow=203.0.113.5` | Maintenance mode: everyone else gets HTTP 503. `--allow` matches `REMOTE_ADDR`; behind a proxy, list the proxy's address. |
 | `php bin/cms up` | End maintenance mode |
+| `php bin/cms user:create admin@example.gov --name="Jane Doe" --role=administrator` | Create an active user. The password is prompted for (hidden), or read from the variable named by `--password-env`. Use it for sites installed before Phase 4, which have no administrator. |
+| `php bin/cms user:invite editor@example.gov --name="Sam" --role=editor` | Email an invitation link, valid for 7 days. `--show-link` also prints it. |
+| `php bin/cms user:list` | List users with their roles, status and two-factor state |
+| `php bin/cms user:update admin@example.gov --unlock` | Also `--suspend`, `--activate`, `--reset-2fa`, `--role=… --role=…` (replaces the roles) and `--no-roles` |
+| `php bin/cms rbac:sync` | Register permissions and system roles. `migrate` runs it too. |
+| `php bin/cms audit:verify` | Check the audit log's hash chain. Prints the head hash; record it elsewhere to detect deletion of the newest entries. |
 
 Migrations: `php bin/cms migrate:status`, `php bin/cms migrate`, then `php bin/cms migrate:rollback --source=core`. Production requires `--force`.
 

@@ -34,7 +34,7 @@ final class AuditLogger implements AuditLoggerInterface
 
     public function record(string $action, ?string $subjectType = null, ?string $subjectId = null, array $context = []): void
     {
-        if (preg_match('/^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/', $action) !== 1 || strlen($action) > 96) {
+        if (preg_match('/^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/D', $action) !== 1 || strlen($action) > 96) {
             throw new \InvalidArgumentException(sprintf('Invalid audit action "%s".', $action));
         }
         $actor = $this->actors->actor();

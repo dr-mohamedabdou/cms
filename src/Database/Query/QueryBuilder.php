@@ -385,7 +385,7 @@ final class QueryBuilder
         if ($column === '*') {
             return '*';
         }
-        if (preg_match('/^(\w+)\s+as\s+(\w+)$/i', $column, $m) === 1) {
+        if (preg_match('/^(\w+)\s+as\s+(\w+)$/iD', $column, $m) === 1) {
             return Identifier::quote($m[1]) . ' AS ' . Identifier::quote($m[2]);
         }
 

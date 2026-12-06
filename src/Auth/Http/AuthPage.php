@@ -85,6 +85,11 @@ final readonly class AuthPage
             'user' => $request->getAttribute(RequestAttribute::USER),
             'errors' => [],
             'values' => [],
+            // Optional page variables (Twig runs with strict variables).
+            'next' => '',
+            'notice' => null,
+            'sent' => false,
+            'invalid' => false,
         ]);
 
         return $this->responses->html($html, $status)
@@ -135,7 +140,7 @@ final readonly class AuthPage
 
     public static function isLocalPath(string $path): bool
     {
-        return preg_match('#^/(?![/\\\\])[^\s\\\\]*$#', $path) === 1 && strlen($path) <= 2048 && !str_contains($path, '://');
+        return preg_match('#^/(?![/\\\\])[^\s\\\\]*$#D', $path) === 1 && strlen($path) <= 2048 && !str_contains($path, '://');
     }
 
     private function supported(string $locale): bool

@@ -22,7 +22,7 @@ final class TestClient
     /** @var array<string, string> */
     private array $cookies = [];
 
-    private ?ResponseInterface $last = null;
+    private string $token = '';
 
     /**
      * @param array<string, string> $server
@@ -63,7 +63,11 @@ final class TestClient
             }
         }
 
-        return $this->last = $response;
+        if (preg_match('/name="_csrf" value="([a-f0-9]{64})"/', (string) $response->getBody(), $m) === 1) {
+            $this->token = $m[1];
+        }
+
+        return $response;
     }
 
     /**
@@ -78,15 +82,12 @@ final class TestClient
     }
 
     /**
-     * The CSRF token in the last HTML page (name="_csrf" value="...").
+     * The CSRF token of the most recent page that had a form (or of the
+     * session started with startSession()), as a browser would submit it.
      */
     public function csrfToken(): string
     {
-        if ($this->last !== null && preg_match('/name="_csrf" value="([a-f0-9]{64})"/', (string) $this->last->getBody(), $m) === 1) {
-            return $m[1];
-        }
-
-        return '';
+        return $this->token;
     }
 
     /**
@@ -102,6 +103,7 @@ final class TestClient
         $now = $this->app->make(ClockInterface::class)->now()->getTimestamp();
         $this->app->make(SessionStoreInterface::class)->write($id, $data + [Session::CSRF_KEY => $token, '_created' => $now, '_last' => $now]);
         $this->cookies[$cookie] = $id;
+        $this->token = $token;
 
         return $token;
     }

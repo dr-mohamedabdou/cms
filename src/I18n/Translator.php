@@ -36,7 +36,7 @@ final class Translator implements TranslatorInterface
 
     public function supports(string $locale): bool
     {
-        return preg_match('/^[a-z]{2,3}$/', $locale) === 1 && is_file($this->file($locale));
+        return preg_match('/^[a-z]{2,3}$/D', $locale) === 1 && is_file($this->file($locale));
     }
 
     /**

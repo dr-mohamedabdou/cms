@@ -49,7 +49,7 @@ final readonly class TwoFactorService
 
             return 'totp';
         }
-        if (preg_match('/^[a-z0-9]{5}-?[a-z0-9]{5}$/i', trim($code)) === 1) {
+        if (preg_match('/^[a-z0-9]{5}-?[a-z0-9]{5}$/iD', trim($code)) === 1) {
             $remaining = RecoveryCodes::consume($this->recoveryHashes($user), trim($code));
             if ($remaining !== null) {
                 $this->storeRecoveryHashes($user->id, $remaining);

@@ -35,8 +35,22 @@ All notable changes to this project are documented here. The format follows [Kee
   - Mail contract with SMTP, native and null transports (Symfony Mailer) and a development-only log transport.
   - Audit log on a dedicated connection with a SHA-256 hash chain; `audit:verify` detects modified and removed entries.
   - Console commands are now registered lazily.
+  - Sign-in with generic failures, per-IP limits and progressive per-account lockout with an email notice; sign-out.
+  - TOTP two-factor authentication (RFC 6238) with recovery codes and replay protection, required for Super Administrator; enrolment is enforced on the next sign-in.
+  - Re-authentication ("sudo", 15 minutes) for disabling two-factor authentication and regenerating recovery codes.
+  - Password reset and invitations with single-use, hashed, expiring tokens; a password change signs out other sessions.
+  - RBAC: permission registry, system roles (super_admin, administrator, editor, author, contributor, viewer), `rbac:sync` (also run by `migrate`), user policy protecting the last super administrator.
+  - Console: `user:create`, `user:invite`, `user:list`, `user:update`, `rbac:sync`, `audit:verify`.
+  - The installer (web and CLI) creates the first Super Administrator and records the installation in the audit log. The CLI's `admin` section takes `password_env`.
+  - `key:rotate` re-encrypts every registered encrypted value, including two-factor secrets, and is audited.
+  - Minimal `/admin` landing page; Arabic and English sign-in pages.
+
+### Fixed
+- Anchored validation regexes accepted a value with a trailing newline (PCRE `$`), for example a redirect target of `/admin\n`. All such patterns now use the `D` modifier.
 
 ### Changed
+- Phase 3 approved. ADR-023 records the Phase 4 scope and choices.
+- The installer's CSRF protection now uses the session token instead of a double-submit cookie.
 - Phase 2 approved. ADR-022 records the Phase 3 scope.
 - Phase 1 architecture approved; ADR-001 to ADR-020 accepted. Added ADR-021 (Phase 2 dependency set).
 

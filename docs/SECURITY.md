@@ -25,7 +25,7 @@ Status: **Proposed. Awaiting approval.** Release 1 implementation targets are ma
   - If the lock file is deleted while the identity exists, the whole site answers 503 and the installer stays closed until the operator runs `bin/cms install:lock`.
   - If the database cannot be reached to check, the site also answers 503 rather than opening the installer.
 - **Known risk (ADR-022):** between uploading the files and completing the web installer, anyone who reaches the site can run the installer. Install immediately after upload, or use `bin/cms install`. An optional install token is planned for Phase 12.
-- Until sessions exist (Phase 4), the installer form is protected by a double-submit CSRF token (`SameSite=Strict`, `HttpOnly`, `__Host-` prefix over HTTPS).
+- The installer form uses the same session-bound CSRF token as every other form (**implemented in Phase 4**; it replaced the interim double-submit cookie of ADR-022).
 - Production mode never displays stack traces. `APP_DEBUG` is refused in production unless an IP allow-list is set.
 
 ## 3. Secrets and configuration protection (R1)
@@ -33,7 +33,7 @@ Status: **Proposed. Awaiting approval.** Release 1 implementation targets are ma
 | Secret | Storage |
 |---|---|
 | DB credentials | `config/app.php` (generated, chmod 600, outside web root) |
-| **App key**: 32 random bytes per installation | `config/app.php`. Used for encryption (libsodium `crypto_secretbox`), HMAC of tokens and signed URLs. Rotatable with `bin/cms key:rotate`, which writes the new key and moves the old one to `app.previous_keys` (decryption only, newest 3 kept) **before** re-encrypting stored secrets, so a failure part-way never makes data undecryptable. **Every new encrypted column must be added to `key:rotate`**, or it becomes unreadable once its key is dropped from the keyring. |
+| **App key**: 32 random bytes per installation | `config/app.php`. Used for encryption (libsodium `crypto_secretbox`), HMAC of tokens and signed URLs. Rotatable with `bin/cms key:rotate`, which writes the new key and moves the old one to `app.previous_keys` (decryption only, newest 3 kept) **before** re-encrypting stored secrets, so a failure part-way never makes data undecryptable. **Every new encrypted column needs a re-encryptor**: a `ReencryptorInterface` registered by a service provider that implements `ReencryptorProviderInterface`. Otherwise it becomes unreadable once its key is dropped from the keyring. Phase 4 registers re-encryptors for the identity private key and for two-factor secrets and recovery codes; key rotation is audited. |
 | Installation Ed25519 private key | `system_identity.private_key_enc`, encrypted with the app key |
 | 2FA secrets, SMTP password, integration secrets | Encrypted columns or settings marked `secret`. They are never echoed back to the admin UI (write-only fields). |
 
@@ -43,16 +43,36 @@ Status: **Proposed. Awaiting approval.** Release 1 implementation targets are ma
 
 ## 4. Authentication (R1)
 
+**Implemented in Phase 4** except where noted. Specific values:
+
+| Control | Value |
+|---|---|
+| Sign-in attempts per IP | 20 per 15 minutes (HTTP 429) |
+| Account lockout | after 5 consecutive failures, for 2, 4, 8 … up to 60 minutes; one email notification when the lock starts |
+| Second-factor and sudo attempts | 5 per 15 minutes per user |
+| Pending two-factor sign-in | expires after 5 minutes |
+| Sudo mode | 15 minutes |
+| Reset tokens / invitations | 60 minutes / 7 days; 256-bit, single-use, stored as SHA-256 |
+| Reset requests | 5 per IP and 3 per address per hour; identical response for known and unknown addresses |
+| Session timeouts | 2 hours idle, 12 hours absolute (configurable) |
+
+- Failed sign-ins give one generic message whether the address is unknown, the password is wrong or the account is suspended. Unknown addresses still run a password hash so timing does not reveal them. A locked account answers with the same "too many attempts" message (HTTP 429) as the per-IP limit. **Accepted trade-off:** someone who makes 5 failed attempts against an address can tell from the lock that it has an account. This is the usual cost of per-account lockout; the per-IP limit slows it down.
+- The session holds a fingerprint derived from the password hash, so a password change or reset signs out every other session.
+- Super Administrator requires two-factor authentication (`roles.requires_2fa`). A user who must enrol can reach only the enrolment, sudo and sign-out pages until they do.
+- TOTP codes are accepted once (the last used time step is stored), and each recovery code works once.
+- Redirect targets after sign-in (`next`) must be local paths: no scheme, host, `//`, backslash or control characters.
+
 - Passwords use `password_hash` with Argon2id (bcrypt fallback if Argon2 is unavailable), rehash on login, a minimum length of 12 and a check against a bundled list of common passwords. There are no composition rules (NIST SP 800-63B).
 - Login throttling is per IP and per account (exponential backoff). After N failures the account locks temporarily, and the user is notified by email.
 - **TOTP 2FA** (RFC 6238) with recovery codes. It can be required per role. Super Administrator should require it by default, and the installer recommends it.
 - Session cookies are `HttpOnly`, `Secure` (when HTTPS), `SameSite=Lax` and use the `__Host-` prefix when possible. The session ID is regenerated on login and privilege change, with idle and absolute timeouts.
-- Re-authentication ("sudo mode", 15 minutes) is required for dangerous actions: user role changes, extension install, update apply, backup restore, key rotation and management pairing.
+- Re-authentication ("sudo mode", 15 minutes) is required for dangerous actions: user role changes, extension install, update apply, backup restore, key rotation and management pairing. **Phase 4** enforces it for disabling two-factor authentication and regenerating recovery codes. The browser screens for the other actions arrive in later phases and must call `AuthenticationService::inSudoMode()`. Console commands run as the system actor and need no sudo.
 - Password reset tokens are 256-bit random values, stored as SHA-256 hashes, single-use and valid for 60 minutes. Responses are generic, so they do not reveal whether an account exists.
 
 ## 5. Authorization (R1)
 
-- RBAC (users → roles → permissions) plus **policies** for object-level checks (ownership, workflow state, visibility).
+- RBAC (users → roles → permissions) plus **policies** for object-level checks (ownership, workflow state, visibility). **Implemented in Phase 4**; system roles and default grants are listed in [ADR-023](DECISIONS.md#adr-023-phase-4-authentication-scope-and-implementation-choices). `UserPolicy` stops users changing their own roles or status, reserves super-administrator changes to super administrators, and protects the last active super administrator.
+- `AuthorizationMatrixTest` requests every route with every method as an anonymous visitor, a user without roles and each system role, and checks the response against the route's declared permission.
 - **Every route declares a permission or `public`.** An architecture test enumerates the router and fails CI on any undeclared route.
 - **Every service method that mutates state performs its own authorization check**, so APIs, CLI-as-user and plugins cannot bypass controllers. System and CLI contexts are explicit actors.
 - Dangerous permissions (`extensions.install`, `users.manage_roles`, `content.html_raw`, `system.update`, `system.backup.restore`, `management.pair`) are flagged in the UI and logged when granted.
@@ -81,6 +101,7 @@ Status: **Proposed. Awaiting approval.** Release 1 implementation targets are ma
   - Extensions: install, activate, deactivate, uninstall.
   - System: updates, backups and restores, management pairing, every management command, key rotation, and installer completion.
 - Each entry records the actor (user, API token, management peer, system, CLI or plugin), IP, user agent, request ID, subject and context.
+- **Implemented in Phase 4:** settings changes, installation, `user.*` (create, invite, roles, status, unlock, two-factor reset) `user.invite_accepted`, and `auth.*` (sign-in success, failure and throttling, lockout, sudo, sign-out, two-factor changes and recovery-code use, password reset requests and completions), plus key rotation (`system.key_rotated`). The others arrive with their modules. Context values under keys matching `password|secret|token|key|authorization` are redacted before hashing, so a future secret setting must use such a key name or be redacted explicitly.
 - **Tamper evidence:** each row stores `hash = SHA-256(prev_hash ‖ canonical(row))`. `bin/cms audit:verify` validates the chain. The retention job archives old entries to a signed export and records the boundary hash.
 - Plugins can write audit entries through the API (`actor_type = plugin`). They cannot read or delete them unless granted `audit.read`.
 

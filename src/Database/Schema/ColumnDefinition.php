@@ -52,7 +52,7 @@ final class ColumnDefinition
      */
     public function defaultExpression(string $expression): self
     {
-        if (preg_match('/^CURRENT_TIMESTAMP(\([0-6]\))?$/', $expression) !== 1) {
+        if (preg_match('/^CURRENT_TIMESTAMP(\([0-6]\))?$/D', $expression) !== 1) {
             throw new \InvalidArgumentException('Unsupported default expression.');
         }
         $this->hasDefault = true;

@@ -81,7 +81,7 @@ final class ConfigLoader
         $result = [];
         foreach ($files as $file) {
             $section = basename($file, '.php');
-            if (preg_match('/^[a-z][a-z0-9_.]*$/', $section) === 1) {
+            if (preg_match('/^[a-z][a-z0-9_.]*$/D', $section) === 1) {
                 $result[$section] = $file;
             }
         }

@@ -47,7 +47,7 @@ final class Totp
     public static function verify(#[\SensitiveParameter] string $secret, string $code, int $timestamp, ?int $lastUsedStep): ?int
     {
         $code = preg_replace('/\s+/', '', $code) ?? '';
-        if (preg_match('/^\d{' . self::DIGITS . '}$/', $code) !== 1) {
+        if (preg_match('/^\d{' . self::DIGITS . '}$/D', $code) !== 1) {
             return null;
         }
         $current = self::step($timestamp);

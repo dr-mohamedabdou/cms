@@ -20,10 +20,10 @@ final readonly class SettingDefinition
         public int $maxLength = 191,
         public bool $autoload = true,
     ) {
-        if (preg_match('/^[a-z][a-z0-9_]*(\.[a-z0-9_-]+){1,3}$/', $namespace) !== 1) {
+        if (preg_match('/^[a-z][a-z0-9_]*(\.[a-z0-9_-]+){1,3}$/D', $namespace) !== 1) {
             throw new \InvalidArgumentException(sprintf('Invalid settings namespace "%s".', $namespace));
         }
-        if (preg_match('/^[a-z][a-z0-9_]{0,127}$/', $key) !== 1) {
+        if (preg_match('/^[a-z][a-z0-9_]{0,127}$/D', $key) !== 1) {
             throw new \InvalidArgumentException(sprintf('Invalid setting key "%s".', $key));
         }
     }
@@ -50,7 +50,7 @@ final readonly class SettingDefinition
             SettingType::LanguageCode => self::language($value, $invalid),
             SettingType::LanguageList => self::languageList($value, $invalid),
             SettingType::Timezone => is_string($value) && in_array($value, \DateTimeZone::listIdentifiers(), true) ? $value : throw $invalid('validation.timezone'),
-            SettingType::Slug => is_string($value) && preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $value) === 1 && strlen($value) <= 96 ? $value : throw $invalid('validation.slug'),
+            SettingType::Slug => is_string($value) && preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/D', $value) === 1 && strlen($value) <= 96 ? $value : throw $invalid('validation.slug'),
         };
     }
 
@@ -102,7 +102,7 @@ final readonly class SettingDefinition
      */
     private static function language(mixed $value, \Closure $invalid): string
     {
-        return is_string($value) && preg_match('/^[a-z]{2,3}(-[A-Z]{2})?$/', $value) === 1 ? $value : throw $invalid('validation.language');
+        return is_string($value) && preg_match('/^[a-z]{2,3}(-[A-Z]{2})?$/D', $value) === 1 ? $value : throw $invalid('validation.language');
     }
 
     /**

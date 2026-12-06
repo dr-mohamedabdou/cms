@@ -24,7 +24,7 @@ final readonly class SessionManager
     public function start(ServerRequestInterface $request): Session
     {
         $id = $request->getCookieParams()[$this->cookieName($request)] ?? null;
-        if (is_string($id) && preg_match('/^[a-f0-9]{64}$/', $id) === 1) {
+        if (is_string($id) && preg_match('/^[a-f0-9]{64}$/D', $id) === 1) {
             $data = $this->store->read($id);
             if ($data !== null && !$this->expired($data)) {
                 return new Session($id, $data, false);

@@ -173,9 +173,9 @@ return [
     'users.error.not_found' => 'User not found.',
     'users.error.invite_pending' => 'This user has not accepted their invitation yet.',
     'mail.locked.subject' => '{site}: your account was locked',
-    'mail.locked.body' => "Hello {name},\n\nThere were several unsuccessful attempts to sign in to your account on {site}, so it is locked for {minutes} minutes.\n\nIf this was you, wait and try again. If not, someone may be guessing your password: reset it here:\n{reset_url}\n",
+    'mail.locked.body' => "Hello {name},\n\nThere were several unsuccessful attempts to sign in to your account on {site}, so it is locked for {minutes, plural, one {# minute} other {# minutes}}.\n\nIf this was you, wait and try again. If not, someone may be guessing your password: reset it here:\n{reset_url}\n",
     'mail.reset.subject' => '{site}: reset your password',
-    'mail.reset.body' => "Hello {name},\n\nSomeone asked to reset the password for your account on {site}. To choose a new password, open this link within {minutes} minutes:\n{url}\n\nIf you did not ask for this, ignore this email: your password stays the same.\n",
+    'mail.reset.body' => "Hello {name},\n\nSomeone asked to reset the password for your account on {site}. To choose a new password, open this link within {minutes, plural, one {# minute} other {# minutes}}:\n{url}\n\nIf you did not ask for this, ignore this email: your password stays the same.\n",
     'mail.invite.subject' => '{site}: you have been invited',
     'mail.invite.body' => "Hello {name},\n\n{inviter} invited you to {site}. To create your account, open this link within {days} days:\n{url}\n",
 ];

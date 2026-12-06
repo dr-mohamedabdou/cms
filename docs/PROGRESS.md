@@ -5,9 +5,9 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-06_
 
 ## Current phase
-**Phase 3: Installation & identity. In progress.**
-- Phases 1 and 2 were approved on 2026-12-06 (see the [approval record](DECISIONS.md#approval-record)).
-- Phase 3 scope and interim mechanisms: [ADR-022](DECISIONS.md#adr-022-phase-3-installer-scope-and-interim-security-mechanisms).
+**Phase 4: Authentication & RBAC. In progress (awaiting owner review).**
+- Phases 1 to 3 were approved on 2026-12-06 (see the [approval record](DECISIONS.md#approval-record)).
+- Phase 4 scope and choices: [ADR-023](DECISIONS.md#adr-023-phase-4-authentication-scope-and-implementation-choices).
 - Open question Q1 remains: the original specification is not in the repository.
 
 ## Phase status
@@ -16,8 +16,8 @@ _Last updated: 2026-12-06_
 |---|---|---|
 | 1. Architecture & planning | **Complete** | Approved 2026-12-06. Reconciliation with the original specification is blocked until it is supplied (Q1). |
 | 2. Foundation | **In progress** (owner-approved) | All exit criteria met and CI green. Still unverified: building the Docker environment, and serving through Apache. An attempt to set up Apache in the development container was not permitted by the session's permission settings. |
-| 3. Installation & identity | **In progress** | All roadmap exit criteria met and CI green. Not marked Complete because the web-root HTTP probe is untested; the deferred steps are tracked by ADR-022. |
-| 4. Authentication & RBAC | Not started | Must add the installer's administrator step and `user:create` (ADR-022) |
+| 3. Installation & identity | **In progress** (owner-approved) | All roadmap exit criteria met and CI green. Not marked Complete because the web-root HTTP probe is untested. The administrator step and audit entry were delivered in Phase 4; the starter-pack step waits for Phase 10. |
+| 4. Authentication & RBAC | **In progress** | All three exit criteria pass locally (see the checklist). Awaiting CI and owner review. Real SMTP delivery is untested. |
 | 5. Admin shell & i18n | Not started | |
 | 6. Content engine | Not started | |
 | 7. Media library | Not started | |
@@ -26,6 +26,39 @@ _Last updated: 2026-12-06_
 | 10. Extensions & starter packs | Not started | Must add the installer's starter-pack step (ADR-022) |
 | 11. Operations (scheduler, backup, updates, management API) | Not started | Replaces the null backup and update providers from Phase 3 |
 | 12. Hardening & release | Not started | Candidate: optional install token (ADR-022 known risk) |
+
+## Phase 4 checklist
+
+| Item | Status | Evidence / notes |
+|---|---|---|
+| Schema: users, roles, permissions, links, tokens, identities, rate limits, audit log; `settings.updated_by` FK | Done | Migrations run up and down in integration tests |
+| File sessions (hashed IDs, hardened cookies, idle/absolute timeouts, regeneration) | Done | `SessionTest` (unit) and flow tests |
+| Session CSRF on every unsafe request outside `/api/` (419); installer migrated | Done | `AuthenticationFlowTest` sweeps every unsafe route; HTTP and installer tests |
+| Password hashing (Argon2id, bcrypt fallback, rehash) and policy (12+, common list, personal data) | Done | Unit tests |
+| Sign-in, sign-out, generic failures, timing equalization | Done | Flow tests and manual run |
+| Per-IP limit and per-account progressive lockout with email | Done | Flow tests and manual run (429, one email) |
+| TOTP 2FA (RFC 6238), recovery codes, replay protection, enforced enrolment for `requires_2fa` roles | Done | `TotpTest` (RFC vectors), flow tests, manual run with a real code |
+| Sudo mode (15 min) for disabling 2FA and regenerating recovery codes | Done | Flow tests. Other dangerous actions get their screens in later phases. |
+| Password reset and invitations (single-use, hashed, expiring, generic responses) | Done | Flow tests and manual run |
+| Sessions bound to the password (change signs out other sessions) | Done | Flow test |
+| RBAC: registry, `rbac:sync` (also run by `migrate` and the installer), system roles, `RbacAuthorizer`, `UserPolicy` | Done | `UserManagementTest`, `ConsoleTest` |
+| User service and `user:create`, `user:invite`, `user:list`, `user:update` (authorized and audited) | Done | `UserManagementTest` |
+| Mail contract (SMTP, native, null, log) | **Partial** | Unit-tested with the null and in-memory transports. No message has been sent through a real SMTP server. |
+| Audit log with hash chain, `audit:verify` | Done | `AuditLogTest` (modification, removal, redaction, action names) and the manual run |
+| Installer administrator step (web and CLI) and audit entry | Done | `InstallationTest`, `InstallerHttpTest`, manual run |
+| Key rotation re-encrypts 2FA secrets (re-encryptor registry) | Done | `UserManagementTest` |
+| `/admin` landing page (permission `admin.access`) | Done | Matrix test. User and role screens are Phase 5 (ADR-023). |
+| Arabic and English, RTL, accessible forms on every auth page | Done | Translation key sets match; manual check in Arabic. No automated accessibility audit yet (planned with Phase 5's admin shell). |
+| Regression: anchored regexes accepted a trailing newline (`/admin\n` passed the redirect check) | Fixed | `TrailingNewlineTest`. The same bug affected Phase 2 and 3 patterns, all fixed. |
+| Exit criterion: authorization matrix passes for every route | Done | `AuthorizationMatrixTest`: every route × method × {anonymous, no-role user, each system role} |
+| Exit criterion: security suite (auth, CSRF) passes | Done | `AuthenticationFlowTest`, `SessionTest`, HTTP tests |
+| Exit criterion: `audit:verify` passes | Done | `AuditLogTest` and the manual run |
+| CI green | Pending | Not yet run on this commit |
+
+Known limitations:
+- A locked account answers 429, so 5 failed attempts reveal that an address has an account (SECURITY.md §4).
+- Custom role names (not system roles) appear as translation keys on `/admin` until Phase 5 adds role management.
+- The Arabic texts have not been reviewed by a native speaker.
 
 ## Phase 3 checklist
 
@@ -45,9 +78,9 @@ _Last updated: 2026-12-06_
 | Rollback of a failed installation | Done | Integration test |
 | Install lock, guard, `install:lock`; deleting the lock does not reopen the installer | Done | HTTP and integration tests |
 | Maintenance mode (`down`/`up`, `Retry-After`, IP allow-list) | Done | HTTP test and smoke test |
-| Administrator step | **Deferred to Phase 4** | ADR-022. `admin` is rejected by the CLI. |
+| Administrator step | Done in Phase 4 | See the Phase 4 checklist |
 | Starter-pack step | **Deferred to Phase 10** | ADR-022 |
-| Audit-log entry for installation | **Deferred to Phase 4** | Logged to `storage/logs` until the audit log exists |
+| Audit-log entry for installation | Done in Phase 4 | `system.installed` and `user.created` |
 | Exit criterion: fresh installs via web and CLI pass E2E tests | Done | `InstallationTest`, green in CI on MySQL 8.0/8.4 and MariaDB 10.6/10.11 |
 | Exit criterion: installer unreachable after install | Done | HTTP and integration tests |
 | Exit criterion: clone detection unit-tested | Done | `FingerprintTest` |

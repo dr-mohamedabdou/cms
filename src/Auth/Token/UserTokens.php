@@ -75,7 +75,7 @@ final readonly class UserTokens
      */
     private function find(string $token, TokenType $type): ?array
     {
-        if (preg_match('/^[a-f0-9]{64}$/', $token) !== 1) {
+        if (preg_match('/^[a-f0-9]{64}$/D', $token) !== 1) {
             return null;
         }
 

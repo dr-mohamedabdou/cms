@@ -15,7 +15,7 @@ final readonly class MigrationSource
         public string $name,
         public string $directory,
     ) {
-        if (preg_match('/^(core|plugin:[a-z0-9][a-z0-9-]{0,62})$/', $name) !== 1) {
+        if (preg_match('/^(core|plugin:[a-z0-9][a-z0-9-]{0,62})$/D', $name) !== 1) {
             throw new \InvalidArgumentException(sprintf('Invalid migration source name "%s".', $name));
         }
     }
@@ -31,7 +31,7 @@ final readonly class MigrationSource
         $files = [];
         foreach (glob($this->directory . '/*.php') ?: [] as $file) {
             $name = basename($file, '.php');
-            if (preg_match('/^\d{4}_\d{2}_\d{2}_\d{6}_[a-z0-9_]+$/', $name) !== 1) {
+            if (preg_match('/^\d{4}_\d{2}_\d{2}_\d{6}_[a-z0-9_]+$/D', $name) !== 1) {
                 throw new \UnexpectedValueException(sprintf(
                     'Migration file "%s" must be named YYYY_MM_DD_HHMMSS_description.php.',
                     basename($file),

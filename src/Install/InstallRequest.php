@@ -71,7 +71,7 @@ final readonly class InstallRequest
             $errors['db_port'] = 'validation.port';
         }
         $name = $text('db_name', 64);
-        if ($name !== '' && preg_match('/^[A-Za-z0-9_$-]{1,64}$/', $name) !== 1) {
+        if ($name !== '' && preg_match('/^[A-Za-z0-9_$-]{1,64}$/D', $name) !== 1) {
             $errors['db_name'] = 'validation.db_name';
         }
         $user = $text('db_user', 80);
@@ -81,7 +81,7 @@ final readonly class InstallRequest
             $password = '';
         }
         $prefix = $text('db_prefix', 24, false);
-        if (preg_match('/^[a-z0-9_]{0,24}$/', $prefix) !== 1) {
+        if (preg_match('/^[a-z0-9_]{0,24}$/D', $prefix) !== 1) {
             $errors['db_prefix'] = 'validation.prefix';
         }
 

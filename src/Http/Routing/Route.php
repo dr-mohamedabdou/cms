@@ -20,8 +20,8 @@ final readonly class Route
     public const string PUBLIC = 'public';
     public const string AUTHENTICATED = 'authenticated';
 
-    private const string PERMISSION_PATTERN = '/^[a-z][a-z0-9_-]*(\.[a-z0-9_*-]+)*$/';
-    private const string NAME_PATTERN = '/^[a-z0-9][a-z0-9_.-]*$/';
+    private const string PERMISSION_PATTERN = '/^[a-z][a-z0-9_-]*(\.[a-z0-9_*-]+)*$/D';
+    private const string NAME_PATTERN = '/^[a-z0-9][a-z0-9_.-]*$/D';
 
     /** @var list<string> */
     public array $methods;

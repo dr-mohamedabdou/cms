@@ -173,7 +173,7 @@ final class Blueprint
             throw new \InvalidArgumentException('ENUM needs at least one value.');
         }
         foreach ($values as $value) {
-            if (preg_match('/^[a-z0-9_-]+$/', $value) !== 1) {
+            if (preg_match('/^[a-z0-9_-]+$/D', $value) !== 1) {
                 throw new \InvalidArgumentException(sprintf('Invalid ENUM value "%s".', $value));
             }
         }

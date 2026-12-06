@@ -10,7 +10,7 @@ namespace Cms\Database;
  */
 final class Identifier
 {
-    private const string PATTERN = '/^[A-Za-z_][A-Za-z0-9_]{0,63}$/';
+    private const string PATTERN = '/^[A-Za-z_][A-Za-z0-9_]{0,63}$/D';
 
     private function __construct() {}
 

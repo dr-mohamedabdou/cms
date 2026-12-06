@@ -36,7 +36,7 @@ final class MigrateRollbackCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
         $steps = $input->getOption('steps');
-        if (!is_string($steps) || preg_match('/^[1-9]\d*$/', $steps) !== 1) {
+        if (!is_string($steps) || preg_match('/^[1-9]\d*$/D', $steps) !== 1) {
             $io->error('--steps must be a positive integer.');
 
             return self::INVALID;

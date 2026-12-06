@@ -11,7 +11,7 @@ namespace Cms\Contracts\Auth;
  */
 final readonly class PermissionDefinition
 {
-    private const string PATTERN = '/^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/';
+    private const string PATTERN = '/^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/D';
 
     /**
      * @param array<string, string> $description locale => text

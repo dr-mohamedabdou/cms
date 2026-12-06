@@ -26,7 +26,7 @@ final class FilterRegistry
      */
     public function add(string $name, callable|array $callback, int $priority = 0): void
     {
-        if (preg_match('/^[a-z0-9_-]+(\.[a-z0-9_-]+)*$/', $name) !== 1) {
+        if (preg_match('/^[a-z0-9_-]+(\.[a-z0-9_-]+)*$/D', $name) !== 1) {
             throw new \InvalidArgumentException(sprintf('Invalid filter name "%s".', $name));
         }
         $this->filters[$name][] = ['priority' => $priority, 'seq' => $this->sequence++, 'callback' => $callback];
