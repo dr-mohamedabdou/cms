@@ -13,7 +13,7 @@ Phase 1 was approved on 2026-12-06 (see the [approval record](DECISIONS.md#appro
 | Phase | Status | Notes |
 |---|---|---|
 | 1. Architecture & planning | **Complete** | Approved 2026-12-06. Reconciliation with the original specification is blocked until it is supplied (Q1). |
-| 2. Foundation | **In progress** | Code and local gates done. Exit criteria not yet all met (see the checklist below). |
+| 2. Foundation | **In progress** | All roadmap exit criteria met and CI green. Not marked Complete because the Docker environment and Apache serving have not been verified. |
 | 3. Installation & identity | Not started | |
 | 4. Authentication & RBAC | Not started | |
 | 5. Admin shell & i18n | Not started | |
@@ -41,11 +41,11 @@ Phase 1 was approved on 2026-12-06 (see the [approval record](DECISIONS.md#appro
 | Front controller, `.htaccess` hardening | Done | Architecture tests; manual smoke test with the PHP built-in server. Apache not yet tested. |
 | Architecture tests (permissions, strict types, vendor allow-list, no static state, web-root contents) | Done | |
 | PHPStan max, PHP-CS-Fixer, deptrac | Done | Passing locally, no baseline or ignores |
-| CI workflow (PHP 8.3/8.4 × MySQL 8.0/8.4, MariaDB 10.6/10.11) | **Pending** | Workflow written. First run must be green, and MySQL 8 has not been tested locally. |
+| CI workflow (PHP 8.3/8.4 × MySQL 8.0/8.4, MariaDB 10.6/10.11) | Done | Green on commit 5d182bb: all 8 matrix jobs plus the quality job |
 | Docker development environment | **Unverified** | Files written, but there was no Docker daemon to build or run them |
 | Exit criterion: hello-world route through the full pipeline | Done | `GET /` HTTP test and smoke test |
-| Exit criterion: migrations up/down on MySQL 8 and MariaDB 10.11 | **Partial** | MariaDB done locally. MySQL 8 depends on CI. |
-| Exit criterion: CI green | **Pending** | |
+| Exit criterion: migrations up/down on MySQL 8 and MariaDB 10.11 | Done | CI: MySQL 8.0/8.4, MariaDB 10.6/10.11 |
+| Exit criterion: CI green | Done | |
 
 ## Phase 1 checklist
 
