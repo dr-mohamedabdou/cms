@@ -1,0 +1,17 @@
+{% set rows = attrs.rows|table_rows %}
+<div class="table-responsive">
+  <table class="table">
+    <caption>{{ attrs.caption }}</caption>
+{% if attrs.header and rows is not empty %}
+    <thead>
+      <tr>{% for cell in rows|first %}<th scope="col">{{ cell|inline_markup }}</th>{% endfor %}</tr>
+    </thead>
+{% set rows = rows|slice(1) %}
+{% endif %}
+    <tbody>
+{% for row in rows %}
+      <tr>{% for cell in row %}<td>{{ cell|inline_markup }}</td>{% endfor %}</tr>
+{% endfor %}
+    </tbody>
+  </table>
+</div>

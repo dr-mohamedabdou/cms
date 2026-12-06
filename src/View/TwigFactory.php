@@ -22,11 +22,18 @@ final class TwigFactory
     {
         $production = $app->environment() === Environment::Production;
 
-        return new Twig(new FilesystemLoader($paths->resources('views')), [
+        $twig = new Twig(new FilesystemLoader($paths->resources('views')), [
             'autoescape' => 'html',
             'strict_variables' => true,
             'cache' => $production ? $paths->cache('twig') : false,
             'auto_reload' => !$production,
         ]);
+        foreach ($app->providersImplementing(TwigExtensionProviderInterface::class) as $provider) {
+            foreach ($provider->twigExtensions() as $class) {
+                $twig->addExtension($app->make($class));
+            }
+        }
+
+        return $twig;
     }
 }

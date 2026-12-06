@@ -1,0 +1,6 @@
+{% set tag = attrs.ordered ? 'ol' : 'ul' %}
+<{{ tag }}>
+{% for line in attrs.items|markup_lines %}
+  <li>{{ line|inline_markup }}</li>
+{% endfor %}
+</{{ tag }}>

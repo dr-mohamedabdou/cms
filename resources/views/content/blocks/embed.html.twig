@@ -1,0 +1,10 @@
+{% set src = embed_src(attrs.url) %}
+{% if src %}
+{% if preview %}
+<p class="cms-embed"><a href="{{ attrs.url }}">{{ attrs.title }}</a></p>
+{% else %}
+<div class="ratio ratio-16x9 cms-embed">
+  <iframe src="{{ src }}" title="{{ attrs.title }}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"></iframe>
+</div>
+{% endif %}
+{% endif %}

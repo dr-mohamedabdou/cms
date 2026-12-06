@@ -4,21 +4,79 @@ declare(strict_types=1);
 
 namespace Cms\Content;
 
+use Cms\Content\Block\BlockTypeRegistry;
+use Cms\Content\Block\ReusableBlockSource;
+use Cms\Content\Block\Type;
+use Cms\Content\Field\FieldTypeRegistry;
+use Cms\Content\Field\Type as FieldType;
+use Cms\Content\Item\DatabaseReusableBlocks;
 use Cms\Contracts\Auth\PermissionProviderInterface;
+use Cms\Contracts\Content\BlockTypeProviderInterface;
+use Cms\Contracts\Content\FieldTypeProviderInterface;
 use Cms\Foundation\Container\ServiceProviderInterface;
+use Cms\View\TwigExtensionProviderInterface;
+
+use function DI\factory;
+use function DI\get;
 
 /**
  * The content engine (Phase 6, ADR-025).
  */
-final class ContentServiceProvider implements ServiceProviderInterface, PermissionProviderInterface
+final class ContentServiceProvider implements ServiceProviderInterface, PermissionProviderInterface, FieldTypeProviderInterface, BlockTypeProviderInterface, TwigExtensionProviderInterface
 {
     public function definitions(): array
     {
-        return [];
+        return [
+            FieldTypeRegistry::class => factory([FieldTypeRegistry::class, 'fromProviders']),
+            BlockTypeRegistry::class => factory([BlockTypeRegistry::class, 'fromProviders']),
+            ReusableBlockSource::class => get(DatabaseReusableBlocks::class),
+        ];
     }
 
     public function permissions(): array
     {
         return ContentPermissions::definitions();
+    }
+
+    public function fieldTypes(): array
+    {
+        return [
+            FieldType\TextField::class,
+            FieldType\TextareaField::class,
+            FieldType\RichTextField::class,
+            FieldType\NumberField::class,
+            FieldType\BooleanField::class,
+            FieldType\DateField::class,
+            FieldType\DateTimeField::class,
+            FieldType\SelectField::class,
+            FieldType\MultiSelectField::class,
+            FieldType\LinkField::class,
+            FieldType\ColorField::class,
+            FieldType\RelationField::class,
+            FieldType\GroupField::class,
+            FieldType\RepeaterField::class,
+        ];
+    }
+
+    public function blockTypes(): array
+    {
+        return [
+            Type\ParagraphBlock::class,
+            Type\HeadingBlock::class,
+            Type\ListBlock::class,
+            Type\QuoteBlock::class,
+            Type\TableBlock::class,
+            Type\ButtonBlock::class,
+            Type\SeparatorBlock::class,
+            Type\ColumnsBlock::class,
+            Type\ColumnBlock::class,
+            Type\EmbedBlock::class,
+            Type\ReusableBlockReference::class,
+        ];
+    }
+
+    public function twigExtensions(): array
+    {
+        return [ContentTwigExtension::class];
     }
 }

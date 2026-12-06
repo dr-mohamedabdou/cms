@@ -1,0 +1,2 @@
+{% set level = attrs.level in ['2', '3', '4', '5', '6'] ? attrs.level : '2' %}
+<h{{ level }}>{{ attrs.text }}</h{{ level }}>
