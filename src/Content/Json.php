@@ -76,4 +76,30 @@ final class Json
 
         return $fallback;
     }
+
+    /**
+     * The value with object keys sorted at every level, so two decoded JSON
+     * values can be compared strictly whatever key order the database kept
+     * (MySQL's JSON type reorders keys; MariaDB keeps them).
+     */
+    public static function canonical(mixed $value): mixed
+    {
+        if (!is_array($value)) {
+            return $value;
+        }
+        $value = array_map(self::canonical(...), $value);
+        if (!array_is_list($value)) {
+            ksort($value, SORT_STRING);
+        }
+
+        return $value;
+    }
+
+    /**
+     * Whether two decoded JSON values are identical, ignoring object key order.
+     */
+    public static function same(mixed $a, mixed $b): bool
+    {
+        return self::canonical($a) === self::canonical($b);
+    }
 }

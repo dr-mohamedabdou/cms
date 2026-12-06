@@ -68,6 +68,7 @@ All notable changes to this project are documented here. The format follows [Kee
   - Tests: content admin over HTTP, a 50,000-item performance test of the admin lists, the content routes in the authorization matrix, and the content screens in the screen and accessibility sweeps.
 
 ### Fixed
+- On MySQL, saving content that had not changed wrote a new revision, because MySQL's JSON type returns object keys in a different order. Stored and new values are now compared without key order but with strict types.
 - Anchored validation regexes accepted a value with a trailing newline (PCRE `$`), for example a redirect target of `/admin\n`. All such patterns now use the `D` modifier.
 
 ### Changed

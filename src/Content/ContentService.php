@@ -104,7 +104,7 @@ final readonly class ContentService
             $current = $this->currentRevision($item);
             [$itemValues, $revision, $termIds, $roleIds] = $this->normalize($type, $item->language, $input, $item, $current, $timezone);
             $unchanged = $current !== null && $current->title === $revision['title'] && $current->excerpt === $revision['excerpt']
-                && $current->fields == $revision['fields'] && $current->blocks == $revision['blocks'];
+                && Json::same($current->fields, $revision['fields']) && Json::same($current->blocks, $revision['blocks']);
             if ($unchanged) {
                 // Nothing in the revision changed: keep the working revision, store only item properties.
                 $this->items->update($item->id, $itemValues + ['updated_at' => $this->clock->now()]);
@@ -316,7 +316,7 @@ final readonly class ContentService
             foreach ($shared as $field) {
                 $fields[$field->key] = $values[$field->key] ?? null;
             }
-            if ($fields === $current->fields) {
+            if (Json::same($fields, $current->fields)) {
                 continue;
             }
             $revisionId = $this->writeRevision($sibling->id, $sibling->revisionCount + 1, [

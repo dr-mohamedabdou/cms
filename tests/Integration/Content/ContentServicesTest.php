@@ -9,6 +9,7 @@ use Cms\Content\Item\ContentReader;
 use Cms\Content\Item\ContentStatus;
 use Cms\Content\Item\RevisionRepository;
 use Cms\Content\Item\TrashService;
+use Cms\Content\Json;
 use Cms\Content\Schema\ContentTypeService;
 use Cms\Content\Schema\FieldGroupService;
 use Cms\Content\Taxonomy\TermService;
@@ -48,7 +49,8 @@ final class ContentServicesTest extends ContentTestCase
 
         $revision = $this->content()->currentRevision($page);
         self::assertNotNull($revision);
-        self::assertSame([['type' => 'paragraph', 'v' => 1, 'attrs' => ['text' => 'Hello **world**']]], $revision->blocks);
+        // MySQL's JSON type reorders object keys; compare without key order.
+        self::assertSame(Json::canonical([['type' => 'paragraph', 'v' => 1, 'attrs' => ['text' => 'Hello **world**']]]), Json::canonical($revision->blocks));
     }
 
     public function testSavesUseOptimisticLocking(): void
@@ -232,7 +234,7 @@ final class ContentServicesTest extends ContentTestCase
 
         $this->content()->save($en->uuid, ['revision' => 1, 'fields' => ['starts' => '2027-04-01', 'venue' => 'Hall B']]);
         $arRevision = $this->content()->currentRevision($this->content()->require($ar->uuid));
-        self::assertSame(['starts' => '2027-04-01', 'venue' => 'Hall A'], $arRevision?->fields, 'Only non-translatable fields sync.');
+        self::assertSame(Json::canonical(['starts' => '2027-04-01', 'venue' => 'Hall A']), Json::canonical($arRevision?->fields), 'Only non-translatable fields sync.');
 
         $switcher = $this->service(ContentReader::class)->switcher($en);
         self::assertSame(['ar', 'en'], array_column($switcher, 'language'));
