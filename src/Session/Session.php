@@ -11,6 +11,7 @@ namespace Cms\Session;
 final class Session
 {
     public const string CSRF_KEY = '_csrf';
+    public const string FLASH_KEY = '_flash';
 
     private bool $dirty = false;
     private bool $regenerate = false;
@@ -52,6 +53,45 @@ final class Session
             unset($this->data[$key]);
             $this->dirty = true;
         }
+    }
+
+    /**
+     * Queues a message for the next page shown to this browser (after a redirect).
+     *
+     * @param 'success'|'info'|'warning'|'danger' $level
+     * @param array<string, string|int|float> $parameters
+     */
+    public function flash(string $level, string $messageKey, array $parameters = []): void
+    {
+        $queue = $this->data[self::FLASH_KEY] ?? [];
+        $queue = is_array($queue) ? array_values($queue) : [];
+        $queue[] = ['level' => $level, 'key' => $messageKey, 'parameters' => $parameters];
+        $this->set(self::FLASH_KEY, array_slice($queue, -10));
+    }
+
+    /**
+     * Returns and clears the queued messages.
+     *
+     * @return list<array{level: string, key: string, parameters: array<string, string|int|float>}>
+     */
+    public function pullFlashes(): array
+    {
+        $queue = $this->data[self::FLASH_KEY] ?? [];
+        $this->remove(self::FLASH_KEY);
+        $messages = [];
+        foreach (is_array($queue) ? $queue : [] as $item) {
+            if (is_array($item) && is_string($item['level'] ?? null) && is_string($item['key'] ?? null)) {
+                $parameters = [];
+                foreach (is_array($item['parameters'] ?? null) ? $item['parameters'] : [] as $name => $value) {
+                    if (is_string($name) && (is_string($value) || is_int($value) || is_float($value))) {
+                        $parameters[$name] = $value;
+                    }
+                }
+                $messages[] = ['level' => $item['level'], 'key' => $item['key'], 'parameters' => $parameters];
+            }
+        }
+
+        return $messages;
     }
 
     /**

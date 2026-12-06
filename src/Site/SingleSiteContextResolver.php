@@ -8,6 +8,8 @@ use Cms\Contracts\Site\SiteContext;
 use Cms\Contracts\Site\SiteContextResolverInterface;
 use Cms\Foundation\Application;
 use Cms\Foundation\Config\Config;
+use Cms\I18n\Language;
+use Cms\I18n\LanguageRepository;
 use Cms\Platform\Identity\IdentityRepository;
 use Cms\Settings\CoreSettings;
 use Cms\Settings\SettingsService;
@@ -15,7 +17,8 @@ use Psr\Http\Message\ServerRequestInterface;
 
 /**
  * Release 1 resolver: one installation, one site (ADR-004). Builds the context
- * from core.site settings and the installation identity, once per process.
+ * from core.site settings, the languages table and the installation identity,
+ * once per process.
  * Before installation it returns a context built from config only.
  */
 final class SingleSiteContextResolver implements SiteContextResolverInterface
@@ -27,6 +30,7 @@ final class SingleSiteContextResolver implements SiteContextResolverInterface
         private readonly Config $config,
         private readonly SettingsService $settings,
         private readonly IdentityRepository $identities,
+        private readonly LanguageRepository $languages,
     ) {}
 
     public function resolve(?ServerRequestInterface $request = null): SiteContext
@@ -36,13 +40,9 @@ final class SingleSiteContextResolver implements SiteContextResolverInterface
 
     private function fromSettings(): SiteContext
     {
-        $languages = $this->settings->stringList(CoreSettings::SITE, 'languages');
-        $default = $this->settings->string(CoreSettings::SITE, 'default_language');
-        if ($languages === []) {
-            $languages = [$default];
-        }
+        $default = $this->languages->default()->code ?? 'en';
         // Default language first.
-        $languages = array_values(array_unique([$default, ...$languages]));
+        $languages = array_values(array_unique([$default, ...array_map(static fn(Language $l): string => $l->code, $this->languages->enabled())]));
 
         return new SiteContext(
             $this->settings->string(CoreSettings::SITE, 'name'),

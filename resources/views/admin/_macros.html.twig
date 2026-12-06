@@ -1,0 +1,102 @@
+{#- Accessible form helpers for admin screens. `label` is a translation key. -#}
+
+{% macro field(i18n, values, errors, name, label, type = 'text', attrs = {}, hint = null) %}
+    {% set error = errors[name] ?? null %}
+    {% set described = [hint ? name ~ '-hint' : null, error ? name ~ '-error' : null]|filter(v => v) %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ name }}">{{ i18n.t(label) }}</label>
+        <input class="form-control{% if error %} is-invalid{% endif %}" id="{{ name }}" name="{{ name }}" type="{{ type }}"
+               {% if type != 'password' %}value="{{ values[name] ?? '' }}"{% endif %}
+               {% if error %}aria-invalid="true"{% endif %}
+               {% if described is not empty %}aria-describedby="{{ described|join(' ') }}"{% endif %}
+               {% for key, value in attrs %} {{ key }}="{{ value }}"{% endfor %}>
+        {% if hint %}<div class="form-text" id="{{ name }}-hint">{{ i18n.t(hint) }}</div>{% endif %}
+        {% if error %}<div class="invalid-feedback" id="{{ name }}-error">{{ i18n.t(error) }}</div>{% endif %}
+    </div>
+{% endmacro %}
+
+{#- options: list of {value, label, lang?} with label already translated. -#}
+{% macro select(i18n, values, errors, name, label, options, attrs = {}, hint = null) %}
+    {% set error = errors[name] ?? null %}
+    {% set described = [hint ? name ~ '-hint' : null, error ? name ~ '-error' : null]|filter(v => v) %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ name }}">{{ i18n.t(label) }}</label>
+        <select class="form-select{% if error %} is-invalid{% endif %}" id="{{ name }}" name="{{ name }}"
+                {% if error %}aria-invalid="true"{% endif %}
+                {% if described is not empty %}aria-describedby="{{ described|join(' ') }}"{% endif %}
+                {% for key, value in attrs %} {{ key }}="{{ value }}"{% endfor %}>
+            {% for option in options %}
+            <option value="{{ option.value }}"{% if (values[name] ?? '') == option.value %} selected{% endif %}{% if option.lang ?? null %} lang="{{ option.lang }}"{% endif %}>{{ option.label }}</option>
+            {% endfor %}
+        </select>
+        {% if hint %}<div class="form-text" id="{{ name }}-hint">{{ i18n.t(hint) }}</div>{% endif %}
+        {% if error %}<div class="invalid-feedback" id="{{ name }}-error">{{ i18n.t(error) }}</div>{% endif %}
+    </div>
+{% endmacro %}
+
+{#- A group of checkboxes in a fieldset. options: list of {value, label, hint?, code?, warning?, disabled?};
+    code is a machine value shown beside the hint. -#}
+{% macro checkboxes(i18n, errors, name, legend, options, checked, hint = null) %}
+    {% set error = errors[name] ?? null %}
+    <fieldset class="mb-3" id="{{ name }}"{% if error %} aria-describedby="{{ name }}-error"{% endif %}>
+        <legend class="form-label fs-6 fw-semibold">{{ i18n.t(legend) }}</legend>
+        {% if hint %}<p class="form-text mt-0">{{ i18n.t(hint) }}</p>{% endif %}
+        {% for option in options %}
+        <div class="form-check">
+            <input class="form-check-input{% if error %} is-invalid{% endif %}" type="checkbox" name="{{ name }}[]" value="{{ option.value }}" id="{{ name }}-{{ loop.index }}"
+                   {% if option.value in checked %} checked{% endif %}{% if option.disabled ?? false %} disabled{% endif %}
+                   {% if (option.hint ?? null) or (option.code ?? null) %} aria-describedby="{{ name }}-{{ loop.index }}-hint"{% endif %}>
+            <label class="form-check-label" for="{{ name }}-{{ loop.index }}">{{ option.label }}</label>
+            {% if (option.hint ?? null) or (option.code ?? null) %}<div class="form-text mt-0" id="{{ name }}-{{ loop.index }}-hint">{% if option.code ?? null %}<code dir="ltr">{{ option.code }}</code>{% endif %}{% if (option.code ?? null) and (option.hint ?? null) %} · {% endif %}{% if option.hint ?? null %}<span{% if option.warning ?? false %} class="text-danger-emphasis"{% endif %}>{{ option.hint }}</span>{% endif %}</div>{% endif %}
+        </div>
+        {% endfor %}
+        {% if error %}<div class="invalid-feedback d-block" id="{{ name }}-error">{{ i18n.t(error) }}</div>{% endif %}
+    </fieldset>
+{% endmacro %}
+
+{% macro checkbox(i18n, values, name, label, hint = null) %}
+    <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" name="{{ name }}" value="1" id="{{ name }}"{% if values[name] ?? false %} checked{% endif %}{% if hint %} aria-describedby="{{ name }}-hint"{% endif %}>
+        <label class="form-check-label" for="{{ name }}">{{ i18n.t(label) }}</label>
+        {% if hint %}<div class="form-text mt-0" id="{{ name }}-hint">{{ i18n.t(hint) }}</div>{% endif %}
+    </div>
+{% endmacro %}
+
+{#- labels: field name => translation key, for links in the summary. -#}
+{% macro errors(i18n, errors, labels = {}) %}
+    {% if errors is not empty %}
+    <div class="alert alert-danger" role="alert" aria-labelledby="error-summary-title" tabindex="-1" id="error-summary">
+        <h2 class="h6" id="error-summary-title">{{ i18n.t('auth.errors_title') }}</h2>
+        <ul class="mb-0">
+            {% for field, error in errors %}
+                {% if labels[field] is defined %}<li><a href="#{{ field }}">{{ i18n.t(labels[field]) }}: {{ i18n.t(error) }}</a></li>{% else %}<li>{{ i18n.t(error) }}</li>{% endif %}
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+{% endmacro %}
+
+{% macro csrf(field, token) %}<input type="hidden" name="{{ field }}" value="{{ token }}">{% endmacro %}
+
+{#- A POST button in its own form; confirm is an optional translation key for a confirmation prompt. -#}
+{% macro action(i18n, base_path, csrf_field, csrf_token, path, label, style = 'outline-secondary', confirm = null, params = {}) %}
+    <form method="post" action="{{ base_path }}{{ path }}" class="d-inline"{% if confirm %} data-confirm="{{ i18n.t(confirm, params) }}"{% endif %}>
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <button type="submit" class="btn btn-{{ style }} btn-sm">{{ i18n.t(label, params) }}</button>
+    </form>
+{% endmacro %}
+
+{% macro pagination(i18n, fmt, base_path, path, pagination) %}
+    {% if pagination.pages > 1 %}
+    <nav aria-label="{{ i18n.t('admin.pagination') }}">
+        <ul class="pagination flex-wrap">
+            {% for page in 1..pagination.pages %}
+            {% set query = pagination.query|merge({page: page}) %}
+            <li class="page-item{% if page == pagination.page %} active{% endif %}">
+                <a class="page-link" href="{{ base_path }}{{ path }}?{{ query|url_encode }}"{% if page == pagination.page %} aria-current="page"{% endif %}><span class="visually-hidden">{{ i18n.t('admin.page') }} </span>{{ fmt.number(page) }}</a>
+            </li>
+            {% endfor %}
+        </ul>
+    </nav>
+    {% endif %}
+{% endmacro %}

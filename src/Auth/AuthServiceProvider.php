@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Cms\Auth;
 
 use Cms\Auth\Http\AccountController;
-use Cms\Auth\Http\AdminController;
 use Cms\Auth\Http\AuthenticationMiddleware;
 use Cms\Auth\Http\InvitationController;
 use Cms\Auth\Http\LoginController;
@@ -60,7 +59,6 @@ final class AuthServiceProvider implements ServiceProviderInterface, RouteProvid
         $routes->post('/account/2fa/enable', [AccountController::class, 'enableTwoFactor'], permission: Route::AUTHENTICATED);
         $routes->post('/account/2fa/disable', [AccountController::class, 'disableTwoFactor'], permission: Route::AUTHENTICATED);
         $routes->post('/account/2fa/recovery-codes', [AccountController::class, 'regenerateRecoveryCodes'], permission: Route::AUTHENTICATED);
-        $routes->get('/admin', AdminController::class, permission: CorePermissions::ADMIN_ACCESS, name: 'admin');
     }
 
     public function middleware(MiddlewareStack $stack): void

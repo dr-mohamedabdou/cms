@@ -44,6 +44,32 @@ final class Row
         throw new \UnexpectedValueException(sprintf('Column "%s" is not an integer (%s).', $column, get_debug_type($value)));
     }
 
+    /**
+     * @param array<string, mixed> $row
+     */
+    public static function nullableString(array $row, string $column): ?string
+    {
+        return ($row[$column] ?? null) === null ? null : self::string($row, $column);
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    public static function nullableInt(array $row, string $column): ?int
+    {
+        return ($row[$column] ?? null) === null ? null : self::int($row, $column);
+    }
+
+    /**
+     * TINYINT(1) columns.
+     *
+     * @param array<string, mixed> $row
+     */
+    public static function bool(array $row, string $column): bool
+    {
+        return self::int($row, $column) !== 0;
+    }
+
     public static function scalarInt(mixed $value): int
     {
         return self::int(['value' => $value], 'value');

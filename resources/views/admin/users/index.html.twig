@@ -1,0 +1,62 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-end mb-3">
+    <form method="get" action="{{ base_path }}/admin/users" class="row g-2 align-items-end" role="search" aria-label="{{ i18n.t('users.filter') }}">
+        <div class="col-auto">
+            <label class="form-label" for="q">{{ i18n.t('users.search') }}</label>
+            <input class="form-control" type="search" id="q" name="q" value="{{ filters.q }}" maxlength="191">
+        </div>
+        <div class="col-auto">
+            <label class="form-label" for="status">{{ i18n.t('users.field.status') }}</label>
+            <select class="form-select" id="status" name="status">
+                <option value="">{{ i18n.t('users.any') }}</option>
+                {% for status in statuses %}<option value="{{ status }}"{% if filters.status == status %} selected{% endif %}>{{ i18n.t('users.status.' ~ status) }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-auto">
+            <label class="form-label" for="role">{{ i18n.t('users.field.role') }}</label>
+            <select class="form-select" id="role" name="role">
+                <option value="">{{ i18n.t('users.any') }}</option>
+                {% for slug, label in role_labels %}<option value="{{ slug }}"{% if filters.role == slug %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-outline-primary">{{ i18n.t('users.apply') }}</button></div>
+    </form>
+    {% if can_invite %}<a class="btn btn-primary" href="{{ base_path }}/admin/users/invite">{{ i18n.t('users.invite') }}</a>{% endif %}
+</div>
+<p class="text-body-secondary" role="status">{{ i18n.t('users.count', {count: pagination.total}) }}</p>
+{% if users is not empty %}
+<div class="table-responsive">
+<table class="table table-hover align-middle bg-body">
+    <caption class="visually-hidden">{{ i18n.t('users.title') }}</caption>
+    <thead>
+        <tr>
+            <th scope="col">{{ i18n.t('users.field.name') }}</th>
+            <th scope="col">{{ i18n.t('auth.field.email') }}</th>
+            <th scope="col">{{ i18n.t('admin.roles') }}</th>
+            <th scope="col">{{ i18n.t('users.field.status') }}</th>
+            <th scope="col">{{ i18n.t('admin.two_factor') }}</th>
+            <th scope="col">{{ i18n.t('users.field.last_login') }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in users %}
+        <tr>
+            <th scope="row"><a href="{{ base_path }}/admin/users/{{ u.uuid }}">{{ u.displayName }}</a></th>
+            <td dir="ltr" class="text-break">{{ u.email }}</td>
+            <td>{% for slug in user_roles[u.id] ?? [] %}{{ role_labels[slug] ?? slug }}{% if not loop.last %}{{ i18n.t('admin.list_separator') }}{% endif %}{% else %}<span class="text-body-secondary">{{ i18n.t('admin.no_roles') }}</span>{% endfor %}</td>
+            <td>
+                <span class="badge text-bg-{{ {active: 'success', invited: 'info', suspended: 'secondary'}[u.status.value] }}">{{ i18n.t('users.status.' ~ u.status.value) }}</span>
+                {% if u.isLocked(now) %}<span class="badge text-bg-warning">{{ i18n.t('users.locked') }}</span>{% endif %}
+            </td>
+            <td>{{ i18n.t(u.hasTwoFactor() ? 'admin.two_factor.on' : 'admin.two_factor.off') }}</td>
+            <td>{% if u.lastLoginAt %}<time datetime="{{ fmt.iso(u.lastLoginAt) }}">{{ fmt.dateTime(u.lastLoginAt, 'medium', 'short') }}</time>{% else %}<span class="text-body-secondary">{{ i18n.t('users.never') }}</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{{ f.pagination(i18n, fmt, base_path, '/admin/users', pagination) }}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{#- While enrolment is required the rest of the admin is out of reach, so the menu is hidden. -#}
+{% set admin_menu = required and not enabled ? [] : admin_menu %}
+{% block title %}{{ i18n.t('two_factor.setup.title') }}{% endblock %}
+{% block content %}
+{{ f.errors(i18n, errors, {code: 'auth.field.code'}) }}
+{% if enabled %}
+    <div class="alert alert-success" role="status">{{ i18n.t('two_factor.setup.enabled', {count: remaining_codes}) }}</div>
+    <div class="d-flex flex-wrap gap-2">
+        {{ f.action(i18n, base_path, csrf_field, csrf_token, '/account/2fa/recovery-codes', 'two_factor.setup.regenerate', 'outline-secondary', 'two_factor.setup.confirm_regenerate') }}
+        {% if not required %}
+        {{ f.action(i18n, base_path, csrf_field, csrf_token, '/account/2fa/disable', 'two_factor.setup.disable', 'outline-danger', 'two_factor.setup.confirm_disable') }}
+        {% endif %}
+    </div>
+    <p class="mt-4"><a href="{{ base_path }}/account">{{ i18n.t('account.back') }}</a></p>
+{% else %}
+    {% if required %}<div class="alert alert-warning" role="alert">{{ i18n.t('two_factor.setup.required') }}</div>{% endif %}
+    <ol>
+        <li class="mb-2">{{ i18n.t('two_factor.setup.step_app') }}</li>
+        <li class="mb-2">{{ i18n.t('two_factor.setup.step_scan') }}
+            <div class="my-2"><img class="qr-code border" src="{{ qr_code }}" width="200" height="200" alt="{{ i18n.t('two_factor.setup.qr_alt') }}"></div>
+        </li>
+        <li class="mb-2">{{ i18n.t('two_factor.setup.step_secret') }}
+            <div class="font-monospace fs-5 my-2" dir="ltr" id="secret">{{ secret }}</div>
+            <details><summary>{{ i18n.t('two_factor.setup.uri') }}</summary><code class="d-block text-break" dir="ltr">{{ otpauth_uri }}</code></details>
+        </li>
+        <li>{{ i18n.t('two_factor.setup.step_code') }}</li>
+    </ol>
+    <form method="post" action="{{ base_path }}/account/2fa/enable" class="card card-body col-md-8 col-lg-6" novalidate>
+        {{ f.csrf(csrf_field, csrf_token) }}
+        {{ f.field(i18n, values, errors, 'code', 'auth.field.code', 'text', {required: 'required', autocomplete: 'one-time-code', inputmode: 'numeric', dir: 'ltr', maxlength: 6}) }}
+        <div><button type="submit" class="btn btn-primary">{{ i18n.t('two_factor.setup.submit') }}</button></div>
+    </form>
+{% endif %}
+{% endblock %}

@@ -169,6 +169,93 @@ final readonly class UserRepository
         ));
     }
 
+    /**
+     * IDs of active users who hold the permission, super administrators included.
+     *
+     * @return list<int>
+     */
+    public function idsHoldingPermission(string $permission): array
+    {
+        $rows = $this->db->select(
+            'SELECT DISTINCT u.id FROM ' . $this->db->quoteTable(self::TABLE) . ' u'
+            . ' JOIN ' . $this->db->quoteTable('user_roles') . ' ur ON ur.user_id = u.id'
+            . ' JOIN ' . $this->db->quoteTable('roles') . ' r ON r.id = ur.role_id'
+            . ' LEFT JOIN ' . $this->db->quoteTable('role_permissions') . ' rp ON rp.role_id = r.id'
+            . ' LEFT JOIN ' . $this->db->quoteTable('permissions') . ' p ON p.id = rp.permission_id'
+            . " WHERE u.status = 'active' AND u.deleted_at IS NULL AND (r.slug = ? OR p.`key` = ?)"
+            . ' ORDER BY u.id',
+            [SystemRoles::SUPER_ADMIN, $permission],
+        );
+
+        return array_map(static fn(array $row): int => Row::int($row, 'id'), $rows);
+    }
+
+    /**
+     * One page of users, newest first, filtered by a search term (email or
+     * name), a status and a role.
+     *
+     * @return array{users: list<User>, total: int}
+     */
+    public function search(string $term, ?UserStatus $status, ?string $role, int $limit, int $offset): array
+    {
+        $where = ['u.deleted_at IS NULL'];
+        $bindings = [];
+        if ($term !== '') {
+            $like = '%' . addcslashes($term, '%_\\') . '%';
+            $where[] = '(u.email LIKE ? OR u.display_name LIKE ?)';
+            array_push($bindings, $like, $like);
+        }
+        if ($status !== null) {
+            $where[] = 'u.status = ?';
+            $bindings[] = $status->value;
+        }
+        if ($role !== null) {
+            $where[] = 'EXISTS (SELECT 1 FROM ' . $this->db->quoteTable('user_roles') . ' ur JOIN ' . $this->db->quoteTable('roles') . ' r ON r.id = ur.role_id WHERE ur.user_id = u.id AND r.slug = ?)';
+            $bindings[] = $role;
+        }
+        $from = ' FROM ' . $this->db->quoteTable(self::TABLE) . ' u WHERE ' . implode(' AND ', $where);
+        $total = Row::scalarInt($this->db->scalar('SELECT COUNT(*)' . $from, $bindings));
+        $rows = $this->db->select('SELECT u.*' . $from . ' ORDER BY u.id DESC LIMIT ' . max(1, $limit) . ' OFFSET ' . max(0, $offset), $bindings);
+
+        return ['users' => array_map(User::fromRow(...), $rows), 'total' => $total];
+    }
+
+    /**
+     * @param list<int> $userIds
+     *
+     * @return array<int, list<string>> user ID => role slugs
+     */
+    public function roleSlugsFor(array $userIds): array
+    {
+        if ($userIds === []) {
+            return [];
+        }
+        $rows = $this->db->select(
+            'SELECT ur.user_id, r.slug FROM ' . $this->db->quoteTable('user_roles') . ' ur JOIN ' . $this->db->quoteTable('roles') . ' r ON r.id = ur.role_id'
+            . ' WHERE ur.user_id IN (' . implode(', ', array_fill(0, count($userIds), '?')) . ') ORDER BY r.slug',
+            $userIds,
+        );
+        $map = [];
+        foreach ($rows as $row) {
+            $map[Row::int($row, 'user_id')][] = Row::string($row, 'slug');
+        }
+
+        return $map;
+    }
+
+    /**
+     * @return array<string, int> status => number of users
+     */
+    public function countByStatus(): array
+    {
+        $counts = [];
+        foreach ($this->db->select('SELECT status, COUNT(*) AS n FROM ' . $this->db->quoteTable(self::TABLE) . ' WHERE deleted_at IS NULL GROUP BY status') as $row) {
+            $counts[Row::string($row, 'status')] = Row::int($row, 'n');
+        }
+
+        return $counts;
+    }
+
     public static function normalizeEmail(string $email): string
     {
         return mb_strtolower(trim($email));

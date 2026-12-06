@@ -1,0 +1,14 @@
+{% extends 'admin/layout.html.twig' %}
+{% block content %}
+{% if result.valid %}
+<div class="alert alert-success" role="status">{{ i18n.t('audit.verify.valid', {count: result.entries}) }}</div>
+{% else %}
+<div class="alert alert-danger" role="alert">
+    <p>{{ i18n.t('audit.verify.broken', {count: result.entries}) }}</p>
+    <p class="mb-0">{{ i18n.t('audit.verify.broken_at') }} <code dir="ltr">{{ result.broken_at }}</code></p>
+</div>
+{% endif %}
+<p>{{ i18n.t('audit.verify.head') }} <code dir="ltr" class="text-break">{{ result.head }}</code></p>
+<p>{{ i18n.t('audit.verify.cli') }} <code dir="ltr">php bin/cms audit:verify</code></p>
+<p><a href="{{ base_path }}/admin/audit">{{ i18n.t('audit.back') }}</a></p>
+{% endblock %}

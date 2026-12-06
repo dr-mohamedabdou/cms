@@ -1,0 +1,51 @@
+/* Admin shell (ADR-024). Logical properties only, so RTL needs no overrides. */
+.admin-sidebar {
+    min-block-size: calc(100vh - 3.5rem);
+}
+
+@media (min-width: 992px) {
+    .admin-sidebar {
+        position: sticky;
+        inset-block-start: 0;
+        align-self: flex-start;
+    }
+}
+
+/* Without JavaScript the off-canvas panel cannot open: show the navigation inline. */
+@media (max-width: 991.98px) {
+    .no-js .admin-sidebar.offcanvas-lg {
+        position: static;
+        visibility: visible;
+        transform: none;
+        inline-size: auto;
+        min-block-size: 0;
+    }
+
+    .no-js .admin-sidebar .offcanvas-header,
+    .no-js .admin-nav-toggle {
+        display: none;
+    }
+}
+
+/* A clearly visible focus indicator in addition to Bootstrap's focus ring. */
+:focus-visible {
+    outline: 3px solid #0a58ca;
+    outline-offset: 2px;
+}
+
+[data-bs-theme="dark"] :focus-visible {
+    outline-color: #8bb9fe;
+}
+
+.audit-context {
+    max-block-size: 16rem;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.qr-code {
+    inline-size: 200px;
+    block-size: 200px;
+    background: #fff;
+}

@@ -1,0 +1,6 @@
+<dl class="row mb-2">
+    {% for status, count in widget.counts %}
+    <dt class="col-7 fw-normal">{{ i18n.t('users.status.' ~ status) }}</dt><dd class="col-5 text-end">{{ fmt.number(count) }}</dd>
+    {% endfor %}
+</dl>
+<a href="{{ base_path }}/admin/users">{{ i18n.t('dashboard.users.manage') }}</a>

@@ -67,6 +67,12 @@ deptrac:
     - name: Auth
       collectors:
         - { type: classLike, value: '^Cms\\Auth\\.*' }
+    - name: Notification
+      collectors:
+        - { type: classLike, value: '^Cms\\Notification\\.*' }
+    - name: Admin
+      collectors:
+        - { type: classLike, value: '^Cms\\Admin\\.*' }
     - name: Bootstrap
       collectors:
         - { type: classLike, value: '^Cms\\Bootstrap\\.*' }
@@ -79,10 +85,10 @@ deptrac:
     Security: [Foundation, Contracts]
     Settings: [Foundation, Contracts, Database]
     Platform: [Foundation, Contracts, Database, Security]
-    I18n: [Foundation, Contracts]
-    View: [Foundation, Contracts, I18n]
+    I18n: [Foundation, Contracts, Database]
+    View: [Foundation, Contracts, I18n, Http, Session]
     Http: [Foundation, Contracts, Events, Logging]
-    Site: [Foundation, Contracts, Http, Settings, Platform]
+    Site: [Foundation, Contracts, Http, Settings, Platform, I18n]
     Maintenance: [Foundation, Contracts, Http, Console]
     Console: [Foundation, Contracts, Http, Database, Logging, Security]
     Install: [Foundation, Contracts, Http, Console, Database, Security, Settings, Platform, I18n, View, Session, Auth, Audit]
@@ -91,4 +97,6 @@ deptrac:
     Audit: [Foundation, Contracts, Database, Logging, Security, Console]
     Auth: [Foundation, Contracts, Database, Security, Http, Session, I18n, View, Console]
     Frontend: [Foundation, Contracts, Http]
-    Bootstrap: [Contracts, Foundation, Events, Logging, Database, Security, Settings, Platform, I18n, View, Http, Site, Maintenance, Session, Mail, Audit, Auth, Console, Install, Frontend]
+    Notification: [Foundation, Contracts, Database, Auth]
+    Admin: [Foundation, Contracts, Database, Security, Http, Session, I18n, View, Console, Auth, Audit, Settings, Platform, Notification, Site]
+    Bootstrap: [Contracts, Foundation, Events, Logging, Database, Security, Settings, Platform, I18n, View, Http, Site, Maintenance, Session, Mail, Audit, Auth, Console, Install, Frontend, Notification, Admin]

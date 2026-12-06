@@ -1,0 +1,8 @@
+<dl class="mb-0">
+    <dt>{{ i18n.t('install.field.site_name') }}</dt><dd>{{ widget.site.name }}</dd>
+    <dt>{{ i18n.t('install.field.base_url') }}</dt><dd dir="ltr" class="text-break">{{ widget.site.baseUrl }}</dd>
+    <dt>{{ i18n.t('dashboard.site.languages') }}</dt>
+    <dd>{% for language in widget.languages %}<span lang="{{ language.code }}">{{ language.nativeName }}</span>{% if language.isDefault %} ({{ i18n.t('languages.default') }}){% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</dd>
+    <dt>{{ i18n.t('install.field.timezone') }}</dt><dd dir="ltr">{{ widget.site.timezone }}</dd>
+    <dt>{{ i18n.t('dashboard.site.installation') }}</dt><dd class="mb-0 font-monospace small text-break" dir="ltr">{{ widget.site.installationId ?? '—' }}</dd>
+</dl>

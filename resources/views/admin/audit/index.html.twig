@@ -1,0 +1,53 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+<form method="get" action="{{ base_path }}/admin/audit" class="row g-2 align-items-end mb-3" role="search" aria-label="{{ i18n.t('audit.filter') }}">
+    <div class="col-sm-4">
+        <label class="form-label" for="action">{{ i18n.t('audit.field.action') }}</label>
+        <input class="form-control" id="action" name="action" dir="ltr" value="{{ filters.action }}" maxlength="64" aria-describedby="action-hint">
+        <div class="form-text" id="action-hint">{{ i18n.t('audit.hint.action') }}</div>
+    </div>
+    <div class="col-sm-4">
+        <label class="form-label" for="actor">{{ i18n.t('audit.field.actor') }}</label>
+        <input class="form-control" id="actor" name="actor" value="{{ filters.actor }}" maxlength="128">
+        <div class="form-text">&nbsp;</div>
+    </div>
+    <div class="col-sm-4 d-flex gap-2 flex-wrap mb-sm-4">
+        <button type="submit" class="btn btn-primary">{{ i18n.t('audit.filter') }}</button>
+        <a class="btn btn-outline-secondary" href="{{ base_path }}/admin/audit/verify">{{ i18n.t('audit.verify.title') }}</a>
+    </div>
+</form>
+<p role="status">{{ i18n.t('audit.total', {count: total}) }}</p>
+{% if entries is empty %}
+<p>{{ i18n.t('audit.empty') }}</p>
+{% else %}
+<div class="table-responsive">
+<table class="table table-sm align-top bg-body">
+    <caption class="visually-hidden">{{ i18n.t('audit.title') }}</caption>
+    <thead>
+        <tr>
+            <th scope="col">{{ i18n.t('audit.field.time') }}</th>
+            <th scope="col">{{ i18n.t('audit.field.action') }}</th>
+            <th scope="col">{{ i18n.t('audit.field.actor') }}</th>
+            <th scope="col">{{ i18n.t('audit.field.subject') }}</th>
+            <th scope="col">{{ i18n.t('audit.field.ip') }}</th>
+            <th scope="col">{{ i18n.t('audit.field.context') }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for entry in entries %}
+        <tr>
+            <td><time datetime="{{ fmt.iso(entry.occurredAt) }}">{{ fmt.dateTime(entry.occurredAt) }}</time></td>
+            <td><code dir="ltr">{{ entry.action }}</code></td>
+            <td><span dir="auto">{{ entry.actorLabel }}</span> <span class="text-body-secondary small">({{ entry.actorType }})</span></td>
+            <td>{% if entry.subjectType %}<span dir="ltr">{{ entry.subjectType }}{% if entry.subjectId %}: {{ entry.subjectId }}{% endif %}</span>{% endif %}</td>
+            <td><span dir="ltr">{{ entry.ip ?? '' }}</span></td>
+            <td>{% set json = entry.contextJson() %}{% if json %}<details><summary>{{ i18n.t('audit.show_context') }}</summary><pre class="audit-context" dir="ltr">{{ json }}</pre></details>{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{{ f.pagination(i18n, fmt, base_path, '/admin/audit', pagination) }}
+{% endif %}
+{% endblock %}

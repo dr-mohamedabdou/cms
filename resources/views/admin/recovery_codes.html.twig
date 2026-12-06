@@ -1,9 +1,8 @@
-{% extends 'auth/layout.html.twig' %}
+{% extends 'admin/layout.html.twig' %}
 {% block title %}{{ i18n.t('two_factor.codes.title') }}{% endblock %}
 {% block content %}
-<h1 class="h3 mb-4">{{ i18n.t('two_factor.codes.title') }}</h1>
 <div class="alert alert-warning" role="alert">{{ i18n.t('two_factor.codes.intro') }}</div>
-<ul class="list-unstyled font-monospace fs-5 card card-body" dir="ltr">
+<ul class="list-unstyled font-monospace fs-5 card card-body col-md-6" dir="ltr" aria-label="{{ i18n.t('two_factor.codes.title') }}">
     {% for code in codes %}<li>{{ code }}</li>{% endfor %}
 </ul>
 <p class="mt-3"><a class="btn btn-primary" href="{{ base_path }}/admin">{{ i18n.t('two_factor.codes.done') }}</a></p>

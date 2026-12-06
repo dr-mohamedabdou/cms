@@ -1,0 +1,12 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+{{ f.errors(i18n, errors, {name: 'settings.field.name', base_url: 'settings.field.base_url', timezone: 'settings.field.timezone'}) }}
+<form method="post" action="{{ base_path }}/admin/settings" novalidate class="card card-body">
+    {{ f.csrf(csrf_field, csrf_token) }}
+    {{ f.field(i18n, values, errors, 'name', 'settings.field.name', 'text', {required: 'required', maxlength: 191, dir: 'auto'}) }}
+    {{ f.field(i18n, values, errors, 'base_url', 'settings.field.base_url', 'url', {required: 'required', dir: 'ltr', maxlength: 255, autocomplete: 'url'}, 'settings.hint.base_url') }}
+    {{ f.select(i18n, values, errors, 'timezone', 'settings.field.timezone', timezone_options, {dir: 'ltr'}, 'settings.hint.timezone') }}
+    <div><button type="submit" class="btn btn-primary">{{ i18n.t('admin.save') }}</button></div>
+</form>
+{% endblock %}

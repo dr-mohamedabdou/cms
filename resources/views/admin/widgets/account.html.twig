@@ -1,0 +1,8 @@
+<dl class="mb-0">
+    <dt>{{ i18n.t('admin.roles') }}</dt>
+    <dd>{% if widget.roles is empty %}{{ i18n.t('admin.no_roles') }}{% else %}{% for role in widget.roles %}{{ role.label(i18n.locale) }}{% if not loop.last %}{{ i18n.t('admin.list_separator') }}{% endif %}{% endfor %}{% endif %}</dd>
+    <dt>{{ i18n.t('admin.two_factor') }}</dt>
+    <dd>{{ i18n.t(widget.two_factor ? 'admin.two_factor.on' : 'admin.two_factor.off') }} · <a href="{{ base_path }}/account/2fa">{{ i18n.t('admin.two_factor.manage') }}</a></dd>
+    <dt>{{ i18n.t('dashboard.account.last_login') }}</dt>
+    <dd class="mb-0">{% if widget.last_login %}<time datetime="{{ fmt.iso(widget.last_login) }}">{{ fmt.dateTime(widget.last_login) }}</time>{% else %}{{ i18n.t('dashboard.account.first_login') }}{% endif %}</dd>
+</dl>

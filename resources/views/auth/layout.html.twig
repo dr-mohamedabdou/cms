@@ -12,10 +12,10 @@
 <header class="border-bottom bg-body">
     <div class="container py-3 d-flex justify-content-between align-items-center">
         <span class="h5 mb-0">{{ site_name }}</span>
-        {% if languages|length > 1 %}
+        {% if ui_languages|length > 1 %}
         <nav aria-label="{{ i18n.t('auth.language') }}">
             <ul class="nav">
-                {% for code in languages %}
+                {% for code in ui_languages %}
                 <li class="nav-item"><a class="nav-link" href="{{ base_path }}{{ current_path }}?lang={{ code }}{% if next is defined and next %}&amp;next={{ next|url_encode }}{% endif %}" lang="{{ code }}" hreflang="{{ code }}"{% if i18n.locale == code %} aria-current="page"{% endif %}>{{ i18n.t('language.native.' ~ code) }}</a></li>
                 {% endfor %}
             </ul>

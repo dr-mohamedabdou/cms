@@ -1,0 +1,95 @@
+{#- Admin shell (ADR-024): landmarks, skip link, navigation that becomes an
+    off-canvas panel below the lg breakpoint, account bar, breadcrumbs and
+    flash messages. Pages set page_title and fill the "content" block. -#}
+<!DOCTYPE html>
+<html lang="{{ i18n.locale }}" dir="{{ i18n.dir() }}" class="no-js">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% block title %}{{ page_title ? i18n.t(page_title) : i18n.t('admin.title') }}{% endblock %} · {{ site_name }}</title>
+    <link rel="stylesheet" href="{{ base_path }}/assets/core/bootstrap-5.3.9/{{ i18n.isRtl() ? 'bootstrap.rtl.min.css' : 'bootstrap.min.css' }}">
+    <link rel="stylesheet" href="{{ base_path }}/assets/core/admin/admin.css">
+    <script type="module" src="{{ base_path }}/assets/core/admin/admin.js" nonce="{{ csp_nonce }}"></script>
+</head>
+<body class="bg-body-tertiary">
+<a class="visually-hidden-focusable btn btn-primary position-absolute top-0 start-0 m-2 z-3" href="#main">{{ i18n.t('a11y.skip_to_content') }}</a>
+<header class="navbar navbar-expand bg-body border-bottom px-3 py-2 flex-wrap">
+    {% if admin_menu is not empty %}
+    <button class="btn btn-outline-secondary d-lg-none me-2 admin-nav-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#admin-nav" aria-controls="admin-nav">
+        {{ i18n.t('admin.nav.open') }}
+    </button>
+    {% endif %}
+    <a class="navbar-brand fw-semibold me-auto text-truncate" href="{{ base_path }}/admin">{{ site_name }}</a>
+    <nav aria-label="{{ i18n.t('admin.nav.account') }}">
+        <ul class="navbar-nav align-items-center flex-wrap gap-1">
+            <li class="nav-item">
+                <a class="nav-link" href="{{ base_path }}/account/notifications"{% if current_path starts with '/account/notifications' %} aria-current="page"{% endif %}>
+                    {{ i18n.t('admin.nav.notifications') }}
+                    {% if notifications_unread > 0 %}<span class="badge rounded-pill text-bg-danger">{{ fmt.number(notifications_unread) }}<span class="visually-hidden"> {{ i18n.t('admin.nav.unread', {count: notifications_unread}) }}</span></span>{% endif %}
+                </a>
+            </li>
+            <li class="nav-item"><a class="nav-link" href="{{ base_path }}/account"{% if current_path == '/account' %} aria-current="page"{% endif %}>{{ user.displayName }}</a></li>
+            {% if ui_languages|length > 1 %}
+            <li class="nav-item">
+                <form method="post" action="{{ base_path }}/account/language" class="d-flex gap-1">
+                    <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+                    <input type="hidden" name="next" value="{{ current_path }}">
+                    {% for code in ui_languages %}{% if code != i18n.locale %}
+                    <button type="submit" name="locale" value="{{ code }}" class="btn btn-link nav-link" lang="{{ code }}">{{ i18n.t('language.native.' ~ code) }}</button>
+                    {% endif %}{% endfor %}
+                </form>
+            </li>
+            {% endif %}
+            <li class="nav-item">
+                <form method="post" action="{{ base_path }}/logout">
+                    <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">{{ i18n.t('logout.submit') }}</button>
+                </form>
+            </li>
+        </ul>
+    </nav>
+</header>
+<div class="container-fluid">
+    <div class="row">
+        {% if admin_menu is not empty %}
+        <div class="offcanvas-lg offcanvas-start col-lg-3 col-xl-2 border-end bg-body admin-sidebar p-0" tabindex="-1" id="admin-nav" aria-labelledby="admin-nav-title">
+            <div class="offcanvas-header border-bottom">
+                <h2 class="offcanvas-title h5" id="admin-nav-title">{{ i18n.t('admin.nav.title') }}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#admin-nav" aria-label="{{ i18n.t('admin.nav.close') }}"></button>
+            </div>
+            <div class="offcanvas-body p-lg-3">
+                <nav aria-label="{{ i18n.t('admin.nav.title') }}" class="w-100">
+                    {% for section in admin_menu %}
+                    <h2 class="h6 text-body-secondary small mt-3 mb-1 px-2" id="nav-section-{{ section.key }}">{{ i18n.t('admin.menu.section.' ~ section.key) }}</h2>
+                    <ul class="nav nav-pills flex-column" aria-labelledby="nav-section-{{ section.key }}">
+                        {% for entry in section.items %}
+                        <li class="nav-item"><a class="nav-link{% if entry.current %} active{% endif %}" href="{{ base_path }}{{ entry.item.path }}"{% if entry.current %} aria-current="page"{% endif %}>{{ i18n.t(entry.item.labelKey) }}</a></li>
+                        {% endfor %}
+                    </ul>
+                    {% endfor %}
+                </nav>
+            </div>
+        </div>
+        {% endif %}
+        <main id="main" class="{{ admin_menu is not empty ? 'col-lg-9 col-xl-10' : 'col-12' }} py-4 px-lg-4" tabindex="-1">
+            {% if breadcrumbs is not empty %}
+            <nav aria-label="{{ i18n.t('admin.breadcrumb') }}">
+                <ol class="breadcrumb">
+                    {% for crumb in breadcrumbs %}
+                    {% if loop.last %}<li class="breadcrumb-item active" aria-current="page">{{ crumb.label }}</li>{% else %}<li class="breadcrumb-item"><a href="{{ base_path }}{{ crumb.path }}">{{ crumb.label }}</a></li>{% endif %}
+                    {% endfor %}
+                </ol>
+            </nav>
+            {% endif %}
+            {% block heading %}<h1 class="h3 mb-4">{{ block('title') }}</h1>{% endblock %}
+            {% for message in flashes %}
+            <div class="alert alert-{{ message.level }}" role="{{ message.level == 'danger' ? 'alert' : 'status' }}">{{ i18n.t(message.key, message.parameters) }}</div>
+            {% endfor %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+<script src="{{ base_path }}/assets/core/bootstrap-5.3.9/bootstrap.bundle.min.js" nonce="{{ csp_nonce }}" defer></script>
+</body>
+</html>

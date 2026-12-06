@@ -1,0 +1,9 @@
+{% if widget.problems is empty %}
+<p class="mb-0">{{ i18n.t('dashboard.health.ok') }}</p>
+{% else %}
+<ul class="list-unstyled mb-0">
+    {% for problem in widget.problems %}
+    <li class="mb-2"><span class="badge text-bg-{{ problem.level }} me-1">{{ i18n.t('dashboard.health.level.' ~ problem.level) }}</span> {{ i18n.t(problem.key, problem.parameters ?? {}) }}</li>
+    {% endfor %}
+</ul>
+{% endif %}

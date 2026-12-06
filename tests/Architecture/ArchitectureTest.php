@@ -20,6 +20,7 @@ final class ArchitectureTest extends TestCase
     /** Vendor namespaces the core may depend on. Adding one requires an ADR. */
     private const array ALLOWED_VENDOR_NAMESPACES = [
         'Psr\\',
+        'BaconQrCode\\',
         'DI\\',
         'Nyholm\\Psr7\\',
         'Nyholm\\Psr7Server\\',

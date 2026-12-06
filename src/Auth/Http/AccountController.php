@@ -7,6 +7,7 @@ namespace Cms\Auth\Http;
 use Cms\Auth\AuthenticationService;
 use Cms\Auth\LoginResult;
 use Cms\Auth\Totp\Base32;
+use Cms\Auth\Totp\QrCodeSvg;
 use Cms\Auth\Totp\Totp;
 use Cms\Auth\TwoFactorService;
 use Cms\Auth\User\UserRepository;
@@ -73,7 +74,7 @@ final readonly class AccountController
         $session->remove(self::SESSION_SETUP_SECRET);
         $this->auth->refresh($session, $user);
 
-        return $this->page->render($request, 'auth/recovery_codes.html.twig', ['codes' => $codes]);
+        return $this->page->render($request, 'admin/recovery_codes.html.twig', ['codes' => $codes]);
     }
 
     public function disableTwoFactor(ServerRequestInterface $request): ResponseInterface
@@ -101,7 +102,7 @@ final readonly class AccountController
             return $this->twoFactorPage($request, $e->errors, 422);
         }
 
-        return $this->page->render($request, 'auth/recovery_codes.html.twig', ['codes' => $codes]);
+        return $this->page->render($request, 'admin/recovery_codes.html.twig', ['codes' => $codes]);
     }
 
     /**
@@ -121,9 +122,10 @@ final readonly class AccountController
             $secret = $this->setupSecret($request);
             $context['secret'] = trim(chunk_split(Base32::encode($secret), 4, ' '));
             $context['otpauth_uri'] = Totp::uri($secret, $this->site->name, $user->email);
+            $context['qr_code'] = QrCodeSvg::dataUri($context['otpauth_uri']);
         }
 
-        return $this->page->render($request, 'auth/two_factor_setup.html.twig', $context, $status);
+        return $this->page->render($request, 'admin/two_factor_setup.html.twig', $context, $status);
     }
 
     /**

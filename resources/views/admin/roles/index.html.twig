@@ -1,0 +1,32 @@
+{% extends 'admin/layout.html.twig' %}
+{% block content %}
+<p><a class="btn btn-primary" href="{{ base_path }}/admin/roles/new">{{ i18n.t('roles.new') }}</a></p>
+<div class="table-responsive">
+<table class="table align-middle bg-body">
+    <caption class="visually-hidden">{{ i18n.t('roles.title') }}</caption>
+    <thead>
+        <tr>
+            <th scope="col">{{ i18n.t('roles.field.name') }}</th>
+            <th scope="col">{{ i18n.t('roles.field.description') }}</th>
+            <th scope="col">{{ i18n.t('roles.permissions') }}</th>
+            <th scope="col">{{ i18n.t('roles.users') }}</th>
+            <th scope="col">{{ i18n.t('roles.field.requires_2fa') }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for role in roles %}
+        <tr>
+            <th scope="row">
+                {% if role.isSuperAdmin() %}{{ role.label(i18n.locale) }}{% else %}<a href="{{ base_path }}/admin/roles/{{ role.slug }}">{{ role.label(i18n.locale) }}</a>{% endif %}
+                {% if role.isSystem %}<span class="badge text-bg-secondary ms-1">{{ i18n.t('roles.system') }}</span>{% endif %}
+            </th>
+            <td>{{ role.describe(i18n.locale) }}</td>
+            <td>{% if role.isSuperAdmin() %}{{ i18n.t('roles.all_permissions') }}{% else %}{{ i18n.t('roles.permission_count', {count: role.permissions|length, total: permission_count}) }}{% endif %}</td>
+            <td>{{ fmt.number(role.userCount) }}</td>
+            <td>{{ i18n.t(role.requiresTwoFactor ? 'admin.yes' : 'admin.no') }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

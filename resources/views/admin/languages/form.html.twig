@@ -1,0 +1,35 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+{% set labels = {
+    code: 'languages.field.code', locale: 'languages.field.locale', name: 'languages.field.name',
+    native_name: 'languages.field.native_name', direction: 'languages.field.direction', url_prefix: 'languages.field.url_prefix',
+    digits: 'languages.field.digits', calendar: 'languages.field.calendar', date_format: 'languages.field.date_format', sort: 'languages.field.sort'
+} %}
+{{ f.errors(i18n, errors, labels) }}
+<form method="post" action="{{ base_path }}/admin/languages{% if language %}/{{ language.code }}{% endif %}" novalidate class="card card-body">
+    {{ f.csrf(csrf_field, csrf_token) }}
+    <div class="row">
+        <div class="col-md-6">
+            {% if language %}
+            <p class="mb-3"><span class="fw-semibold">{{ i18n.t('languages.field.code') }}:</span> <code dir="ltr">{{ language.code }}</code></p>
+            {% else %}
+            {{ f.field(i18n, values, errors, 'code', 'languages.field.code', 'text', {required: 'required', dir: 'ltr', maxlength: 12, autocomplete: 'off'}, 'languages.hint.code') }}
+            {% endif %}
+            {{ f.field(i18n, values, errors, 'locale', 'languages.field.locale', 'text', {required: 'required', dir: 'ltr', maxlength: 32, autocomplete: 'off'}, 'languages.hint.locale') }}
+            {{ f.field(i18n, values, errors, 'name', 'languages.field.name', 'text', {required: 'required', maxlength: 64}) }}
+            {{ f.field(i18n, values, errors, 'native_name', 'languages.field.native_name', 'text', {required: 'required', maxlength: 64, dir: 'auto'}) }}
+            {{ f.select(i18n, values, errors, 'direction', 'languages.field.direction', direction_options) }}
+        </div>
+        <div class="col-md-6">
+            {{ f.field(i18n, values, errors, 'url_prefix', 'languages.field.url_prefix', 'text', {required: 'required', dir: 'ltr', maxlength: 16, autocomplete: 'off'}, 'languages.hint.url_prefix') }}
+            {{ f.select(i18n, values, errors, 'digits', 'languages.field.digits', digit_options) }}
+            {{ f.select(i18n, values, errors, 'calendar', 'languages.field.calendar', calendar_options) }}
+            {{ f.field(i18n, values, errors, 'date_format', 'languages.field.date_format', 'text', {dir: 'ltr', maxlength: 64, autocomplete: 'off'}, 'languages.hint.date_format') }}
+            {{ f.field(i18n, values, errors, 'sort', 'languages.field.sort', 'number', {min: 0, max: 9999, inputmode: 'numeric'}) }}
+        </div>
+    </div>
+    <div><button type="submit" class="btn btn-primary">{{ i18n.t('admin.save') }}</button></div>
+</form>
+{% endblock %}

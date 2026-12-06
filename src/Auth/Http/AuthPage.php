@@ -5,66 +5,32 @@ declare(strict_types=1);
 namespace Cms\Auth\Http;
 
 use Cms\Auth\User\User;
-use Cms\Contracts\I18n\TranslatorInterface;
-use Cms\Contracts\Site\SiteContext;
 use Cms\Http\RequestAttribute;
 use Cms\Http\Response\Responses;
 use Cms\Http\Routing\BasePath;
-use Cms\I18n\LocalizedTranslator;
-use Cms\Session\CsrfMiddleware;
 use Cms\Session\Session;
+use Cms\View\PageRenderer;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use Twig\Environment;
 
 /**
- * Shared plumbing for the sign-in and account pages: language choice,
- * rendering, form input and safe redirects.
+ * Shared plumbing for the sign-in and account pages: rendering (through the
+ * core PageRenderer), form input and safe redirects.
  *
  * @internal
  */
 final readonly class AuthPage
 {
-    public const string SESSION_LOCALE = 'locale';
+    public const string SESSION_LOCALE = PageRenderer::SESSION_LOCALE;
 
     public function __construct(
-        private Environment $twig,
+        private PageRenderer $renderer,
         private Responses $responses,
-        private TranslatorInterface $translator,
-        private SiteContext $site,
     ) {}
 
-    /**
-     * ?lang= (remembered in the session), the user's language, the browser's
-     * language, then the site default; always one of the site's languages.
-     */
     public function locale(ServerRequestInterface $request): string
     {
-        $session = $request->getAttribute(RequestAttribute::SESSION);
-        $query = $request->getQueryParams()['lang'] ?? null;
-        if (is_string($query) && $this->supported($query)) {
-            if ($session instanceof Session) {
-                $session->set(self::SESSION_LOCALE, $query);
-            }
-
-            return $query;
-        }
-        $stored = $session instanceof Session ? $session->get(self::SESSION_LOCALE) : null;
-        if (is_string($stored) && $this->supported($stored)) {
-            return $stored;
-        }
-        $user = $request->getAttribute(RequestAttribute::USER);
-        if ($user instanceof User && $this->supported($user->adminLocale)) {
-            return $user->adminLocale;
-        }
-        foreach (explode(',', strtolower($request->getHeaderLine('Accept-Language'))) as $part) {
-            $code = substr(trim(explode(';', $part)[0]), 0, 2);
-            if ($this->supported($code)) {
-                return $code;
-            }
-        }
-
-        return $this->site->defaultLanguage;
+        return $this->renderer->locale($request);
     }
 
     /**
@@ -72,29 +38,7 @@ final readonly class AuthPage
      */
     public function render(ServerRequestInterface $request, string $template, array $context = [], int $status = 200): ResponseInterface
     {
-        $locale = $this->locale($request);
-        $session = $this->session($request);
-        $html = $this->twig->render($template, $context + [
-            'i18n' => new LocalizedTranslator($this->translator, $locale),
-            'base_path' => BasePath::fromRequest($request),
-            'current_path' => BasePath::routePath($request),
-            'languages' => array_values(array_filter($this->site->languages, $this->supported(...))),
-            'site_name' => $this->site->name,
-            'csrf_field' => CsrfMiddleware::FIELD,
-            'csrf_token' => $session->csrfToken(),
-            'user' => $request->getAttribute(RequestAttribute::USER),
-            'errors' => [],
-            'values' => [],
-            // Optional page variables (Twig runs with strict variables).
-            'next' => '',
-            'notice' => null,
-            'sent' => false,
-            'invalid' => false,
-        ]);
-
-        return $this->responses->html($html, $status)
-            ->withHeader('Cache-Control', 'no-store')
-            ->withHeader('Referrer-Policy', 'no-referrer');
+        return $this->renderer->render($request, $template, $context, $status);
     }
 
     /**
@@ -141,10 +85,5 @@ final readonly class AuthPage
     public static function isLocalPath(string $path): bool
     {
         return preg_match('#^/(?![/\\\\])[^\s\\\\]*$#D', $path) === 1 && strlen($path) <= 2048 && !str_contains($path, '://');
-    }
-
-    private function supported(string $locale): bool
-    {
-        return in_array($locale, $this->site->languages, true) && $this->translator->supports($locale);
     }
 }

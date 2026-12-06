@@ -11,6 +11,8 @@ use Cms\Auth\Rbac\RbacAuthorizer;
 use Cms\Auth\Rbac\UserPolicy;
 use Cms\Contracts\Audit\AuditLoggerInterface;
 use Cms\Contracts\Auth\AuthorizerInterface;
+use Cms\Contracts\Notification\Notification;
+use Cms\Contracts\Notification\NotifierInterface;
 use Cms\Contracts\Validation\ValidationException;
 
 /**
@@ -28,6 +30,7 @@ final readonly class UserService
         private PasswordHasher $hasher,
         private PasswordPolicy $passwords,
         private AuditLoggerInterface $audit,
+        private NotifierInterface $notifier,
     ) {}
 
     /**
@@ -98,6 +101,40 @@ final readonly class UserService
         $this->users->setRoles($user->id, $roles);
         $this->rbac->forget();
         $this->audit->record('user.roles_changed', 'user', $user->uuid, ['from' => $before, 'to' => $roles]);
+        $after = $roles;
+        sort($after);
+        if ($before !== $after) {
+            $this->notifier->notifyUser($user->uuid, new Notification('user.roles_changed', Notification::INFO, [], '/account'));
+        }
+    }
+
+    /**
+     * Changes another user's name and administration language.
+     *
+     * @throws ValidationException
+     */
+    public function updateProfile(string $uuid, string $displayName, string $locale): User
+    {
+        $this->authorizer->authorize(CorePermissions::USERS_MANAGE);
+        $user = $this->find($uuid);
+        $this->policy->assertCanChangeStatus($user, false);
+        $displayName = trim($displayName);
+        $errors = [];
+        if ($displayName === '' || mb_strlen($displayName) > 191 || preg_match('/[\x00-\x1F\x7F]/', $displayName) === 1) {
+            $errors['display_name'] = 'validation.required';
+        }
+        if (!in_array($locale, self::LOCALES, true)) {
+            $errors['admin_locale'] = 'validation.invalid';
+        }
+        if ($errors !== []) {
+            throw new ValidationException($errors);
+        }
+        if ($displayName !== $user->displayName || $locale !== $user->adminLocale) {
+            $this->users->update($user->id, ['display_name' => $displayName, 'admin_locale' => $locale]);
+            $this->audit->record('user.updated', 'user', $user->uuid, ['display_name' => $displayName, 'admin_locale' => $locale]);
+        }
+
+        return $this->find($uuid);
     }
 
     public function suspend(string $uuid): void
@@ -141,6 +178,7 @@ final readonly class UserService
         $this->policy->assertCanChangeStatus($user, false);
         $this->users->update($user->id, ['two_factor_secret_enc' => null, 'two_factor_recovery_enc' => null, 'two_factor_enabled_at' => null, 'two_factor_last_step' => null]);
         $this->audit->record('user.two_factor_reset', 'user', $user->uuid);
+        $this->notifier->notifyUser($user->uuid, new Notification('user.two_factor_reset', Notification::WARNING, [], '/account/2fa'));
     }
 
     /**

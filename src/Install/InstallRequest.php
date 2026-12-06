@@ -10,12 +10,16 @@ use Cms\Database\DatabaseConfig;
 use Cms\Foundation\Environment;
 use Cms\Settings\CoreSettings;
 use Cms\Settings\SettingDefinition;
+use Cms\Settings\SettingType;
 
 /**
  * Validated installer input. Built from the web form or the CLI JSON file.
  */
 final readonly class InstallRequest
 {
+    /** Languages the languages migration seeds (ADR-024). */
+    public const array SEEDED_LANGUAGES = ['ar', 'en'];
+
     /**
      * @param non-empty-list<string> $languages
      */
@@ -86,7 +90,13 @@ final readonly class InstallRequest
         }
 
         $site = [];
-        foreach (CoreSettings::definitions() as $definition) {
+        // The languages become rows of the languages table (ADR-024), validated
+        // with the same rules as the settings of the same name.
+        $languageFields = [
+            new SettingDefinition(CoreSettings::SITE, 'default_language', SettingType::LanguageCode, 'en'),
+            new SettingDefinition(CoreSettings::SITE, 'languages', SettingType::LanguageList, ['en']),
+        ];
+        foreach ([...CoreSettings::definitions(), ...$languageFields] as $definition) {
             $field = match ($definition->key) {
                 'name' => 'site_name',
                 'active_theme' => null,
@@ -104,6 +114,10 @@ final readonly class InstallRequest
 
         $languages = $site['languages'] ?? [];
         $default = $site['default_language'] ?? '';
+        // Only the seeded languages; more can be added in the admin afterwards.
+        if (is_array($languages) && array_filter($languages, static fn(mixed $code): bool => !in_array($code, self::SEEDED_LANGUAGES, true)) !== []) {
+            $errors['languages'] = 'validation.language';
+        }
         if (is_array($languages) && is_string($default) && $default !== '' && !in_array($default, $languages, true)) {
             $errors['default_language'] = 'validation.default_language';
         }

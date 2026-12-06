@@ -28,6 +28,7 @@ final readonly class User
         public int $failedLogins,
         public ?\DateTimeImmutable $lockedUntil,
         public ?\DateTimeImmutable $lastLoginAt,
+        public ?string $timezone = null,
     ) {}
 
     /**
@@ -50,6 +51,7 @@ final readonly class User
             failedLogins: Row::int($row, 'failed_logins'),
             lockedUntil: self::date($row, 'locked_until'),
             lastLoginAt: self::date($row, 'last_login_at'),
+            timezone: self::nullableString($row, 'timezone'),
         );
     }
 

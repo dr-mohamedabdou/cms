@@ -1,0 +1,25 @@
+{% extends 'admin/layout.html.twig' %}
+{% block heading %}
+<h1 class="h3 mb-1">{{ i18n.t('dashboard.title') }}</h1>
+<p class="text-body-secondary mb-4">{{ i18n.t('dashboard.welcome', {name: user.displayName}) }}</p>
+{% endblock %}
+{% block content %}
+<div class="row g-4">
+    {% for panel in panels %}
+    <section class="col-md-6 col-xxl-4" aria-labelledby="widget-{{ panel.id|replace({'.': '-'}) }}">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title" id="widget-{{ panel.id|replace({'.': '-'}) }}">{{ i18n.t(panel.title) }}</h2>
+                {% if panel.failed %}
+                <p class="text-danger mb-0">{{ i18n.t('dashboard.widget_failed') }}</p>
+                {% else %}
+                {% include panel.template with {widget: panel.data} %}
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    {% else %}
+    <p>{{ i18n.t('dashboard.empty') }}</p>
+    {% endfor %}
+</div>
+{% endblock %}

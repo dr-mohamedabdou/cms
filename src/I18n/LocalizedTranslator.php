@@ -12,16 +12,20 @@ use Cms\Contracts\I18n\TranslatorInterface;
  */
 final readonly class LocalizedTranslator
 {
-    private const array RTL = ['ar', 'fa', 'he', 'ur'];
+    private const array RTL = ['ar', 'fa', 'he', 'ur', 'ps', 'ckb', 'yi', 'dv'];
 
-    public function __construct(private TranslatorInterface $translator, public string $locale) {}
+    /**
+     * @param string $locale language code, e.g. "ar" (used for lang and dir)
+     * @param string|null $icuLocale ICU locale for formatting, e.g. "ar@numbers=latn"
+     */
+    public function __construct(private TranslatorInterface $translator, public string $locale, private ?string $icuLocale = null) {}
 
     /**
      * @param array<string, string|int|float> $parameters
      */
     public function t(string $key, array $parameters = []): string
     {
-        return $this->translator->translate($key, $parameters, $this->locale);
+        return $this->translator->translate($key, $parameters, $this->icuLocale ?? $this->locale);
     }
 
     public function dir(): string

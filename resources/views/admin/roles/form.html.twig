@@ -1,0 +1,67 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+{% set labels = {slug: 'roles.field.slug', name: 'roles.field.name', permissions: 'roles.permissions', role: 'roles.title'} %}
+{{ f.errors(i18n, errors, labels) }}
+<form method="post" action="{{ base_path }}/admin/roles{% if role %}/{{ role.slug }}{% endif %}" novalidate>
+    {{ f.csrf(csrf_field, csrf_token) }}
+    <div class="card card-body mb-4">
+        {% if role %}
+        <p class="mb-3"><span class="fw-semibold">{{ i18n.t('roles.field.slug') }}:</span> <code dir="ltr">{{ role.slug }}</code></p>
+        {% else %}
+        {{ f.field(i18n, values, errors, 'slug', 'roles.field.slug', 'text', {required: 'required', dir: 'ltr', maxlength: 64, pattern: '[a-z][a-z0-9_]{1,63}', autocomplete: 'off'}, 'roles.hint.slug') }}
+        {% endif %}
+        {% if role and role.isSystem %}
+        <p class="mb-3">{{ i18n.t('roles.system_note') }}</p>
+        {% else %}
+        <fieldset class="mb-2" id="name">
+            <legend class="form-label fs-6 fw-semibold">{{ i18n.t('roles.field.name') }}</legend>
+            <div class="row g-3">
+            {% for code in text_languages %}
+                <div class="col-md-6">
+                    <label class="form-label" for="name-{{ code }}">{{ i18n.t('language.native.' ~ code) }}</label>
+                    <input class="form-control{% if errors.name is defined %} is-invalid{% endif %}" id="name-{{ code }}" name="name[{{ code }}]" lang="{{ code }}" dir="auto" maxlength="64" value="{{ values.name[code] ?? '' }}"{% if errors.name is defined %} aria-invalid="true" aria-describedby="name-error"{% endif %}>
+                </div>
+            {% endfor %}
+            </div>
+            {% if errors.name is defined %}<div class="invalid-feedback d-block" id="name-error">{{ i18n.t(errors.name) }}</div>{% endif %}
+        </fieldset>
+        <fieldset class="mb-3">
+            <legend class="form-label fs-6 fw-semibold">{{ i18n.t('roles.field.description') }}</legend>
+            <div class="row g-3">
+            {% for code in text_languages %}
+                <div class="col-md-6">
+                    <label class="form-label" for="description-{{ code }}">{{ i18n.t('language.native.' ~ code) }}</label>
+                    <input class="form-control" id="description-{{ code }}" name="description[{{ code }}]" lang="{{ code }}" dir="auto" maxlength="255" value="{{ values.description[code] ?? '' }}">
+                </div>
+            {% endfor %}
+            </div>
+        </fieldset>
+        {% endif %}
+        {{ f.checkbox(i18n, {requires_2fa: values.requires_2fa}, 'requires_2fa', 'roles.field.requires_2fa', 'roles.hint.requires_2fa') }}
+    </div>
+    <h2 class="h5" id="permissions">{{ i18n.t('roles.permissions') }}</h2>
+    <p class="form-text">{{ i18n.t('roles.hint.permissions') }}</p>
+    <div class="row g-3 mb-4">
+        {% for group, options in permission_groups %}
+        <div class="col-lg-6">
+            <div class="card card-body h-100">
+                {{ f.checkboxes(i18n, errors, 'permissions', 'roles.group.' ~ group, options, values.permissions) }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <button type="submit" class="btn btn-primary">{{ i18n.t('admin.save') }}</button>
+</form>
+{% if role and not role.isSystem %}
+<section class="mt-5" aria-labelledby="delete-title">
+    <h2 class="h5" id="delete-title">{{ i18n.t('roles.delete') }}</h2>
+    {% if role.userCount > 0 %}
+    <p>{{ i18n.t('roles.delete_in_use', {count: role.userCount}) }}</p>
+    {% else %}
+    {{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/roles/' ~ role.slug ~ '/delete', 'roles.delete', 'outline-danger', 'roles.confirm.delete', {name: role.label(i18n.locale)}) }}
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -6,6 +6,7 @@ namespace Cms\Auth;
 
 use Cms\Auth\Password\PasswordHasher;
 use Cms\Auth\Password\PasswordPolicy;
+use Cms\Auth\Rbac\CorePermissions;
 use Cms\Auth\Token\TokenType;
 use Cms\Auth\Token\UserTokens;
 use Cms\Auth\User\User;
@@ -13,6 +14,9 @@ use Cms\Auth\User\UserRepository;
 use Cms\Auth\User\UserService;
 use Cms\Auth\User\UserStatus;
 use Cms\Contracts\Audit\AuditLoggerInterface;
+use Cms\Contracts\Auth\AuthorizerInterface;
+use Cms\Contracts\Notification\Notification;
+use Cms\Contracts\Notification\NotifierInterface;
 use Cms\Contracts\Validation\ValidationException;
 use Cms\Security\ActorContext;
 
@@ -31,6 +35,8 @@ final readonly class InvitationService
         private PasswordPolicy $passwords,
         private AuditLoggerInterface $audit,
         private ActorContext $actors,
+        private NotifierInterface $notifier,
+        private AuthorizerInterface $authorizer,
     ) {}
 
     /**
@@ -47,6 +53,29 @@ final readonly class InvitationService
         $this->audit->record('user.invited', 'user', $user->uuid, ['mail_sent' => $sent]);
 
         return ['user' => $user, 'url' => $this->mailer->invitationUrl($token), 'sent' => $sent];
+    }
+
+    /**
+     * Sends a new invitation link to a user who has not accepted yet; earlier
+     * links stop working.
+     *
+     * @return array{url: string, sent: bool}
+     *
+     * @throws ValidationException when the user is not waiting for an invitation
+     */
+    public function resend(string $uuid): array
+    {
+        $this->authorizer->authorize(CorePermissions::USERS_MANAGE);
+        $user = $this->users->findByUuid($uuid) ?? throw ValidationException::single('user', 'users.error.not_found');
+        if ($user->status !== UserStatus::Invited) {
+            throw ValidationException::single('user', 'users.error.not_invited');
+        }
+        $this->tokens->revokeAll($user->id, TokenType::Invite);
+        $token = $this->tokens->issue($user->id, TokenType::Invite);
+        $sent = $this->mailer->invitation($user, $token, $this->actors->actor()->label);
+        $this->audit->record('user.invite_resent', 'user', $user->uuid, ['mail_sent' => $sent]);
+
+        return ['url' => $this->mailer->invitationUrl($token), 'sent' => $sent];
     }
 
     public function pendingUser(string $token): ?User
@@ -70,6 +99,12 @@ final readonly class InvitationService
         $this->users->setPassword($user->id, $this->hasher->hash($password));
         $this->users->update($user->id, ['status' => UserStatus::Active->value]);
         $this->audit->record('user.invite_accepted', 'user', $user->uuid);
+        $this->notifier->notifyPermission(CorePermissions::USERS_MANAGE, new Notification(
+            'user.invite_accepted',
+            Notification::SUCCESS,
+            ['name' => $user->displayName, 'email' => $user->email],
+            '/admin/users/' . $user->uuid,
+        ));
 
         return $this->users->findById($user->id) ?? $user;
     }

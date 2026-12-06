@@ -1,0 +1,16 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+<p>{{ i18n.t('users.invite_intro') }}</p>
+{{ f.errors(i18n, errors, {email: 'auth.field.email', display_name: 'users.field.name', admin_locale: 'account.field.admin_locale', roles: 'admin.roles'}) }}
+<form method="post" action="{{ base_path }}/admin/users/invite" class="card card-body col-xl-8" novalidate>
+    {{ f.csrf(csrf_field, csrf_token) }}
+    {{ f.field(i18n, values, errors, 'email', 'auth.field.email', 'email', {required: 'required', autocomplete: 'off', dir: 'ltr', maxlength: 191}) }}
+    {{ f.field(i18n, values, errors, 'display_name', 'users.field.name', 'text', {required: 'required', autocomplete: 'off', maxlength: 191}) }}
+    {{ f.select(i18n, values, errors, 'admin_locale', 'account.field.admin_locale', language_options, {}, 'users.hint.locale') }}
+    {% if can_manage_roles %}
+    {{ f.checkboxes(i18n, errors, 'roles', 'admin.roles', role_options, values.roles, 'users.hint.roles') }}
+    {% endif %}
+    <div><button type="submit" class="btn btn-primary">{{ i18n.t('users.send_invitation') }}</button></div>
+</form>
+{% endblock %}

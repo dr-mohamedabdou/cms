@@ -41,6 +41,7 @@ final class AuthorizationMatrixTest extends AuthTestCase
         CorePermissions::SETTINGS_MANAGE => [SystemRoles::ADMINISTRATOR],
         CorePermissions::IDENTITY_MANAGE => [],
         CorePermissions::AUDIT_READ => [SystemRoles::ADMINISTRATOR],
+        CorePermissions::LANGUAGES_MANAGE => [SystemRoles::ADMINISTRATOR],
     ];
 
     public function testEveryRouteAuthorizesEveryActorAsDeclared(): void
@@ -108,12 +109,56 @@ final class AuthorizationMatrixTest extends AuthTestCase
     {
         $client = $this->client();
         $token = $user === null ? $client->startSession() : $this->signIn($client, $user);
-        $path = (string) preg_replace('/\{[a-z_]+:[^}]+\}\}?|\{[a-z_]+\}/', bin2hex(random_bytes(32)), $route->path);
+        $path = self::fill($route->path);
         $request = $client->request($method, $path)->withHeader('Accept', 'text/html');
         if ($method !== 'GET') {
             $request = $request->withParsedBody(['_csrf' => $token]);
         }
 
         return $client->send($request);
+    }
+
+    /**
+     * Replaces each {name} or {name:pattern} placeholder with a value that
+     * matches the pattern but names nothing, so the router finds the route
+     * (a refusal must come from authorization, not a 404) and no request
+     * changes stored state.
+     */
+    private static function fill(string $path): string
+    {
+        $values = [
+            'uuid' => '00000000-0000-4000-8000-000000000000',
+            'slug' => 'nonexistent_role',
+            'code' => 'zz',
+            'token' => str_repeat('ab', 32),
+        ];
+        $result = '';
+        $length = strlen($path);
+        for ($i = 0; $i < $length; ++$i) {
+            if ($path[$i] !== '{') {
+                $result .= $path[$i];
+                continue;
+            }
+            // Find the matching brace; patterns may contain quantifiers such as {8}.
+            $depth = 0;
+            for ($j = $i; $j < $length; ++$j) {
+                $depth += match ($path[$j]) {
+                    '{' => 1,
+                    '}' => -1,
+                    default => 0,
+                };
+                if ($depth === 0) {
+                    break;
+                }
+            }
+            $placeholder = substr($path, $i + 1, $j - $i - 1);
+            [$name, $pattern] = array_pad(explode(':', $placeholder, 2), 2, '[^/]+');
+            $value = $values[$name] ?? throw new \LogicException("No test value for the route placeholder {$name}.");
+            self::assertMatchesRegularExpression('~^' . $pattern . '$~D', $value, "Test value for {$name} does not match the route pattern.");
+            $result .= $value;
+            $i = $j;
+        }
+
+        return $result;
     }
 }

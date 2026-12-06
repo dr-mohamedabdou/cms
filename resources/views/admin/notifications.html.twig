@@ -1,0 +1,26 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+{% if notifications_unread > 0 %}
+<div class="mb-3">{{ f.action(i18n, base_path, csrf_field, csrf_token, '/account/notifications/read-all', 'notifications.mark_all') }}</div>
+{% endif %}
+{% if notifications is empty %}
+<p>{{ i18n.t('notifications.empty') }}</p>
+{% else %}
+<ul class="list-group mb-3">
+    {% for notification in notifications %}
+    <li class="list-group-item d-flex flex-wrap gap-2 align-items-start justify-content-between{% if not notification.isRead() %} list-group-item-light border-start border-4 border-{{ notification.level }}{% endif %}">
+        <div>
+            {% if not notification.isRead() %}<span class="badge text-bg-primary me-1">{{ i18n.t('notifications.new') }}</span>{% endif %}
+            {% if notification.link %}<a href="{{ base_path }}{{ notification.link }}">{{ i18n.t(notification.messageKey(), notification.parameters) }}</a>{% else %}{{ i18n.t(notification.messageKey(), notification.parameters) }}{% endif %}
+            <div class="small text-body-secondary"><time datetime="{{ fmt.iso(notification.createdAt) }}">{{ fmt.dateTime(notification.createdAt) }}</time></div>
+        </div>
+        {% if not notification.isRead() %}
+        {{ f.action(i18n, base_path, csrf_field, csrf_token, '/account/notifications/' ~ notification.uuid ~ '/read', 'notifications.mark_read') }}
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{{ f.pagination(i18n, fmt, base_path, '/account/notifications', pagination) }}
+{% endif %}
+{% endblock %}

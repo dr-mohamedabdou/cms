@@ -1,0 +1,46 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+<p>{{ i18n.t('languages.intro') }}</p>
+<p><a class="btn btn-primary" href="{{ base_path }}/admin/languages/new">{{ i18n.t('languages.new') }}</a></p>
+<div class="table-responsive">
+<table class="table align-middle bg-body">
+    <caption class="visually-hidden">{{ i18n.t('languages.title') }}</caption>
+    <thead>
+        <tr>
+            <th scope="col">{{ i18n.t('languages.field.name') }}</th>
+            <th scope="col">{{ i18n.t('languages.field.code') }}</th>
+            <th scope="col">{{ i18n.t('languages.status') }}</th>
+            <th scope="col">{{ i18n.t('languages.sample') }}</th>
+            <th scope="col">{{ i18n.t('admin.actions') }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        {% set language = row.language %}
+        <tr>
+            <th scope="row"><a href="{{ base_path }}/admin/languages/{{ language.code }}">{{ language.name }}</a> <span lang="{{ language.code }}" dir="{{ language.direction }}">({{ language.nativeName }})</span></th>
+            <td><code dir="ltr">{{ language.code }}</code></td>
+            <td>
+                {% if language.isDefault %}<span class="badge text-bg-primary">{{ i18n.t('languages.default') }}</span>{% endif %}
+                <span class="badge {{ language.isEnabled ? 'text-bg-success' : 'text-bg-secondary' }}">{{ i18n.t(language.isEnabled ? 'languages.state.enabled' : 'languages.state.disabled') }}</span>
+            </td>
+            <td lang="{{ language.code }}" dir="{{ language.direction }}">{{ row.sample }}</td>
+            <td>
+                <div class="d-flex flex-wrap gap-1">
+                {% if not language.isDefault %}
+                    {% if language.isEnabled %}
+                    {{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/languages/' ~ language.code ~ '/disable', 'languages.disable', 'outline-secondary', null, {name: language.name}) }}
+                    {% else %}
+                    {{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/languages/' ~ language.code ~ '/enable', 'languages.enable', 'outline-secondary', null, {name: language.name}) }}
+                    {% endif %}
+                    {{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/languages/' ~ language.code ~ '/default', 'languages.make_default', 'outline-primary', 'languages.confirm.default', {name: language.name}) }}
+                {% endif %}
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

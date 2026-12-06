@@ -1,0 +1,10 @@
+{% if widget.entries is empty %}
+<p class="mb-0">{{ i18n.t('audit.empty') }}</p>
+{% else %}
+<ul class="list-unstyled mb-2 small">
+    {% for entry in widget.entries %}
+    <li class="mb-2"><span class="font-monospace" dir="ltr">{{ entry.action }}</span><br><span class="text-body-secondary">{{ entry.actorLabel }} · <time datetime="{{ fmt.iso(entry.occurredAt) }}">{{ fmt.dateTime(entry.occurredAt, 'short') }}</time></span></li>
+    {% endfor %}
+</ul>
+<a href="{{ base_path }}/admin/audit">{{ i18n.t('dashboard.activity.all') }}</a>
+{% endif %}

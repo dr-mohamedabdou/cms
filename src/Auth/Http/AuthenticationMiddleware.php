@@ -45,7 +45,9 @@ final readonly class AuthenticationMiddleware implements MiddlewareInterface
 
         try {
             if ($user !== null) {
-                $request = $request->withAttribute(RequestAttribute::USER, $user);
+                $request = $request->withAttribute(RequestAttribute::USER, $user)
+                    ->withAttribute(RequestAttribute::LOCALE_PREFERENCE, $user->adminLocale)
+                    ->withAttribute(RequestAttribute::TIMEZONE_PREFERENCE, $user->timezone);
                 if ($this->mustEnrol($user, $request)) {
                     return $this->responses->redirect(BasePath::fromRequest($request) . '/account/2fa', 303);
                 }

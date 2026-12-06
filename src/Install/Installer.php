@@ -24,6 +24,8 @@ use Cms\Database\Schema\Schema;
 use Cms\Foundation\Paths;
 use Cms\Foundation\RequestContext;
 use Cms\Foundation\Uid\IdGenerator;
+use Cms\I18n\LanguageRepository;
+use Cms\I18n\LanguageService;
 use Cms\Install\Requirements\RequirementsChecker;
 use Cms\Platform\Identity\IdentityRepository;
 use Cms\Platform\Identity\IdentityService;
@@ -45,7 +47,7 @@ use Psr\Log\LoggerInterface;
  *  2. Inspect the database (version, privileges, empty prefix).
  *  3. Generate the app key; run core migrations.
  *  4. Create the installation identity (UUIDv7, Ed25519 key pair, fingerprint).
- *  5. Store the site settings.
+ *  5. Store the site settings and enable the chosen languages.
  *  6. Register permissions and system roles; create the Super Administrator.
  *  7. Write config/app.php (chmod 600), then storage/installed.lock.
  *  8. Record the installation in the audit log.
@@ -125,10 +127,10 @@ final readonly class Installer
                 ->setMany(CoreSettings::SITE, [
                     'name' => $request->siteName,
                     'base_url' => $request->baseUrl,
-                    'default_language' => $request->defaultLanguage,
-                    'languages' => $request->languages,
                     'timezone' => $request->timezone,
                 ]);
+            (new LanguageService(new LanguageRepository($connection), $authorizer, $audit, $this->clock))
+                ->configure($request->languages, $request->defaultLanguage);
 
             (new RbacSynchronizer($connection, $this->permissions, $this->clock))->sync();
             $admin = $users->create($request->adminEmail, $request->adminName, $this->hasher->hash($request->adminPassword), UserStatus::Active, $request->defaultLanguage);

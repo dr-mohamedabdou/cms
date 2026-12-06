@@ -7,7 +7,7 @@ namespace Cms\Auth\Rbac;
 use Cms\Contracts\Auth\PermissionDefinition;
 
 /**
- * Permissions the core defines in Phase 4. Later phases add their own.
+ * Permissions the core defines. Later phases add their own.
  */
 final class CorePermissions
 {
@@ -19,6 +19,7 @@ final class CorePermissions
     public const string SETTINGS_MANAGE = 'system.settings.manage';
     public const string IDENTITY_MANAGE = 'system.identity.manage';
     public const string AUDIT_READ = 'audit.read';
+    public const string LANGUAGES_MANAGE = 'languages.manage';
 
     private function __construct() {}
 
@@ -39,6 +40,7 @@ final class CorePermissions
             new PermissionDefinition(self::SETTINGS_MANAGE, ['en' => 'Change site settings', 'ar' => 'تغيير إعدادات الموقع'], false, $admin),
             new PermissionDefinition(self::IDENTITY_MANAGE, ['en' => 'Manage the installation identity and keys', 'ar' => 'إدارة هوية التثبيت ومفاتيحه'], true, []),
             new PermissionDefinition(self::AUDIT_READ, ['en' => 'Read the audit log', 'ar' => 'قراءة سجل التدقيق'], false, $admin),
+            new PermissionDefinition(self::LANGUAGES_MANAGE, ['en' => 'Add and configure languages', 'ar' => 'إضافة اللغات وضبطها'], false, $admin),
         ];
     }
 }

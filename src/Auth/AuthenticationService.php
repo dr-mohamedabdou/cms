@@ -6,11 +6,14 @@ namespace Cms\Auth;
 
 use Cms\Auth\Password\PasswordHasher;
 use Cms\Auth\RateLimit\RateLimiter;
+use Cms\Auth\Rbac\CorePermissions;
 use Cms\Auth\User\User;
 use Cms\Auth\User\UserRepository;
 use Cms\Auth\User\UserStatus;
 use Cms\Contracts\Audit\AuditLoggerInterface;
 use Cms\Contracts\Auth\Actor;
+use Cms\Contracts\Notification\Notification;
+use Cms\Contracts\Notification\NotifierInterface;
 use Cms\Foundation\RequestContext;
 use Cms\Security\ActorContext;
 use Cms\Session\Session;
@@ -54,6 +57,7 @@ final readonly class AuthenticationService
         private ActorContext $actors,
         private RequestContext $request,
         private ClockInterface $clock,
+        private NotifierInterface $notifier,
     ) {}
 
     public function attempt(Session $session, string $email, #[\SensitiveParameter] string $password): LoginResult
@@ -240,6 +244,12 @@ final readonly class AuthenticationService
         if ($failures === self::LOCKOUT_THRESHOLD) {
             $this->audit->record('auth.account.locked', 'user', $user->uuid, ['minutes' => $lockMinutes]);
             $this->mailer->accountLocked($user, $lockMinutes ?? 0);
+            $this->notifier->notifyPermission(CorePermissions::USERS_MANAGE, new Notification(
+                'auth.account_locked',
+                Notification::WARNING,
+                ['email' => $user->email, 'minutes' => $lockMinutes ?? 0],
+                '/admin/users/' . $user->uuid,
+            ));
         }
     }
 }

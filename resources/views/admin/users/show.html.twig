@@ -1,0 +1,63 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block title %}{{ target.displayName }}{% endblock %}
+{% block content %}
+{{ f.errors(i18n, errors, {display_name: 'users.field.name', admin_locale: 'account.field.admin_locale', roles: 'admin.roles'}) }}
+{% if is_self %}<div class="alert alert-info" role="status">{{ i18n.t('users.self_note') }} <a href="{{ base_path }}/account">{{ i18n.t('account.title') }}</a></div>{% endif %}
+<div class="row g-4">
+    <section class="col-xl-6" aria-labelledby="summary-title">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h5" id="summary-title">{{ i18n.t('users.summary') }}</h2>
+            <dl class="row mb-0">
+                <dt class="col-sm-5">{{ i18n.t('auth.field.email') }}</dt><dd class="col-sm-7 text-break" dir="ltr">{{ target.email }}</dd>
+                <dt class="col-sm-5">{{ i18n.t('users.field.status') }}</dt>
+                <dd class="col-sm-7">{{ i18n.t('users.status.' ~ target.status.value) }}{% if locked %} · {{ i18n.t('users.locked_until', {time: fmt.dateTime(target.lockedUntil)}) }}{% endif %}</dd>
+                <dt class="col-sm-5">{{ i18n.t('admin.two_factor') }}</dt><dd class="col-sm-7">{{ i18n.t(target.hasTwoFactor() ? 'admin.two_factor.on' : 'admin.two_factor.off') }}</dd>
+                <dt class="col-sm-5">{{ i18n.t('users.field.failed_logins') }}</dt><dd class="col-sm-7">{{ fmt.number(target.failedLogins) }}</dd>
+                <dt class="col-sm-5">{{ i18n.t('users.field.last_login') }}</dt>
+                <dd class="col-sm-7">{% if target.lastLoginAt %}<time datetime="{{ fmt.iso(target.lastLoginAt) }}">{{ fmt.dateTime(target.lastLoginAt) }}</time>{% else %}{{ i18n.t('users.never') }}{% endif %}</dd>
+            </dl>
+            {% if can_manage %}
+            <h3 class="h6 mt-3">{{ i18n.t('users.actions') }}</h3>
+            <div class="d-flex flex-wrap gap-2">
+                {% if target.status.value == 'active' %}{{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/users/' ~ target.uuid ~ '/suspend', 'users.suspend', 'outline-danger', 'users.confirm.suspend', {name: target.displayName}) }}{% endif %}
+                {% if target.status.value == 'suspended' %}{{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/users/' ~ target.uuid ~ '/activate', 'users.activate', 'outline-success') }}{% endif %}
+                {% if locked or target.failedLogins > 0 %}{{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/users/' ~ target.uuid ~ '/unlock', 'users.unlock') }}{% endif %}
+                {% if target.hasTwoFactor() %}{{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/users/' ~ target.uuid ~ '/reset-2fa', 'users.reset_2fa', 'outline-danger', 'users.confirm.reset_2fa', {name: target.displayName}) }}{% endif %}
+                {% if target.status.value == 'invited' %}{{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/users/' ~ target.uuid ~ '/resend-invitation', 'users.resend_invitation') }}{% endif %}
+            </div>
+            {% endif %}
+        </div></div>
+    </section>
+    {% if can_manage %}
+    <section class="col-xl-6" aria-labelledby="profile-title">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h5" id="profile-title">{{ i18n.t('account.profile') }}</h2>
+            <form method="post" action="{{ base_path }}/admin/users/{{ target.uuid }}" novalidate>
+                {{ f.csrf(csrf_field, csrf_token) }}
+                {{ f.field(i18n, values, errors, 'display_name', 'users.field.name', 'text', {required: 'required', maxlength: 191}) }}
+                {{ f.select(i18n, values, errors, 'admin_locale', 'account.field.admin_locale', language_options) }}
+                <button type="submit" class="btn btn-primary">{{ i18n.t('admin.save') }}</button>
+            </form>
+        </div></div>
+    </section>
+    {% endif %}
+    <section class="col-12" aria-labelledby="roles-title">
+        <div class="card"><div class="card-body">
+            <h2 class="h5" id="roles-title">{{ i18n.t('admin.roles') }}</h2>
+            {% if can_manage_roles %}
+            <form method="post" action="{{ base_path }}/admin/users/{{ target.uuid }}/roles" novalidate>
+                {{ f.csrf(csrf_field, csrf_token) }}
+                {{ f.checkboxes(i18n, errors, 'roles', 'users.roles_legend', role_options, target_roles, 'users.hint.roles_sudo') }}
+                <button type="submit" class="btn btn-primary">{{ i18n.t('users.save_roles') }}</button>
+            </form>
+            {% else %}
+            {% set held = role_options|filter(o => o.value in target_roles) %}
+            <ul class="mb-0">
+                {% for option in held %}<li>{{ option.label }}</li>{% else %}<li>{{ i18n.t('admin.no_roles') }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+        </div></div>
+    </section>
+</div>
+{% endblock %}

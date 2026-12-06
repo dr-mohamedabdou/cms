@@ -8,8 +8,9 @@ use Cms\Contracts\I18n\TranslatorInterface;
 use Cms\Foundation\Paths;
 
 /**
- * ICU translator over PHP-array catalogs in resources/lang/{locale}/messages.php.
- * Phase 5 adds language management and extension catalogs on the same interface.
+ * ICU translator over PHP-array catalogs in resources/lang/{code}/messages.php.
+ * The locale may carry ICU keywords ("ar@numbers=latn"): the catalog is chosen
+ * by the language code before "@", and numbers in messages follow the keywords.
  */
 final class Translator implements TranslatorInterface
 {
@@ -22,7 +23,7 @@ final class Translator implements TranslatorInterface
 
     public function translate(string $key, array $parameters, string $locale): string
     {
-        $pattern = $this->catalog($locale)[$key] ?? $this->catalog(self::FALLBACK)[$key] ?? null;
+        $pattern = $this->catalog(self::code($locale))[$key] ?? $this->catalog(self::FALLBACK)[$key] ?? null;
         if ($pattern === null) {
             return $key;
         }
@@ -36,7 +37,33 @@ final class Translator implements TranslatorInterface
 
     public function supports(string $locale): bool
     {
-        return preg_match('/^[a-z]{2,3}$/D', $locale) === 1 && is_file($this->file($locale));
+        $code = self::code($locale);
+
+        return preg_match('/^[a-z]{2,3}$/D', $code) === 1 && is_file($this->file($code));
+    }
+
+    /**
+     * Language codes that have an admin catalog (the possible admin languages).
+     *
+     * @return list<string>
+     */
+    public function available(): array
+    {
+        $codes = [];
+        foreach (glob($this->paths->resources('lang/*/messages.php')) ?: [] as $file) {
+            $code = basename(dirname($file));
+            if (preg_match('/^[a-z]{2,3}$/D', $code) === 1) {
+                $codes[] = $code;
+            }
+        }
+        sort($codes);
+
+        return $codes;
+    }
+
+    private static function code(string $locale): string
+    {
+        return explode('@', $locale, 2)[0];
     }
 
     /**
