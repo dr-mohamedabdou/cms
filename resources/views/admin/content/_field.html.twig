@@ -1,0 +1,18 @@
+{#- Shared parts of field widgets. w: the widget from EditorView. -#}
+{% macro described(w) -%}
+{%- set ids = [w.help ? w.id ~ '-help' : null, w.error ? w.id ~ '-error' : null]|filter(v => v) -%}
+{%- if ids is not empty %} aria-describedby="{{ ids|join(' ') }}"{% endif %}{% if w.error %} aria-invalid="true"{% endif %}{% if w.required %} aria-required="true"{% endif -%}
+{%- endmacro %}
+
+{% macro label(i18n, w, tag = 'label') -%}
+{%- if tag == 'label' -%}
+<label class="form-label" for="{{ w.id }}">{{ w.label }}{% if w.required %} <span class="text-danger-emphasis" aria-hidden="true">*</span>{% endif %}</label>
+{%- else -%}
+<legend class="form-label fs-6">{{ w.label }}{% if w.required %} <span class="text-danger-emphasis" aria-hidden="true">*</span><span class="visually-hidden"> ({{ i18n.t('content.required') }})</span>{% endif %}</legend>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro feedback(i18n, w) -%}
+{% if w.help %}<div class="form-text" id="{{ w.id }}-help">{{ w.help }}</div>{% endif %}
+{% if w.error %}<div class="invalid-feedback d-block" id="{{ w.id }}-error">{{ i18n.t(w.error) }}</div>{% endif %}
+{%- endmacro %}

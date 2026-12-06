@@ -8,6 +8,7 @@ use Cms\Auth\Rbac\CorePermissions;
 use Cms\Auth\Rbac\RbacPermissionChecker;
 use Cms\Auth\Rbac\SystemRoles;
 use Cms\Auth\User\User;
+use Cms\Content\ContentPermissions;
 use Cms\Http\Routing\Route;
 use Cms\Http\Routing\Router;
 use Cms\Tests\Support\AuthTestCase;
@@ -44,6 +45,19 @@ final class AuthorizationMatrixTest extends AuthTestCase
         CorePermissions::LANGUAGES_MANAGE => [SystemRoles::ADMINISTRATOR],
     ];
 
+    /**
+     * Default grants of the global content permissions that guard routes
+     * (ADR-025), written out independently of ContentPermissions.
+     *
+     * @var array<string, list<string>>
+     */
+    private const array CONTENT_GRANTS = [
+        ContentPermissions::VIEW => [SystemRoles::ADMINISTRATOR, SystemRoles::EDITOR, SystemRoles::AUTHOR, SystemRoles::CONTRIBUTOR, SystemRoles::VIEWER],
+        ContentPermissions::PURGE => [SystemRoles::ADMINISTRATOR],
+        ContentPermissions::TAXONOMIES_MANAGE => [SystemRoles::ADMINISTRATOR, SystemRoles::EDITOR],
+        ContentPermissions::TYPES_MANAGE => [SystemRoles::ADMINISTRATOR],
+    ];
+
     public function testEveryRouteAuthorizesEveryActorAsDeclared(): void
     {
         $actors = ['anonymous' => null, 'no roles' => $this->createUser('nobody@example.test')];
@@ -76,6 +90,17 @@ final class AuthorizationMatrixTest extends AuthTestCase
         self::assertGreaterThan(100, $checked);
     }
 
+    public function testTheContentGrantsMatchTheDefinitions(): void
+    {
+        $defaults = [];
+        foreach (ContentPermissions::definitions() as $definition) {
+            $defaults[$definition->key] = $definition->defaultRoles;
+        }
+        foreach (self::CONTENT_GRANTS as $permission => $roles) {
+            self::assertSame($roles, $defaults[$permission] ?? null, $permission);
+        }
+    }
+
     public function testTheExpectedGrantsCoverEveryCorePermission(): void
     {
         self::assertSame(
@@ -95,7 +120,7 @@ final class AuthorizationMatrixTest extends AuthTestCase
         return match ($route->permission) {
             Route::PUBLIC => true,
             Route::AUTHENTICATED => $role !== null,
-            default => $role === SystemRoles::SUPER_ADMIN || in_array($role, self::EXPECTED_GRANTS[$route->permission] ?? [], true),
+            default => $role === SystemRoles::SUPER_ADMIN || in_array($role, self::EXPECTED_GRANTS[$route->permission] ?? self::CONTENT_GRANTS[$route->permission] ?? [], true),
         };
     }
 
@@ -131,6 +156,9 @@ final class AuthorizationMatrixTest extends AuthTestCase
             'slug' => 'nonexistent_role',
             'code' => 'zz',
             'token' => str_repeat('ab', 32),
+            'type' => 'nonexistent_type',
+            'key' => 'nonexistent_key',
+            'revision' => '00000000-0000-4000-8000-000000000001',
         ];
         $result = '';
         $length = strlen($path);

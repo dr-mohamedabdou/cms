@@ -1,0 +1,7 @@
+<nav aria-label="{{ i18n.t('schema.title') }}" class="mb-4">
+    <ul class="nav nav-tabs flex-wrap">
+        {% for key, path in {types: 'types', field_groups: 'field-groups', taxonomies: 'taxonomies'} %}
+        <li class="nav-item"><a class="nav-link{% if tab == key %} active{% endif %}" href="{{ base_path }}/admin/schema/{{ path }}"{% if tab == key %} aria-current="page"{% endif %}>{{ i18n.t('schema.tab.' ~ key) }}</a></li>
+        {% endfor %}
+    </ul>
+</nav>

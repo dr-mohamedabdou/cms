@@ -28,7 +28,7 @@ final readonly class BlockRenderer
     ) {}
 
     /**
-     * @param list<array<string, mixed>> $blocks
+     * @param array<mixed> $blocks stored blocks
      */
     public function render(array $blocks, string $language, bool $preview = false): string
     {

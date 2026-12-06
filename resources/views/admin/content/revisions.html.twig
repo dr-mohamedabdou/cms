@@ -1,0 +1,35 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as m %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+{% set base = '/admin/content/' ~ type.key ~ '/' ~ item.uuid %}
+<p><a href="{{ base_path }}{{ base }}">{{ i18n.t('content.back_to_item') }}</a></p>
+<div class="table-responsive">
+<table class="table align-middle bg-body">
+    <caption class="visually-hidden">{{ heading }}</caption>
+    <thead>
+        <tr>
+            <th scope="col">{{ i18n.t('content.revision.number') }}</th>
+            <th scope="col">{{ i18n.t('content.field.title') }}</th>
+            <th scope="col">{{ i18n.t('content.revision.author') }}</th>
+            <th scope="col">{{ i18n.t('content.revision.date') }}</th>
+            <th scope="col">{{ i18n.t('content.field.note') }}</th>
+            <th scope="col"><span class="visually-hidden">{{ i18n.t('admin.actions') }}</span></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in revisions %}
+        <tr>
+            <th scope="row">{{ fmt.number(r.number) }}{% if r.id == item.currentRevisionId %} <span class="badge text-bg-primary">{{ i18n.t('content.revision.current') }}</span>{% endif %}{% if r.id == item.publishedRevisionId %} <span class="badge text-bg-success">{{ i18n.t('content.revision.published') }}</span>{% endif %}</th>
+            <td lang="{{ item.language }}" dir="auto">{{ r.title }}</td>
+            <td>{{ r.authorName ?? i18n.t('content.system') }}</td>
+            <td><time datetime="{{ fmt.iso(r.createdAt) }}">{{ fmt.dateTime(r.createdAt, 'medium', 'short') }}</time></td>
+            <td dir="auto">{{ r.note }}</td>
+            <td>{% if can_edit and r.id != item.currentRevisionId %}{{ m.action(i18n, base_path, csrf_field, csrf_token, base ~ '/revisions/' ~ r.uuid ~ '/restore', 'content.revision.restore', 'outline-primary', 'content.revision.restore.confirm', {number: r.number}) }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{{ m.pagination(i18n, fmt, base_path, base ~ '/revisions', pagination) }}
+{% endblock %}

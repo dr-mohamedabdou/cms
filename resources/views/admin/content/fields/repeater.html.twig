@@ -1,0 +1,24 @@
+{% import 'admin/content/_field.html.twig' as f %}
+<fieldset class="mb-3 border rounded p-3" id="{{ w.id }}"{% if w.help %} aria-describedby="{{ w.id }}-help"{% endif %}>
+    {{ f.label(i18n, w, 'legend') }}
+    <span id="field-{{ w.dom_path }}" tabindex="-1"></span>
+    {% for row in w.rows %}
+    <fieldset class="border rounded p-3 mb-3 bg-body" id="{{ row.id }}" tabindex="-1">
+        <legend class="fs-6 fw-semibold">{{ i18n.t('content.row', {position: row.position}) }}</legend>
+        {% for sub in row.widgets %}
+            {% include 'admin/content/_widget.html.twig' with {w: sub, i18n: i18n} only %}
+        {% endfor %}
+        {% if w.path %}
+        <div class="d-flex flex-wrap gap-2">
+            {% if not loop.first %}<button type="submit" name="op" value="row-up:{{ row.path }}" class="btn btn-outline-secondary btn-sm">{{ i18n.t('content.row.up', {position: row.position}) }}</button>{% endif %}
+            {% if not loop.last %}<button type="submit" name="op" value="row-down:{{ row.path }}" class="btn btn-outline-secondary btn-sm">{{ i18n.t('content.row.down', {position: row.position}) }}</button>{% endif %}
+            <button type="submit" name="op" value="row-remove:{{ row.path }}" class="btn btn-outline-danger btn-sm">{{ i18n.t('content.row.remove', {position: row.position}) }}</button>
+        </div>
+        {% endif %}
+    </fieldset>
+    {% else %}
+    <p class="text-body-secondary">{{ i18n.t('content.row.none') }}</p>
+    {% endfor %}
+    {% if w.path %}<button type="submit" name="op" value="row-add:{{ w.path }}" class="btn btn-outline-primary btn-sm">{{ i18n.t('content.row.add', {label: w.label}) }}</button>{% endif %}
+    {{ f.feedback(i18n, w) }}
+</fieldset>

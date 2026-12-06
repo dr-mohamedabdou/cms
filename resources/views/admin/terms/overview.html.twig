@@ -1,0 +1,26 @@
+{% extends 'admin/layout.html.twig' %}
+{% block content %}
+<div class="table-responsive">
+<table class="table align-middle bg-body">
+    <caption class="visually-hidden">{{ i18n.t('terms.title') }}</caption>
+    <thead><tr>
+        <th scope="col">{{ i18n.t('schema.field.name') }}</th>
+        <th scope="col">{{ i18n.t('terms.by_language') }}</th>
+    </tr></thead>
+    <tbody>
+        {% for t in taxonomies %}
+        <tr>
+            <th scope="row"><a href="{{ base_path }}/admin/taxonomies/{{ t.key }}">{{ t.name(locale) }}</a></th>
+            <td>
+                <ul class="list-inline mb-0">
+                {% for code, lang in languages %}{% if lang.isEnabled %}
+                    <li class="list-inline-item"><a href="{{ base_path }}/admin/taxonomies/{{ t.key }}?language={{ code }}" lang="{{ code }}">{{ lang.nativeName }}</a></li>
+                {% endif %}{% endfor %}
+                </ul>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

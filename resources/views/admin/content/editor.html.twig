@@ -1,0 +1,277 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as m %}
+{% import 'admin/content/_status.html.twig' as s %}
+{% import _self as e %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+{% set base = base_path ~ '/admin/content/' ~ type.key %}
+{% set action = item ? base ~ '/' ~ item.uuid : base %}
+{% if summary is not empty %}
+<div class="alert alert-danger" role="alert" aria-labelledby="error-summary-title" tabindex="-1" id="error-summary">
+    <h2 class="h6" id="error-summary-title">{{ i18n.t('auth.errors_title') }}</h2>
+    <ul class="mb-0">
+        {% for entry in summary %}<li><a href="#{{ entry.id }}">{{ entry.label }}: {{ i18n.t(entry.error) }}</a></li>{% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% if unsaved %}<div class="alert alert-warning" role="status">{{ i18n.t('content.unsaved') }}</div>{% endif %}
+{% if item and item.hasPendingChanges() %}<div class="alert alert-info" role="status">{{ i18n.t('content.pending_changes') }}</div>{% endif %}
+
+<form method="post" action="{{ action }}" novalidate data-editor{% if focus %} data-focus="{{ focus }}"{% endif %}{% if unsaved %} data-unsaved{% endif %} lang="{{ language.code }}" dir="{{ language.direction }}">
+    {{ m.csrf(csrf_field, csrf_token) }}
+    {% if item %}<input type="hidden" name="revision" value="{{ base_revision }}">{% else %}<input type="hidden" name="language" value="{{ language.code }}">{% endif %}
+    {#- A plain Enter in a text box submits the first button: make that a save. -#}
+    <button type="submit" name="op" value="save" class="visually-hidden" tabindex="-1" aria-hidden="true">{{ i18n.t('content.save') }}</button>
+    <div class="row g-4" lang="{{ i18n.locale }}" dir="{{ i18n.dir() }}">
+        <div class="col-xl-8">
+            <section class="card mb-4" aria-labelledby="main-heading">
+                <div class="card-body">
+                    <h2 class="h5" id="main-heading">{{ i18n.t('content.section.main', {language: language.nativeName}) }}</h2>
+                    <div lang="{{ language.code }}" dir="{{ language.direction }}">
+                    {{ e.text(i18n, values, errors, 'title', 'content.field.title', true, 255) }}
+                    {{ e.text(i18n, values, errors, 'slug', 'content.field.slug', false, 191, 'content.field.slug.hint') }}
+                    {% if type.supports('excerpt') %}
+                    <div class="mb-3">
+                        <label class="form-label" for="f-excerpt">{{ i18n.t('content.field.excerpt') }}</label>
+                        <textarea class="form-control{% if errors.excerpt is defined %} is-invalid{% endif %}" id="f-excerpt" name="excerpt" rows="3" dir="auto"{% if errors.excerpt is defined %} aria-invalid="true" aria-describedby="f-excerpt-error"{% endif %}>{{ values.excerpt }}</textarea>
+                        {% if errors.excerpt is defined %}<div class="invalid-feedback d-block" id="f-excerpt-error">{{ i18n.t(errors.excerpt) }}</div>{% endif %}
+                    </div>
+                    {% endif %}
+                    </div>
+                </div>
+            </section>
+            {% for group in field_groups %}
+            <section class="card mb-4" aria-labelledby="group-{{ group.key }}">
+                <div class="card-body" lang="{{ language.code }}" dir="{{ language.direction }}">
+                    <h2 class="h5" id="group-{{ group.key }}" lang="{{ i18n.locale }}" dir="{{ i18n.dir() }}">{{ group.name }}</h2>
+                    {% for w in group.widgets %}
+                        {% include 'admin/content/_widget.html.twig' with {w: w, i18n: i18n} only %}
+                    {% endfor %}
+                </div>
+            </section>
+            {% endfor %}
+            {% if type.supports('blocks') %}
+            <section class="card mb-4" aria-labelledby="blocks-heading">
+                <div class="card-body">
+                    <h2 class="h5" id="blocks-heading" tabindex="-1">{{ i18n.t('content.section.blocks') }}</h2>
+                    <p class="form-text">{{ i18n.t('content.blocks.hint') }}</p>
+                    <div lang="{{ language.code }}" dir="{{ language.direction }}">
+                    {% include 'admin/content/_blocks.html.twig' with {blocks: blocks.blocks, i18n: i18n} only %}
+                    </div>
+                    {% if blocks.blocks is empty %}<p class="text-body-secondary">{{ i18n.t('content.blocks.none') }}</p>{% endif %}
+                    {% include 'admin/content/_add_block.html.twig' with {path: 'root', types: blocks.add_types, label: '', position: 0, i18n: i18n} only %}
+                </div>
+            </section>
+            {% endif %}
+        </div>
+
+        <div class="col-xl-4">
+            <section class="card mb-4" aria-labelledby="status-heading">
+                <div class="card-body">
+                    <h2 class="h5" id="status-heading">{{ i18n.t('content.section.status') }}</h2>
+                    <dl class="row small mb-3">
+                        <dt class="col-5">{{ i18n.t('content.field.status') }}</dt>
+                        <dd class="col-7">{% if item %}{{ s.status(i18n, item.status) }}{% if live %} <span class="badge text-bg-success">{{ i18n.t('content.live') }}</span>{% endif %}{% else %}{{ i18n.t('content.status.new') }}{% endif %}</dd>
+                        <dt class="col-5">{{ i18n.t('content.field.language') }}</dt>
+                        <dd class="col-7" lang="{{ language.code }}">{{ language.nativeName }}</dd>
+                        {% if item %}
+                        <dt class="col-5">{{ i18n.t('content.field.owner') }}</dt>
+                        <dd class="col-7">{{ item.ownerName ?? i18n.t('content.nobody') }}</dd>
+                        <dt class="col-5">{{ i18n.t('content.field.updated') }}</dt>
+                        <dd class="col-7"><time datetime="{{ fmt.iso(item.updatedAt) }}">{{ fmt.dateTime(item.updatedAt, 'medium', 'short') }}</time></dd>
+                        <dt class="col-5">{{ i18n.t('content.field.revisions') }}</dt>
+                        <dd class="col-7"><a href="{{ base }}/{{ item.uuid }}/revisions">{{ fmt.number(item.revisionCount) }}</a></dd>
+                        {% endif %}
+                    </dl>
+                    <div class="mb-3">
+                        <label class="form-label" for="f-note">{{ i18n.t('content.field.note') }}</label>
+                        <input type="text" class="form-control" id="f-note" name="note" value="{{ values.note }}" maxlength="255" aria-describedby="f-note-hint">
+                        <div class="form-text" id="f-note-hint">{{ i18n.t('content.field.note.hint') }}</div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" name="op" value="save" class="btn btn-primary">{{ i18n.t(item ? 'content.save' : 'content.save_draft') }}</button>
+                        {% for t in transitions %}
+                        <button type="submit" name="op" value="save-transition:{{ t.key }}" class="btn btn-outline-primary">{{ i18n.t('content.transition.save_and.' ~ t.key) }}</button>
+                        {% endfor %}
+                    </div>
+                    {% if item %}<p class="mt-3 mb-0"><a href="{{ base }}/{{ item.uuid }}/preview">{{ i18n.t('content.preview.short') }}</a></p>{% endif %}
+                </div>
+            </section>
+
+            {% if can_publish %}
+            <section class="card mb-4" aria-labelledby="schedule-heading">
+                <div class="card-body">
+                    <h2 class="h5" id="schedule-heading">{{ i18n.t('content.section.schedule') }}</h2>
+                    {{ e.text(i18n, values, errors, 'publish_at', 'content.field.publish_at', false, 16, 'content.field.datetime.hint', 'datetime-local') }}
+                    {{ e.text(i18n, values, errors, 'unpublish_at', 'content.field.unpublish_at', false, 16, 'content.field.datetime.hint', 'datetime-local') }}
+                </div>
+            </section>
+            {% endif %}
+
+            <section class="card mb-4" aria-labelledby="visibility-heading">
+                <div class="card-body">
+                    <h2 class="h5" id="visibility-heading">{{ i18n.t('content.section.visibility') }}</h2>
+                    <fieldset class="mb-3" id="f-visibility"{% if errors.visibility is defined %} aria-describedby="f-visibility-error"{% endif %}>
+                        <legend class="form-label fs-6">{{ i18n.t('content.field.visibility') }}</legend>
+                        {% for v in ['public', 'private', 'roles', 'password'] %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="visibility" id="f-visibility-{{ v }}" value="{{ v }}"{% if values.visibility == v %} checked{% endif %}>
+                            <label class="form-check-label" for="f-visibility-{{ v }}">{{ i18n.t('content.visibility.' ~ v) }}</label>
+                        </div>
+                        {% endfor %}
+                        {% if errors.visibility is defined %}<div class="invalid-feedback d-block" id="f-visibility-error">{{ i18n.t(errors.visibility) }}</div>{% endif %}
+                    </fieldset>
+                    <div class="mb-3">
+                        <label class="form-label" for="f-password">{{ i18n.t('content.field.password') }}</label>
+                        <input type="password" class="form-control{% if errors.password is defined %} is-invalid{% endif %}" id="f-password" name="password" autocomplete="new-password" aria-describedby="f-password-hint{% if errors.password is defined %} f-password-error{% endif %}">
+                        <div class="form-text" id="f-password-hint">{{ i18n.t('content.field.password.hint') }}</div>
+                        {% if errors.password is defined %}<div class="invalid-feedback d-block" id="f-password-error">{{ i18n.t(errors.password) }}</div>{% endif %}
+                    </div>
+                    <fieldset class="mb-0" id="f-visibility_roles"{% if errors.visibility_roles is defined %} aria-describedby="f-visibility_roles-error"{% endif %}>
+                        <legend class="form-label fs-6">{{ i18n.t('content.field.visibility_roles') }}</legend>
+                        {% for r in roles %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="visibility_roles[]" id="f-role-{{ loop.index }}" value="{{ r.value }}"{% if r.value in values.visibility_roles %} checked{% endif %}>
+                            <label class="form-check-label" for="f-role-{{ loop.index }}">{{ r.label }}</label>
+                        </div>
+                        {% endfor %}
+                        {% if errors.visibility_roles is defined %}<div class="invalid-feedback d-block" id="f-visibility_roles-error">{{ i18n.t(errors.visibility_roles) }}</div>{% endif %}
+                    </fieldset>
+                </div>
+            </section>
+
+            {% if type.supports('parent') or type.supports('menu_order') or type.supports('template') %}
+            <section class="card mb-4" aria-labelledby="attributes-heading">
+                <div class="card-body">
+                    <h2 class="h5" id="attributes-heading">{{ i18n.t('content.section.attributes') }}</h2>
+                    {% if type.supports('parent') and type.isHierarchical %}
+                    <div class="mb-3">
+                        <label class="form-label" for="f-parent">{{ i18n.t('content.field.parent') }}</label>
+                        <select class="form-select{% if errors.parent is defined %} is-invalid{% endif %}" id="f-parent" name="parent"{% if errors.parent is defined %} aria-invalid="true" aria-describedby="f-parent-error"{% endif %}>
+                            <option value="">{{ i18n.t('content.no_parent') }}</option>
+                            {% for p in parents %}<option value="{{ p.value }}"{% if values.parent == p.value %} selected{% endif %} lang="{{ language.code }}">{{ p.label }}</option>{% endfor %}
+                        </select>
+                        {% if errors.parent is defined %}<div class="invalid-feedback d-block" id="f-parent-error">{{ i18n.t(errors.parent) }}</div>{% endif %}
+                    </div>
+                    {% endif %}
+                    {% if type.supports('menu_order') %}{{ e.text(i18n, values, errors, 'menu_order', 'content.field.menu_order', false, 11, null, 'text', 'numeric') }}{% endif %}
+                    {% if type.supports('template') %}{{ e.text(i18n, values, errors, 'template', 'content.field.template', false, 64, 'content.field.template.hint') }}{% endif %}
+                </div>
+            </section>
+            {% endif %}
+
+            {% for tax in taxonomies %}
+            <section class="card mb-4" aria-labelledby="tax-{{ tax.taxonomy.key }}">
+                <div class="card-body">
+                    <h2 class="h5" id="tax-{{ tax.taxonomy.key }}">{{ tax.name }}</h2>
+                    {% set terr = errors['terms.' ~ tax.taxonomy.key] ?? errors.terms ?? null %}
+                    <fieldset id="f-terms-{{ tax.taxonomy.key }}"{% if terr %} aria-describedby="f-terms-{{ tax.taxonomy.key }}-error"{% endif %}>
+                        <legend class="visually-hidden">{{ tax.name }}</legend>
+                        <input type="hidden" name="terms[{{ tax.taxonomy.key }}][]" value="">
+                        {% for term in tax.terms %}
+                        <div class="form-check" data-depth="{{ min(term.depth, 4) }}">
+                            <input class="form-check-input" type="checkbox" name="terms[{{ tax.taxonomy.key }}][]" id="f-term-{{ term.uuid }}" value="{{ term.uuid }}"{% if term.uuid in tax.checked %} checked{% endif %}>
+                            <label class="form-check-label" for="f-term-{{ term.uuid }}" lang="{{ term.language }}">{{ term.name }}</label>
+                        </div>
+                        {% else %}
+                        <p class="text-body-secondary mb-0">{{ i18n.t('content.terms.none') }}</p>
+                        {% endfor %}
+                        {% if terr %}<div class="invalid-feedback d-block" id="f-terms-{{ tax.taxonomy.key }}-error">{{ i18n.t(terr) }}</div>{% endif %}
+                    </fieldset>
+                </div>
+            </section>
+            {% endfor %}
+        </div>
+    </div>
+</form>
+
+{% if item %}
+<div class="row g-4">
+    {% if review is not empty %}
+    <div class="col-xl-6">
+        <section class="card" aria-labelledby="review-heading">
+            <div class="card-body">
+                <h2 class="h5" id="review-heading">{{ i18n.t('content.section.review') }}</h2>
+                <form method="post" action="{{ base }}/{{ item.uuid }}/transition">
+                    {{ m.csrf(csrf_field, csrf_token) }}
+                    <div class="mb-3">
+                        <label class="form-label" for="review-comment">{{ i18n.t('content.field.comment') }}</label>
+                        <textarea class="form-control" id="review-comment" name="comment" rows="3" maxlength="2000" aria-describedby="review-comment-hint"></textarea>
+                        <div class="form-text" id="review-comment-hint">{{ i18n.t('content.field.comment.hint') }}</div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for t in review %}<button type="submit" name="transition" value="{{ t.key }}" class="btn btn-outline-{{ t.commentRequired ? 'danger' : 'success' }}">{{ i18n.t('content.transition.' ~ t.key) }}</button>{% endfor %}
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+    {% endif %}
+    <div class="col-xl-6">
+        <section class="card" aria-labelledby="translations-heading">
+            <div class="card-body">
+                <h2 class="h5" id="translations-heading">{{ i18n.t('content.section.translations') }}</h2>
+                {% if translations is empty %}<p class="text-body-secondary mb-0">{{ i18n.t('content.translations.none') }}</p>{% endif %}
+                <ul class="list-unstyled mb-0">
+                    {% for tr in translations %}
+                    <li class="d-flex flex-wrap gap-2 align-items-center mb-2">
+                        <span lang="{{ tr.language.code }}">{{ tr.language.nativeName }}</span>
+                        {% if tr.entry %}
+                            <a href="{{ base }}/{{ tr.entry.uuid }}" lang="{{ tr.language.code }}">{{ tr.entry.title }}</a> {{ s.status(i18n, tr.entry.status) }}
+                        {% elseif can_translate %}
+                            <form method="post" action="{{ base }}/{{ item.uuid }}/translate" class="d-inline">
+                                {{ m.csrf(csrf_field, csrf_token) }}
+                                <button type="submit" name="language" value="{{ tr.language.code }}" class="btn btn-outline-primary btn-sm">{{ i18n.t('content.translate', {language: tr.language.nativeName}) }}</button>
+                            </form>
+                        {% else %}
+                            <span class="text-body-secondary">{{ i18n.t('content.translations.missing') }}</span>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+    </div>
+    <div class="col-xl-6">
+        <section class="card" aria-labelledby="history-heading">
+            <div class="card-body">
+                <h2 class="h5" id="history-heading">{{ i18n.t('content.section.history') }}</h2>
+                {% if history is empty %}<p class="text-body-secondary mb-0">{{ i18n.t('content.history.none') }}</p>{% endif %}
+                <ol class="list-unstyled mb-0">
+                    {% for h in history %}
+                    <li class="mb-2">
+                        <time datetime="{{ fmt.iso(h.created_at) }}">{{ fmt.dateTime(h.created_at, 'medium', 'short') }}</time>:
+                        {{ i18n.t('content.history.entry', {actor: h.actor ?? i18n.t('content.system'), transition: i18n.t('content.transition.' ~ h.transition)}) }}
+                        {% if h.comment %}<blockquote class="small border-start ps-2 mb-0 mt-1" dir="auto">{{ h.comment }}</blockquote>{% endif %}
+                    </li>
+                    {% endfor %}
+                </ol>
+            </div>
+        </section>
+    </div>
+    {% if can_delete %}
+    <div class="col-xl-6">
+        <section class="card border-danger-subtle" aria-labelledby="danger-heading">
+            <div class="card-body">
+                <h2 class="h5" id="danger-heading">{{ i18n.t('content.section.danger') }}</h2>
+                <p>{{ i18n.t('content.trash.hint') }}</p>
+                {{ m.action(i18n, base_path, csrf_field, csrf_token, '/admin/content/' ~ type.key ~ '/' ~ item.uuid ~ '/trash', 'content.trash', 'outline-danger', 'content.trash.confirm', {title: item.title}) }}
+            </div>
+        </section>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% macro text(i18n, values, errors, name, label, required = false, max = 255, hint = null, type = 'text', inputmode = null) %}
+    {% set error = errors[name] ?? null %}
+    {% set id = 'f-' ~ name %}
+    {% set described = [hint ? id ~ '-hint' : null, error ? id ~ '-error' : null]|filter(v => v) %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ id }}">{{ i18n.t(label) }}{% if required %} <span class="text-danger-emphasis" aria-hidden="true">*</span>{% endif %}</label>
+        <input type="{{ type }}" class="form-control{% if error %} is-invalid{% endif %}" id="{{ id }}" name="{{ name }}" value="{{ values[name] ?? '' }}"{% if type == 'text' %} maxlength="{{ max }}" dir="auto"{% endif %}{% if inputmode %} inputmode="{{ inputmode }}"{% endif %}{% if required %} aria-required="true"{% endif %}{% if error %} aria-invalid="true"{% endif %}{% if described is not empty %} aria-describedby="{{ described|join(' ') }}"{% endif %}>
+        {% if hint %}<div class="form-text" id="{{ id }}-hint">{{ i18n.t(hint) }}</div>{% endif %}
+        {% if error %}<div class="invalid-feedback d-block" id="{{ id }}-error">{{ i18n.t(error) }}</div>{% endif %}
+    </div>
+{% endmacro %}

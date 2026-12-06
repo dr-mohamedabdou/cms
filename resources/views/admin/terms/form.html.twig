@@ -1,0 +1,29 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+{{ f.errors(i18n, errors, {name: 'terms.field.name', slug: 'terms.field.slug', parent: 'terms.field.parent', description: 'terms.field.description', sort: 'terms.field.sort'}) }}
+<form method="post" action="{{ base_path }}/admin/terms/{{ term.uuid }}" novalidate class="card card-body mb-4">
+    {{ f.csrf(csrf_field, csrf_token) }}
+    {% include 'admin/terms/_fields.html.twig' %}
+    <div><button type="submit" class="btn btn-primary">{{ i18n.t('admin.save') }}</button></div>
+</form>
+<section class="mb-4" aria-labelledby="term-translations">
+    <h2 class="h5" id="term-translations">{{ i18n.t('content.section.translations') }}</h2>
+    <ul class="list-unstyled">
+        {% for tr in translations %}
+        <li class="mb-2"><span lang="{{ tr.language.code }}">{{ tr.language.nativeName }}</span>:
+            {% if tr.term %}<a href="{{ base_path }}/admin/terms/{{ tr.term.uuid }}" lang="{{ tr.language.code }}">{{ tr.term.name }}</a>
+            {% else %}<a href="{{ base_path }}/admin/taxonomies/{{ taxonomy.key }}?language={{ tr.language.code }}&amp;translation_of={{ term.uuid }}">{{ i18n.t('content.translate', {language: tr.language.nativeName}) }}</a>{% endif %}
+        </li>
+        {% else %}
+        <li class="text-body-secondary">{{ i18n.t('content.translations.none') }}</li>
+        {% endfor %}
+    </ul>
+</section>
+<section aria-labelledby="delete-title">
+    <h2 class="h5" id="delete-title">{{ i18n.t('terms.delete') }}</h2>
+    <p>{{ i18n.t('terms.delete_hint') }}</p>
+    {{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/terms/' ~ term.uuid ~ '/delete', 'terms.delete.button', 'outline-danger', 'terms.delete.confirm', {name: term.name}) }}
+</section>
+{% endblock %}

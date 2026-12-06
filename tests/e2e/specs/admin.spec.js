@@ -27,6 +27,19 @@ const SCREENS = [
     '/account',
     '/account/notifications',
     '/account/2fa',
+    '/admin/content',
+    '/admin/content/page',
+    '/admin/content/post?status=trash',
+    '/admin/content/post/new',
+    '/admin/taxonomies',
+    '/admin/taxonomies/category',
+    '/admin/schema/types',
+    '/admin/schema/types/new',
+    '/admin/schema/types/page',
+    '/admin/schema/field-groups',
+    '/admin/schema/field-groups/new',
+    '/admin/schema/taxonomies',
+    '/admin/schema/taxonomies/tag',
 ];
 
 test.beforeAll(async ({ browser }) => {
@@ -70,6 +83,48 @@ test('the skip link is the first stop and moves focus to the main content', asyn
     await expect(skip).toBeVisible();
     await page.keyboard.press('Enter');
     await expect(page.locator('#main')).toBeFocused();
+});
+
+test('a page is written in the block editor with the keyboard alone', async () => {
+    await page.goto('/admin/taxonomies/category');
+    await tabTo(page, page.locator('#name'));
+    await page.keyboard.type('Announcements');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status').filter({ hasText: 'Announcements' })).toBeVisible();
+
+    await page.goto('/admin/content/page/new?language=en');
+    await tabTo(page, page.locator('#f-title'));
+    await page.keyboard.type('About the ministry');
+    // Add a heading: the form is re-rendered and focus moves to the new block.
+    await tabTo(page, page.locator('#add-type-root'));
+    await page.keyboard.press('h'); // Heading
+    await tabTo(page, page.getByRole('button', { name: 'Add block', exact: true }));
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#block-0')).toBeFocused();
+    await expect(page.getByRole('status').filter({ hasText: 'not saved' })).toBeVisible();
+    await tabTo(page, page.locator('#f-blocks-0-attrs-text'));
+    await page.keyboard.type('Our mission');
+    // Then a paragraph, left empty: saving reports the error and links to it.
+    await page.locator('#add-type-root').selectOption('paragraph');
+    await tabTo(page, page.getByRole('button', { name: 'Add block', exact: true }));
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#block-1')).toBeFocused();
+    await expectAccessible(page, 'en editor with blocks');
+    await tabTo(page, page.getByRole('button', { name: 'Save draft' }).last());
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#error-summary')).toBeFocused();
+    await expectAccessible(page, 'en editor with errors');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#f-blocks-1-attrs-text')).toBeFocused();
+    await page.keyboard.type('We serve the public.');
+    await tabTo(page, page.getByRole('button', { name: 'Save draft' }).last());
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status').filter({ hasText: 'was created' })).toBeVisible();
+    await tabTo(page, page.getByRole('button', { name: 'Save and publish' }));
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status').filter({ hasText: 'is published' })).toBeVisible();
+    await expectAccessible(page, 'en editor of a published page');
 });
 
 test('every admin screen is accessible in English', async () => {
@@ -159,7 +214,16 @@ async function sweep(lang, dir) {
         await page.goto('/admin/users');
         return page.locator('tbody a').first().getAttribute('href');
     };
-    const screens = [...SCREENS, await userLink()];
+    const itemLink = async () => {
+        await page.goto('/admin/content/page');
+        return page.locator('tbody a').first().getAttribute('href');
+    };
+    const termLink = async () => {
+        await page.goto('/admin/taxonomies/category');
+        return page.locator('tbody a').first().getAttribute('href');
+    };
+    const item = await itemLink();
+    const screens = [...SCREENS, await userLink(), item, `${item}/revisions`, `${item}/preview`, await termLink()];
     const problems = [];
     for (const path of screens) {
         await page.goto(path);

@@ -209,6 +209,14 @@ Format: context → decision → consequences. The status is one of **Proposed**
   - **Visibility** (public, logged-in, roles, password) is stored and checked by a service with tests; visitors meet it with routing in Phase 8.
   - **Preview.** The admin renders the working revision with the core block templates in a neutral layout. Embeds show as links there; the frontend renders them in Phase 8.
   - **Admin-defined content types and field groups** are created in the admin. Field groups attach to types by location rules (content type list). Core types (page, post, reusable block) and seeded taxonomies (category, hierarchical; tag, flat; both for posts) cannot be deleted.
+- **Implementation notes (2026-12-06):**
+  - The editor needs no client-side block moves: every add, move and remove is a server round trip that returns focus to the affected block (`data-focus`). `admin.js` only restores that focus, sends error-summary links to their field and warns before leaving a form with unsaved changes.
+  - Every content admin route requires `content.view`; the per-type permissions and ownership are checked by the services (a refused save is HTTP 403). Permanent delete also requires `content.purge` on the route and a recent password (sudo), as do deleting content types, field groups and taxonomies.
+  - Field groups are edited one field per form row. Type options and the nested fields of groups and repeaters are entered as JSON in the row's options box.
+  - The admin menu lists the core types (pages, posts, reusable blocks). Admin-defined types are reached from "All content" until menus become configurable (Phase 8).
+  - A save that changes nothing (title, excerpt, fields and blocks) writes no revision. A new block starts with the first option of each required choice (for example heading level 2), so an untouched block is valid.
+  - The terms admin hard-deletes a term: its assignments go, and its child terms move up one level.
+  - Schema changes from §5.4 of DATABASE_SCHEMA.md are listed there (`parent_scope`, `trashed_status`, `revision_count`, `is_routable`; no `workflow_state`).
 - **Consequences:** Pages and posts can be written, reviewed, published, scheduled, translated and restored without third-party JavaScript. Authors type a small markup set instead of using formatting buttons until a WYSIWYG component is added. Image blocks, media fields and the raw-HTML block are not available until later phases.
 
 ---

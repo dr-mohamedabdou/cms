@@ -1,0 +1,16 @@
+{#- Term form fields. values, errors, parents, taxonomy, language. -#}
+{% import 'admin/_macros.html.twig' as f %}
+<div lang="{{ language.code }}" dir="{{ language.direction }}">
+{{ f.field(i18n, values, errors, 'name', 'terms.field.name', 'text', {'aria-required': 'true', maxlength: 191, dir: 'auto'}) }}
+{{ f.field(i18n, values, errors, 'slug', 'terms.field.slug', 'text', {maxlength: 191, dir: 'auto'}, 'content.field.slug.hint') }}
+</div>
+{% if taxonomy.isHierarchical %}
+{% set options = [{value: '', label: i18n.t('content.no_parent')}]|merge(parents) %}
+{{ f.select(i18n, values, errors, 'parent', 'terms.field.parent', options) }}
+{% endif %}
+<div class="mb-3" lang="{{ language.code }}" dir="{{ language.direction }}">
+    <label class="form-label" for="description">{{ i18n.t('terms.field.description') }}</label>
+    <textarea class="form-control{% if errors.description is defined %} is-invalid{% endif %}" id="description" name="description" rows="3" dir="auto"{% if errors.description is defined %} aria-invalid="true" aria-describedby="description-error"{% endif %}>{{ values.description }}</textarea>
+    {% if errors.description is defined %}<div class="invalid-feedback d-block" id="description-error">{{ i18n.t(errors.description) }}</div>{% endif %}
+</div>
+{{ f.field(i18n, values, errors, 'sort', 'terms.field.sort', 'text', {inputmode: 'numeric', dir: 'ltr', maxlength: 5}) }}

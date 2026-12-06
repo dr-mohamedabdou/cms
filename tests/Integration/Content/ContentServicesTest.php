@@ -59,6 +59,7 @@ final class ContentServicesTest extends ContentTestCase
         self::assertSame(2, $saved->revisionCount);
         self::assertSame('Draft 2', $saved->title);
         self::assertSame('draft', $saved->slug, 'The slug does not follow later title changes.');
+        self::assertSame(2, $this->content()->save($page->uuid, ['revision' => 2, 'title' => 'Draft 2', 'menu_order' => '5'])->revisionCount, 'A save without content changes writes no revision.');
         self::assertSame(['revision' => 'validation.content.conflict'], $this->errors(fn() => $this->content()->save($page->uuid, ['revision' => 1, 'title' => 'Stale'])));
 
         $first = $this->service(RevisionRepository::class)->forItem($page->id, 10)[1];

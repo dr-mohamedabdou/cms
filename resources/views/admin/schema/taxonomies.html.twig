@@ -1,0 +1,24 @@
+{% extends 'admin/layout.html.twig' %}
+{% block content %}
+{% include 'admin/schema/_tabs.html.twig' %}
+<p><a class="btn btn-primary" href="{{ base_path }}/admin/schema/taxonomies/new">{{ i18n.t('schema.taxonomy.new') }}</a></p>
+<div class="table-responsive">
+<table class="table align-middle bg-body">
+    <caption class="visually-hidden">{{ i18n.t('schema.tab.taxonomies') }}</caption>
+    <thead><tr>
+        <th scope="col">{{ i18n.t('schema.field.name') }}</th>
+        <th scope="col">{{ i18n.t('schema.field.key') }}</th>
+        <th scope="col">{{ i18n.t('schema.field.types') }}</th>
+    </tr></thead>
+    <tbody>
+        {% for t in taxonomies %}
+        <tr>
+            <th scope="row"><a href="{{ base_path }}/admin/schema/taxonomies/{{ t.key }}">{{ t.name(locale) }}</a></th>
+            <td><code dir="ltr">{{ t.key }}</code></td>
+            <td>{% for k in t.contentTypes %}{{ type_names[k] ?? k }}{% if not loop.last %}{{ i18n.t('admin.list_separator') }}{% endif %}{% else %}<span class="text-body-secondary">{{ i18n.t('schema.none') }}</span>{% endfor %}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

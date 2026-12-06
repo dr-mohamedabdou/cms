@@ -1,0 +1,13 @@
+{#- path: block path or 'root'; types: list of {value, label}. -#}
+{% set key = path|replace({'.': '-'}) %}
+{% if types is not empty %}
+<div class="d-flex flex-wrap gap-2 align-items-end mb-3">
+    <div>
+        <label class="form-label small" for="add-type-{{ key }}">{% if path == 'root' %}{{ i18n.t('content.block.add_type') }}{% else %}{{ i18n.t('content.block.add_type_in', {label: label, position: position}) }}{% endif %}</label>
+        <select class="form-select form-select-sm" id="add-type-{{ key }}" name="add_type[{{ path }}]">
+            {% for t in types %}<option value="{{ t.value }}">{{ t.label }}</option>{% endfor %}
+        </select>
+    </div>
+    <button type="submit" name="op" value="add:{{ path }}" class="btn btn-outline-primary btn-sm">{% if path == 'root' %}{{ i18n.t('content.block.add') }}{% else %}{{ i18n.t('content.block.add_in', {label: label, position: position}) }}{% endif %}</button>
+</div>
+{% endif %}

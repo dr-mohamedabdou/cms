@@ -1,0 +1,7 @@
+{% import 'admin/content/_field.html.twig' as f %}
+<div class="mb-3">
+    {{ f.label(i18n, w) }}
+    <textarea class="form-control{% if w.error %} is-invalid{% endif %}" id="{{ w.id }}" name="{{ w.name }}" rows="{{ w.config.rows ?? 4 }}" dir="auto" aria-describedby="{{ w.id }}-markup{% if w.help %} {{ w.id }}-help{% endif %}{% if w.error %} {{ w.id }}-error{% endif %}"{% if w.error %} aria-invalid="true"{% endif %}{% if w.required %} aria-required="true"{% endif %}>{{ w.value }}</textarea>
+    <div class="form-text" id="{{ w.id }}-markup">{{ i18n.t('content.markup_hint') }}</div>
+    {{ f.feedback(i18n, w) }}
+</div>

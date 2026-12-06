@@ -1,0 +1,26 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% import 'admin/schema/_texts.html.twig' as t %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+{% include 'admin/schema/_tabs.html.twig' %}
+{{ f.errors(i18n, errors, {key: 'schema.field.key', name: 'schema.field.name', types: 'schema.field.types'}) }}
+<form method="post" action="{{ base_path }}/admin/schema/taxonomies{% if taxonomy %}/{{ taxonomy.key }}{% endif %}" novalidate>
+    {{ f.csrf(csrf_field, csrf_token) }}
+    <div class="card card-body mb-4">
+        {% if taxonomy %}
+        <p class="mb-3"><span class="fw-semibold">{{ i18n.t('schema.field.key') }}:</span> <code dir="ltr">{{ taxonomy.key }}</code></p>
+        {% else %}
+        {{ f.field(i18n, values, errors, 'key', 'schema.field.key', 'text', {'aria-required': 'true', dir: 'ltr', maxlength: 64, autocomplete: 'off'}, 'schema.hint.key') }}
+        {% endif %}
+        {{ t.texts(i18n, values, errors, text_languages, 'name', 'schema.field.name', 64, true) }}
+        {{ t.texts(i18n, values, errors, text_languages, 'url_base', 'schema.field.url_base', 64) }}
+        {{ f.checkbox(i18n, values, 'hierarchical', 'schema.field.hierarchical_terms') }}
+        {{ f.checkboxes(i18n, errors, 'types', 'schema.field.types', type_options, values.types) }}
+    </div>
+    <button type="submit" class="btn btn-primary">{{ i18n.t('admin.save') }}</button>
+</form>
+{% if taxonomy and not taxonomy.isSystem %}
+{% include 'admin/schema/_delete.html.twig' with {path: '/admin/schema/taxonomies/' ~ taxonomy.key, name: taxonomy.name(i18n.locale), hint: 'schema.taxonomy.delete_hint'} %}
+{% endif %}
+{% endblock %}

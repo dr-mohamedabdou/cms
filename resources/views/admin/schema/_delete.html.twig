@@ -1,0 +1,9 @@
+{#- Delete section of a schema form. path: the item's admin path. -#}
+<section class="mt-5" aria-labelledby="delete-title">
+    <h2 class="h5" id="delete-title">{{ i18n.t('schema.delete') }}</h2>
+    <p>{{ i18n.t(hint) }}</p>
+    <form method="post" action="{{ base_path }}{{ path }}/delete" data-confirm="{{ i18n.t('schema.delete.confirm', {name: name}) }}">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <button type="submit" class="btn btn-outline-danger">{{ i18n.t('schema.delete.button', {name: name}) }}</button>
+    </form>
+</section>

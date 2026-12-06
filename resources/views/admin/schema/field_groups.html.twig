@@ -1,0 +1,28 @@
+{% extends 'admin/layout.html.twig' %}
+{% block content %}
+{% include 'admin/schema/_tabs.html.twig' %}
+<p><a class="btn btn-primary" href="{{ base_path }}/admin/schema/field-groups/new">{{ i18n.t('schema.group.new') }}</a></p>
+{% if groups is empty %}<p class="text-body-secondary">{{ i18n.t('schema.group.none') }}</p>{% else %}
+<div class="table-responsive">
+<table class="table align-middle bg-body">
+    <caption class="visually-hidden">{{ i18n.t('schema.tab.field_groups') }}</caption>
+    <thead><tr>
+        <th scope="col">{{ i18n.t('schema.field.name') }}</th>
+        <th scope="col">{{ i18n.t('schema.field.key') }}</th>
+        <th scope="col">{{ i18n.t('schema.field.types') }}</th>
+        <th scope="col">{{ i18n.t('schema.group.fields') }}</th>
+    </tr></thead>
+    <tbody>
+        {% for g in groups %}
+        <tr>
+            <th scope="row"><a href="{{ base_path }}/admin/schema/field-groups/{{ g.key }}">{{ g.name(locale) }}</a></th>
+            <td><code dir="ltr">{{ g.key }}</code></td>
+            <td>{% for k in g.contentTypes %}{{ type_names[k] ?? k }}{% if not loop.last %}{{ i18n.t('admin.list_separator') }}{% endif %}{% else %}<span class="text-body-secondary">{{ i18n.t('schema.none') }}</span>{% endfor %}</td>
+            <td>{{ fmt.number(g.fields|length) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

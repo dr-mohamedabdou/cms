@@ -1,0 +1,84 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as m %}
+{% import 'admin/content/_status.html.twig' as s %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+{% set base = '/admin/content/' ~ type.key %}
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-end mb-3">
+    <form method="get" action="{{ base_path }}{{ base }}" class="row g-2 align-items-end" role="search" aria-label="{{ i18n.t('content.filter') }}">
+        <div class="col-auto">
+            <label class="form-label" for="q">{{ i18n.t('content.search') }}</label>
+            <input class="form-control" type="search" id="q" name="q" value="{{ filters.q }}" maxlength="191">
+        </div>
+        <div class="col-auto">
+            <label class="form-label" for="language">{{ i18n.t('content.field.language') }}</label>
+            <select class="form-select" id="language" name="language">
+                <option value="">{{ i18n.t('content.any') }}</option>
+                {% for code, lang in languages %}<option value="{{ code }}" lang="{{ code }}"{% if filters.language == code %} selected{% endif %}>{{ lang.nativeName }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-auto">
+            <label class="form-label" for="status">{{ i18n.t('content.field.status') }}</label>
+            <select class="form-select" id="status" name="status">
+                <option value="">{{ i18n.t('content.any') }}</option>
+                {% for st in statuses %}<option value="{{ st }}"{% if filters.status == st %} selected{% endif %}>{{ i18n.t('content.status.' ~ st) }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-auto">
+            <label class="form-label" for="sort">{{ i18n.t('content.sort') }}</label>
+            <select class="form-select" id="sort" name="sort">
+                {% for so in ['updated', 'title', 'created'] %}<option value="{{ so }}"{% if filters.sort == so %} selected{% endif %}>{{ i18n.t('content.sort.' ~ so) }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-outline-primary">{{ i18n.t('content.apply') }}</button></div>
+    </form>
+    {% if can_create %}<a class="btn btn-primary" href="{{ base_path }}{{ base }}/new">{{ i18n.t('content.add', {type: type.name(i18n.locale)}) }}</a>{% endif %}
+</div>
+<nav aria-label="{{ i18n.t('content.views') }}" class="mb-3">
+    <ul class="nav nav-underline flex-wrap">
+        <li class="nav-item"><a class="nav-link{% if not trash %} active{% endif %}" href="{{ base_path }}{{ base }}"{% if not trash %} aria-current="page"{% endif %}>{{ i18n.t('content.view.all') }} <span class="badge text-bg-light">{{ fmt.number(counts|reduce((carry, v) => carry + v, 0) - counts.trash) }}</span></a></li>
+        <li class="nav-item"><a class="nav-link{% if trash %} active{% endif %}" href="{{ base_path }}{{ base }}?status=trash"{% if trash %} aria-current="page"{% endif %}>{{ i18n.t('content.view.trash') }} <span class="badge text-bg-light">{{ fmt.number(counts.trash) }}</span></a></li>
+    </ul>
+</nav>
+<p class="text-body-secondary" role="status">{{ i18n.t('content.count', {count: pagination.total}) }}</p>
+{% if rows is not empty %}
+<div class="table-responsive">
+<table class="table table-hover align-middle bg-body">
+    <caption class="visually-hidden">{{ heading }}</caption>
+    <thead>
+        <tr>
+            <th scope="col">{{ i18n.t('content.field.title') }}</th>
+            <th scope="col">{{ i18n.t('content.field.language') }}</th>
+            <th scope="col">{{ i18n.t('content.field.status') }}</th>
+            <th scope="col">{{ i18n.t('content.field.owner') }}</th>
+            <th scope="col">{{ i18n.t('content.field.updated') }}</th>
+            {% if trash %}<th scope="col"><span class="visually-hidden">{{ i18n.t('admin.actions') }}</span></th>{% endif %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        {% set it = row.item %}
+        <tr>
+            <th scope="row">
+                {% if trash %}<span lang="{{ it.language }}" dir="auto">{{ it.title }}</span>
+                {% else %}<a href="{{ base_path }}{{ base }}/{{ it.uuid }}{% if not row.can_edit %}/preview{% endif %}" lang="{{ it.language }}" dir="auto">{{ it.title }}</a>{% endif %}
+                <div class="small text-body-secondary" dir="ltr">{{ it.slug }}</div>
+            </th>
+            <td>{{ languages[it.language].nativeName ?? it.language }}</td>
+            <td>{{ s.status(i18n, trash ? (it.trashedStatus ?? 'draft') : it.status) }}{% if it.hasPendingChanges() %} <span class="badge text-bg-light">{{ i18n.t('content.pending') }}</span>{% endif %}</td>
+            <td>{{ it.ownerName ?? i18n.t('content.nobody') }}</td>
+            <td><time datetime="{{ fmt.iso(it.updatedAt) }}">{{ fmt.dateTime(it.updatedAt, 'medium', 'short') }}</time></td>
+            {% if trash %}
+            <td class="text-nowrap">
+                {% if row.can_delete %}{{ m.action(i18n, base_path, csrf_field, csrf_token, base ~ '/' ~ it.uuid ~ '/restore', 'content.restore', 'outline-primary', null, {title: it.title}) }}{% endif %}
+                {% if row.can_purge %}{{ m.action(i18n, base_path, csrf_field, csrf_token, base ~ '/' ~ it.uuid ~ '/purge', 'content.purge', 'outline-danger', 'content.purge.confirm', {title: it.title}) }}{% endif %}
+            </td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{{ m.pagination(i18n, fmt, base_path, base, pagination) }}
+{% endif %}
+{% endblock %}

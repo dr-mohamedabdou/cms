@@ -1,0 +1,24 @@
+{% extends 'admin/layout.html.twig' %}
+{% block content %}
+{% include 'admin/schema/_tabs.html.twig' %}
+<p><a class="btn btn-primary" href="{{ base_path }}/admin/schema/types/new">{{ i18n.t('schema.type.new') }}</a></p>
+<div class="table-responsive">
+<table class="table align-middle bg-body">
+    <caption class="visually-hidden">{{ i18n.t('schema.tab.types') }}</caption>
+    <thead><tr>
+        <th scope="col">{{ i18n.t('schema.field.name') }}</th>
+        <th scope="col">{{ i18n.t('schema.field.key') }}</th>
+        <th scope="col">{{ i18n.t('schema.field.source') }}</th>
+    </tr></thead>
+    <tbody>
+        {% for t in types %}
+        <tr>
+            <th scope="row"><a href="{{ base_path }}/admin/schema/types/{{ t.key }}">{{ t.plural(locale) }}</a></th>
+            <td><code dir="ltr">{{ t.key }}</code></td>
+            <td>{{ t.isSystem ? i18n.t('schema.source.core') : t.source }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

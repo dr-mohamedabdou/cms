@@ -57,10 +57,22 @@ All notable changes to this project are documented here. The format follows [Kee
   - Sudo for changing roles, inviting with roles, suspending, resetting two-factor, role changes and password changes; role editing cannot grant or revoke permissions the editor lacks.
   - Accessibility gate: Playwright and axe-core tests in `tests/e2e/` (Node is a development and CI dependency only) and an `accessibility` CI job.
 
+- Phase 6 content engine (in progress, not released):
+  - Schema for content types, field groups and fields, content items and immutable revisions, a field index, relations, visibility roles, taxonomies and terms, workflows and workflow events. Seeded types: page, post, reusable block; taxonomies: category and tag; workflows: editorial review and direct publishing.
+  - Per-type permissions (`content.{type}.create`, `edit_any`, `publish_own`, `publish_any`, `delete_own`, `delete_any`), plus `content.view`, `content.purge`, `taxonomies.manage` and `content_types.manage`. Types created in the admin register their own permissions.
+  - Field types: text, textarea, rich text, number (Arabic digits accepted), boolean, date, date and time, choice, multiple choice, link, colour, related content, group and repeater. Core blocks: paragraph, heading, list, quote, table, button, separator, columns, video embed (YouTube and Vimeo) and reusable block. Field and block types are contracts in `Cms\Contracts\Content`.
+  - Inline markup (`**bold**`, `*italic*`, `[text](target)`) rendered from escaped text, with link targets checked on save and render.
+  - Content services: revisions with optimistic locking and restore, workflow transitions with review comments and owner notifications, scheduled publishing and unpublishing, trash with restore and permanent delete, translations in linked groups with non-translatable fields kept in sync, relations, visibility (public, staff, roles, password) and terms.
+  - Admin screens: content overview and lists (filter, search, sort, trash), a block and field editor that works without JavaScript, revisions, preview, translations, categories and tags, and the content model (content types, field groups, taxonomies).
+  - Console: `content:publish-scheduled` and `content:reindex`.
+  - Tests: content admin over HTTP, a 50,000-item performance test of the admin lists, the content routes in the authorization matrix, and the content screens in the screen and accessibility sweeps.
+
 ### Fixed
 - Anchored validation regexes accepted a value with a trailing newline (PCRE `$`), for example a redirect target of `/admin\n`. All such patterns now use the `D` modifier.
 
 ### Changed
+- The accessibility helper in the E2E tests waits for running CSS transitions before checking, so a fading button colour is not read as a contrast failure.
+- Error-summary links in the admin move keyboard focus to the field they name.
 - Phase 5 approved. ADR-025 records the Phase 6 scope and choices; rich text starts with forms and a small inline-markup syntax (ADR-018 decided).
 - Phase 4 approved. ADR-024 records the Phase 5 scope and choices.
 - Enabled languages and the default language are stored in the `languages` table instead of `core.site` settings; a migration moves existing values.

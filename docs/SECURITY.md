@@ -83,8 +83,9 @@ Status: **Proposed. Awaiting approval.** Release 1 implementation targets are ma
 
 - **Output escaping:** Twig auto-escaping is on everywhere, and `|raw` is forbidden in core templates except for sanitized HTML values from the renderer.
 - **HTML sanitization:** `symfony/html-sanitizer` runs with a strict allow-list for rich-text fields and blocks, applied **on save and again on render** (defence in depth against policy changes).
+- *Phase 6 (ADR-025):* no content stores HTML yet. Text blocks and rich-text fields hold plain text with a small inline-markup set, which the server turns into HTML from escaped text; link targets are limited to `https:`, `http:`, `mailto:`, `tel:`, site paths and fragments, checked on save and again on render. Block templates are auto-escaped, and the block renderer's output is the only `|raw` value in content templates. The sanitizer below arrives with the raw-HTML block or a WYSIWYG component.
 - **Raw HTML block:** requires the `content.html_raw` permission and is still sanitized with a wider policy (no `<script>`, event handlers or `javascript:` URLs).
-- **Embeds:** only allow-listed oEmbed providers. Iframes are sandboxed.
+- **Embeds:** only allow-listed oEmbed providers. Iframes are sandboxed. *Phase 6:* only YouTube and Vimeo addresses are accepted; the video id is extracted and the iframe URL is built by the server (`youtube-nocookie.com`, `player.vimeo.com`), with no oEmbed request. The admin preview shows a link instead of the iframe.
 - **SQL:** PDO with prepared statements only. The query builder never interpolates identifiers from user input (identifiers are validated against an allow-list).
 - **Uploads:** extension allow-list plus finfo MIME validation plus magic-byte checks. Images are re-encoded. SVG is disabled by default (sanitized when enabled). Size limits apply. Names are randomized. Private files are served only through an authorized controller with `Content-Disposition` and `nosniff`.
 - **SSRF:** outbound HTTP (oEmbed, update checks, plugin HTTP) goes through one client that blocks private, link-local and metadata IP ranges unless allow-listed.

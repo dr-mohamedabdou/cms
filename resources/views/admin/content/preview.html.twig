@@ -1,0 +1,18 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/content/_status.html.twig' as s %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+{% set base = '/admin/content/' ~ type.key ~ '/' ~ item.uuid %}
+<p class="d-flex flex-wrap gap-3 align-items-center">
+    {{ s.status(i18n, item.status) }}
+    {% if can_edit %}<a href="{{ base_path }}{{ base }}">{{ i18n.t('content.edit_link') }}</a>{% endif %}
+    <a href="{{ base_path }}{{ base }}/revisions">{{ i18n.t('content.revisions.short') }}</a>
+</p>
+<p class="text-body-secondary small">{{ i18n.t('content.preview.note') }}</p>
+<article class="card card-body content-preview" lang="{{ item.language }}" dir="{{ language.direction ?? 'auto' }}" aria-labelledby="preview-title">
+    <h2 class="h3" id="preview-title">{{ revision.title ?? item.title }}</h2>
+    {% if revision and revision.excerpt %}<p class="lead">{{ revision.excerpt }}</p>{% endif %}
+    {#- body is rendered by BlockRenderer through auto-escaped block templates. -#}
+    {{ body|raw }}
+</article>
+{% endblock %}

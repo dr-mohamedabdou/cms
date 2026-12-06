@@ -1,0 +1,101 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% import 'admin/schema/_texts.html.twig' as t %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+{% include 'admin/schema/_tabs.html.twig' %}
+{% if errors is not empty %}
+<div class="alert alert-danger" role="alert" aria-labelledby="error-summary-title" tabindex="-1" id="error-summary">
+    <h2 class="h6" id="error-summary-title">{{ i18n.t('auth.errors_title') }}</h2>
+    <ul class="mb-0">
+        {% for key, error in errors %}
+        {% set parts = key|split('.') %}
+        <li>{% if parts[0] == 'fields' and parts|length > 2 %}<a href="#field-row-{{ parts[1] }}">{{ i18n.t('schema.group.field_n', {position: parts[1] + 1}) }}</a>: {% elseif key in ['key', 'name', 'types', 'position', 'sort'] %}<a href="#{{ key }}">{{ i18n.t('schema.field.' ~ key) }}</a>: {% endif %}{{ i18n.t(error) }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% if unsaved %}<div class="alert alert-warning" role="status">{{ i18n.t('content.unsaved') }}</div>{% endif %}
+<form method="post" action="{{ base_path }}/admin/schema/field-groups{% if group %}/{{ group.key }}{% endif %}" novalidate data-editor{% if focus %} data-focus="{{ focus }}"{% endif %}{% if unsaved %} data-unsaved{% endif %}>
+    {{ f.csrf(csrf_field, csrf_token) }}
+    <button type="submit" name="op" value="save" class="visually-hidden" tabindex="-1" aria-hidden="true">{{ i18n.t('admin.save') }}</button>
+    <div class="card card-body mb-4">
+        {% if group %}
+        <p class="mb-3"><span class="fw-semibold">{{ i18n.t('schema.field.key') }}:</span> <code dir="ltr">{{ group.key }}</code></p>
+        {% else %}
+        {{ f.field(i18n, values, errors, 'key', 'schema.field.key', 'text', {'aria-required': 'true', dir: 'ltr', maxlength: 64, autocomplete: 'off'}, 'schema.hint.key') }}
+        {% endif %}
+        {{ t.texts(i18n, values, errors, text_languages, 'name', 'schema.field.name', 128, true) }}
+        {{ f.checkboxes(i18n, errors, 'types', 'schema.field.types', type_options, values.types) }}
+        {{ f.select(i18n, values, errors, 'position', 'schema.field.position', [{value: 'main', label: i18n.t('schema.position.main')}, {value: 'sidebar', label: i18n.t('schema.position.sidebar')}]) }}
+        {{ f.field(i18n, values, errors, 'sort', 'schema.field.sort', 'text', {inputmode: 'numeric', dir: 'ltr', maxlength: 5}) }}
+    </div>
+    <h2 class="h5" id="fields-heading" tabindex="-1">{{ i18n.t('schema.group.fields') }}</h2>
+    <p class="form-text">{{ i18n.t('schema.group.fields_hint') }}</p>
+    {% for field in values.fields %}
+    {% set i = loop.index0 %}
+    {% set p = 'fields.' ~ i ~ '.' %}
+    <fieldset class="card card-body mb-3" id="field-row-{{ i }}" tabindex="-1">
+        <legend class="fs-6 fw-semibold">{{ i18n.t('schema.group.field_n', {position: loop.index}) }}{% if field.key %}: <code dir="ltr">{{ field.key }}</code>{% endif %}</legend>
+        <div class="row g-3">
+            <div class="col-md-6">
+                {% set e = errors[p ~ 'key'] ?? null %}
+                <label class="form-label" for="fields-{{ i }}-key">{{ i18n.t('schema.field.key') }}</label>
+                <input class="form-control{% if e %} is-invalid{% endif %}" id="fields-{{ i }}-key" name="fields[{{ i }}][key]" value="{{ field.key }}" dir="ltr" maxlength="64" autocomplete="off"{% if e %} aria-invalid="true" aria-describedby="fields-{{ i }}-key-error"{% endif %}>
+                {% if e %}<div class="invalid-feedback d-block" id="fields-{{ i }}-key-error">{{ i18n.t(e) }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+                {% set e = errors[p ~ 'type'] ?? null %}
+                <label class="form-label" for="fields-{{ i }}-type">{{ i18n.t('schema.field.field_type') }}</label>
+                <select class="form-select{% if e %} is-invalid{% endif %}" id="fields-{{ i }}-type" name="fields[{{ i }}][type]"{% if e %} aria-invalid="true" aria-describedby="fields-{{ i }}-type-error"{% endif %}>
+                    {% for ft in field_types %}<option value="{{ ft.value }}"{% if field.type == ft.value %} selected{% endif %}>{{ ft.label }}</option>{% endfor %}
+                </select>
+                {% if e %}<div class="invalid-feedback d-block" id="fields-{{ i }}-type-error">{{ i18n.t(e) }}</div>{% endif %}
+            </div>
+            {% for part in ['label', 'help'] %}
+            {% for code in text_languages %}
+            <div class="col-md-6">
+                {% set e = errors[p ~ part ~ '.' ~ code] ?? errors[p ~ part] ?? null %}
+                <label class="form-label" for="fields-{{ i }}-{{ part }}-{{ code }}">{{ i18n.t('schema.field.' ~ part ~ '_in', {language: i18n.t('language.native.' ~ code)}) }}</label>
+                <input class="form-control{% if e %} is-invalid{% endif %}" id="fields-{{ i }}-{{ part }}-{{ code }}" name="fields[{{ i }}][{{ part }}][{{ code }}]" value="{{ field[part][code] ?? '' }}" lang="{{ code }}" dir="auto" maxlength="{{ part == 'label' ? 191 : 500 }}"{% if e %} aria-invalid="true" aria-describedby="fields-{{ i }}-{{ part }}-{{ code }}-error"{% endif %}>
+                {% if e %}<div class="invalid-feedback d-block" id="fields-{{ i }}-{{ part }}-{{ code }}-error">{{ i18n.t(e) }}</div>{% endif %}
+            </div>
+            {% endfor %}
+            {% endfor %}
+            <div class="col-12">
+                {% set e = errors|filter((v, k) => k starts with p ~ 'config')|first %}
+                <label class="form-label" for="fields-{{ i }}-config">{{ i18n.t('schema.field.config') }}</label>
+                <textarea class="form-control font-monospace{% if e %} is-invalid{% endif %}" id="fields-{{ i }}-config" name="fields[{{ i }}][config]" rows="3" dir="ltr" aria-describedby="fields-{{ i }}-config-hint{% if e %} fields-{{ i }}-config-error{% endif %}"{% if e %} aria-invalid="true"{% endif %}>{{ field.config }}</textarea>
+                <div class="form-text" id="fields-{{ i }}-config-hint">{{ i18n.t('schema.hint.config') }}</div>
+                {% if e %}<div class="invalid-feedback d-block" id="fields-{{ i }}-config-error">{{ i18n.t(e) }}</div>{% endif %}
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-4">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="fields-{{ i }}-required" name="fields[{{ i }}][required]" value="1"{% if field.required %} checked{% endif %}>
+                    <label class="form-check-label" for="fields-{{ i }}-required">{{ i18n.t('schema.field.required') }}</label>
+                </div>
+                <div class="form-check">
+                    <input type="hidden" name="fields[{{ i }}][translatable]" value="0">
+                    <input class="form-check-input" type="checkbox" id="fields-{{ i }}-translatable" name="fields[{{ i }}][translatable]" value="1"{% if field.translatable %} checked{% endif %}>
+                    <label class="form-check-label" for="fields-{{ i }}-translatable">{{ i18n.t('schema.field.translatable') }}</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="fields-{{ i }}-indexed" name="fields[{{ i }}][indexed]" value="1"{% if field.indexed %} checked{% endif %}>
+                    <label class="form-check-label" for="fields-{{ i }}-indexed">{{ i18n.t('schema.field.indexed') }}</label>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            {% if not loop.first %}<button type="submit" name="op" value="field-up:{{ i }}" class="btn btn-outline-secondary btn-sm">{{ i18n.t('schema.group.field_up', {position: loop.index}) }}</button>{% endif %}
+            {% if not loop.last %}<button type="submit" name="op" value="field-down:{{ i }}" class="btn btn-outline-secondary btn-sm">{{ i18n.t('schema.group.field_down', {position: loop.index}) }}</button>{% endif %}
+            <button type="submit" name="op" value="field-remove:{{ i }}" class="btn btn-outline-danger btn-sm">{{ i18n.t('schema.group.field_remove', {position: loop.index}) }}</button>
+        </div>
+    </fieldset>
+    {% endfor %}
+    <p><button type="submit" name="op" value="field-add" class="btn btn-outline-primary">{{ i18n.t('schema.group.field_add') }}</button></p>
+    <button type="submit" name="op" value="save" class="btn btn-primary">{{ i18n.t('admin.save') }}</button>
+</form>
+{% if group %}
+{% include 'admin/schema/_delete.html.twig' with {path: '/admin/schema/field-groups/' ~ group.key, name: group.name(i18n.locale), hint: 'schema.group.delete_hint'} %}
+{% endif %}
+{% endblock %}

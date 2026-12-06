@@ -84,3 +84,10 @@
     block-size: 200px;
     background: #fff;
 }
+
+/* Nested terms (content editor and term lists). */
+[data-depth="1"] { margin-inline-start: 1.5rem; }
+[data-depth="2"] { margin-inline-start: 3rem; }
+[data-depth="3"] { margin-inline-start: 4.5rem; }
+[data-depth="4"] { margin-inline-start: 6rem; }
+th[data-depth] { margin-inline-start: 0; }

@@ -1,0 +1,50 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<nav aria-label="{{ i18n.t('terms.languages') }}" class="mb-3">
+    <ul class="nav nav-tabs flex-wrap">
+        {% for code, lang in languages %}{% if lang.isEnabled %}
+        <li class="nav-item"><a class="nav-link{% if code == language.code %} active{% endif %}" href="{{ base_path }}/admin/taxonomies/{{ taxonomy.key }}?language={{ code }}" lang="{{ code }}"{% if code == language.code %} aria-current="page"{% endif %}>{{ lang.nativeName }}</a></li>
+        {% endif %}{% endfor %}
+    </ul>
+</nav>
+<div class="row g-4">
+    <div class="col-xl-7">
+        {% if terms is empty %}<p class="text-body-secondary">{{ i18n.t('content.terms.none') }}</p>{% else %}
+        <div class="table-responsive">
+        <table class="table align-middle bg-body">
+            <caption class="visually-hidden">{{ heading }}</caption>
+            <thead><tr>
+                <th scope="col">{{ i18n.t('terms.field.name') }}</th>
+                <th scope="col">{{ i18n.t('terms.field.slug') }}</th>
+                <th scope="col">{{ i18n.t('terms.items') }}</th>
+            </tr></thead>
+            <tbody>
+                {% for term in terms %}
+                <tr>
+                    <th scope="row" data-depth="{{ min(term.depth, 4) }}"><a href="{{ base_path }}/admin/terms/{{ term.uuid }}" lang="{{ term.language }}" dir="auto">{% if term.depth > 0 %}<span aria-hidden="true">{% for d in 1..term.depth %}— {% endfor %}</span>{% endif %}{{ term.name }}</a></th>
+                    <td dir="auto">{{ term.slug }}</td>
+                    <td>{{ fmt.number(term.itemCount) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        {% endif %}
+    </div>
+    <div class="col-xl-5">
+        <section class="card card-body" aria-labelledby="new-term">
+            <h2 class="h5" id="new-term">{{ i18n.t('terms.new', {language: language.nativeName}) }}</h2>
+            {{ f.errors(i18n, errors, {name: 'terms.field.name', slug: 'terms.field.slug', parent: 'terms.field.parent', description: 'terms.field.description', sort: 'terms.field.sort'}) }}
+            <form method="post" action="{{ base_path }}/admin/taxonomies/{{ taxonomy.key }}/terms" novalidate>
+                {{ f.csrf(csrf_field, csrf_token) }}
+                <input type="hidden" name="language" value="{{ language.code }}">
+                <input type="hidden" name="translation_of" value="{{ values.translation_of ?? '' }}">
+                {% include 'admin/terms/_fields.html.twig' %}
+                <button type="submit" class="btn btn-primary">{{ i18n.t('terms.add') }}</button>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

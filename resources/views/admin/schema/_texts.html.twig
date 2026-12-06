@@ -1,0 +1,18 @@
+{#- A per-language text input group. name: field name; label: translation key. -#}
+{% macro texts(i18n, values, errors, languages, name, label, max = 64, required = false, ltr = false) %}
+    {% set error = errors[name] ?? null %}
+    <fieldset class="mb-3" id="{{ name }}"{% if error %} aria-describedby="{{ name }}-error"{% endif %}>
+        <legend class="form-label fs-6 fw-semibold">{{ i18n.t(label) }}{% if required %} <span class="text-danger-emphasis" aria-hidden="true">*</span><span class="visually-hidden"> ({{ i18n.t('content.required') }})</span>{% endif %}</legend>
+        <div class="row g-3">
+        {% for code in languages %}
+            {% set sub = errors[name ~ '.' ~ code] ?? null %}
+            <div class="col-md-6">
+                <label class="form-label" for="{{ name }}-{{ code }}">{{ i18n.t('language.native.' ~ code) }}</label>
+                <input class="form-control{% if error or sub %} is-invalid{% endif %}" id="{{ name }}-{{ code }}" name="{{ name }}[{{ code }}]" lang="{{ code }}" dir="{{ ltr ? 'ltr' : 'auto' }}" maxlength="{{ max }}" value="{{ values[name][code] ?? '' }}"{% if error or sub %} aria-invalid="true"{% endif %}{% if sub %} aria-describedby="{{ name }}-{{ code }}-error"{% endif %}>
+                {% if sub %}<div class="invalid-feedback d-block" id="{{ name }}-{{ code }}-error">{{ i18n.t(sub) }}</div>{% endif %}
+            </div>
+        {% endfor %}
+        </div>
+        {% if error %}<div class="invalid-feedback d-block" id="{{ name }}-error">{{ i18n.t(error) }}</div>{% endif %}
+    </fieldset>
+{% endmacro %}

@@ -1,0 +1,11 @@
+{% import 'admin/content/_field.html.twig' as f %}
+<div class="mb-3">
+    {{ f.label(i18n, w) }}
+    <select class="form-select{% if w.error %} is-invalid{% endif %}" id="{{ w.id }}" name="{{ w.name }}"{{ f.described(w) }}>
+        {% if not w.required or w.value == '' %}<option value="">{{ i18n.t('content.choose') }}</option>{% endif %}
+        {% for option in w.options %}
+        <option value="{{ option.value }}"{% if w.value == option.value %} selected{% endif %}>{{ option.label }}</option>
+        {% endfor %}
+    </select>
+    {{ f.feedback(i18n, w) }}
+</div>

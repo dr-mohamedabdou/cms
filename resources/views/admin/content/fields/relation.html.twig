@@ -1,0 +1,15 @@
+{% import 'admin/content/_field.html.twig' as f %}
+<div class="mb-3">
+    {{ f.label(i18n, w) }}
+    {% if w.multiple %}
+    <select multiple size="6" class="form-select{% if w.error %} is-invalid{% endif %}" id="{{ w.id }}" name="{{ w.name }}[]"{{ f.described(w) }}>
+    {% else %}
+    <select class="form-select{% if w.error %} is-invalid{% endif %}" id="{{ w.id }}" name="{{ w.name }}"{{ f.described(w) }}>
+        <option value="">{{ i18n.t('content.choose') }}</option>
+    {% endif %}
+        {% for option in w.options %}
+        <option value="{{ option.value }}"{% if option.value in w.value %} selected{% endif %}>{{ option.label }}</option>
+        {% endfor %}
+    </select>
+    {{ f.feedback(i18n, w) }}
+</div>

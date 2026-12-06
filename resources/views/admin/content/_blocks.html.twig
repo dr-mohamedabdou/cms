@@ -1,0 +1,22 @@
+{#- Recursive block list. blocks: views from EditorView::blocks(); parent_path: '' for the root. -#}
+{% for b in blocks %}
+<fieldset class="border rounded p-3 mb-3 bg-body content-block" id="{{ b.id }}" tabindex="-1"{% if b.error %} aria-describedby="{{ b.error_id }}"{% endif %}>
+    <legend class="fs-6 fw-semibold">{{ i18n.t('content.block.legend', {label: b.label, position: b.position, count: b.count}) }}</legend>
+    <input type="hidden" name="{{ b.name }}[type]" value="{{ b.type }}">
+    {% if b.error %}<div class="alert alert-danger py-2" id="{{ b.error_id }}">{{ i18n.t(b.error) }}</div>{% endif %}
+    {% for w in b.attrs %}
+        {% include 'admin/content/_widget.html.twig' with {w: w, i18n: i18n} only %}
+    {% endfor %}
+    {% if b.children is not null %}
+    <div class="ps-3 border-start">
+        {% include 'admin/content/_blocks.html.twig' with {blocks: b.children, i18n: i18n} only %}
+        {% include 'admin/content/_add_block.html.twig' with {path: b.path, types: b.add_types, label: b.label, position: b.position, i18n: i18n} only %}
+    </div>
+    {% endif %}
+    <div class="d-flex flex-wrap gap-2 mt-2">
+        {% if b.position > 1 %}<button type="submit" name="op" value="up:{{ b.path }}" class="btn btn-outline-secondary btn-sm">{{ i18n.t('content.block.up', {label: b.label, position: b.position}) }}</button>{% endif %}
+        {% if b.position < b.count %}<button type="submit" name="op" value="down:{{ b.path }}" class="btn btn-outline-secondary btn-sm">{{ i18n.t('content.block.down', {label: b.label, position: b.position}) }}</button>{% endif %}
+        <button type="submit" name="op" value="remove:{{ b.path }}" class="btn btn-outline-danger btn-sm">{{ i18n.t('content.block.remove', {label: b.label, position: b.position}) }}</button>
+    </div>
+</fieldset>
+{% endfor %}

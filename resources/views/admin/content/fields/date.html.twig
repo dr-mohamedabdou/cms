@@ -1,0 +1,6 @@
+{% import 'admin/content/_field.html.twig' as f %}
+<div class="mb-3">
+    {{ f.label(i18n, w) }}
+    <input type="date" class="form-control{% if w.error %} is-invalid{% endif %}" id="{{ w.id }}" name="{{ w.name }}" value="{{ w.value }}"{{ f.described(w) }}>
+    {{ f.feedback(i18n, w) }}
+</div>

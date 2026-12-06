@@ -28,8 +28,9 @@ use Cms\I18n\LanguageRepository;
 use Psr\Clock\ClockInterface;
 
 /**
- * Creates and edits content items (ADR-025). Every save writes a new,
- * immutable revision that becomes the working copy; the published copy
+ * Creates and edits content items (ADR-025). Every save that changes the
+ * title, excerpt, fields or blocks writes a new, immutable revision that
+ * becomes the working copy; the published copy
  * changes only through the workflow. Saves use optimistic locking: input
  * `revision` must name the latest revision number.
  *
@@ -102,13 +103,20 @@ final readonly class ContentService
             }
             $current = $this->currentRevision($item);
             [$itemValues, $revision, $termIds, $roleIds] = $this->normalize($type, $item->language, $input, $item, $current, $timezone);
-            $revisionId = $this->writeRevision($item->id, $item->revisionCount + 1, $revision);
-            $this->items->update($item->id, $itemValues + [
-                'title' => $revision['title'],
-                'current_revision_id' => $revisionId,
-                'revision_count' => $item->revisionCount + 1,
-                'updated_at' => $this->clock->now(),
-            ]);
+            $unchanged = $current !== null && $current->title === $revision['title'] && $current->excerpt === $revision['excerpt']
+                && $current->fields == $revision['fields'] && $current->blocks == $revision['blocks'];
+            if ($unchanged) {
+                // Nothing in the revision changed: keep the working revision, store only item properties.
+                $this->items->update($item->id, $itemValues + ['updated_at' => $this->clock->now()]);
+            } else {
+                $revisionId = $this->writeRevision($item->id, $item->revisionCount + 1, $revision);
+                $this->items->update($item->id, $itemValues + [
+                    'title' => $revision['title'],
+                    'current_revision_id' => $revisionId,
+                    'revision_count' => $item->revisionCount + 1,
+                    'updated_at' => $this->clock->now(),
+                ]);
+            }
             $this->storeAssignments($item->id, $termIds, $roleIds);
             $saved = $this->items->findById($item->id) ?? throw new \LogicException('The item vanished.');
             if ($saved->publishedRevisionId === null) {

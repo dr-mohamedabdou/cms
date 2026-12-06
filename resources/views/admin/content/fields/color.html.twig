@@ -1,0 +1,7 @@
+{% import 'admin/content/_field.html.twig' as f %}
+<div class="mb-3">
+    {{ f.label(i18n, w) }}
+    <input type="text" class="form-control{% if w.error %} is-invalid{% endif %}" id="{{ w.id }}" name="{{ w.name }}" value="{{ w.value }}" dir="ltr" maxlength="7" placeholder="#1a2b3c" aria-describedby="{{ w.id }}-format{% if w.help %} {{ w.id }}-help{% endif %}{% if w.error %} {{ w.id }}-error{% endif %}"{% if w.error %} aria-invalid="true"{% endif %}>
+    <div class="form-text" id="{{ w.id }}-format">{{ i18n.t('content.color_hint') }}</div>
+    {{ f.feedback(i18n, w) }}
+</div>

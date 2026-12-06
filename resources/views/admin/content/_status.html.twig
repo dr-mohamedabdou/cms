@@ -1,0 +1,1 @@
+{% macro status(i18n, status) %}<span class="badge text-bg-{{ {draft: 'secondary', in_review: 'warning', scheduled: 'info', published: 'success', archived: 'dark', trash: 'danger'}[status] ?? 'secondary' }}">{{ i18n.t('content.status.' ~ status) }}</span>{% endmacro %}

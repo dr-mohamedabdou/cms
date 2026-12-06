@@ -162,7 +162,7 @@ Abbreviations: `PK` primary key, `UQ` unique, `IX` index, `FK` foreign key, `ULI
 
 ### 5.4 Content
 
-**content_types**: `id`, `key` VARCHAR(64) UQ, `name` JSON, `name_plural` JSON, `source` VARCHAR(96), `is_hierarchical`, `has_archive`, `url_base` JSON (`{"ar":"akhbar","en":"news"}`), `supports` JSON (`["title","excerpt","blocks","featured_image","revisions","comments"]`), `workflow_id` FK, `default_template`, `settings` JSON, `is_system`, timestamps.
+**content_types**: `id`, `key` VARCHAR(64) UQ, `name` JSON, `name_plural` JSON, `source` VARCHAR(96), `is_hierarchical`, `is_routable` (false for content shown only inside other content, such as reusable blocks), `has_archive`, `url_base` JSON (`{"ar":"akhbar","en":"news"}`), `supports` JSON (`["title","excerpt","blocks","featured_image","revisions","comments"]`), `workflow_id` FK, `default_template`, `settings` JSON, `is_system`, timestamps.
 
 **field_groups**: `id`, `key` UQ, `name` JSON, `source`, `location_rules` JSON (e.g. `[{"type":"content_type","in":["event"]}]`), `position` (`main`/`sidebar`), `sort`.
 
@@ -177,14 +177,16 @@ Abbreviations: `PK` primary key, `UQ` unique, `IX` index, `FK` foreign key, `ULI
 | language_code | FK languages | |
 | translation_group_uuid | BINARY(16) IX | shared by all translations |
 | parent_id | FK content_items NULL | hierarchy |
+| parent_scope | BIGINT, default 0 | `parent_id`, or 0 at the top level. MySQL treats NULLs as distinct in unique keys, so the slug key uses this column instead of `parent_id` |
 | slug | VARCHAR(191) | Unicode slugs allowed (Arabic) |
 | title | VARCHAR(512) | denormalized from current revision for listing/search |
 | status | ENUM(`draft`,`in_review`,`scheduled`,`published`,`archived`,`trash`) | |
-| workflow_state | VARCHAR(64) | finer state for configurable workflows (R2) |
+| trashed_status | VARCHAR(16) NULL | the status before the item was trashed, restored with it |
 | author_id | FK users | creator |
 | owner_id | FK users | content ownership (may change) |
 | current_revision_id | FK content_revisions NULL | working copy |
 | published_revision_id | FK content_revisions NULL | live copy |
+| revision_count | INT | the number of the latest revision; a save must name it (optimistic locking) |
 | template | VARCHAR(128) NULL | |
 | visibility | ENUM(`public`,`private`,`roles`,`password`) | |
 | password_hash | VARCHAR(255) NULL | |
@@ -193,7 +195,9 @@ Abbreviations: `PK` primary key, `UQ` unique, `IX` index, `FK` foreign key, `ULI
 | source_tag | VARCHAR(96) NULL | e.g. `starter-pack:blog:sample` for one-click sample removal |
 | created_at, updated_at, deleted_at | DATETIME(6) | |
 
-Indexes: UQ(`content_type_id`,`language_code`,`parent_id`,`slug`), IX(`status`,`publish_at`), IX(`content_type_id`,`language_code`,`status`,`published_at`), UQ(`translation_group_uuid`,`language_code`).
+Indexes: UQ(`content_type_id`,`language_code`,`parent_scope`,`slug`), IX(`status`,`publish_at`), IX(`status`,`unpublish_at`), IX(`content_type_id`,`language_code`,`status`,`published_at`), IX(`content_type_id`,`updated_at`), IX(`content_type_id`,`status`,`updated_at`), IX(`owner_id`), IX(`parent_id`), UQ(`translation_group_uuid`,`language_code`). The revision foreign keys are not declared, because items and revisions reference each other; the services keep them consistent.
+
+Phase 6 (ADR-025) dropped the planned `workflow_state` column: the workflow definition's states are the `status` values. A finer state for multi-step workflows (Release 2) will be a new column then.
 
 **content_revisions**: `id`, `uuid`, `content_item_id` FK, `number` INT, `title`, `excerpt` TEXT, `fields` JSON, `blocks` JSON, `schema_version` SMALLINT (block/field format version), `author_id` FK, `note` VARCHAR(255), `created_at`. UQ(content_item_id, number). Revisions are immutable.
 
@@ -203,8 +207,8 @@ Indexes: UQ(`content_type_id`,`language_code`,`parent_id`,`slug`), IX(`status`,`
 
 **content_visibility_roles**: PK(content_item_id, role_id).
 
-**taxonomies**: `id`, `key` UQ, `name` JSON, `is_hierarchical`, `content_types` JSON, `url_base` JSON, `source`.
-**terms**: `id`, `uuid`, `taxonomy_id` FK, `language_code` FK, `translation_group_uuid`, `parent_id` FK NULL, `name`, `slug`, `description` TEXT, `sort`. UQ(taxonomy_id, language_code, slug).
+**taxonomies**: `id`, `key` UQ, `name` JSON, `is_hierarchical`, `content_types` JSON, `url_base` JSON, `source`, `is_system` (the seeded category and tag taxonomies cannot be deleted).
+**terms**: `id`, `uuid`, `taxonomy_id` FK, `language_code` FK, `translation_group_uuid`, `parent_id` FK NULL, `name`, `slug`, `description` TEXT, `sort`. UQ(taxonomy_id, language_code, slug). Terms are deleted outright (no trash): their assignments are removed and their children move up one level.
 **content_terms**: PK(content_item_id, term_id), `sort`.
 
 **workflows**: `id`, `key` UQ, `name` JSON, `definition` JSON (states, transitions, required permissions, comment requirements, R2 steps/levels), `is_default`.

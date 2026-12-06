@@ -1,0 +1,24 @@
+{% extends 'admin/layout.html.twig' %}
+{% block content %}
+<div class="table-responsive">
+<table class="table align-middle bg-body">
+    <caption class="visually-hidden">{{ i18n.t('content.title') }}</caption>
+    <thead>
+        <tr>
+            <th scope="col">{{ i18n.t('content.field.type') }}</th>
+            <th scope="col">{{ i18n.t('content.field.items') }}</th>
+            <th scope="col"><span class="visually-hidden">{{ i18n.t('admin.actions') }}</span></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            <th scope="row"><a href="{{ base_path }}/admin/content/{{ row.type.key }}">{{ row.name }}</a></th>
+            <td>{{ fmt.number(row.count) }}</td>
+            <td>{% if row.can_create %}<a class="btn btn-outline-primary btn-sm" href="{{ base_path }}/admin/content/{{ row.type.key }}/new">{{ i18n.t('content.add', {type: row.type.name(i18n.locale)}) }}</a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

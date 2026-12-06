@@ -1,0 +1,16 @@
+{% import 'admin/content/_field.html.twig' as f %}
+<fieldset class="mb-3" id="{{ w.id }}"{% if w.help %} aria-describedby="{{ w.id }}-help"{% endif %}>
+    {{ f.label(i18n, w, 'legend') }}
+    <div class="row g-2">
+        <div class="col-md-7">
+            <label class="form-label small" for="{{ w.id }}-url">{{ i18n.t('content.link.url') }}</label>
+            <input type="text" class="form-control{% if w.error or attribute(w, 'url_error') is defined %} is-invalid{% endif %}" id="{{ w.id }}-url" name="{{ w.name }}[url]" value="{{ w.value.url }}" dir="ltr" inputmode="url" aria-describedby="{{ w.id }}-url-hint{% if w.error %} {{ w.id }}-error{% endif %}"{% if w.required %} aria-required="true"{% endif %}>
+            <div class="form-text" id="{{ w.id }}-url-hint">{{ i18n.t('content.link.url_hint') }}</div>
+        </div>
+        <div class="col-md-5">
+            <label class="form-label small" for="{{ w.id }}-text">{{ i18n.t('content.link.text') }}</label>
+            <input type="text" class="form-control" id="{{ w.id }}-text" name="{{ w.name }}[text]" value="{{ w.value.text }}" maxlength="191" dir="auto">
+        </div>
+    </div>
+    {{ f.feedback(i18n, w) }}
+</fieldset>

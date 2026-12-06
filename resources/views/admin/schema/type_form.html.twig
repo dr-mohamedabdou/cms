@@ -1,0 +1,32 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% import 'admin/schema/_texts.html.twig' as t %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+{% include 'admin/schema/_tabs.html.twig' %}
+{{ f.errors(i18n, errors, {key: 'schema.field.key', name: 'schema.field.name', name_plural: 'schema.field.name_plural', supports: 'schema.field.supports', workflow: 'schema.field.workflow', hierarchical: 'schema.field.hierarchical'}) }}
+<form method="post" action="{{ base_path }}/admin/schema/types{% if type %}/{{ type.key }}{% endif %}" novalidate>
+    {{ f.csrf(csrf_field, csrf_token) }}
+    <div class="card card-body mb-4">
+        {% if type %}
+        <p class="mb-3"><span class="fw-semibold">{{ i18n.t('schema.field.key') }}:</span> <code dir="ltr">{{ type.key }}</code></p>
+        {% else %}
+        {{ f.field(i18n, values, errors, 'key', 'schema.field.key', 'text', {'aria-required': 'true', dir: 'ltr', maxlength: 64, autocomplete: 'off'}, 'schema.hint.key') }}
+        {% endif %}
+        {{ t.texts(i18n, values, errors, text_languages, 'name', 'schema.field.name', 64, true) }}
+        {{ t.texts(i18n, values, errors, text_languages, 'name_plural', 'schema.field.name_plural', 64, true) }}
+        {{ t.texts(i18n, values, errors, text_languages, 'url_base', 'schema.field.url_base', 64) }}
+        {{ f.checkbox(i18n, values, 'routable', 'schema.field.routable', 'schema.hint.routable') }}
+        {{ f.checkbox(i18n, values, 'has_archive', 'schema.field.has_archive') }}
+        {{ f.checkbox(i18n, values, 'hierarchical', 'schema.field.hierarchical', 'schema.hint.hierarchical') }}
+        {% if errors.hierarchical is defined %}<div class="invalid-feedback d-block mb-3" id="hierarchical-error">{{ i18n.t(errors.hierarchical) }}</div>{% endif %}
+        {{ f.checkboxes(i18n, errors, 'supports', 'schema.field.supports', features, values.supports) }}
+        <input type="hidden" name="supports[]" value="title">
+        {{ f.select(i18n, values, errors, 'workflow', 'schema.field.workflow', workflows, {}, 'schema.hint.workflow') }}
+    </div>
+    <button type="submit" class="btn btn-primary">{{ i18n.t('admin.save') }}</button>
+</form>
+{% if type and not type.isSystem %}
+{% include 'admin/schema/_delete.html.twig' with {path: '/admin/schema/types/' ~ type.key, name: type.name(i18n.locale), hint: 'schema.type.delete_hint'} %}
+{% endif %}
+{% endblock %}

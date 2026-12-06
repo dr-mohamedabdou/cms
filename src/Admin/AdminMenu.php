@@ -17,7 +17,7 @@ use Cms\Http\Routing\Route;
 final readonly class AdminMenu
 {
     /** Order of the built-in sections; extension sections follow. */
-    private const array SECTIONS = [AdminMenuItem::SECTION_MAIN, AdminMenuItem::SECTION_USERS, AdminMenuItem::SECTION_SETTINGS, AdminMenuItem::SECTION_SYSTEM];
+    private const array SECTIONS = [AdminMenuItem::SECTION_MAIN, AdminMenuItem::SECTION_CONTENT, AdminMenuItem::SECTION_USERS, AdminMenuItem::SECTION_SETTINGS, AdminMenuItem::SECTION_SYSTEM];
 
     /**
      * @param list<AdminMenuItem> $items

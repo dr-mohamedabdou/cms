@@ -1,0 +1,6 @@
+{% import 'admin/content/_field.html.twig' as f %}
+<div class="mb-3">
+    {{ f.label(i18n, w) }}
+    <textarea class="form-control{% if w.error %} is-invalid{% endif %}" id="{{ w.id }}" name="{{ w.name }}" rows="{{ w.config.rows ?? 4 }}" dir="auto"{{ f.described(w) }}>{{ w.value }}</textarea>
+    {{ f.feedback(i18n, w) }}
+</div>

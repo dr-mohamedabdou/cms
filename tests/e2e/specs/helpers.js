@@ -21,6 +21,9 @@ export async function expectAccessible(page, label, include = null) {
  * the include selector, e.g. an open modal panel), described.
  */
 export async function seriousViolations(page, label, include = null) {
+    // Colours read mid-transition (a button fading after focus returns to it)
+    // are neither the start nor the end state: wait for animations to finish.
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
     const builder = new AxeBuilder({ page }).withTags(TAGS);
     if (include !== null) {
         builder.include(include);

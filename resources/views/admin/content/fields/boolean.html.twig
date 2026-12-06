@@ -1,0 +1,6 @@
+{% import 'admin/content/_field.html.twig' as f %}
+<div class="form-check mb-3">
+    <input class="form-check-input{% if w.error %} is-invalid{% endif %}" type="checkbox" id="{{ w.id }}" name="{{ w.name }}" value="1"{% if w.value %} checked{% endif %}{{ f.described(w) }}>
+    <label class="form-check-label" for="{{ w.id }}">{{ w.label }}{% if w.required %} <span class="text-danger-emphasis" aria-hidden="true">*</span>{% endif %}</label>
+    {{ f.feedback(i18n, w) }}
+</div>

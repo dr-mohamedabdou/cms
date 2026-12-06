@@ -10,6 +10,10 @@ use Cms\Admin\Http\AdminPage;
 use Cms\Auth\Rbac\SystemRoles;
 use Cms\Auth\User\User;
 use Cms\Auth\User\UserRepository;
+use Cms\Content\ContentService;
+use Cms\Content\Taxonomy\TermService;
+use Cms\Contracts\Auth\Actor;
+use Cms\Security\ActorContext;
 use Cms\Tests\Support\AuthTestCase;
 use Cms\Tests\Support\TestClient;
 use Cms\View\PageRenderer;
@@ -26,7 +30,7 @@ use Psr\Http\Message\ResponseInterface;
 #[CoversClass(PageRenderer::class)]
 final class AdminScreensTest extends AuthTestCase
 {
-    private const string KEY_PATTERN = '/(?:>|(?<!value)=")\s*((?:a11y|account|admin|audit|auth|dashboard|language|languages|login|notification|notifications|password|roles|settings|sudo|two_factor|users|validation)\.[a-z0-9_.-]*[a-z0-9_])\s*(?:<|")/';
+    private const string KEY_PATTERN = '/(?:>|(?<!value)=")\s*((?:a11y|account|admin|audit|auth|blocks|content|dashboard|fields|schema|terms|language|languages|login|notification|notifications|password|roles|settings|sudo|two_factor|users|validation)\.[a-z0-9_.-]*[a-z0-9_])\s*(?:<|")/';
 
     public function testEveryScreenRendersTranslatedInEnglishAndArabic(): void
     {
@@ -133,6 +137,18 @@ final class AdminScreensTest extends AuthTestCase
     private function screens(User $admin): array
     {
         $other = $this->createUser('other' . bin2hex(random_bytes(3)) . '@example.test', [SystemRoles::EDITOR]);
+        $this->app->make(ActorContext::class)->set(Actor::system('test'));
+        $suffix = bin2hex(random_bytes(3));
+        $page = $this->app->make(ContentService::class)->create('page', 'en', ['title' => 'Screen ' . $suffix, 'blocks' => [
+            ['type' => 'heading', 'attrs' => ['level' => '2', 'text' => 'Hello']],
+            ['type' => 'columns', 'children' => [
+                ['type' => 'column', 'children' => [['type' => 'paragraph', 'attrs' => ['text' => 'Left']]]],
+                ['type' => 'column', 'children' => [['type' => 'table', 'attrs' => ['caption' => 'T', 'header' => '1', 'rows' => "a | b\nc | d"]]]],
+            ]],
+            ['type' => 'button', 'attrs' => ['text' => 'Go', 'url' => ['url' => '/contact', 'text' => ''], 'style' => 'primary']],
+        ]]);
+        $term = $this->app->make(TermService::class)->create('category', 'en', ['name' => 'Term ' . $suffix]);
+        $base = '/admin/content/page/' . $page->uuid;
 
         return [
             '/admin', '/admin/users', '/admin/users/invite', '/admin/users/' . $other->uuid, '/admin/users/' . $admin->uuid,
@@ -140,6 +156,12 @@ final class AdminScreensTest extends AuthTestCase
             '/admin/languages', '/admin/languages/new', '/admin/languages/ar',
             '/admin/settings', '/admin/audit', '/admin/audit/verify',
             '/account', '/account/notifications', '/account/2fa',
+            '/admin/content', '/admin/content/page', '/admin/content/post?status=trash', '/admin/content/post/new',
+            $base, $base . '/revisions', $base . '/preview',
+            '/admin/taxonomies', '/admin/taxonomies/category?language=ar', '/admin/terms/' . $term->uuid,
+            '/admin/schema/types', '/admin/schema/types/new', '/admin/schema/types/page',
+            '/admin/schema/field-groups', '/admin/schema/field-groups/new',
+            '/admin/schema/taxonomies', '/admin/schema/taxonomies/new', '/admin/schema/taxonomies/tag',
         ];
     }
 

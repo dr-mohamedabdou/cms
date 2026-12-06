@@ -1,0 +1,8 @@
+{% import 'admin/content/_field.html.twig' as f %}
+<fieldset class="mb-3 border rounded p-3" id="{{ w.id }}"{% if w.help %} aria-describedby="{{ w.id }}-help"{% endif %}>
+    {{ f.label(i18n, w, 'legend') }}
+    {% for sub in w.widgets %}
+        {% include 'admin/content/_widget.html.twig' with {w: sub, i18n: i18n} only %}
+    {% endfor %}
+    {{ f.feedback(i18n, w) }}
+</fieldset>
