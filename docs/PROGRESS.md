@@ -17,7 +17,7 @@ _Last updated: 2026-12-06_
 | 1. Architecture & planning | **Complete** | Approved 2026-12-06. Reconciliation with the original specification is blocked until it is supplied (Q1). |
 | 2. Foundation | **In progress** (owner-approved) | All exit criteria met and CI green. Still unverified: building the Docker environment, and serving through Apache. An attempt to set up Apache in the development container was not permitted by the session's permission settings. |
 | 3. Installation & identity | **In progress** (owner-approved) | All roadmap exit criteria met and CI green. Not marked Complete because the web-root HTTP probe is untested. The administrator step and audit entry were delivered in Phase 4; the starter-pack step waits for Phase 10. |
-| 4. Authentication & RBAC | **In progress** | All three exit criteria pass locally (see the checklist). Awaiting CI and owner review. Real SMTP delivery is untested. |
+| 4. Authentication & RBAC | **In progress** | All three exit criteria pass and CI is green (see the checklist). Awaiting owner review. Real SMTP delivery is untested. |
 | 5. Admin shell & i18n | Not started | |
 | 6. Content engine | Not started | |
 | 7. Media library | Not started | |
@@ -53,7 +53,7 @@ _Last updated: 2026-12-06_
 | Exit criterion: authorization matrix passes for every route | Done | `AuthorizationMatrixTest`: every route × method × {anonymous, no-role user, each system role} |
 | Exit criterion: security suite (auth, CSRF) passes | Done | `AuthenticationFlowTest`, `SessionTest`, HTTP tests |
 | Exit criterion: `audit:verify` passes | Done | `AuditLogTest` and the manual run |
-| CI green | Pending | Not yet run on this commit |
+| CI green | Done | Commit 21281f6: all 9 jobs (PHP 8.3/8.4 × MySQL 8.0/8.4, MariaDB 10.6/10.11, plus quality) |
 
 Known limitations:
 - A locked account answers 429, so 5 failed attempts reveal that an address has an account (SECURITY.md §4).
