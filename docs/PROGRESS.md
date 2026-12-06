@@ -5,9 +5,9 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-06_
 
 ## Current phase
-**Phase 5: Admin shell & i18n. In progress (awaiting owner review).**
-- Phases 1 to 4 were approved on 2026-12-06 (see the [approval record](DECISIONS.md#approval-record)).
-- Phase 5 scope and choices: [ADR-024](DECISIONS.md#adr-024-phase-5-admin-shell-language-management-and-accessibility-gate).
+**Phase 6: Content engine. In progress.**
+- Phases 1 to 5 were approved on 2026-12-06 (see the [approval record](DECISIONS.md#approval-record)).
+- Phase 6 scope and choices: [ADR-025](DECISIONS.md#adr-025-phase-6-content-engine-scope-and-implementation-choices).
 - Open question Q1 remains: the original specification is not in the repository.
 
 ## Phase status
@@ -18,14 +18,28 @@ _Last updated: 2026-12-06_
 | 2. Foundation | **In progress** (owner-approved) | All exit criteria met and CI green. Still unverified: building the Docker environment, and serving through Apache. An attempt to set up Apache in the development container was not permitted by the session's permission settings. |
 | 3. Installation & identity | **In progress** (owner-approved) | All roadmap exit criteria met and CI green. Not marked Complete because the web-root HTTP probe is untested. The administrator step and audit entry were delivered in Phase 4; the starter-pack step waits for Phase 10. |
 | 4. Authentication & RBAC | **In progress** (owner-approved) | All three exit criteria pass and CI is green. Real SMTP delivery is untested. |
-| 5. Admin shell & i18n | **In progress** | Both exit criteria pass, locally and in CI (see the checklist). Awaiting owner review. |
-| 6. Content engine | Not started | |
+| 5. Admin shell & i18n | **In progress** (owner-approved) | Both exit criteria pass, locally and in CI. Not marked Complete: no manual screen-reader test, and the Arabic texts are not natively reviewed. |
+| 6. Content engine | **In progress** | See the checklist |
 | 7. Media library | Not started | |
 | 8. Themes, frontend, menus & routing | Not started | |
 | 9. SEO | Not started | |
 | 10. Extensions & starter packs | Not started | Must add the installer's starter-pack step (ADR-022) |
 | 11. Operations (scheduler, backup, updates, management API) | Not started | Replaces the null backup and update providers from Phase 3 |
 | 12. Hardening & release | Not started | Candidate: optional install token (ADR-022 known risk) |
+
+## Phase 6 checklist
+
+| Item | Status | Evidence / notes |
+|---|---|---|
+| ADR-025: scope, permissions, workflow, blocks, inline markup, deferrals | Done | Owner chose "forms first, editor later" for rich text |
+| Content schema, seeds and per-type permissions | Not started | |
+| Block and field type SPIs, core blocks and fields, inline markup | Not started | |
+| Content services: revisions, workflow, scheduling, trash, translations, relations, field index, visibility, taxonomies | Not started | |
+| Admin screens: content list and editor, revisions, translations, trash, preview, terms, types and field groups | Not started | |
+| Exit criterion: pages and posts fully manageable in ar and en | Not started | |
+| Exit criterion: workflow and permission tests pass | Not started | |
+| Exit criterion: 50k-item performance smoke test within budget | Not started | |
+| CI green | Not started | |
 
 ## Phase 5 checklist
 
