@@ -1,0 +1,148 @@
+# Security Architecture
+
+Status: **Proposed. Awaiting approval.** Release 1 implementation targets are marked **R1**.
+
+## 1. Threat model summary
+
+| Asset | Threats | Primary controls |
+|---|---|---|
+| Admin accounts | Credential stuffing, phishing, session theft | Argon2id, rate limiting, lockout, TOTP 2FA, secure cookies, session rotation |
+| Content integrity | Unauthorized edits, stored XSS | RBAC plus policies, HTML sanitization, output auto-escaping, revisions, audit log |
+| Server | Upload of executable files, RCE through extensions | Uploads outside code paths, no script execution in `media/`, signed extensions, install restrictions |
+| Secrets (DB creds, app key, private key) | Disclosure through web root, logs or backups | Outside web root, chmod 600, log redaction, encrypted backups |
+| Installation identity | Impersonation of site or central platform | Ed25519 key pairs, signed requests, nonce replay protection, pairing with fingerprints |
+| Update channel | Malicious package | Ed25519-signed packages, pinned vendor keys, staged apply plus rollback |
+| Availability | Brute force, expensive queries, license-server outage | Rate limiting, page cache, no external runtime dependency |
+
+## 2. Deployment security
+
+- **Only `public/` is web-exposed.** Source, config, storage, extensions, vendor and logs live outside the document root (see [ARCHITECTURE.md §5](ARCHITECTURE.md#5-proposed-directory-structure)).
+- Every private directory has a deny-all `.htaccess` as defence in depth. The installer actively probes for mis-exposure over HTTP and blocks completion until it is fixed (**R1**).
+- `public/media/.htaccess` disables PHP, CGI, SSI and handler mappings and forces `X-Content-Type-Options: nosniff`.
+- The `/install` routes return 404 once `storage/installed.lock` exists **and** `system_identity` has a row. Both are required, so deleting the lock file alone cannot reopen the installer (**R1**).
+- Production mode never displays stack traces. `APP_DEBUG` is refused in production unless an IP allow-list is set.
+
+## 3. Secrets and configuration protection (R1)
+
+| Secret | Storage |
+|---|---|
+| DB credentials | `config/app.php` (generated, chmod 600, outside web root) |
+| **App key**: 32 random bytes per installation | `config/app.php`. Used for encryption (libsodium `crypto_secretbox`), HMAC of tokens and signed URLs. Rotatable with `bin/cms key:rotate`, which keeps a keyring of old keys for decryption only. |
+| Installation Ed25519 private key | `system_identity.private_key_enc`, encrypted with the app key |
+| 2FA secrets, SMTP password, integration secrets | Encrypted columns or settings marked `secret`. They are never echoed back to the admin UI (write-only fields). |
+
+- The settings UI cannot edit file-based configuration.
+- Config files are verified to be non-world-readable at boot, with a dashboard warning.
+- Logs and audit context pass through a redactor for keys matching `password|secret|token|key|authorization`.
+
+## 4. Authentication (R1)
+
+- Passwords use `password_hash` with Argon2id (bcrypt fallback if Argon2 is unavailable), rehash on login, a minimum length of 12 and a check against a bundled list of common passwords. There are no composition rules (NIST SP 800-63B).
+- Login throttling is per IP and per account (exponential backoff). After N failures the account locks temporarily, and the user is notified by email.
+- **TOTP 2FA** (RFC 6238) with recovery codes. It can be required per role. Super Administrator should require it by default, and the installer recommends it.
+- Session cookies are `HttpOnly`, `Secure` (when HTTPS), `SameSite=Lax` and use the `__Host-` prefix when possible. The session ID is regenerated on login and privilege change, with idle and absolute timeouts.
+- Re-authentication ("sudo mode", 15 minutes) is required for dangerous actions: user role changes, extension install, update apply, backup restore, key rotation and management pairing.
+- Password reset tokens are 256-bit random values, stored as SHA-256 hashes, single-use and valid for 60 minutes. Responses are generic, so they do not reveal whether an account exists.
+
+## 5. Authorization (R1)
+
+- RBAC (users → roles → permissions) plus **policies** for object-level checks (ownership, workflow state, visibility).
+- **Every route declares a permission or `public`.** An architecture test enumerates the router and fails CI on any undeclared route.
+- **Every service method that mutates state performs its own authorization check**, so APIs, CLI-as-user and plugins cannot bypass controllers. System and CLI contexts are explicit actors.
+- Dangerous permissions (`extensions.install`, `users.manage_roles`, `content.html_raw`, `system.update`, `system.backup.restore`, `management.pair`) are flagged in the UI and logged when granted.
+- CSRF: synchronizer tokens on all state-changing admin forms and `fetch()` calls (`X-CSRF-Token` header). APIs that use bearer or signature authentication are exempt and never accept cookies.
+
+## 6. Input, output and content security (R1)
+
+- **Output escaping:** Twig auto-escaping is on everywhere, and `|raw` is forbidden in core templates except for sanitized HTML values from the renderer.
+- **HTML sanitization:** `symfony/html-sanitizer` runs with a strict allow-list for rich-text fields and blocks, applied **on save and again on render** (defence in depth against policy changes).
+- **Raw HTML block:** requires the `content.html_raw` permission and is still sanitized with a wider policy (no `<script>`, event handlers or `javascript:` URLs).
+- **Embeds:** only allow-listed oEmbed providers. Iframes are sandboxed.
+- **SQL:** PDO with prepared statements only. The query builder never interpolates identifiers from user input (identifiers are validated against an allow-list).
+- **Uploads:** extension allow-list plus finfo MIME validation plus magic-byte checks. Images are re-encoded. SVG is disabled by default (sanitized when enabled). Size limits apply. Names are randomized. Private files are served only through an authorized controller with `Content-Disposition` and `nosniff`.
+- **SSRF:** outbound HTTP (oEmbed, update checks, plugin HTTP) goes through one client that blocks private, link-local and metadata IP ranges unless allow-listed.
+- **Security headers:** CSP (nonce-based for the admin, configurable for themes), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'self'` and HSTS (opt-in).
+- **Open redirects:** redirect targets are validated against the site origin or the redirect table.
+
+## 7. Audit logging (R1)
+
+- Recorded events:
+  - Authentication: login success and failure, logout, 2FA changes, password resets.
+  - Users and roles: create, update, delete, role grants.
+  - Content: workflow transitions, publish/unpublish, delete/restore.
+  - Media: deletion.
+  - Settings changes, with a diff and secrets redacted.
+  - Extensions: install, activate, deactivate, uninstall.
+  - System: updates, backups and restores, management pairing, every management command, key rotation, and installer completion.
+- Each entry records the actor (user, API token, management peer, system, CLI or plugin), IP, user agent, request ID, subject and context.
+- **Tamper evidence:** each row stores `hash = SHA-256(prev_hash ‖ canonical(row))`. `bin/cms audit:verify` validates the chain. The retention job archives old entries to a signed export and records the boundary hash.
+- Plugins can write audit entries through the API (`actor_type = plugin`). They cannot read or delete them unless granted `audit.read`.
+
+## 8. Extensions: plugin trust model (R1)
+
+### 8.1 Honest limitations of PHP plugins
+
+**PHP has no in-process sandbox.** Once a plugin's PHP code is loaded, it runs with **the same privileges as the CMS**. It can read `config/app.php`, query any table, write files the web user can write and make network calls. Therefore:
+
+- **Declared permissions are not a security boundary against malicious code.** They are a *contract and review aid*. The Extension API refuses undeclared capabilities, which stops accidental misuse, makes intent visible to administrators and gives reviewers a checklist. They cannot stop a plugin that bypasses the API by using raw PHP.
+- **Disabling a plugin does not make its code safe.** Its files stay on disk and might be reachable through another vulnerability, such as a file include. Because plugins live outside the web root, their PHP files cannot be requested directly over HTTP. Even so, **an untrusted plugin must be uninstalled and deleted, not merely deactivated.**
+- **Uninstalling is not a forensic cleanup.** If a malicious plugin ran, assume compromise: rotate the app key and DB credentials and restore from a known-good backup.
+
+### 8.2 Controls we provide
+
+| Control | Description |
+|---|---|
+| **Install policy** (`config/security.php`, file-only, not editable from the admin) | `extensions.install_mode`: `disabled` / `filesystem_only` (default for production: extensions placed by the operator via SFTP/CLI) / `signed_only` (admin upload allowed only for packages signed by a trusted key) / `any` (development) |
+| **No code editor** | The admin never offers a file or theme code editor. |
+| **Package signatures** | Ed25519 signatures with a trusted-keys list (vendor key bundled, plus optional organization keys). Unsigned packages are flagged prominently. |
+| **Integrity manifest** | A SHA-256 manifest for core and each extension. `bin/cms integrity:check` and a weekly scheduled check alert on modified files. |
+| **Declared permissions** | `plugin.json` lists capabilities (`database`, `http.outbound`, `filesystem.private`, `users.read`, `mail.send`, `routes.public`, `admin.pages`, `scheduler`, `audit.read`…). The admin reviews and grants them at activation, and the `PluginContext` only exposes granted services. |
+| **Isolation by convention** | Own table prefix, own settings namespace, own log channel, own storage subdirectory and namespaced events |
+| **Safe mode** | `bin/cms safe-mode on` (or `CMS_SAFE_MODE=1`) boots with no plugins and the default theme. A plugin whose boot throws is automatically marked `failed` and skipped, with an admin notice. |
+| **Role separation** | Only Super Administrators (with sudo re-authentication) can install or activate extensions. |
+| **Audit** | Every lifecycle event is audited with the package checksum and signature status. |
+| **Static vetting (marketplace, R2)** | Automated scan (dangerous functions, obfuscation, network endpoints) plus manual review before signing |
+
+### 8.3 Themes
+Themes contain **no PHP**: only Twig templates, JSON and assets (ADR-010). Third-party themes can be rendered under the **Twig sandbox policy** (allow-listed tags, filters, functions and methods). This makes themes substantially safer than plugins. Any logic a theme needs must come from a plugin.
+
+## 9. API security
+
+- **Content API:** personal access tokens (`cms_pat_` prefix plus 32 random bytes, stored as SHA-256). They are scoped (`content:read`, `content:write`, `media:write`…), expiring, revocable and optionally IP-restricted, with per-token rate limits. The API is disabled by default for writes.
+- **Management API:** Ed25519 HTTP Message Signatures (RFC 9421 profile) with timestamp skew ≤ 300 s, single-use nonces and `Content-Digest`. Scopes are granted by the local admin. It is disabled until paired. See [API_DOCUMENTATION.md](API_DOCUMENTATION.md#4-management-api-v1).
+- Problem+json errors never leak internals.
+
+## 10. Updates (R1 manual, R3 remote)
+
+1. The package (zip) contains `manifest.json` (component, version, file hashes, min/max PHP, migrations) and `manifest.sig`, an Ed25519 signature by a vendor release key.
+2. Verify the signature against pinned keys, verify every file hash and check compatibility.
+3. Put the site in maintenance mode and run an automatic backup (database plus replaced files).
+4. Extract to `storage/updates/staging`, atomically rename directories (`src/`, `vendor/`, `resources/`, `public/assets/core`) and keep the previous versions for rollback.
+5. Run migrations, clear caches and run a health check. On failure, roll back the files and restore the DB backup.
+6. Audit-log the result and record it in `update_history`.
+
+Vendor signing keys are rotated by shipping a new key signed by the old key (key-transition manifest). A revoked-key list ships with every update.
+
+## 11. Backup and restore (R1)
+
+- Database dump through PDO streaming (so `mysqldump`/`exec` is not required), plus a files archive (`public/media`, `storage/private`, `config` optionally, `extensions`).
+- Optional encryption with a backup passphrase (libsodium `crypto_secretstream`). Backups are stored in `storage/backups` (outside the web root) and listed with checksums.
+- Restore requires sudo mode, verifies the checksum and core version compatibility, takes a pre-restore backup and is audit-logged.
+- **A restored backup on a different domain triggers identity-conflict handling** (see API_DOCUMENTATION §3.4).
+
+## 12. Licensing (interfaces in R1, online in R3)
+
+- `LicenseProviderInterface::status(): LicenseStatus`. Release 1 is fully functional with **no license server**: community/unlicensed status by default, or an **offline signed license file** (JSON payload plus Ed25519 vendor signature) bound to the installation UUID and/or domain, with edition, features and expiry.
+- Online validation (R3) runs periodically with a **grace period** (for example, 30 days) and controlled offline validation (signed challenge-response files for air-gapped government networks).
+- **A license problem never disables the public website or locks out content.** It may only restrict premium modules, updates or support features (ADR-016).
+- License checks are not DRM: we accept that PHP source can be modified. Enforcement is commercial (updates, support, marketplace), not technical.
+
+## 13. Security development practices
+
+- PHPStan at max level, a security-focused code review checklist and `composer audit` in CI.
+- Dependency policy: few, maintained, MIT/BSD dependencies, with lock files committed.
+- Each release gets a security test suite (authorization matrix, CSRF, XSS payload corpus, upload corpus, path traversal) and a third-party penetration test before 1.0 GA.
+- Vulnerability disclosure: `SECURITY` contact plus a coordinated disclosure policy (to be published with 1.0).
+
+## 14. Reporting vulnerabilities
+Before public release, a disclosure address and PGP key will be added here. Until then, report security issues privately to the repository owner.

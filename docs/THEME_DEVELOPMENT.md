@@ -1,0 +1,152 @@
+# Theme Development
+
+Status: **API design. Not yet implemented.** This defines the Release 1 theme contract.
+
+## 1. Principles
+
+- A theme is **presentation only**: Twig templates, a JSON manifest, translations and static assets. **Themes contain no PHP** (ADR-010). Logic belongs in plugins, which can add Twig functions and filters for themes to use.
+- Themes must support **both RTL and LTR**, meet **WCAG 2.2 AA** and be responsive.
+- Themes render **structured content**: fields and blocks. They never parse HTML blobs.
+- Content-specific URLs, IDs and absolute paths are never hardcoded. Use the provided functions.
+
+## 2. Directory layout
+
+```text
+extensions/themes/acme-corporate/
+├── theme.json                ← manifest (required)
+├── screenshot.webp
+├── templates/
+│   ├── layouts/base.html.twig
+│   ├── index.html.twig       ← final fallback (required)
+│   ├── home.html.twig
+│   ├── content.html.twig
+│   ├── content-page.html.twig
+│   ├── content-news.html.twig
+│   ├── archive-news.html.twig
+│   ├── taxonomy.html.twig
+│   ├── search.html.twig
+│   ├── 404.html.twig
+│   ├── partials/
+│   ├── blocks/               ← per-block overrides: blocks/core/image.html.twig
+│   └── templates/            ← selectable templates: full-width.html.twig, landing.html.twig
+├── assets/                   ← css/, js/, fonts/, img/  (published to public/assets/ext/theme-acme-corporate/)
+└── lang/{ar,en}.json         ← theme UI strings (ICU MessageFormat)
+```
+
+## 3. Manifest: `theme.json`
+
+```json
+{
+  "$schema": "https://cms.example/schemas/theme-1.json",
+  "slug": "acme-corporate",
+  "name": { "en": "Acme Corporate", "ar": "أكمي للشركات" },
+  "version": "1.2.0",
+  "requires": { "cms": "^1.0" },
+  "parent": null,
+  "license": "proprietary",
+  "author": { "name": "Acme", "url": "https://acme.example" },
+  "supports": { "rtl": true, "ltr": true, "dark_mode": false, "block_styles": ["core/button", "core/quote"] },
+  "menu_locations": {
+    "primary": { "en": "Primary navigation", "ar": "القائمة الرئيسية" },
+    "footer":  { "en": "Footer", "ar": "التذييل" }
+  },
+  "regions": {
+    "sidebar": { "en": "Sidebar", "ar": "الشريط الجانبي" },
+    "footer_columns": { "en": "Footer columns", "ar": "أعمدة التذييل" }
+  },
+  "templates": {
+    "page": { "full-width": { "en": "Full width", "ar": "عرض كامل" } },
+    "*": { "landing": { "en": "Landing", "ar": "صفحة هبوط" } }
+  },
+  "image_sizes": { "card": [600, 400, "crop"], "hero": [1920, 800, "crop"] },
+  "settings": {
+    "primary_color": { "type": "color", "default": "#0b5cab", "label": { "en": "Primary colour", "ar": "اللون الأساسي" } },
+    "logo": { "type": "media", "accept": ["image/*"] },
+    "show_breadcrumbs": { "type": "boolean", "default": true }
+  },
+  "assets": {
+    "css": ["assets/css/theme.css"],
+    "css_rtl": ["assets/css/theme.rtl.css"],
+    "js": [{ "src": "assets/js/theme.js", "type": "module", "defer": true }]
+  },
+  "recommended_plugins": []
+}
+```
+
+The manifest is validated against a JSON Schema on install and activation. The `settings` schema automatically produces the *Appearance → Theme settings* admin form, with values stored under `theme.{slug}.*`.
+
+## 4. Template hierarchy
+
+For a content item of type `news`, slug `launch`, with chosen template `landing`:
+
+1. `templates/landing.html.twig` (selected template)
+2. `content-news-launch.html.twig`
+3. `content-news.html.twig`
+4. `content.html.twig`
+5. `index.html.twig`
+
+Others:
+
+| Context | Resolution order |
+|---|---|
+| Front page | `home` → `content-page` → `content` → `index` |
+| Type archive | `archive-{type}` → `archive` → `index` |
+| Taxonomy term | `taxonomy-{tax}-{term}` → `taxonomy-{tax}` → `taxonomy` → `archive` → `index` |
+| Search | `search` → `index` |
+| Errors | `{code}` (404, 403, 500, 503) → `error` → `index` |
+
+**Child themes:** with `"parent": "cms-default"`, lookup checks the child first, then the parent, for templates, assets and translations.
+
+## 5. Template context and functions
+
+Available in every template:
+
+| Variable / function | Description |
+|---|---|
+| `site` | `name`, `tagline`, `base_url`, `logo`, `language` (`code`, `locale`, `dir`), `languages` |
+| `theme` | `settings`, `slug`, `asset(path)` |
+| `item` | Current content item (`title`, `fields`, `blocks`, `excerpt`, `author`, `published_at`, `terms`, `translations`, `url`) |
+| `items`, `pagination` | On archives and search |
+| `t('key', {params})` | Theme or core string translation (ICU) |
+| `url(item_or_uuid)`, `url_path('/contact')` | Language-aware URLs |
+| `asset('css/theme.css')` | Versioned asset URL |
+| `render_blocks(item.blocks)` | Renders the block tree (escaped and sanitized) |
+| `field(item, 'event_date')` | Typed field value |
+| `menu('primary')` | Menu tree for the current language (accessible markup via `{% include '@core/menu.html.twig' %}` or custom) |
+| `region('sidebar')` | Renders the blocks placed in a region |
+| `media(uuid, 'card')` | Image object (`url`, `width`, `height`, `alt` in the current language, `srcset`) |
+| `query({type:'news', limit:3, filter:{...}})` | Read-only content query (published, visibility-aware) |
+| `language_switcher()` | Links to translations of the current item (falls back to the language home) |
+| `seo_head()` | Title, meta, canonical, hreflang, Open Graph, JSON-LD |
+| `format_date(dt, 'medium')`, `format_number(n)` | Locale-aware (digits and calendar per language) |
+| `csp_nonce()` | Nonce for inline scripts |
+| `hook('theme.footer')` | Output slot where plugins can inject escaped markup |
+
+`base.html.twig` **must** output `<html lang="{{ site.language.code }}" dir="{{ site.language.dir }}">`, `{{ seo_head() }}` in `<head>`, a skip link, `<main id="main">` and `{{ hook('theme.body_end') }}`.
+
+## 6. Blocks in themes
+
+- The core renders each block with `@core/blocks/{type}.html.twig`. A theme overrides a block by providing `templates/blocks/{namespace}/{name}.html.twig`.
+- Block style variations (`supports.block_styles`) add a class such as `is-style-outline`. Their CSS is the theme's responsibility.
+
+## 7. RTL / LTR guidelines
+
+- Use CSS logical properties (`margin-inline-start`, `padding-inline-end`, `inset-inline-start`, `text-align: start`).
+- If physical properties are unavoidable, ship `css_rtl` (loaded only when `dir="rtl"`).
+- Do not mirror icons that carry no directional meaning. Do mirror directional arrows (`[dir=rtl] .icon-arrow { transform: scaleX(-1) }`).
+- Choose fonts with good Arabic coverage, and self-host them. External font CDNs are not loaded by default (privacy and offline intranets).
+- Test with long Arabic and English strings and with mixed bidirectional text, for example English product names inside Arabic sentences.
+
+## 8. Accessibility checklist (required for themes we ship)
+
+Semantic landmarks, a skip link, a visible focus style (≥ 3:1), keyboard-operable menus (disclosure pattern, `aria-expanded`), contrast ≥ 4.5:1 for text, no information conveyed by colour alone, `prefers-reduced-motion` respected, target size ≥ 24×24 CSS px (WCAG 2.2), form labels and errors announced, an accessible language switcher (`lang`/`hreflang` on each link) and alt text from media translations.
+
+## 9. Security rules
+
+- Auto-escaping is always on. `|raw` is allowed only on values the core marks safe (`render_blocks`, `seo_head`).
+- Third-party themes may be rendered under the **Twig sandbox policy** (Settings → Security). Under the sandbox, only allow-listed tags, filters, functions and object methods are available.
+- No inline event handlers. Inline `<script>` needs `nonce="{{ csp_nonce() }}"`.
+
+## 10. Packaging
+
+A theme is distributed as a zip with the theme directory at its root, `manifest.sig` (optional, required when `install_mode = signed_only`) and a `checksums.json`. On activation, the theme's `assets/` are copied to `public/assets/ext/theme-{slug}/{version}/`.

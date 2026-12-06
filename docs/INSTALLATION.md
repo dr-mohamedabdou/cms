@@ -1,0 +1,89 @@
+# Installation
+
+Status: **Planned procedure. The installer is not implemented yet.** This document describes what Release 1 will deliver and will be updated as the installer is built.
+
+## 1. Server requirements
+
+| Component | Minimum | Recommended |
+|---|---|---|
+| PHP | 8.3 | 8.3 or 8.4 |
+| Database | MySQL 8.0 or MariaDB 10.6 | MySQL 8.4 LTS / MariaDB 10.11 LTS |
+| Web server | Apache 2.4 with `mod_rewrite` (cPanel) or Nginx | |
+| PHP extensions (required) | `pdo_mysql`, `mbstring`, `intl`, `sodium`, `openssl`, `fileinfo`, `json`, `ctype`, `zip`, `gd` **or** `imagick` | `imagick`, `apcu`, `opcache` |
+| PHP extensions (optional) | `curl` (outbound HTTP; a stream fallback exists) | |
+| Cron | Highly recommended (`* * * * *`) | |
+| HTTPS | Strongly recommended (required for `Secure` cookies and HSTS) | |
+| Disk | 100 MB for the application, plus media and backups | |
+
+Composer is **not** required on the server, because release packages include `vendor/`. SSH is **not** required.
+
+## 2. Deployment layouts
+
+**A. Recommended:** point the document root at `public/`.
+```text
+/home/account/cms/            ← upload the release here
+/home/account/cms/public      ← set as document root (cPanel: Domains → Document Root)
+```
+
+**B. cPanel main domain with a fixed `public_html`.**
+```text
+/home/account/cms/            ← everything except public/
+/home/account/public_html/    ← contents of cms/public/
+/home/account/public_html/cms-root.php   ← <?php return '/home/account/cms';
+```
+`index.php` reads `cms-root.php` when present, through `bootstrap/paths.php`.
+
+**C. Symlink:** `public_html` → `cms/public` (where the host permits).
+
+Never upload the whole project into `public_html`. The installer detects this and stops.
+
+## 3. Web installer (planned steps)
+
+1. **Language:** Arabic or English for the installer UI.
+2. **Requirements check:** PHP version, extensions, writable `config/` and `storage/`, rewrite working, **web-root exposure probe**.
+3. **Database:** host, port, name, user, password and table prefix. The installer tests the connection, checks the version, charset support and privileges, and refuses a non-empty database that has the same prefix.
+4. **Site:** site name, default language, enabled languages, timezone, base URL (detected, confirmable) and environment (production/staging/development).
+5. **Administrator:** name, email and password (strength-checked). Option to enable 2FA immediately (recommended).
+6. **Starter pack (optional):** Corporate, Government Portal, University, General Business, Blog & Publishing or *Blank*. Shows the recommended theme and modules, and whether they are available. Optional sample content.
+7. **Finalize:**
+   - Generate the app key, installation UUID and Ed25519 key pair.
+   - Write `config/app.php` (chmod 600).
+   - Run migrations and seed roles, permissions and languages.
+   - Create the admin and apply the starter pack.
+   - Write `storage/installed.lock` and audit-log the completed installation.
+   - Show the cron line to add.
+
+## 4. Non-interactive installation (planned)
+
+Used for automation, CI and, in Release 3, central provisioning:
+```bash
+php bin/cms install --config=/secure/path/site.json --no-interaction
+```
+```json
+{
+  "database": { "host": "localhost", "port": 3306, "name": "site_db", "user": "site_user", "password_env": "CMS_DB_PASSWORD", "prefix": "cms_" },
+  "site": { "name": "Ministry Portal", "base_url": "https://portal.example.gov", "default_language": "ar", "languages": ["ar", "en"], "timezone": "Asia/Riyadh", "environment": "production" },
+  "admin": { "email": "admin@example.gov", "display_name": "Administrator", "password_env": "CMS_ADMIN_PASSWORD" },
+  "starter_pack": { "slug": "government-portal", "sample_content": false }
+}
+```
+Secrets are read from environment variables, never from the JSON file. The command outputs the installation UUID and public-key fingerprint as JSON.
+
+## 5. Cron
+
+```bash
+* * * * * /usr/local/bin/php /home/account/cms/bin/cms schedule:run >> /dev/null 2>&1
+```
+Without cron, a pseudo-cron fallback runs due tasks after page responses, and the dashboard shows a warning.
+
+## 6. Post-installation checklist
+
+- [ ] HTTPS enabled, and HSTS enabled in *Settings → Security*
+- [ ] Cron configured (dashboard shows "Scheduler: OK")
+- [ ] 2FA enabled for all administrators
+- [ ] Backup schedule configured, with a test restore performed
+- [ ] `config/security.php` → `extensions.install_mode` reviewed (default `filesystem_only`)
+- [ ] SMTP configured and a test email sent
+
+## 7. Upgrading
+See [SECURITY.md §10](SECURITY.md#10-updates-r1-manual-r3-remote). Upload the signed package in *System → Updates*, or run `php bin/cms update:apply /path/to/cms-1.1.0.zip`.
