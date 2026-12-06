@@ -256,7 +256,7 @@ return new class extends Migration {
                 'submit' => ['from' => ['draft'], 'to' => 'in_review', 'requires' => 'edit'],
                 'approve' => ['from' => ['in_review'], 'to' => 'published', 'requires' => 'publish'],
                 'reject' => ['from' => ['in_review'], 'to' => 'draft', 'requires' => 'publish', 'comment' => true],
-                'publish' => ['from' => ['draft', 'archived'], 'to' => 'published', 'requires' => 'publish'],
+                'publish' => ['from' => ['draft', 'archived', 'published', 'scheduled'], 'to' => 'published', 'requires' => 'publish'],
                 'unpublish' => ['from' => ['published', 'scheduled'], 'to' => 'draft', 'requires' => 'publish'],
                 'archive' => ['from' => ['draft', 'published'], 'to' => 'archived', 'requires' => 'publish'],
             ],
@@ -265,7 +265,7 @@ return new class extends Migration {
             'states' => ['draft', 'published', 'archived'],
             'initial' => 'draft',
             'transitions' => [
-                'publish' => ['from' => ['draft', 'archived'], 'to' => 'published', 'requires' => 'publish'],
+                'publish' => ['from' => ['draft', 'archived', 'published', 'scheduled'], 'to' => 'published', 'requires' => 'publish'],
                 'unpublish' => ['from' => ['published', 'scheduled'], 'to' => 'draft', 'requires' => 'publish'],
                 'archive' => ['from' => ['draft', 'published'], 'to' => 'archived', 'requires' => 'publish'],
             ],

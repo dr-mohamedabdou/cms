@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms\Content;
 
+use Cms\Console\CommandProviderInterface;
 use Cms\Content\Block\BlockTypeRegistry;
 use Cms\Content\Block\ReusableBlockSource;
 use Cms\Content\Block\Type;
@@ -22,7 +23,7 @@ use function DI\get;
 /**
  * The content engine (Phase 6, ADR-025).
  */
-final class ContentServiceProvider implements ServiceProviderInterface, PermissionProviderInterface, FieldTypeProviderInterface, BlockTypeProviderInterface, TwigExtensionProviderInterface
+final class ContentServiceProvider implements ServiceProviderInterface, PermissionProviderInterface, CommandProviderInterface, FieldTypeProviderInterface, BlockTypeProviderInterface, TwigExtensionProviderInterface
 {
     public function definitions(): array
     {
@@ -36,6 +37,11 @@ final class ContentServiceProvider implements ServiceProviderInterface, Permissi
     public function permissions(): array
     {
         return ContentPermissions::definitions();
+    }
+
+    public function commands(): array
+    {
+        return [Command\PublishScheduledCommand::class, Command\ReindexCommand::class];
     }
 
     public function fieldTypes(): array
