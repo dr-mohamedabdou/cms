@@ -110,10 +110,23 @@ Format: context → decision → consequences. The status is one of **Proposed**
   - `monolog/monolog` 3
   - `symfony/uid` 7.4
   - `symfony/console` 7.4 (added: the `bin/cms` console kernel)
+  - `twig/twig` 3 (brought forward to Phase 3 for the installer UI, ADR-022)
   - the PSR interface packages, including `psr/clock`
 
   Twig, the HTML sanitizer, the mailer, the image library and the TOTP library are added in the phase that first uses them. Dev tools: PHPUnit 11, PHPStan 2 (max level, no baseline), PHP-CS-Fixer (PER-CS 2.0) and deptrac 3. `src/` may import only the vendor namespaces on the allow-list in `tests/Architecture/ArchitectureTest.php`.
 - **Consequences:** Fewer dependencies until they are needed. Every new runtime dependency needs an ADR entry or an update to this one.
+
+### ADR-022: Phase 3 installer scope and interim security mechanisms
+- **Status:** Accepted (the owner approved starting Phase 3 on 2026-12-06; this records how it was built).
+- **Context:** The planned installer (INSTALLATION.md §3) creates an administrator and applies a starter pack. Users and roles arrive in Phase 4 and starter packs in Phase 10. Sessions (Phase 4) and the full translation system (Phase 5) do not exist yet either. CLAUDE.md rule 6 still requires every mutating service to authorize, and rule 7 requires CSRF protection.
+- **Decision:**
+  - **Installer as a pipeline of steps.** Phase 3 delivers requirements, database, site and finalize. Phase 4 adds the administrator step and Phase 10 the starter-pack step, without rewriting the installer. Until then `bin/cms install --config` **rejects** the `admin` and `starter_pack` keys with an explicit error, rather than silently ignoring them.
+  - **Actor-based authorization.** Mutating services call `Cms\Contracts\Auth\AuthorizerInterface::authorize($permission)`, which checks the current actor (`ActorContext`). Phase 3 knows two actors: *system* (installer and console), which is allowed, and *anonymous*, which is denied. Phase 4 adds user actors and RBAC behind the same interface.
+  - **CSRF without sessions.** The installer uses a double-submit token: a random cookie (`HttpOnly`, `SameSite=Strict`, `__Host-` prefix over HTTPS) plus a matching hidden form field, compared in constant time. Session-bound tokens replace it in Phase 4.
+  - **Translations.** A small ICU translator (PHP `MessageFormatter`) with PHP-array catalogs in `resources/lang/{en,ar}/`. Phase 5 builds language management on the same `TranslatorInterface`.
+  - **Twig and Bootstrap now.** Twig is added in Phase 3 for the installer views (ADR-021 amended). Bootstrap 5.3.9 (LTR and RTL builds) is copied into `public/assets/core/`, with its integrity checked against the npm registry, so no CDN is needed.
+  - **Installer access.** The installer is reachable only when `storage/installed.lock` is absent **and** `system_identity` has no row. Deleting the lock alone therefore cannot reopen it: the site then answers 503 until the operator restores the lock (`bin/cms install:lock`).
+- **Consequences:** Phase 3 installs produce a working, identified site with no administrator account. That is acceptable because no admin UI exists before Phase 4, which must add the administrator step and a CLI `user:create` for sites already installed. **Known risk:** between uploading the files and finishing the web installer, anyone who reaches the site can run the installer. This is mitigated by documenting that operators should install immediately or use the CLI installer. An optional install token is a candidate for Phase 12 hardening.
 
 ---
 
@@ -122,3 +135,4 @@ Format: context → decision → consequences. The status is one of **Proposed**
 | Date | Reviewer | Decision | Notes |
 |---|---|---|---|
 | 2026-12-06 | Project owner | Approved ("proceed") | Approved the Phase 1 package with the recommended defaults, including ADR-003 (thin kernel) and ADR-010 (Twig-only themes). Q1 is still open: the original specification is not in the repository and must be reconciled once supplied (ADR-001). Phase 2 started. |
+| 2026-12-06 | Project owner | Approved Phase 2 ("approve, start Phase 3 now") | Phase 2 accepted with two items still to verify: building the Docker environment and serving through Apache. Phase 3 started. |

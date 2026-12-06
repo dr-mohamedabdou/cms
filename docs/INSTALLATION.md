@@ -1,6 +1,12 @@
 # Installation
 
-Status: **Planned procedure. The installer is not implemented yet.** This document describes what Release 1 will deliver and will be updated as the installer is built.
+Status:
+- **Implemented in Phase 3:** the web installer (§3) and the non-interactive installer (§4), apart from the administrator and starter-pack steps.
+- **Phase 4:** the administrator step.
+- **Phase 10:** the starter-pack step.
+- **Still planned:** cron and the scheduler (§5), and upgrades (§7).
+
+See ADR-022.
 
 ## 1. Server requirements
 
@@ -37,7 +43,11 @@ Composer is **not** required on the server, because release packages include `ve
 
 Never upload the whole project into `public_html`. The installer detects this and stops.
 
-## 3. Web installer (planned steps)
+## 3. Web installer
+
+Open the site in a browser; every page redirects to `/install` until the CMS is installed. The installer is a single form (it needs neither JavaScript nor sessions), available in Arabic and English. **Implemented now:** the requirements check, database, site and finalize steps. **Not yet:** the administrator (Phase 4) and starter-pack (Phase 10) steps, and the audit-log entry (the audit log arrives in Phase 4; the installation is logged to `storage/logs` meanwhile). If any step after the database check fails, the installer drops the tables it created, removes the files it wrote and reports the failure.
+
+Planned steps (design):
 
 1. **Language:** Arabic or English for the installer UI.
 2. **Requirements check:** PHP version, extensions, writable `config/` and `storage/`, rewrite working, **web-root exposure probe**.
@@ -53,7 +63,9 @@ Never upload the whole project into `public_html`. The installer detects this an
    - Write `storage/installed.lock` and audit-log the completed installation.
    - Show the cron line to add.
 
-## 4. Non-interactive installation (planned)
+## 4. Non-interactive installation
+
+Implemented. Until Phase 4 and Phase 10, the `admin` and `starter_pack` sections are **rejected** with an error rather than silently ignored, so remove them from the file for now. A plaintext `database.password` is also rejected: put the password in an environment variable and name it in `password_env`. `--force` replaces an existing `config/app.php`.
 
 Used for automation, CI and, in Release 3, central provisioning:
 ```bash
@@ -115,11 +127,23 @@ Point the integration tests at a database the test user may create and drop tabl
 export CMS_TEST_DB_HOST=127.0.0.1 CMS_TEST_DB_PORT=3306 CMS_TEST_DB_DATABASE=cms_test CMS_TEST_DB_USERNAME=cms CMS_TEST_DB_PASSWORD=cms
 ```
 
-To run the site locally, copy `config/app.example.php` to `config/app.php` and set `'env' => 'development'`. Then serve `public/` only:
+To run the site locally, serve `public/` only, open it in a browser and complete the installer (choose the *Development* environment):
 
 ```bash
 php -S 127.0.0.1:8000 -t public public/index.php
 ```
+
+Alternatively, install from the command line with `php bin/cms install --config=site.json` (§4).
+
+Operator commands:
+
+| Command | Purpose |
+|---|---|
+| `php bin/cms identity:show` | Installation UUID, public-key fingerprint, clone status and licence state (JSON) |
+| `php bin/cms key:rotate` | Rotate the app key and re-encrypt stored secrets |
+| `php bin/cms install:lock` | Restore a deleted `storage/installed.lock` (the site answers 503 until you do) |
+| `php bin/cms down --retry=300 --allow=203.0.113.5` | Maintenance mode: everyone else gets HTTP 503. `--allow` matches `REMOTE_ADDR`; behind a proxy, list the proxy's address. |
+| `php bin/cms up` | End maintenance mode |
 
 Migrations: `php bin/cms migrate:status`, `php bin/cms migrate`, then `php bin/cms migrate:rollback --source=core`. Production requires `--force`.
 

@@ -17,9 +17,15 @@ Status: **Proposed. Awaiting approval.** Release 1 implementation targets are ma
 ## 2. Deployment security
 
 - **Only `public/` is web-exposed.** Source, config, storage, extensions, vendor and logs live outside the document root (see [ARCHITECTURE.md §5](ARCHITECTURE.md#5-proposed-directory-structure)).
-- Every private directory has a deny-all `.htaccess` as defence in depth. The installer actively probes for mis-exposure over HTTP and blocks completion until it is fixed (**R1**).
+- Every private directory has a deny-all `.htaccess` as defence in depth. The installer blocks completion while the site or code root is inside the document root (**R1, implemented in Phase 3**):
+  - When the document root is known, the check is a filesystem comparison. If the project is inside it, the installer also plants a random probe file in `storage/tmp` and requests it over HTTP. If the file is served, installation fails; if `.htaccess` blocks it, the installer shows a warning. The HTTP probe has not yet been tested against a real Apache server (see PROGRESS.md).
 - `public/media/.htaccess` disables PHP, CGI, SSI and handler mappings and forces `X-Content-Type-Options: nosniff`.
-- The `/install` routes return 404 once `storage/installed.lock` exists **and** `system_identity` has a row. Both are required, so deleting the lock file alone cannot reopen the installer (**R1**).
+- The installer is reachable only while `storage/installed.lock` is absent **and** `system_identity` has no row (**R1, implemented**):
+  - Once installed, `/install` answers 404.
+  - If the lock file is deleted while the identity exists, the whole site answers 503 and the installer stays closed until the operator runs `bin/cms install:lock`.
+  - If the database cannot be reached to check, the site also answers 503 rather than opening the installer.
+- **Known risk (ADR-022):** between uploading the files and completing the web installer, anyone who reaches the site can run the installer. Install immediately after upload, or use `bin/cms install`. An optional install token is planned for Phase 12.
+- Until sessions exist (Phase 4), the installer form is protected by a double-submit CSRF token (`SameSite=Strict`, `HttpOnly`, `__Host-` prefix over HTTPS).
 - Production mode never displays stack traces. `APP_DEBUG` is refused in production unless an IP allow-list is set.
 
 ## 3. Secrets and configuration protection (R1)
@@ -27,7 +33,7 @@ Status: **Proposed. Awaiting approval.** Release 1 implementation targets are ma
 | Secret | Storage |
 |---|---|
 | DB credentials | `config/app.php` (generated, chmod 600, outside web root) |
-| **App key**: 32 random bytes per installation | `config/app.php`. Used for encryption (libsodium `crypto_secretbox`), HMAC of tokens and signed URLs. Rotatable with `bin/cms key:rotate`, which keeps a keyring of old keys for decryption only. |
+| **App key**: 32 random bytes per installation | `config/app.php`. Used for encryption (libsodium `crypto_secretbox`), HMAC of tokens and signed URLs. Rotatable with `bin/cms key:rotate`, which writes the new key and moves the old one to `app.previous_keys` (decryption only, newest 3 kept) **before** re-encrypting stored secrets, so a failure part-way never makes data undecryptable. **Every new encrypted column must be added to `key:rotate`**, or it becomes unreadable once its key is dropped from the keyring. |
 | Installation Ed25519 private key | `system_identity.private_key_enc`, encrypted with the app key |
 | 2FA secrets, SMTP password, integration secrets | Encrypted columns or settings marked `secret`. They are never echoed back to the admin UI (write-only fields). |
 

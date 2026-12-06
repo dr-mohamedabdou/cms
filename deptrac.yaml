@@ -31,6 +31,30 @@ deptrac:
     - name: Frontend
       collectors:
         - { type: classLike, value: '^Cms\\Frontend\\.*' }
+    - name: Security
+      collectors:
+        - { type: classLike, value: '^Cms\\Security\\.*' }
+    - name: Settings
+      collectors:
+        - { type: classLike, value: '^Cms\\Settings\\.*' }
+    - name: Platform
+      collectors:
+        - { type: classLike, value: '^Cms\\Platform\\.*' }
+    - name: Site
+      collectors:
+        - { type: classLike, value: '^Cms\\Site\\.*' }
+    - name: I18n
+      collectors:
+        - { type: classLike, value: '^Cms\\I18n\\.*' }
+    - name: View
+      collectors:
+        - { type: classLike, value: '^Cms\\View\\.*' }
+    - name: Maintenance
+      collectors:
+        - { type: classLike, value: '^Cms\\Maintenance\\.*' }
+    - name: Install
+      collectors:
+        - { type: classLike, value: '^Cms\\Install\\.*' }
     - name: Bootstrap
       collectors:
         - { type: classLike, value: '^Cms\\Bootstrap\\.*' }
@@ -40,7 +64,15 @@ deptrac:
     Events: [Foundation]
     Logging: [Foundation]
     Database: [Foundation, Contracts]
+    Security: [Foundation, Contracts]
+    Settings: [Foundation, Contracts, Database]
+    Platform: [Foundation, Contracts, Database, Security]
+    I18n: [Foundation, Contracts]
+    View: [Foundation, Contracts, I18n]
     Http: [Foundation, Contracts, Events, Logging]
-    Console: [Foundation, Contracts, Http, Database, Logging]
+    Site: [Foundation, Contracts, Http, Settings, Platform]
+    Maintenance: [Foundation, Contracts, Http, Console]
+    Console: [Foundation, Contracts, Http, Database, Logging, Security]
+    Install: [Foundation, Contracts, Http, Console, Database, Security, Settings, Platform, I18n, View]
     Frontend: [Foundation, Contracts, Http]
-    Bootstrap: [Contracts, Foundation, Events, Logging, Database, Http, Console, Frontend]
+    Bootstrap: [Contracts, Foundation, Events, Logging, Database, Security, Settings, Platform, I18n, View, Http, Site, Maintenance, Console, Install, Frontend]

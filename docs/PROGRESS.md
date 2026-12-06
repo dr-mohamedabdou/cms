@@ -5,25 +5,53 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-06_
 
 ## Current phase
-**Phase 2: Foundation. In progress.**
-Phase 1 was approved on 2026-12-06 (see the [approval record](DECISIONS.md#approval-record)). Open question Q1 remains: the original specification is not in the repository.
+**Phase 3: Installation & identity. In progress.**
+- Phases 1 and 2 were approved on 2026-12-06 (see the [approval record](DECISIONS.md#approval-record)).
+- Phase 3 scope and interim mechanisms: [ADR-022](DECISIONS.md#adr-022-phase-3-installer-scope-and-interim-security-mechanisms).
+- Open question Q1 remains: the original specification is not in the repository.
 
 ## Phase status
 
 | Phase | Status | Notes |
 |---|---|---|
 | 1. Architecture & planning | **Complete** | Approved 2026-12-06. Reconciliation with the original specification is blocked until it is supplied (Q1). |
-| 2. Foundation | **In progress** | All roadmap exit criteria met and CI green. Not marked Complete because the Docker environment and Apache serving have not been verified. |
-| 3. Installation & identity | Not started | |
-| 4. Authentication & RBAC | Not started | |
+| 2. Foundation | **In progress** (owner-approved) | All exit criteria met and CI green. Still unverified: building the Docker environment, and serving through Apache. An attempt to set up Apache in the development container was not permitted by the session's permission settings. |
+| 3. Installation & identity | **In progress** | All roadmap exit criteria met locally. Open items are listed in the checklist below. |
+| 4. Authentication & RBAC | Not started | Must add the installer's administrator step and `user:create` (ADR-022) |
 | 5. Admin shell & i18n | Not started | |
 | 6. Content engine | Not started | |
 | 7. Media library | Not started | |
 | 8. Themes, frontend, menus & routing | Not started | |
 | 9. SEO | Not started | |
-| 10. Extensions & starter packs | Not started | |
-| 11. Operations (scheduler, backup, updates, management API) | Not started | |
-| 12. Hardening & release | Not started | |
+| 10. Extensions & starter packs | Not started | Must add the installer's starter-pack step (ADR-022) |
+| 11. Operations (scheduler, backup, updates, management API) | Not started | Replaces the null backup and update providers from Phase 3 |
+| 12. Hardening & release | Not started | Candidate: optional install token (ADR-022 known risk) |
+
+## Phase 3 checklist
+
+| Item | Status | Evidence / notes |
+|---|---|---|
+| App key, encryption with keyring, `key:rotate` | Done | Unit tests (tamper, rotation), integration test, CLI smoke test |
+| `system_identity`: UUIDv7, Ed25519 key pair (encrypted), fingerprint | Done | Integration tests: sign and verify, survives key rotation |
+| Clone detection | Done | `FingerprintTest` (unit) and the integration test. Shown by `identity:show`. |
+| `SiteContext` plus `SingleSiteContextResolver` and middleware | Done | Integration test reads settings after install |
+| Settings service (typed schema, validation, authorization, autoload) | Done | Unit and integration tests |
+| Actor-based authorization (system/anonymous) on mutating services | Done | Unit and integration tests. Replaced by RBAC in Phase 4. |
+| Platform contracts: license (offline signed file), update (manual), backup (null), management client (null) | Done (by design: backup and update are placeholders until Phase 11) | `LicenseTest` covers valid, expired, tampered, foreign key and wrong domain |
+| Requirements check | Done | Unit test |
+| Web-root exposure check | **Partial** | Filesystem check unit-tested. The HTTP probe has **no automated test** and has not been run against a real web server. |
+| Web installer (en/ar, RTL, accessible form, CSRF, inline errors) | Done | HTTP tests, integration test and a manual smoke test with the PHP built-in server |
+| `bin/cms install --config` (secrets from environment, unsupported sections rejected) | Done | Integration tests |
+| Rollback of a failed installation | Done | Integration test |
+| Install lock, guard, `install:lock`; deleting the lock does not reopen the installer | Done | HTTP and integration tests |
+| Maintenance mode (`down`/`up`, `Retry-After`, IP allow-list) | Done | HTTP test and smoke test |
+| Administrator step | **Deferred to Phase 4** | ADR-022. `admin` is rejected by the CLI. |
+| Starter-pack step | **Deferred to Phase 10** | ADR-022 |
+| Audit-log entry for installation | **Deferred to Phase 4** | Logged to `storage/logs` until the audit log exists |
+| Exit criterion: fresh installs via web and CLI pass E2E tests | Done locally | `InstallationTest`. CI run pending. |
+| Exit criterion: installer unreachable after install | Done | HTTP and integration tests |
+| Exit criterion: clone detection unit-tested | Done | `FingerprintTest` |
+| CI green | **Pending** | |
 
 ## Phase 2 checklist
 

@@ -11,6 +11,9 @@ use Cms\Http\Middleware\RequestIdMiddleware;
 use Cms\Http\Middleware\RoutingMiddleware;
 use Cms\Http\Middleware\SecurityHeadersMiddleware;
 use Cms\Http\Response\Responses;
+use Cms\Install\Http\InstallGuardMiddleware;
+use Cms\Maintenance\MaintenanceMiddleware;
+use Cms\Site\SiteContextMiddleware;
 use Cms\Tests\Support\TestApplication;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -28,6 +31,9 @@ final class MiddlewareStackTest extends TestCase
             RequestIdMiddleware::class,
             SecurityHeadersMiddleware::class,
             ErrorHandlerMiddleware::class,
+            MaintenanceMiddleware::class,
+            InstallGuardMiddleware::class,
+            SiteContextMiddleware::class,
             RoutingMiddleware::class,
             AuthorizationMiddleware::class,
         ], $stack->all());

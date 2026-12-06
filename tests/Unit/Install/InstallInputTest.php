@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cms\Tests\Unit\Install;
+
+use Cms\Contracts\Validation\ValidationException;
+use Cms\Foundation\Paths;
+use Cms\Install\InstallRequest;
+use Cms\Install\Requirements\RequirementsChecker;
+use Cms\Install\Requirements\RequirementStatus;
+use Cms\Install\Requirements\WebRootExposureCheck;
+use Cms\Tests\Support\TestApplication;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+
+#[CoversClass(InstallRequest::class)]
+#[CoversClass(RequirementsChecker::class)]
+#[CoversClass(WebRootExposureCheck::class)]
+final class InstallInputTest extends TestCase
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public static function validInput(): array
+    {
+        return [
+            'db_host' => 'localhost', 'db_port' => '3306', 'db_name' => 'site_db', 'db_user' => 'site', 'db_password' => 'p@ss',
+            'db_prefix' => 'cms_', 'site_name' => ' بوابة الوزارة ', 'base_url' => 'https://portal.example.gov/',
+            'languages' => ['en', 'ar'], 'default_language' => 'ar', 'timezone' => 'Asia/Riyadh', 'environment' => 'production',
+        ];
+    }
+
+    public function testValidInputIsNormalized(): void
+    {
+        $request = InstallRequest::fromArray(self::validInput());
+
+        self::assertSame('بوابة الوزارة', $request->siteName);
+        self::assertSame('https://portal.example.gov', $request->baseUrl);
+        self::assertSame(['ar', 'en'], $request->languages, 'The default language comes first');
+        self::assertSame('site_db', $request->database->database);
+        self::assertSame('p@ss', $request->database->password);
+    }
+
+    public function testAllErrorsAreReportedTogether(): void
+    {
+        $input = ['db_port' => '99999', 'db_prefix' => 'Bad-Prefix', 'base_url' => 'ftp://x', 'languages' => ['en'], 'default_language' => 'ar', 'environment' => 'testing'] + self::validInput();
+        unset($input['db_name'], $input['site_name']);
+
+        try {
+            InstallRequest::fromArray($input);
+            self::fail('Expected validation errors');
+        } catch (ValidationException $e) {
+            self::assertSame([
+                'db_port' => 'validation.port',
+                'db_name' => 'validation.required',
+                'db_prefix' => 'validation.prefix',
+                'site_name' => 'validation.required',
+                'base_url' => 'validation.url',
+                'default_language' => 'validation.default_language',
+                'environment' => 'validation.invalid',
+            ], $e->errors);
+        }
+    }
+
+    public function testDatabaseNamesCannotCarrySqlOrDsnSyntax(): void
+    {
+        $this->expectException(ValidationException::class);
+        InstallRequest::fromArray(['db_name' => 'x;host=evil'] + self::validInput());
+    }
+
+    public function testWebRootExposureDetection(): void
+    {
+        $site = TestApplication::temporarySiteRoot();
+        $paths = Paths::detect($site, $site . '/public', $site);
+        $check = new WebRootExposureCheck($paths);
+
+        self::assertSame(RequirementStatus::Pass, $check->check($site . '/public', null)->status, 'Document root = public/');
+        self::assertSame(RequirementStatus::Fail, $check->check($site, null)->status, 'Whole project inside the document root');
+        self::assertSame(RequirementStatus::Fail, $check->check(dirname($site), null)->status, 'Project in a subfolder of the document root');
+        self::assertSame(RequirementStatus::Warning, $check->check(null, null)->status, 'Unknown document root');
+    }
+
+    public function testRequirementsPassOnThisServer(): void
+    {
+        $site = TestApplication::temporarySiteRoot();
+        $checker = new RequirementsChecker($paths = Paths::detect(dirname(__DIR__, 3), $site . '/public', $site), new WebRootExposureCheck($paths));
+        $results = $checker->check($site . '/public');
+
+        self::assertTrue(RequirementsChecker::passes($results), implode("\n", array_map(static fn($r): string => $r->id . ': ' . $r->status->value, $results)));
+        self::assertContains('writable:config', array_map(static fn($r): string => $r->id, $results));
+    }
+}

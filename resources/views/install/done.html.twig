@@ -1,0 +1,36 @@
+{% extends 'install/layout.html.twig' %}
+
+{% block title %}{{ i18n.t('install.done.title') }}{% endblock %}
+
+{% block content %}
+<div class="alert alert-success" role="status">
+    <h1 class="h4 alert-heading">{{ i18n.t('install.done.title') }}</h1>
+    <p class="mb-0">{{ i18n.t('install.done.intro') }}</p>
+</div>
+
+<section class="card mb-4" aria-labelledby="identity-title">
+    <div class="card-body">
+        <h2 class="h5" id="identity-title">{{ i18n.t('install.done.identity') }}</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-4">{{ i18n.t('identity.uuid') }}</dt>
+            <dd class="col-sm-8"><code dir="ltr">{{ result.installation_uuid }}</code></dd>
+            <dt class="col-sm-4">{{ i18n.t('identity.public_key_fingerprint') }}</dt>
+            <dd class="col-sm-8"><code dir="ltr" class="text-break">{{ result.public_key_fingerprint }}</code></dd>
+            <dt class="col-sm-4">{{ i18n.t('identity.version') }}</dt>
+            <dd class="col-sm-8"><span dir="ltr">{{ result.core_version }}</span></dd>
+        </dl>
+    </div>
+</section>
+
+<section class="card mb-4" aria-labelledby="next-title">
+    <div class="card-body">
+        <h2 class="h5" id="next-title">{{ i18n.t('install.done.next') }}</h2>
+        <ul class="mb-0">
+            <li>{{ i18n.t('install.done.secure_config') }}</li>
+            <li>{{ i18n.t('install.done.admin_pending') }}</li>
+        </ul>
+    </div>
+</section>
+
+<a class="btn btn-primary" href="{{ site_url }}">{{ i18n.t('install.done.visit') }}</a>
+{% endblock %}

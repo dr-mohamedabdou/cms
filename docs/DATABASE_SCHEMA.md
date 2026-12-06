@@ -98,7 +98,7 @@ Abbreviations: `PK` primary key, `UQ` unique, `IX` index, `FK` foreign key, `ULI
 
 ### 5.1 System and identity
 
-**system_identity** (single row)
+**system_identity** (single row; implemented in Phase 3)
 | Column | Type | Notes |
 |---|---|---|
 | id | TINYINT PK | always 1 |
@@ -111,7 +111,7 @@ Abbreviations: `PK` primary key, `UQ` unique, `IX` index, `FK` foreign key, `ULI
 | environment | VARCHAR(16) | production / staging / development |
 | installed_at, updated_at | DATETIME(6) | |
 
-**settings**: `id` PK, `namespace` VARCHAR(64), `key` VARCHAR(128), `value` JSON, `autoload` BOOL, `updated_by` FK users NULL, `updated_at`. UQ(`namespace`,`key`).
+**settings**: `id` PK, `namespace` VARCHAR(64), `key` VARCHAR(128), `value` JSON, `autoload` BOOL, `updated_by` FK users NULL, `updated_at`. UQ(`namespace`,`key`). *(Implemented in Phase 3. The `updated_by` foreign key is added with the `users` table in Phase 4.)*
 
 **migrations**: `id` PK, `source` VARCHAR(96) (`core` or `plugin:{slug}`), `name` VARCHAR(191), `batch` INT, `checksum` CHAR(64), `applied_at`. UQ(`source`,`name`).
 

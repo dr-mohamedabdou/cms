@@ -2,7 +2,7 @@
 
 A modular, commercial-grade PHP 8.3+ content management system for corporate, government/institutional and general-purpose websites. It ships as a standalone single-site product, and its foundations are built so a central platform can later manage many installations.
 
-> **Status:** Phase 1 (architecture) was approved on 2026-12-06. Phase 2 (Foundation: kernel, HTTP pipeline, database layer, migrations, console) is in progress and not released. See [docs/PROGRESS.md](docs/PROGRESS.md) and, for development setup, [docs/INSTALLATION.md §8](docs/INSTALLATION.md#8-development-setup-available-now).
+> **Status:** Phase 1 (architecture) was approved on 2026-12-06. Phase 2 (Foundation) is approved. Phase 3 (Installation & identity: web and CLI installer, installation identity, settings, site context, maintenance mode) is in progress and not released. See [docs/PROGRESS.md](docs/PROGRESS.md) and, for development setup, [docs/INSTALLATION.md §8](docs/INSTALLATION.md#8-development-setup-available-now).
 
 ## Start here
 

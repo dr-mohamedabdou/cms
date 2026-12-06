@@ -1,0 +1,110 @@
+{% extends 'install/layout.html.twig' %}
+
+{% macro field(i18n, values, errors, name, type = 'text', attrs = {}) %}
+    {% set error = errors[name] ?? null %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ name }}">{{ i18n.t('install.field.' ~ name) }}</label>
+        <input class="form-control{% if error %} is-invalid{% endif %}" id="{{ name }}" name="{{ name }}" type="{{ type }}"
+               {% if type != 'password' %}value="{{ values[name] ?? '' }}"{% endif %}
+               {% if error %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}
+               {% for key, value in attrs %} {{ key }}="{{ value }}"{% endfor %}>
+        {% if error %}<div class="invalid-feedback" id="{{ name }}-error">{{ i18n.t(error) }}</div>{% endif %}
+    </div>
+{% endmacro %}
+{% import _self as f %}
+
+{% block content %}
+<h1 class="h3 mb-4">{{ i18n.t('install.heading') }}</h1>
+
+{% if errors is not empty %}
+<div class="alert alert-danger" role="alert" aria-labelledby="error-summary-title">
+    <h2 class="h6" id="error-summary-title">{{ i18n.t('install.errors_title') }}</h2>
+    <ul class="mb-0">
+        {% for field, error in errors %}
+            {% if field == '_form' %}<li>{{ error }}</li>{% else %}<li><a href="#{{ field }}">{{ i18n.t('install.field.' ~ field) }}: {{ i18n.t(error) }}</a></li>{% endif %}
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<section class="card mb-4" aria-labelledby="requirements-title">
+    <div class="card-body">
+        <h2 class="h5 card-title" id="requirements-title">{{ i18n.t('install.requirements') }}</h2>
+        <ul class="list-unstyled mb-0">
+            {% for r in requirements %}
+                <li class="py-1">
+                    <span class="badge {{ r.status == 'pass' ? 'text-bg-success' : (r.status == 'warning' ? 'text-bg-warning' : 'text-bg-danger') }}">{{ i18n.t('req.status.' ~ r.status) }}</span>
+                    <span>{{ i18n.t(r.message, r.parameters) }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+
+{% if requirements_pass %}
+<form method="post" action="{{ base_path }}/install?lang={{ i18n.locale }}" novalidate>
+    <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+
+    <fieldset class="card mb-4">
+        <div class="card-body">
+            <legend class="h5">{{ i18n.t('install.database') }}</legend>
+            <div class="row">
+                <div class="col-md-8">{{ f.field(i18n, values, errors, 'db_host', 'text', {required: 'required', autocomplete: 'off'}) }}</div>
+                <div class="col-md-4">{{ f.field(i18n, values, errors, 'db_port', 'text', {inputmode: 'numeric', dir: 'ltr'}) }}</div>
+            </div>
+            {{ f.field(i18n, values, errors, 'db_name', 'text', {required: 'required', dir: 'ltr', autocomplete: 'off'}) }}
+            {{ f.field(i18n, values, errors, 'db_user', 'text', {required: 'required', dir: 'ltr', autocomplete: 'off'}) }}
+            {{ f.field(i18n, values, errors, 'db_password', 'password', {autocomplete: 'new-password'}) }}
+            {{ f.field(i18n, values, errors, 'db_prefix', 'text', {dir: 'ltr', pattern: '[a-z0-9_]*'}) }}
+        </div>
+    </fieldset>
+
+    <fieldset class="card mb-4">
+        <div class="card-body">
+            <legend class="h5">{{ i18n.t('install.site') }}</legend>
+            {{ f.field(i18n, values, errors, 'site_name', 'text', {required: 'required'}) }}
+            {{ f.field(i18n, values, errors, 'base_url', 'url', {required: 'required', dir: 'ltr'}) }}
+
+            <fieldset class="mb-3" id="languages" tabindex="-1"{% if errors.languages ?? null %} aria-describedby="languages-error"{% endif %}>
+                <legend class="form-label fs-6">{{ i18n.t('install.field.languages') }}</legend>
+                {% for code in languages %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="languages[]" id="lang-{{ code }}" value="{{ code }}"{% if code in (values.languages ?? []) %} checked{% endif %}>
+                        <label class="form-check-label" for="lang-{{ code }}">{{ i18n.t('language.' ~ code) }}</label>
+                    </div>
+                {% endfor %}
+                {% if errors.languages ?? null %}<div class="text-danger small" id="languages-error">{{ i18n.t(errors.languages) }}</div>{% endif %}
+            </fieldset>
+
+            <div class="mb-3">
+                <label class="form-label" for="default_language">{{ i18n.t('install.field.default_language') }}</label>
+                <select class="form-select{% if errors.default_language ?? null %} is-invalid{% endif %}" id="default_language" name="default_language"{% if errors.default_language ?? null %} aria-invalid="true" aria-describedby="default_language-error"{% endif %}>
+                    {% for code in languages %}<option value="{{ code }}"{% if values.default_language == code %} selected{% endif %}>{{ i18n.t('language.' ~ code) }}</option>{% endfor %}
+                </select>
+                {% if errors.default_language ?? null %}<div class="invalid-feedback" id="default_language-error">{{ i18n.t(errors.default_language) }}</div>{% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="timezone">{{ i18n.t('install.field.timezone') }}</label>
+                <select class="form-select{% if errors.timezone ?? null %} is-invalid{% endif %}" id="timezone" name="timezone" dir="ltr">
+                    {% for tz in timezones %}<option value="{{ tz }}"{% if values.timezone == tz %} selected{% endif %}>{{ tz }}</option>{% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="environment">{{ i18n.t('install.field.environment') }}</label>
+                <select class="form-select" id="environment" name="environment" aria-describedby="environment-help">
+                    {% for env in environments %}<option value="{{ env }}"{% if values.environment == env %} selected{% endif %}>{{ i18n.t('environment.' ~ env) }}</option>{% endfor %}
+                </select>
+                <div class="form-text" id="environment-help">{{ i18n.t('install.environment_help') }}</div>
+            </div>
+        </div>
+    </fieldset>
+
+    <p class="text-body-secondary">{{ i18n.t('install.admin_later') }}</p>
+    <button type="submit" class="btn btn-primary btn-lg">{{ i18n.t('install.submit') }}</button>
+</form>
+{% else %}
+<div class="alert alert-warning" role="alert">{{ i18n.t('install.fix_requirements') }}</div>
+{% endif %}
+{% endblock %}

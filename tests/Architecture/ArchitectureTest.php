@@ -27,6 +27,7 @@ final class ArchitectureTest extends TestCase
         'Monolog\\',
         'Symfony\\Component\\Console\\',
         'Symfony\\Component\\Uid\\',
+        'Twig\\',
     ];
 
     public function testEveryRouteDeclaresAPermission(): void
@@ -53,7 +54,8 @@ final class ArchitectureTest extends TestCase
         }
 
         // Update this list deliberately when adding a public endpoint.
-        self::assertSame(['GET /'], $public);
+        sort($public);
+        self::assertSame(['GET /', 'GET /install', 'POST /install'], $public);
     }
 
     public function testEverySourceFileDeclaresStrictTypes(): void

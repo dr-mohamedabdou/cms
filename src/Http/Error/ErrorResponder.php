@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Cms\Http\Error;
 
+use Cms\Contracts\Auth\AuthorizationException;
+use Cms\Contracts\Validation\ValidationException;
 use Cms\Foundation\Application;
 use Cms\Http\Exception\HttpException;
 use Cms\Http\RequestAttribute;
@@ -33,7 +35,12 @@ final class ErrorResponder
 
     public function respond(\Throwable $error, ServerRequestInterface $request): ResponseInterface
     {
-        $status = $error instanceof HttpException ? $error->statusCode() : 500;
+        $status = match (true) {
+            $error instanceof HttpException => $error->statusCode(),
+            $error instanceof AuthorizationException => 403,
+            $error instanceof ValidationException => 422,
+            default => 500,
+        };
         $requestId = $request->getAttribute(RequestAttribute::REQUEST_ID);
         $requestId = is_string($requestId) ? $requestId : null;
 
@@ -50,6 +57,9 @@ final class ErrorResponder
             $extensions = ['instance' => BasePath::routePath($request)];
             if ($requestId !== null) {
                 $extensions['request_id'] = $requestId;
+            }
+            if ($error instanceof ValidationException) {
+                $extensions['errors'] = $error->errors;
             }
             if ($debug !== null) {
                 $extensions['debug'] = $debug;

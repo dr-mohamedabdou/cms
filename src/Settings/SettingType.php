@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cms\Settings;
+
+enum SettingType: string
+{
+    case String = 'string';
+    case Integer = 'integer';
+    case Boolean = 'boolean';
+    case Url = 'url';
+    case Email = 'email';
+    case LanguageCode = 'language';
+    case LanguageList = 'language_list';
+    case Timezone = 'timezone';
+    case Slug = 'slug';
+}

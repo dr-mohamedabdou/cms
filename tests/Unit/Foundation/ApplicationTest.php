@@ -24,7 +24,7 @@ final class ApplicationTest extends TestCase
 {
     public function testCoreServicesResolve(): void
     {
-        $app = TestApplication::create();
+        $app = TestApplication::create(installed: false);
 
         self::assertInstanceOf(HttpKernel::class, $app->make(HttpKernel::class));
         self::assertInstanceOf(LoggerInterface::class, $app->container()->get(LoggerInterface::class));

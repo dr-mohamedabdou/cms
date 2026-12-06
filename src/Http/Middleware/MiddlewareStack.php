@@ -16,8 +16,9 @@ final class MiddlewareStack
     public const int REQUEST_ID = 1000;
     public const int SECURITY_HEADERS = 950;
     public const int ERROR_HANDLER = 900;
-    public const int INSTALL_GUARD = 700;      // Phase 3
-    public const int SITE_CONTEXT = 600;       // Phase 3
+    public const int MAINTENANCE = 800;
+    public const int INSTALL_GUARD = 700;
+    public const int SITE_CONTEXT = 600;
     public const int LOCALE = 500;             // Phase 5
     public const int SESSION = 400;            // Phase 4
     public const int AUTHENTICATION = 300;     // Phase 4

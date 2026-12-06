@@ -1,0 +1,223 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cms\Tests\Integration;
+
+use Cms\Console\ConsoleKernel;
+use Cms\Contracts\Auth\Actor;
+use Cms\Contracts\Auth\AuthorizationException;
+use Cms\Contracts\Site\SiteContextResolverInterface;
+use Cms\Contracts\Validation\ValidationException;
+use Cms\Foundation\Application;
+use Cms\Http\HttpKernel;
+use Cms\Install\Command\IdentityShowCommand;
+use Cms\Install\Command\InstallCommand;
+use Cms\Install\Command\KeyRotateCommand;
+use Cms\Install\InstallationFailedException;
+use Cms\Install\InstallationState;
+use Cms\Install\Installer;
+use Cms\Install\InstallRequest;
+use Cms\Install\InstallState;
+use Cms\Platform\Identity\CloneStatus;
+use Cms\Platform\Identity\IdentityService;
+use Cms\Security\ActorContext;
+use Cms\Settings\CoreSettings;
+use Cms\Settings\SettingsService;
+use Cms\Tests\Support\DatabaseTestCase;
+use Cms\Tests\Support\TestApplication;
+use Nyholm\Psr7\ServerRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Component\Console\Tester\CommandTester;
+
+/**
+ * Phase 3 exit criteria: fresh installs via web and CLI, installer unreachable
+ * afterwards, identity, settings and rollback on failure.
+ */
+#[CoversClass(Installer::class)]
+#[CoversClass(InstallationState::class)]
+#[CoversClass(IdentityService::class)]
+#[CoversClass(SettingsService::class)]
+final class InstallationTest extends DatabaseTestCase
+{
+    private string $siteRoot;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->siteRoot = TestApplication::temporarySiteRoot();
+    }
+
+    public function testFreshInstallThroughTheWebInstaller(): void
+    {
+        $app = $this->app();
+        $token = str_repeat('d', 64);
+        $request = (new ServerRequest('POST', 'http://portal.test/install', [], null, '1.1', ['SCRIPT_NAME' => '/index.php']))
+            ->withCookieParams(['cms_csrf' => $token])
+            ->withParsedBody(['_csrf' => $token] + $this->input());
+        $response = $app->make(HttpKernel::class)->handle($request);
+
+        self::assertSame(200, $response->getStatusCode(), (string) $response->getBody());
+        self::assertStringContainsString('SHA256:', (string) $response->getBody());
+        self::assertFileExists($this->siteRoot . '/config/app.php');
+        self::assertSame('600', substr(sprintf('%o', fileperms($this->siteRoot . '/config/app.php')), -3));
+        self::assertFileExists($this->siteRoot . '/storage/installed.lock');
+
+        // A fresh application now runs as the installed site, reading its settings.
+        $installed = TestApplication::create([], $this->siteRoot, installed: false);
+        $site = $installed->make(SiteContextResolverInterface::class)->resolve();
+        self::assertSame('بوابة الوزارة', $site->name);
+        self::assertSame(['ar', 'en'], $site->languages);
+        self::assertSame('Asia/Riyadh', $site->timezone);
+        self::assertNotNull($site->installationId);
+
+        $kernel = $installed->make(HttpKernel::class);
+        self::assertSame(404, $kernel->handle(new ServerRequest('GET', '/install'))->getStatusCode(), 'The installer is closed');
+        self::assertSame(200, $kernel->handle(new ServerRequest('GET', '/'))->getStatusCode());
+    }
+
+    public function testFreshInstallThroughTheCliWithSecretsFromTheEnvironment(): void
+    {
+        $config = $this->db->config();
+        putenv('CMS_TEST_INSTALL_PASSWORD=' . $config->password);
+        $file = $this->siteRoot . '/site.json';
+        file_put_contents($file, json_encode([
+            'database' => ['host' => $config->host, 'port' => $config->port, 'name' => $config->database, 'user' => $config->username, 'password_env' => 'CMS_TEST_INSTALL_PASSWORD', 'prefix' => $config->prefix],
+            'site' => ['name' => 'Ministry Portal', 'base_url' => 'https://portal.example.gov', 'default_language' => 'en', 'languages' => ['en', 'ar'], 'timezone' => 'UTC', 'environment' => 'production'],
+        ], JSON_THROW_ON_ERROR));
+
+        $tester = new CommandTester($this->app()->make(ConsoleKernel::class)->command(InstallCommand::class));
+        self::assertSame(0, $tester->execute(['--config' => $file]), $tester->getDisplay());
+        $result = json_decode($tester->getDisplay(), true);
+        self::assertIsArray($result);
+        self::assertIsString($result['installation_uuid'] ?? null);
+        self::assertIsString($result['public_key_fingerprint'] ?? null);
+        self::assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-/', $result['installation_uuid'], 'UUIDv7');
+        self::assertStringStartsWith('SHA256:', $result['public_key_fingerprint']);
+
+        // Running it again is refused.
+        $again = new CommandTester($this->app()->make(ConsoleKernel::class)->command(InstallCommand::class));
+        self::assertSame(1, $again->execute(['--config' => $file, '--force' => true]));
+        self::assertStringContainsString('already installed', $again->getDisplay());
+        putenv('CMS_TEST_INSTALL_PASSWORD');
+    }
+
+    public function testCliRejectsPlaintextPasswordsAndUnsupportedSections(): void
+    {
+        $file = $this->siteRoot . '/site.json';
+        $tester = new CommandTester($this->app()->make(ConsoleKernel::class)->command(InstallCommand::class));
+
+        file_put_contents($file, json_encode(['database' => ['password' => 'x'], 'site' => []], JSON_THROW_ON_ERROR));
+        self::assertSame(1, $tester->execute(['--config' => $file]));
+        self::assertStringContainsString('password_env', $tester->getDisplay());
+
+        file_put_contents($file, json_encode(['admin' => ['email' => 'a@b.c']], JSON_THROW_ON_ERROR));
+        self::assertSame(1, $tester->execute(['--config' => $file]));
+        self::assertStringContainsString('Phase 4', $tester->getDisplay());
+    }
+
+    public function testANonEmptyPrefixIsRefused(): void
+    {
+        $this->db->statement('CREATE TABLE ' . $this->db->quoteTable('existing') . ' (id INT)');
+
+        try {
+            $this->app()->make(Installer::class)->install(InstallRequest::fromArray($this->input()));
+            self::fail('Expected a validation error');
+        } catch (ValidationException $e) {
+            self::assertSame(['db_prefix' => 'install.db.not_empty'], $e->errors);
+        }
+        self::assertFileDoesNotExist($this->siteRoot . '/config/app.php');
+    }
+
+    public function testAFailedInstallationIsRolledBack(): void
+    {
+        // config/app.php as a directory makes the final config write fail.
+        mkdir($this->siteRoot . '/config/app.php');
+        $installer = $this->app()->make(Installer::class);
+
+        try {
+            $installer->install(InstallRequest::fromArray($this->input()));
+            self::fail('Expected the installation to fail');
+        } catch (InstallationFailedException $e) {
+            self::assertStringContainsString('rolled back', $e->getMessage());
+        }
+
+        self::assertSame([], $this->db->select('SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE ?', [str_replace('_', '\\_', $this->db->prefix()) . '%']));
+        self::assertFileDoesNotExist($this->siteRoot . '/storage/installed.lock');
+        self::assertDirectoryExists($this->siteRoot . '/config/app.php', 'Nothing the installer did not create is removed');
+    }
+
+    public function testIdentitySettingsAndOperatorCommandsOnAnInstalledSite(): void
+    {
+        $this->app()->make(Installer::class)->install(InstallRequest::fromArray($this->input()));
+        $app = TestApplication::create([], $this->siteRoot, installed: false);
+
+        // Identity: signatures, clone detection.
+        $identity = $app->make(IdentityService::class);
+        $signature = $identity->sign('payload');
+        self::assertTrue($identity->verify('payload', $signature));
+        self::assertFalse($identity->verify('payload2', $signature));
+        $database = $this->db->config()->database;
+        self::assertSame(CloneStatus::Original, $identity->cloneStatus('http://portal.test', $database));
+        self::assertSame(CloneStatus::PossibleClone, $identity->cloneStatus('https://copy.example.com', $database));
+        self::assertSame(CloneStatus::PossibleClone, $identity->cloneStatus('http://portal.test', $database . '_copy'));
+
+        $console = $app->make(ConsoleKernel::class);
+        $show = new CommandTester($console->command(IdentityShowCommand::class));
+        self::assertSame(0, $show->execute([]));
+        self::assertStringContainsString('"clone_status": "original"', $show->getDisplay());
+        self::assertStringContainsString('"state": "community"', $show->getDisplay());
+
+        // Key rotation re-encrypts the private key; the old key is kept for decryption only.
+        $rotate = new CommandTester($console->command(KeyRotateCommand::class));
+        self::assertSame(0, $rotate->execute([]), $rotate->getDisplay());
+        self::assertStringContainsString('re-encrypted', $rotate->getDisplay());
+        $rotated = TestApplication::create([], $this->siteRoot, installed: false)->make(IdentityService::class);
+        self::assertTrue($rotated->verify('payload', $rotated->sign('payload')));
+
+        // Settings: validated writes, authorization required.
+        $settings = $app->make(SettingsService::class);
+        $actors = $app->make(ActorContext::class);
+        try {
+            $actors->set(Actor::anonymous());
+            $settings->set(CoreSettings::SITE, 'name', 'Hijacked');
+            self::fail('Anonymous actors may not change settings');
+        } catch (AuthorizationException) {
+        }
+        $actors->set(Actor::system());
+        $settings->set(CoreSettings::SITE, 'name', 'New name');
+        self::assertSame('New name', $settings->get(CoreSettings::SITE, 'name'));
+        $this->expectException(ValidationException::class);
+        $settings->set(CoreSettings::SITE, 'timezone', 'Mars/Base');
+    }
+
+    public function testDeletingTheLockAloneDoesNotReopenTheInstaller(): void
+    {
+        $this->app()->make(Installer::class)->install(InstallRequest::fromArray($this->input()));
+        unlink($this->siteRoot . '/storage/installed.lock');
+
+        $app = TestApplication::create([], $this->siteRoot, installed: false);
+        self::assertSame(InstallState::LockMissing, $app->make(InstallationState::class)->state());
+        self::assertSame(503, $app->make(HttpKernel::class)->handle(new ServerRequest('GET', '/install'))->getStatusCode());
+    }
+
+    private function app(): Application
+    {
+        return TestApplication::create([], $this->siteRoot, installed: false);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function input(): array
+    {
+        $config = $this->db->config();
+
+        return [
+            'db_host' => $config->host, 'db_port' => (string) $config->port, 'db_name' => $config->database,
+            'db_user' => $config->username, 'db_password' => $config->password, 'db_prefix' => $config->prefix,
+            'site_name' => 'بوابة الوزارة', 'base_url' => 'http://portal.test', 'languages' => ['en', 'ar'],
+            'default_language' => 'ar', 'timezone' => 'Asia/Riyadh', 'environment' => 'production',
+        ];
+    }
+}

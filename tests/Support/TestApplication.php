@@ -16,10 +16,15 @@ final class TestApplication
     /**
      * @param array<string, mixed> $config
      * @param list<class-string> $providers extra service providers
+     * @param bool $installed simulate an installed site (lock file plus a fixed SiteContext, no database)
      */
-    public static function create(array $config = [], ?string $siteRoot = null, array $providers = []): Application
+    public static function create(array $config = [], ?string $siteRoot = null, array $providers = [], bool $installed = true): Application
     {
         $siteRoot ??= self::temporarySiteRoot();
+        if ($installed) {
+            file_put_contents($siteRoot . '/storage/installed.lock', '{}');
+            $providers[] = FixedSiteContextProvider::class;
+        }
         $paths = Paths::detect(dirname(__DIR__, 2), $siteRoot . '/public', $siteRoot);
 
         $defaults = [

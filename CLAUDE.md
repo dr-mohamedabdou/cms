@@ -4,7 +4,7 @@
 A modular, commercial PHP 8.3+ CMS (corporate, government and general websites), built single-site first and multisite-ready. The governing requirements are the Architecture & Product Strategy Addendum. Design is in `docs/`. Start with `docs/ARCHITECTURE_REVIEW.md`.
 
 ## Current state
-- Phase 1 (architecture) was approved on 2026-12-06 (see `docs/DECISIONS.md`). **Phase 2 (Foundation) is in progress.** Open question Q1 remains: the original specification has not been supplied.
+- Phases 1 and 2 were approved on 2026-12-06 (see `docs/DECISIONS.md`). **Phase 3 (Installation & identity) is in progress** (see ADR-022 for its scope). Open question Q1 remains: the original specification has not been supplied.
 - Check `docs/PROGRESS.md` before starting any work, and update it when you finish.
 
 ## Non-negotiable rules
@@ -39,8 +39,12 @@ A modular, commercial PHP 8.3+ CMS (corporate, government and general websites),
 | `composer stan` | PHPStan, max level. Fix types; do not add ignores or a baseline |
 | `composer cs` / `composer cs:fix` | PER-CS 2.0 check / fix |
 | `composer deptrac` | Module layer rules (`deptrac.yaml`) |
-| `php bin/cms list` | Console commands (`about`, `route:list`, `migrate`, `migrate:status`, `migrate:rollback`, `cache:clear`) |
+| `php bin/cms list` | Console commands, including `install`, `install:lock`, `identity:show`, `key:rotate`, `down`, `up`, `migrate*`, `route:list` and `cache:clear` |
 
 Integration tests need MySQL 8+ or MariaDB 10.6+. Set `CMS_TEST_DB_HOST`, `CMS_TEST_DB_PORT`, `CMS_TEST_DB_DATABASE`, `CMS_TEST_DB_USERNAME` and `CMS_TEST_DB_PASSWORD`. Each test uses a random table prefix and drops its tables afterwards.
+
+Tests: `TestApplication::create()` simulates an installed site (a lock file and a fixed `SiteContext`, no database). Pass `installed: false` to exercise the installer or the real settings-backed site context.
+
+Mutating services take `AuthorizerInterface` and call `authorize()`. The console and the installer run as the system actor; HTTP requests run as anonymous until Phase 4.
 
 New code: a service provider in `src/<Module>/` registered in `Cms\Bootstrap\AppFactory::CORE_PROVIDERS`; routes through `RouteProviderInterface` (a permission is mandatory); a layer rule in `deptrac.yaml`; tests in the matching suite.
