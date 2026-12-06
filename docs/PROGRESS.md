@@ -5,15 +5,15 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-06_
 
 ## Current phase
-**Phase 1: Architecture & planning. Deliverables submitted and awaiting owner review.**
-No application code has been written. Phase 2 is blocked on approval (see [ARCHITECTURE_REVIEW.md](ARCHITECTURE_REVIEW.md)).
+**Phase 2: Foundation. In progress.**
+Phase 1 was approved on 2026-12-06 (see the [approval record](DECISIONS.md#approval-record)). Open question Q1 remains: the original specification is not in the repository.
 
 ## Phase status
 
 | Phase | Status | Notes |
 |---|---|---|
-| 1. Architecture & planning | **In progress: awaiting review** | Documents drafted. Approval pending. Open questions Q1–Q9. |
-| 2. Foundation | Not started | Blocked on Phase 1 approval |
+| 1. Architecture & planning | **Complete** | Approved 2026-12-06. Reconciliation with the original specification is blocked until it is supplied (Q1). |
+| 2. Foundation | **In progress** | Code and local gates done. Exit criteria not yet all met (see the checklist below). |
 | 3. Installation & identity | Not started | |
 | 4. Authentication & RBAC | Not started | |
 | 5. Admin shell & i18n | Not started | |
@@ -24,6 +24,28 @@ No application code has been written. Phase 2 is blocked on approval (see [ARCHI
 | 10. Extensions & starter packs | Not started | |
 | 11. Operations (scheduler, backup, updates, management API) | Not started | |
 | 12. Hardening & release | Not started | |
+
+## Phase 2 checklist
+
+| Item | Status | Evidence / notes |
+|---|---|---|
+| `composer.json`, PSR-4 layout, lock file | Done | |
+| Application, container, config layering, paths (code/site root split) | Done | Unit tests |
+| PSR-15 HTTP kernel, middleware stack, security headers | Done | HTTP tests |
+| Router with mandatory permission per route | Done | Unit and architecture tests |
+| Error handling (HTML / problem+json, no leaks in production) | Done | HTTP tests |
+| Logging with request IDs and secret redaction | Done | Unit tests |
+| DB connection, query builder, schema builder | Done | Unit tests; integration tests on MariaDB 10.11 locally |
+| Migration runner (per source, checksums, rollback) | Done | Integration tests on MariaDB 10.11 locally |
+| Console kernel `bin/cms` | Done | Integration tests, smoke test |
+| Front controller, `.htaccess` hardening | Done | Architecture tests; manual smoke test with the PHP built-in server. Apache not yet tested. |
+| Architecture tests (permissions, strict types, vendor allow-list, no static state, web-root contents) | Done | |
+| PHPStan max, PHP-CS-Fixer, deptrac | Done | Passing locally, no baseline or ignores |
+| CI workflow (PHP 8.3/8.4 × MySQL 8.0/8.4, MariaDB 10.6/10.11) | **Pending** | Workflow written. First run must be green, and MySQL 8 has not been tested locally. |
+| Docker development environment | **Unverified** | Files written, but there was no Docker daemon to build or run them |
+| Exit criterion: hello-world route through the full pipeline | Done | `GET /` HTTP test and smoke test |
+| Exit criterion: migrations up/down on MySQL 8 and MariaDB 10.11 | **Partial** | MariaDB done locally. MySQL 8 depends on CI. |
+| Exit criterion: CI green | **Pending** | |
 
 ## Phase 1 checklist
 
@@ -40,5 +62,5 @@ No application code has been written. Phase 2 is blocked on approval (see [ARCHI
 | Roadmap with deliverables and exit criteria | Drafted |
 | Testing strategy | Drafted |
 | Risks and central-management compromise analysis | Drafted |
-| Owner review and approval | **Pending** |
+| Owner review and approval | Done (2026-12-06) |
 | Reconciliation with the original specification | **Blocked**: the original specification is not in the repository |

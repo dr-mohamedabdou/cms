@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cms\Bootstrap;
+
+use Cms\Foundation\Application;
+use Cms\Foundation\Paths;
+
+/**
+ * Assembles the application from the core modules. This is the only class allowed
+ * to know every core module (it sits in the top "Bootstrap" architecture layer).
+ */
+final class AppFactory
+{
+    /** Core providers, in registration order. */
+    public const array CORE_PROVIDERS = [
+        \Cms\Foundation\FoundationServiceProvider::class,
+        \Cms\Logging\LoggingServiceProvider::class,
+        \Cms\Events\EventsServiceProvider::class,
+        \Cms\Database\DatabaseServiceProvider::class,
+        \Cms\Http\HttpServiceProvider::class,
+        \Cms\Console\ConsoleServiceProvider::class,
+        \Cms\Frontend\FrontendServiceProvider::class,
+    ];
+
+    /**
+     * @param array<string, mixed> $configOverrides
+     */
+    public static function create(Paths $paths, array $configOverrides = []): Application
+    {
+        return Application::create($paths, self::CORE_PROVIDERS, $configOverrides);
+    }
+}

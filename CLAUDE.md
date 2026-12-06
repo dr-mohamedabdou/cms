@@ -4,7 +4,7 @@
 A modular, commercial PHP 8.3+ CMS (corporate, government and general websites), built single-site first and multisite-ready. The governing requirements are the Architecture & Product Strategy Addendum. Design is in `docs/`. Start with `docs/ARCHITECTURE_REVIEW.md`.
 
 ## Current state
-- **Phase 1 (architecture) is awaiting owner approval.** Do **not** write application code (Phase 2+) until `docs/DECISIONS.md` has an approval record.
+- Phase 1 (architecture) was approved on 2026-12-06 (see `docs/DECISIONS.md`). **Phase 2 (Foundation) is in progress.** Open question Q1 remains: the original specification has not been supplied.
 - Check `docs/PROGRESS.md` before starting any work, and update it when you finish.
 
 ## Non-negotiable rules
@@ -30,4 +30,17 @@ A modular, commercial PHP 8.3+ CMS (corporate, government and general websites),
 - Each bug fix includes a regression test.
 
 ## Commands
-Not available yet. They will be documented here in Phase 2 (planned: `composer test`, `composer stan`, `composer cs`, `composer deptrac`, `php bin/cms ...`).
+| Command | Purpose |
+|---|---|
+| `composer check` | All gates: cs, stan, deptrac, test (run before every commit) |
+| `composer test` | PHPUnit. Without `CMS_TEST_DB_*` the integration tests are skipped |
+| `composer test:unit` | Unit, HTTP and architecture suites only (no DB) |
+| `composer test:integration` | DB integration suite |
+| `composer stan` | PHPStan, max level. Fix types; do not add ignores or a baseline |
+| `composer cs` / `composer cs:fix` | PER-CS 2.0 check / fix |
+| `composer deptrac` | Module layer rules (`deptrac.yaml`) |
+| `php bin/cms list` | Console commands (`about`, `route:list`, `migrate`, `migrate:status`, `migrate:rollback`, `cache:clear`) |
+
+Integration tests need MySQL 8+ or MariaDB 10.6+. Set `CMS_TEST_DB_HOST`, `CMS_TEST_DB_PORT`, `CMS_TEST_DB_DATABASE`, `CMS_TEST_DB_USERNAME` and `CMS_TEST_DB_PASSWORD`. Each test uses a random table prefix and drops its tables afterwards.
+
+New code: a service provider in `src/<Module>/` registered in `Cms\Bootstrap\AppFactory::CORE_PROVIDERS`; routes through `RouteProviderInterface` (a permission is mandatory); a layer rule in `deptrac.yaml`; tests in the matching suite.

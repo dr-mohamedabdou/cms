@@ -1,0 +1,17 @@
+/vendor/
+/config/*.php
+!/config/app.example.php
+/storage/**
+!/storage/.htaccess
+!/storage/*/
+!/storage/*/.gitkeep
+/public/cms-root.php
+/public/media/*
+!/public/media/.htaccess
+/public/assets/ext/
+/.phpunit.cache/
+/.php-cs-fixer.cache
+/coverage/
+/node_modules/
+.DS_Store
+.deptrac.cache

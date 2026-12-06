@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-Format: context → decision → consequences. The status is one of **Proposed**, **Accepted**, **Superseded** or **Rejected**. All records below are **Proposed** until the Phase 1 review is approved. Record approval at the bottom.
+Format: context → decision → consequences. The status is one of **Proposed**, **Accepted**, **Superseded** or **Rejected**. ADR-001 to ADR-020 were **Accepted** on 2026-12-06 with the Phase 1 approval (see the approval record at the bottom), except where a record says it is still open (ADR-018: editor component). New records start as Proposed unless the owner has approved them.
 
 ---
 
@@ -100,10 +100,25 @@ Format: context → decision → consequences. The status is one of **Proposed**
 - **Decision:** MySQL ≥ 8.0 or MariaDB ≥ 10.6. `utf8mb4` with `utf8mb4_unicode_520_ci`, which is available on both. No dependence on MySQL-only features (JSON-path indexes, `utf8mb4_0900_*`).
 - **Consequences:** Portable. Arabic sorting is adequate. FULLTEXT search for Arabic is basic, and advanced search is a Release 2 module.
 
+### ADR-021: Phase 2 dependency set
+- **Status:** Accepted (implementation detail within ADR-003).
+- **Context:** ADR-003 lists the libraries for the whole of Release 1. Phase 2 needs only the kernel part, and the console was not listed.
+- **Decision:** Phase 2 installs only what it uses:
+  - `php-di/php-di` 7
+  - `nyholm/psr7` and `nyholm/psr7-server`
+  - `nikic/fast-route` 1.x
+  - `monolog/monolog` 3
+  - `symfony/uid` 7.4
+  - `symfony/console` 7.4 (added: the `bin/cms` console kernel)
+  - the PSR interface packages, including `psr/clock`
+
+  Twig, the HTML sanitizer, the mailer, the image library and the TOTP library are added in the phase that first uses them. Dev tools: PHPUnit 11, PHPStan 2 (max level, no baseline), PHP-CS-Fixer (PER-CS 2.0) and deptrac 3. `src/` may import only the vendor namespaces on the allow-list in `tests/Architecture/ArchitectureTest.php`.
+- **Consequences:** Fewer dependencies until they are needed. Every new runtime dependency needs an ADR entry or an update to this one.
+
 ---
 
 ## Approval record
 
 | Date | Reviewer | Decision | Notes |
 |---|---|---|---|
-| _pending_ | _project owner_ | _approve / request changes_ | |
+| 2026-12-06 | Project owner | Approved ("proceed") | Approved the Phase 1 package with the recommended defaults, including ADR-003 (thin kernel) and ADR-010 (Twig-only themes). Q1 is still open: the original specification is not in the repository and must be reconciled once supplied (ADR-001). Phase 2 started. |

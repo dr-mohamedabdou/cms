@@ -1,0 +1,18 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+
+$factory = require dirname(__DIR__) . '/bootstrap/app.php';
+$app = $factory instanceof Closure ? $factory() : null;
+if (!$app instanceof Cms\Foundation\Application) {
+    fwrite(STDERR, "Unable to bootstrap the application.\n");
+    exit(1);
+}
+
+$app->registerErrorHandlers();
+exit($app->make(Cms\Console\ConsoleKernel::class)->run());

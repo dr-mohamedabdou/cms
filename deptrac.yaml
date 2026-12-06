@@ -1,0 +1,46 @@
+# Module dependency rules (docs/ARCHITECTURE.md §3, ADR-004).
+# A layer may depend only on the layers listed for it. Vendor code is not layered here;
+# the vendor allow-list is enforced by tests/Architecture/ArchitectureTest.php.
+deptrac:
+  paths:
+    - ./src
+  exclude_files:
+    - '#.*/vendor/.*#'
+  layers:
+    - name: Contracts
+      collectors:
+        - { type: classLike, value: '^Cms\\Contracts\\.*' }
+    - name: Foundation
+      collectors:
+        - { type: classLike, value: '^Cms\\Foundation\\.*' }
+    - name: Events
+      collectors:
+        - { type: classLike, value: '^Cms\\Events\\.*' }
+    - name: Logging
+      collectors:
+        - { type: classLike, value: '^Cms\\Logging\\.*' }
+    - name: Database
+      collectors:
+        - { type: classLike, value: '^Cms\\Database\\.*' }
+    - name: Http
+      collectors:
+        - { type: classLike, value: '^Cms\\Http\\.*' }
+    - name: Console
+      collectors:
+        - { type: classLike, value: '^Cms\\Console\\.*' }
+    - name: Frontend
+      collectors:
+        - { type: classLike, value: '^Cms\\Frontend\\.*' }
+    - name: Bootstrap
+      collectors:
+        - { type: classLike, value: '^Cms\\Bootstrap\\.*' }
+  ruleset:
+    Contracts: ~
+    Foundation: [Contracts]
+    Events: [Foundation]
+    Logging: [Foundation]
+    Database: [Foundation, Contracts]
+    Http: [Foundation, Contracts, Events, Logging]
+    Console: [Foundation, Contracts, Http, Database, Logging]
+    Frontend: [Foundation, Contracts, Http]
+    Bootstrap: [Contracts, Foundation, Events, Logging, Database, Http, Console, Frontend]

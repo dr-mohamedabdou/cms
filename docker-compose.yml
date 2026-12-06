@@ -1,0 +1,30 @@
+# Local development environment. See docs/INSTALLATION.md §6.
+services:
+  app:
+    build: ./docker/php
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/cms
+    environment:
+      CMS_TEST_DB_HOST: db
+      CMS_TEST_DB_DATABASE: cms_test
+      CMS_TEST_DB_USERNAME: cms
+      CMS_TEST_DB_PASSWORD: cms
+    depends_on:
+      - db
+
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: cms_test
+      MARIADB_USER: cms
+      MARIADB_PASSWORD: cms
+    ports:
+      - "3307:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+
+volumes:
+  db-data:

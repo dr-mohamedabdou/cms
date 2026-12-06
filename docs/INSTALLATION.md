@@ -87,3 +87,54 @@ Without cron, a pseudo-cron fallback runs due tasks after page responses, and th
 
 ## 7. Upgrading
 See [SECURITY.md §10](SECURITY.md#10-updates-r1-manual-r3-remote). Upload the signed package in *System → Updates*, or run `php bin/cms update:apply /path/to/cms-1.1.0.zip`.
+
+## 8. Development setup (available now)
+
+This section is for contributors. It is not a production install.
+
+### Local PHP
+
+Requirements:
+- PHP 8.3+ with `intl`, `mbstring`, `pdo_mysql` and `sodium`
+- Composer 2
+- MySQL 8+ or MariaDB 10.6+ (needed only for the integration tests)
+
+Install the dependencies and run every quality gate:
+
+```bash
+composer install
+```
+
+```bash
+composer check
+```
+
+Point the integration tests at a database the test user may create and drop tables in. Each test uses a random table prefix and cleans up after itself.
+
+```bash
+export CMS_TEST_DB_HOST=127.0.0.1 CMS_TEST_DB_PORT=3306 CMS_TEST_DB_DATABASE=cms_test CMS_TEST_DB_USERNAME=cms CMS_TEST_DB_PASSWORD=cms
+```
+
+To run the site locally, copy `config/app.example.php` to `config/app.php` and set `'env' => 'development'`. Then serve `public/` only:
+
+```bash
+php -S 127.0.0.1:8000 -t public public/index.php
+```
+
+Migrations: `php bin/cms migrate:status`, `php bin/cms migrate`, then `php bin/cms migrate:rollback --source=core`. Production requires `--force`.
+
+### Docker (unverified)
+
+`docker-compose.yml` defines:
+- PHP 8.3 with Apache. The document root is `public/` and the app is served on port 8080.
+- MariaDB 10.11 on host port 3307, with the `CMS_TEST_DB_*` variables preset for the app container.
+
+These files have not been built or run yet. Report any problems.
+
+```bash
+docker compose up -d --build
+```
+
+```bash
+docker compose exec app composer check
+```
