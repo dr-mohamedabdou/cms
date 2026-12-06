@@ -5,7 +5,7 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-06_
 
 ## Current phase
-**Phase 5: Admin shell & i18n. In progress (awaiting CI and owner review).**
+**Phase 5: Admin shell & i18n. In progress (awaiting owner review).**
 - Phases 1 to 4 were approved on 2026-12-06 (see the [approval record](DECISIONS.md#approval-record)).
 - Phase 5 scope and choices: [ADR-024](DECISIONS.md#adr-024-phase-5-admin-shell-language-management-and-accessibility-gate).
 - Open question Q1 remains: the original specification is not in the repository.
@@ -18,7 +18,7 @@ _Last updated: 2026-12-06_
 | 2. Foundation | **In progress** (owner-approved) | All exit criteria met and CI green. Still unverified: building the Docker environment, and serving through Apache. An attempt to set up Apache in the development container was not permitted by the session's permission settings. |
 | 3. Installation & identity | **In progress** (owner-approved) | All roadmap exit criteria met and CI green. Not marked Complete because the web-root HTTP probe is untested. The administrator step and audit entry were delivered in Phase 4; the starter-pack step waits for Phase 10. |
 | 4. Authentication & RBAC | **In progress** (owner-approved) | All three exit criteria pass and CI is green. Real SMTP delivery is untested. |
-| 5. Admin shell & i18n | **In progress** | Both exit criteria pass locally (see the checklist). Awaiting CI and owner review. |
+| 5. Admin shell & i18n | **In progress** | Both exit criteria pass, locally and in CI (see the checklist). Awaiting owner review. |
 | 6. Content engine | Not started | |
 | 7. Media library | Not started | |
 | 8. Themes, frontend, menus & routing | Not started | |
@@ -43,9 +43,9 @@ _Last updated: 2026-12-06_
 | Screens: users, roles, languages, settings, audit log (filter, verify), account, notifications, two-factor setup with QR code | Done | `AdminScreensTest`, `AdminActionsTest`, `QrCodeSvgTest`, authorization matrix |
 | Sudo for dangerous actions; no privilege escalation through role editing | Done | `AdminActionsTest` (every sudo action, anti-escalation and the disabled-checkbox regression) |
 | Authorization matrix fills route placeholders with matching values (refusals must come from authorization, not a 404) | Done | `AuthorizationMatrixTest` |
-| Exit criterion: zero serious/critical axe-core violations on all admin screens in ar and en | Done locally | `tests/e2e`: 16 admin screens plus a user page, and the sign-in screens, in both languages. **CI run pending.** Six contrast failures from Bootstrap's default colours were found and fixed. |
-| Exit criterion: keyboard-only E2E pass | Done locally | `tests/e2e/specs/admin.spec.js`: sign-in, 2FA enrolment, skip link, menu, form errors, invitation, confirmation, small-screen menu, language switch. **CI run pending.** |
-| CI green | **Pending** | New `accessibility` job |
+| Exit criterion: zero serious/critical axe-core violations on all admin screens in ar and en | Done | `tests/e2e`: 16 admin screens plus a user page, and the sign-in screens, in both languages. Passes locally and in CI (commit dc5627e). Six contrast failures from Bootstrap's default colours were found and fixed. |
+| Exit criterion: keyboard-only E2E pass | Done | `tests/e2e/specs/admin.spec.js`: sign-in, 2FA enrolment, skip link, menu, form errors, invitation, confirmation, small-screen menu, language switch. Passes locally and in CI. |
+| CI green | Done | Commit dc5627e: all 10 jobs, including the new `accessibility` job |
 
 Known limitations:
 - axe-core finds only part of WCAG failures. No manual screen-reader test (NVDA, VoiceOver) has been done.
