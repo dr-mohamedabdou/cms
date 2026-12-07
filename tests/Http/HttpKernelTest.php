@@ -41,19 +41,18 @@ final class HttpKernelTest extends TestCase
 
     public function testHomePageIsServedThroughTheFullPipeline(): void
     {
-        $response = $this->request($this->app(), 'GET', '/');
+        $response = $this->request($this->app(), 'GET', '/_test/page');
 
         self::assertSame(200, $response->getStatusCode());
         self::assertStringStartsWith('text/html', $response->getHeaderLine('Content-Type'));
         self::assertStringContainsString('The application is running', (string) $response->getBody());
-        self::assertStringContainsString('dir="rtl"', (string) $response->getBody());
         self::assertMatchesRegularExpression('/^[0-9A-HJKMNP-TV-Z]{26}$/', $response->getHeaderLine('X-Request-Id'));
     }
 
     public function testSecurityHeadersAreAddedToEveryResponse(): void
     {
         $app = $this->app();
-        foreach (['/', '/does-not-exist', '/_test/boom'] as $path) {
+        foreach (['/_test/page', '/api/v1/missing', '/_test/boom'] as $path) {
             $response = $this->request($app, 'GET', $path);
             self::assertSame('nosniff', $response->getHeaderLine('X-Content-Type-Options'), $path);
             self::assertSame('SAMEORIGIN', $response->getHeaderLine('X-Frame-Options'), $path);
@@ -67,19 +66,9 @@ final class HttpKernelTest extends TestCase
     {
         $app = $this->app(['security' => ['headers' => ['hsts_max_age' => 31536000]]]);
 
-        self::assertSame('max-age=31536000', $this->request($app, 'GET', 'https://example.com/')->getHeaderLine('Strict-Transport-Security'));
-        self::assertFalse($this->request($app, 'GET', 'http://example.com/')->hasHeader('Strict-Transport-Security'));
-        self::assertFalse($this->request($this->app(), 'GET', 'https://example.com/')->hasHeader('Strict-Transport-Security'));
-    }
-
-    public function testUnknownPathReturnsHtml404(): void
-    {
-        $response = $this->request($this->app(), 'GET', '/does-not-exist');
-
-        self::assertSame(404, $response->getStatusCode());
-        self::assertStringStartsWith('text/html', $response->getHeaderLine('Content-Type'));
-        self::assertSame('no-store', $response->getHeaderLine('Cache-Control'));
-        self::assertStringContainsString('<html lang="en"', (string) $response->getBody());
+        self::assertSame('max-age=31536000', $this->request($app, 'GET', 'https://example.com/_test/page')->getHeaderLine('Strict-Transport-Security'));
+        self::assertFalse($this->request($app, 'GET', 'http://example.com/_test/page')->hasHeader('Strict-Transport-Security'));
+        self::assertFalse($this->request($this->app(), 'GET', 'https://example.com/_test/page')->hasHeader('Strict-Transport-Security'));
     }
 
     public function testApiPathsReturnProblemDetails(): void
@@ -107,10 +96,10 @@ final class HttpKernelTest extends TestCase
     {
         $client = new TestClient($this->app());
         $token = $client->startSession();
-        $response = $client->send($client->request('POST', '/')->withHeader('X-CSRF-Token', $token));
+        $response = $client->send($client->request('PUT', '/_test/page')->withHeader('X-CSRF-Token', $token));
 
         self::assertSame(405, $response->getStatusCode());
-        self::assertSame('GET, HEAD', $response->getHeaderLine('Allow'));
+        self::assertSame('GET, HEAD, POST', $response->getHeaderLine('Allow'), 'Each method once, although two routes match (POST from the public site\'s fallback).');
     }
 
     public function testUnsafeRequestsWithoutACsrfTokenAreRejectedBeforeRouting(): void
@@ -120,7 +109,7 @@ final class HttpKernelTest extends TestCase
 
     public function testHeadIsAnsweredByGetRoutes(): void
     {
-        self::assertSame(200, $this->request($this->app(), 'HEAD', '/')->getStatusCode());
+        self::assertSame(200, $this->request($this->app(), 'HEAD', '/_test/page')->getStatusCode());
     }
 
     public function testServerErrorsHideInternalDetailsByDefault(): void
@@ -208,9 +197,8 @@ final class HttpKernelTest extends TestCase
         $server = ['SCRIPT_NAME' => '/portal/index.php'];
         $app = $this->app();
 
-        self::assertSame(200, $this->request($app, 'GET', '/portal/', [], $server)->getStatusCode());
-        self::assertSame(200, $this->request($app, 'GET', '/portal', [], $server)->getStatusCode());
-        self::assertSame(404, $this->request($app, 'GET', '/portal/missing', [], $server)->getStatusCode());
+        self::assertSame(200, $this->request($app, 'GET', '/portal/_test/page', [], $server)->getStatusCode());
+        self::assertSame(404, $this->request($app, 'GET', '/portal/api/v1/missing', [], $server)->getStatusCode());
     }
 
     public function testEachRequestGetsAUniqueRequestId(): void

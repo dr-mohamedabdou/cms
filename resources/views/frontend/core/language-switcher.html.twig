@@ -1,0 +1,17 @@
+{#- Links to this page in each enabled language (or that language's home page). -#}
+{% set languages = language_switcher() %}
+{% if languages|length > 1 %}
+<nav class="language-switcher" aria-label="{{ t('frontend.language.label') }}">
+    <ul class="list-unstyled d-flex gap-2 mb-0">
+        {% for language in languages %}
+        <li>
+            {% if language.current %}
+            <span class="fw-semibold" lang="{{ language.code }}" dir="{{ language.dir }}" aria-current="true">{{ language.name }}</span>
+            {% else %}
+            <a href="{{ language.url }}" lang="{{ language.code }}" hreflang="{{ language.code }}" dir="{{ language.dir }}">{{ language.name }}</a>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</nav>
+{% endif %}

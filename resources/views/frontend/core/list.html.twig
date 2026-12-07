@@ -1,0 +1,27 @@
+{#- A list of items: the front page, an archive, a term or search results. -#}
+{% if search is defined and search %}
+    <h1>{{ search.query ? t('frontend.search.title', {query: search.query}) : t('frontend.search.label') }}</h1>
+    {% include '@core/search-form.html.twig' with {search_id: 'page'} %}
+    {% if search.query %}<p class="mt-3" role="status">{{ t('frontend.search.results', {count: search.total}) }}</p>{% endif %}
+{% elseif archive is defined and archive %}
+    <h1>{{ archive.title }}</h1>
+    {% if term is defined and term and term.description %}<p class="lead">{{ term.description }}</p>{% endif %}
+{% else %}
+    <h1 class="visually-hidden">{{ site.name }}</h1>
+{% endif %}
+{% if items is defined and items is not empty %}
+<ul class="list-unstyled content-list mt-4">
+    {% for entry in items %}
+    <li class="mb-4">
+        <article>
+            <h2 class="h4"><a href="{{ url(entry) }}">{{ entry.title }}</a></h2>
+            <p class="text-body-secondary small mb-1"><time datetime="{{ iso_date(entry.published_at) }}">{{ format_date(entry.published_at, 'long') }}</time></p>
+            {% if entry.excerpt %}<p class="mb-0">{{ entry.excerpt }}</p>{% endif %}
+        </article>
+    </li>
+    {% endfor %}
+</ul>
+{% include '@core/pagination.html.twig' %}
+{% elseif not (search is defined and search and not search.query) %}
+<p class="mt-4">{{ t('frontend.list.empty') }}</p>
+{% endif %}

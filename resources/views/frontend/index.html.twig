@@ -1,0 +1,13 @@
+{#- The last template of every hierarchy: shows an item, a list or an error. -#}
+{% extends 'layout.html.twig' %}
+{% block content %}
+{% if error is defined and error %}
+    {% include '@core/error.html.twig' %}
+{% elseif password_form is defined and password_form %}
+    {% include '@core/password-form.html.twig' %}
+{% elseif item is defined and item %}
+    {% include '@core/item.html.twig' %}
+{% else %}
+    {% include '@core/list.html.twig' %}
+{% endif %}
+{% endblock %}

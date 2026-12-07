@@ -184,6 +184,7 @@ final class AuthorizationMatrixTest extends AuthTestCase
             'key' => 'nonexistent_key',
             'revision' => '00000000-0000-4000-8000-000000000001',
             'variant' => 'thumb',
+            'path' => 'nonexistent-page',
         ];
         $result = '';
         $length = strlen($path);

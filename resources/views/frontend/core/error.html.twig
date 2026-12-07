@@ -1,0 +1,4 @@
+<h1>{{ t(error.status == 404 ? 'frontend.error.404.title' : 'frontend.error.title') }}</h1>
+<p>{{ t(error.status == 404 ? 'frontend.error.404.text' : 'frontend.error.text') }}</p>
+<p><a href="{{ home_url() }}">{{ t('frontend.error.home') }}</a></p>
+{% include '@core/search-form.html.twig' with {search_id: 'error'} %}

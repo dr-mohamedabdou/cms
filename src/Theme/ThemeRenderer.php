@@ -89,6 +89,36 @@ final readonly class ThemeRenderer
                 $this->logger->error('The theme assets could not be published.', ['theme' => $chain->slug(), 'exception' => $e]);
             }
         }
+        try {
+            [$html, $template] = $this->renderWith($chain, $candidates, $variables, $status);
+        } catch (\Twig\Error\Error $e) {
+            if ($chain === null) {
+                throw $e;
+            }
+            // A broken theme template must not take the site down: log it and use the core templates.
+            $this->logger->error('A theme template failed; the core templates were used.', ['theme' => $chain->slug(), 'exception' => $e]);
+            $c->theme = null;
+            [$html, $template] = $this->renderWith(null, $candidates, $variables, $status);
+            $cacheable = false;
+        }
+
+        $response = $this->responses->html($html, $status)
+            ->withHeader('Content-Language', $c->languageCode())
+            ->withHeader('Content-Security-Policy', self::contentSecurityPolicy($c->nonce))
+            ->withHeader('Cache-Control', $cacheable ? 'no-cache' : 'private, no-store');
+
+        return $cacheable ? $response->withHeader(self::CACHEABLE_HEADER, $c->nonce) : $response;
+    }
+
+    /**
+     * @param list<string> $candidates
+     * @param array<string, mixed> $variables
+     *
+     * @return array{0: string, 1: string} the HTML and the template used
+     */
+    private function renderWith(?ThemeChain $chain, array $candidates, array $variables, int $status): array
+    {
+        $c = $this->context;
         $twig = $this->environments->for($chain);
         $template = TemplateResolver::pick($twig, $candidates);
         $language = $c->language;
@@ -122,12 +152,7 @@ final readonly class ThemeRenderer
             'template' => substr($template, 0, -strlen('.html.twig')),
         ]);
 
-        $response = $this->responses->html($html, $status)
-            ->withHeader('Content-Language', $code)
-            ->withHeader('Content-Security-Policy', self::contentSecurityPolicy($c->nonce))
-            ->withHeader('Cache-Control', $cacheable ? 'no-cache' : 'private, no-store');
-
-        return $cacheable ? $response->withHeader(self::CACHEABLE_HEADER, $c->nonce) : $response;
+        return [$html, $template];
     }
 
     public static function contentSecurityPolicy(string $nonce): string

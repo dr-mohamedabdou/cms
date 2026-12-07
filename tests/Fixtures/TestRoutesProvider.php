@@ -25,6 +25,7 @@ final class TestRoutesProvider implements ServiceProviderInterface, RouteProvide
 
     public function routes(RouteCollector $routes): void
     {
+        $routes->get('/_test/page', [self::class, 'page'], permission: Route::PUBLIC);
         $routes->get('/_test/boom', [self::class, 'boom'], permission: Route::PUBLIC);
         $routes->get('/_test/bad', [self::class, 'bad'], permission: Route::PUBLIC);
         $routes->get('/_test/private', [self::class, 'ok'], permission: 'system.settings.manage');
@@ -33,6 +34,12 @@ final class TestRoutesProvider implements ServiceProviderInterface, RouteProvide
         $routes->group('/api/v1/_test', static function (RouteCollector $r): void {
             $r->get('/boom', [self::class, 'boom'], permission: Route::PUBLIC);
         });
+    }
+
+    public function page(): ResponseInterface
+    {
+        return (new Responses(new \Nyholm\Psr7\Factory\Psr17Factory(), new \Nyholm\Psr7\Factory\Psr17Factory()))
+            ->html('<!DOCTYPE html><html lang="en"><title>Test</title><p>The application is running.</p></html>');
     }
 
     public function boom(): ResponseInterface

@@ -1,0 +1,55 @@
+{#- The core's own frontend layout (ADR-027), used when no valid theme is
+    active and as a reference for theme authors. Themes override any
+    template by name; partials live under @core. -#}
+<!DOCTYPE html>
+<html lang="{{ site.language.code }}" dir="{{ site.language.dir }}" class="no-js">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{ seo_head() }}
+    {% block styles %}
+    <link rel="stylesheet" href="{{ core_asset(site.language.dir == 'rtl' ? 'bootstrap-5.3.9/bootstrap.rtl.min.css' : 'bootstrap-5.3.9/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ core_asset('frontend/frontend.css') }}">
+    {% endblock %}
+    {% block scripts %}
+    <script type="module" src="{{ core_asset('frontend/frontend.js') }}" nonce="{{ csp_nonce() }}"></script>
+    {% endblock %}
+    {{ hook('head') }}
+</head>
+<body class="d-flex flex-column min-vh-100 template-{{ template }}">
+<a class="visually-hidden-focusable btn btn-primary position-absolute top-0 start-0 m-2 z-3" href="#main">{{ t('a11y.skip_to_content') }}</a>
+{% block header %}
+<header class="site-header border-bottom bg-body">
+    <div class="container d-flex flex-wrap align-items-center gap-3 py-3">
+        <a class="site-name fs-4 fw-semibold text-body text-decoration-none me-auto" href="{{ home_url() }}">{{ site.name }}</a>
+        {% include '@core/search-form.html.twig' %}
+        {% include '@core/language-switcher.html.twig' %}
+    </div>
+    {% set primary = menu('primary') %}
+    {% if primary is not empty %}
+    <div class="container pb-2">
+        {% include '@core/menu.html.twig' with {items: primary, label: t('frontend.menu.primary')} only %}
+    </div>
+    {% endif %}
+</header>
+{% endblock %}
+<main id="main" class="flex-grow-1 py-4" tabindex="-1">
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+</main>
+{% block footer %}
+<footer class="site-footer border-top bg-body-tertiary py-4 mt-4">
+    <div class="container">
+        {% set footer_menu = menu('footer') %}
+        {% if footer_menu is not empty %}
+            {% include '@core/menu.html.twig' with {items: footer_menu, label: t('frontend.menu.footer'), flat: true} only %}
+        {% endif %}
+        {% if region_has_blocks('footer') %}<div class="region region-footer">{{ region('footer') }}</div>{% endif %}
+        <p class="mb-0 small text-body-secondary">© {{ 'now'|date('Y') }} {{ site.name }}</p>
+    </div>
+</footer>
+{% endblock %}
+{{ hook('body_end') }}
+</body>
+</html>

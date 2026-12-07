@@ -78,6 +78,6 @@ final class ConsoleTest extends DatabaseTestCase
         $tester->execute([]);
 
         self::assertStringContainsString('public', $tester->getDisplay());
-        self::assertStringContainsString('WelcomeController', $tester->getDisplay());
+        self::assertStringContainsString('FrontendController', $tester->getDisplay());
     }
 }

@@ -72,11 +72,14 @@ final class Router
                 return new RouteMatch($this->routes[$index], $parameters);
 
             case Dispatcher::METHOD_NOT_ALLOWED:
-                /** @var list<string> $allowed */
-                $allowed = $result[1];
+                /** @var list<string> $matched */
+                $matched = $result[1];
+                $allowed = array_values(array_unique($matched));
                 if (in_array('GET', $allowed, true) && !in_array('HEAD', $allowed, true)) {
                     $allowed[] = 'HEAD';
                 }
+                // Several routes can match one path (a fallback among them); list each method once, in a stable order.
+                sort($allowed);
 
                 throw new MethodNotAllowedHttpException($allowed);
 

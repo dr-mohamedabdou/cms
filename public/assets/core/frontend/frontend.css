@@ -1,0 +1,18 @@
+/* Core frontend styles (ADR-027): disclosure menus and visible focus. */
+:focus-visible { outline: 3px solid #0b5394; outline-offset: 2px; }
+.menu-entry { position: relative; }
+.js .menu .has-children > .menu-list { display: none; }
+.js .menu .has-children > .menu-toggle[aria-expanded="true"] + .menu-list {
+    display: block;
+    position: absolute;
+    inset-inline-start: 0;
+    top: 100%;
+    z-index: 10;
+    min-width: 14rem;
+    padding: .5rem;
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+}
+.js .menu .menu-level-2 .has-children > .menu-toggle[aria-expanded="true"] + .menu-list { position: static; border: 0; padding-inline-start: 1rem; }
+.menu-link[aria-current="page"] { font-weight: 600; text-decoration: underline; }

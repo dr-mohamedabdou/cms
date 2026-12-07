@@ -59,13 +59,14 @@ final class ArchitectureTest extends TestCase
         // Update this list deliberately when adding a public endpoint.
         sort($public);
         self::assertSame([
-            'GET /',
             'GET /install',
             'GET /invite/{token:[a-f0-9]{64}}',
             'GET /login',
             'GET /login/2fa',
             'GET /password/forgot',
             'GET /password/reset/{token:[a-f0-9]{64}}',
+            'GET|POST /',
+            'GET|POST /{path:.+}',
             'POST /install',
             'POST /invite/{token:[a-f0-9]{64}}',
             'POST /login',

@@ -77,24 +77,24 @@ final class InstallerHttpTest extends TestCase
 
     public function testTheInstallerIsClosedOnceInstalled(): void
     {
-        $app = TestApplication::create();
+        $app = TestApplication::create(providers: [\Cms\Tests\Fixtures\TestRoutesProvider::class]);
         self::assertSame(404, $this->handle($app, $this->request('GET', '/install'))->getStatusCode());
         self::assertSame(404, $this->handle($app, $this->request('POST', '/install'))->getStatusCode());
-        self::assertSame(200, $this->handle($app, $this->request('GET', '/'))->getStatusCode());
+        self::assertSame(200, $this->handle($app, $this->request('GET', '/_test/page'))->getStatusCode());
     }
 
     public function testMaintenanceModeAnswers503ExceptForAllowedIps(): void
     {
-        $app = TestApplication::create();
+        $app = TestApplication::create(providers: [\Cms\Tests\Fixtures\TestRoutesProvider::class]);
         $app->make(MaintenanceMode::class)->activate(90, ['10.0.0.5']);
 
-        $blocked = $this->handle($app, $this->request('GET', '/', ['REMOTE_ADDR' => '10.0.0.9']));
+        $blocked = $this->handle($app, $this->request('GET', '/_test/page', ['REMOTE_ADDR' => '10.0.0.9']));
         self::assertSame(503, $blocked->getStatusCode());
         self::assertSame('90', $blocked->getHeaderLine('Retry-After'));
-        self::assertSame(200, $this->handle($app, $this->request('GET', '/', ['REMOTE_ADDR' => '10.0.0.5']))->getStatusCode());
+        self::assertSame(200, $this->handle($app, $this->request('GET', '/_test/page', ['REMOTE_ADDR' => '10.0.0.5']))->getStatusCode());
 
         $app->make(MaintenanceMode::class)->deactivate();
-        self::assertSame(200, $this->handle($app, $this->request('GET', '/', ['REMOTE_ADDR' => '10.0.0.9']))->getStatusCode());
+        self::assertSame(200, $this->handle($app, $this->request('GET', '/_test/page', ['REMOTE_ADDR' => '10.0.0.9']))->getStatusCode());
 
         $this->expectException(\InvalidArgumentException::class);
         $app->make(MaintenanceMode::class)->activate(60, ['not-an-ip']);

@@ -1,0 +1,25 @@
+{#- A navigation menu from menu(location): a list of links where an entry
+    with children gets a disclosure button (frontend.js). Without script,
+    every level is shown. Parameters: items, label, flat (one level). -#}
+{% macro entries(items, level, flat) %}
+<ul class="menu-list menu-level-{{ level }}{{ level == 1 ? ' list-unstyled d-flex flex-wrap gap-1 mb-0' : ' list-unstyled' }}">
+    {% for entry in items %}
+    <li class="menu-entry{{ entry.children is not empty and not flat ? ' has-children' : '' }}">
+        {% if entry.url %}
+        <a class="menu-link d-inline-block px-2 py-1" href="{{ entry.url }}"{% if entry.current %} aria-current="page"{% endif %}{% if entry.new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ entry.label }}{% if entry.new_tab %}<span class="visually-hidden"> {{ t('frontend.menu.new_tab') }}</span>{% endif %}</a>
+        {% else %}
+        <span class="menu-label d-inline-block px-2 py-1">{{ entry.label }}</span>
+        {% endif %}
+        {% if entry.children is not empty and not flat %}
+        <button type="button" class="menu-toggle btn btn-sm btn-link px-1" aria-expanded="false" hidden>
+            <span class="visually-hidden">{{ t('frontend.menu.toggle', {label: entry.label}) }}</span><span aria-hidden="true">▾</span>
+        </button>
+        {{ _self.entries(entry.children, level + 1, flat) }}
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{% endmacro %}
+<nav class="menu" aria-label="{{ label }}">
+    {{ _self.entries(items, 1, flat|default(false)) }}
+</nav>

@@ -1,0 +1,21 @@
+{#- One content item: breadcrumbs, title, date, blocks and terms. -#}
+<article class="content content-{{ item.type }}">
+    {% include '@core/breadcrumbs.html.twig' %}
+    <header class="mb-4">
+        <h1>{{ item.title }}</h1>
+        {% if item.type != 'page' %}
+        <p class="text-body-secondary small mb-0"><time datetime="{{ iso_date(item.published_at) }}">{{ format_date(item.published_at, 'long') }}</time></p>
+        {% endif %}
+    </header>
+    <div class="content-body">
+        {{ render_blocks(item.blocks) }}
+    </div>
+    {% if item.terms is not empty %}
+    <footer class="mt-4">
+        <h2 class="h6">{{ t('frontend.terms') }}</h2>
+        <ul class="list-inline">
+            {% for term in item.terms %}<li class="list-inline-item">{% if term.url %}<a href="{{ url(term) }}">{{ term.name }}</a>{% else %}{{ term.name }}{% endif %}</li>{% endfor %}
+        </ul>
+    </footer>
+    {% endif %}
+</article>

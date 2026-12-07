@@ -1,0 +1,11 @@
+{% if item.parents is defined and item.parents is not empty %}
+<nav aria-label="{{ t('frontend.breadcrumbs.label') }}">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ home_url() }}">{{ t('frontend.home') }}</a></li>
+        {% for parent in item.parents %}
+        <li class="breadcrumb-item">{% if parent.url %}<a href="{{ url(parent) }}">{{ parent.title }}</a>{% else %}{{ parent.title }}{% endif %}</li>
+        {% endfor %}
+        <li class="breadcrumb-item active" aria-current="page">{{ item.title }}</li>
+    </ol>
+</nav>
+{% endif %}

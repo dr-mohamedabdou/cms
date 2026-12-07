@@ -9,6 +9,10 @@ use Cms\Http\Routing\Route;
 use Cms\Http\Routing\RouteCollector;
 use Cms\Http\Routing\RouteProviderInterface;
 
+/**
+ * Public pages (ADR-027). The catch-all routes are fallbacks: every other
+ * route, from any provider, wins.
+ */
 final class FrontendServiceProvider implements ServiceProviderInterface, RouteProviderInterface
 {
     public function definitions(): array
@@ -18,6 +22,8 @@ final class FrontendServiceProvider implements ServiceProviderInterface, RoutePr
 
     public function routes(RouteCollector $routes): void
     {
-        $routes->get('/', WelcomeController::class, permission: Route::PUBLIC, name: 'home');
+        // POST unlocks a password-protected item at its own address.
+        $routes->fallback(['GET', 'POST'], '/', FrontendController::class, permission: Route::PUBLIC, name: 'home');
+        $routes->fallback(['GET', 'POST'], '/{path:.+}', FrontendController::class, permission: Route::PUBLIC, name: 'frontend');
     }
 }

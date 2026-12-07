@@ -94,7 +94,8 @@ final class ErrorResponder
         }
     }
 
-    private function wantsJson(ServerRequestInterface $request): bool
+    /** API paths, and clients that ask for JSON rather than HTML. */
+    public static function wantsJson(ServerRequestInterface $request): bool
     {
         $path = BasePath::routePath($request);
         if ($path === '/api' || str_starts_with($path, '/api/')) {

@@ -15,6 +15,9 @@ final class RouteCollector
     /** @var list<Route> */
     private array $routes = [];
 
+    /** @var list<Route> */
+    private array $fallbacks = [];
+
     /** @var array<string, true> */
     private array $names = [];
 
@@ -81,6 +84,22 @@ final class RouteCollector
     }
 
     /**
+     * A route matched only after every other route, whichever provider
+     * registered it (the public site's catch-all, ADR-027).
+     *
+     * @param list<string> $methods
+     * @param string|array{0: class-string, 1: string} $handler
+     */
+    public function fallback(array $methods, string $path, string|array $handler, string $permission, string $name): Route
+    {
+        $route = $this->add($methods, $path, $handler, $permission, $name);
+        array_pop($this->routes);
+        $this->fallbacks[] = $route;
+
+        return $route;
+    }
+
+    /**
      * @param callable(self): void $callback
      */
     public function group(string $prefix, callable $callback): void
@@ -102,6 +121,6 @@ final class RouteCollector
      */
     public function routes(): array
     {
-        return $this->routes;
+        return [...$this->routes, ...$this->fallbacks];
     }
 }

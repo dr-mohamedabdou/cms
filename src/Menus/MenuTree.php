@@ -83,7 +83,7 @@ final readonly class MenuTree
             $result[] = [
                 'label' => $node['label'],
                 'url' => $url,
-                'current' => $node['url'] !== null && rawurldecode($node['url']) === $this->context->path,
+                'current' => $node['url'] !== null && rawurldecode($node['url']) === rawurldecode($this->context->path),
                 'new_tab' => $node['new_tab'],
                 'children' => $kids,
             ];

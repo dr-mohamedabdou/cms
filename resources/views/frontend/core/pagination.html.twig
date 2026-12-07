@@ -1,0 +1,9 @@
+{% if pagination is defined and pagination.pages > 1 %}
+<nav class="mt-4" aria-label="{{ t('frontend.pagination.label') }}">
+    <ul class="pagination flex-wrap align-items-center gap-2">
+        {% if pagination.prev_url %}<li class="page-item"><a class="page-link" href="{{ pagination.prev_url }}" rel="prev">{{ t('frontend.pagination.previous') }}</a></li>{% endif %}
+        <li class="page-item disabled"><span class="page-link" aria-current="page">{{ t('frontend.pagination.page', {page: format_number(pagination.page), pages: format_number(pagination.pages)}) }}</span></li>
+        {% if pagination.next_url %}<li class="page-item"><a class="page-link" href="{{ pagination.next_url }}" rel="next">{{ t('frontend.pagination.next') }}</a></li>{% endif %}
+    </ul>
+</nav>
+{% endif %}
