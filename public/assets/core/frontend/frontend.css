@@ -16,3 +16,14 @@
 }
 .js .menu .menu-level-2 .has-children > .menu-toggle[aria-expanded="true"] + .menu-list { position: static; border: 0; padding-inline-start: 1rem; }
 .menu-link[aria-current="page"] { font-weight: 600; text-decoration: underline; }
+/* The caret is drawn, not a font glyph, so it looks the same with any font. */
+.menu-caret {
+    display: inline-block;
+    width: 0;
+    height: 0;
+    vertical-align: middle;
+    border-inline: 0.3em solid transparent;
+    border-top: 0.35em solid currentColor;
+}
+.menu-toggle[aria-expanded="true"] .menu-caret { transform: rotate(180deg); }
+@media (forced-colors: active) { .menu-caret { forced-color-adjust: none; border-top-color: ButtonText; } }

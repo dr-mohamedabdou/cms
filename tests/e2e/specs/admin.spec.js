@@ -303,6 +303,8 @@ test('switching to Arabic from the header and every screen in RTL', async () => 
 });
 
 async function sweep(lang, dir) {
+    // About 45 screens, each checked by axe-core: slower than one test's default 30 s on CI.
+    test.setTimeout(180_000);
     const userLink = async () => {
         await page.goto('/admin/users');
         return page.locator('tbody a').first().getAttribute('href');

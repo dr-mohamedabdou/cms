@@ -12,7 +12,7 @@
         {% endif %}
         {% if entry.children is not empty and not flat %}
         <button type="button" class="menu-toggle btn btn-sm btn-link px-1" aria-expanded="false" hidden>
-            <span class="visually-hidden">{{ t('frontend.menu.toggle', {label: entry.label}) }}</span><span aria-hidden="true">▾</span>
+            <span class="visually-hidden">{{ t('frontend.menu.toggle', {label: entry.label}) }}</span><span class="menu-caret" aria-hidden="true"></span>
         </button>
         {{ _self.entries(entry.children, level + 1, flat) }}
         {% endif %}
