@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Public content for the end-to-end tests of the default theme (ADR-027):
+ * pages and a post in English and Arabic, a front page, menus in the primary
+ * and footer locations, sidebar blocks and a password-protected page. Runs as
+ * the system actor after prepare.php has installed the site. Development and
+ * CI only.
+ */
+
+use Cms\Content\ContentService;
+use Cms\Content\Item\ContentItem;
+use Cms\Content\Workflow\WorkflowService;
+use Cms\Contracts\Auth\Actor;
+use Cms\Foundation\Application;
+use Cms\Menus\MenuRepository;
+use Cms\Menus\MenuService;
+use Cms\Menus\RegionService;
+use Cms\Routing\ReadingSettingsService;
+use Cms\Security\ActorContext;
+
+$root = dirname(__DIR__, 3);
+$factory = require $root . '/bootstrap/app.php';
+$app = $factory instanceof Closure ? $factory($root . '/public') : null;
+if (!$app instanceof Application) {
+    fwrite(STDERR, "The application could not be booted.\n");
+    exit(1);
+}
+$app->make(ActorContext::class)->set(Actor::system('e2e-seed'));
+
+$content = $app->make(ContentService::class);
+$workflow = $app->make(WorkflowService::class);
+$menus = $app->make(MenuService::class);
+$regions = $app->make(RegionService::class);
+
+$paragraph = static fn(string $text): array => ['type' => 'paragraph', 'attrs' => ['text' => $text]];
+$heading = static fn(string $text): array => ['type' => 'heading', 'attrs' => ['text' => $text, 'level' => '2']];
+$publish = static fn(ContentItem $item): ContentItem => $workflow->apply($item->uuid, 'publish');
+$translate = static function (ContentItem $item, string $title, string $slug, array $blocks) use ($content, $publish): ContentItem {
+    $translation = $content->translate($item->uuid, 'ar');
+
+    return $publish($content->save($translation->uuid, ['revision' => $translation->revisionCount, 'title' => $title, 'slug' => $slug, 'blocks' => $blocks]));
+};
+
+$home = $publish($content->create('page', 'en', ['title' => 'Welcome to the Test Portal', 'slug' => 'welcome', 'blocks' => [
+    $paragraph('Services, news and contact details for residents and businesses.'),
+    $heading('What we do'),
+    $paragraph('We publish public information in English and Arabic.'),
+]]));
+$translate($home, 'مرحبًا بكم في بوابة الاختبار', 'مرحبا', [
+    $paragraph('الخدمات والأخبار وبيانات التواصل للمقيمين والشركات.'),
+    $heading('ما نقوم به'),
+    $paragraph('ننشر المعلومات العامة باللغتين العربية والإنجليزية.'),
+]);
+$about = $publish($content->create('page', 'en', ['title' => 'About us', 'slug' => 'about', 'excerpt' => 'Who we are.', 'blocks' => [
+    $paragraph('The portal is run by the public communications office.'),
+    $heading('Our mission'),
+    $paragraph('Clear, accessible information for everyone.'),
+]]));
+$translate($about, 'من نحن', 'من-نحن', [
+    $paragraph('يدير البوابة مكتب الاتصال العام.'),
+    $heading('رسالتنا'),
+    $paragraph('معلومات واضحة ومتاحة للجميع.'),
+]);
+$contact = $publish($content->create('page', 'en', ['title' => 'Contact', 'slug' => 'contact', 'blocks' => [$paragraph('Write to us at the address below.')]]));
+$publish($content->create('page', 'en', ['title' => 'Staff notices', 'slug' => 'staff', 'visibility' => 'password', 'password' => 'harbour lights', 'blocks' => [$paragraph('Internal notices.')]]));
+$post = $publish($content->create('post', 'en', ['title' => 'New opening hours', 'slug' => 'opening-hours', 'excerpt' => 'Longer hours from next month.', 'blocks' => [$paragraph('Offices open until six.')]]));
+$translate($post, 'ساعات العمل الجديدة', 'ساعات-العمل', [$paragraph('تفتح المكاتب حتى السادسة.')]);
+
+$app->make(ReadingSettingsService::class)->save($home->translationGroup, '10', false);
+
+$main = $menus->create('en', ['key' => 'main', 'name' => 'Main']);
+$menus->addItem($main->uuid, ['type' => 'url', 'url' => '/', 'label' => 'Home']);
+$company = $menus->addItem($main->uuid, ['type' => 'content', 'target' => $about->uuid]);
+$menus->addItem($main->uuid, ['type' => 'content', 'target' => $contact->uuid, 'parent' => $company->uuid]);
+$menus->addItem($main->uuid, ['type' => 'archive', 'target' => 'post']);
+$menus->assign('default', 'primary', 'en', $main->uuid);
+// A translation copies the items, linked to the translated content; an
+// item without a translation becomes a plain label, removed here.
+$mainAr = $menus->create('ar', ['name' => 'الرئيسية'], $main->uuid);
+foreach ($app->make(MenuRepository::class)->items($mainAr->id) as $item) {
+    if ($item->type === 'url') {
+        $menus->updateItem($item->uuid, ['type' => 'url', 'url' => '/ar', 'label' => 'الرئيسية', 'audience' => 'all']);
+    } elseif ($item->type === 'label') {
+        $menus->deleteItem($item->uuid);
+    }
+}
+$menus->assign('default', 'primary', 'ar', $mainAr->uuid);
+$footer = $menus->create('en', ['key' => 'footer', 'name' => 'Footer']);
+$menus->addItem($footer->uuid, ['type' => 'content', 'target' => $contact->uuid]);
+$menus->assign('default', 'footer', 'en', $footer->uuid);
+
+$regions->save('default', 'sidebar', 'en', [$heading('Opening hours'), $paragraph('Sunday to Thursday, 8:00 to 15:00.')], ['all', 'all']);
+$regions->save('default', 'sidebar', 'ar', [$heading('ساعات العمل'), $paragraph('من الأحد إلى الخميس، من 8:00 إلى 15:00.')], ['all', 'all']);

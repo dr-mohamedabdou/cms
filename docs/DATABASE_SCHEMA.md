@@ -224,14 +224,18 @@ Phase 6 (ADR-025) dropped the planned `workflow_state` column: the workflow defi
 
 ### 5.6 Navigation and presentation
 
-**menus**: `id`, `uuid`, `key` VARCHAR(64), `language_code` FK, `translation_group_uuid`, `name`. UQ(key, language_code).
-**menu_items**: `id`, `menu_id` FK, `parent_id` FK NULL, `type` ENUM(`content`,`term`,`archive`,`url`,`label`), `target_uuid` BINARY(16) NULL, `url` VARCHAR(2048) NULL, `label` VARCHAR(255) NULL (NULL = use target title), `attributes` JSON (target, rel, icon, CSS class), `visibility` JSON (roles / logged-in), `sort`.
+*Implemented in Phase 8 (ADR-027).*
+
+**menus**: `id`, `uuid` UQ, `key` VARCHAR(64), `language_code` FK, `translation_group_uuid`, `name` VARCHAR(191). UQ(key, language_code), IX(translation_group_uuid).
+**menu_items**: `id`, `uuid` UQ, `menu_id` FK, `parent_id` FK NULL, `type` ENUM(`content`,`term`,`archive`,`url`,`label`), `target` VARCHAR(191) NULL (a content or term UUID, or a content type key for archives), `url` VARCHAR(2048) NULL, `label` VARCHAR(255) NULL (NULL = the target's title), `attributes` JSON (`new_tab`), `audience` VARCHAR(16) (`all`, `guests` or `signed_in`), `sort`. IX(menu_id, parent_id, sort). Nested to three levels; at most 200 items per menu.
 **menu_location_assignments**: PK(theme_slug, location, language_code), `menu_id` FK.
-**region_blocks**: `id`, `theme_slug`, `region`, `language_code`, `block` JSON, `visibility` JSON, `sort`.
+**region_blocks**: `id`, `theme_slug`, `region`, `language_code`, `block` JSON (one top-level block), `audience` VARCHAR(16), `sort`, `updated_by` FK users NULL, `created_at`, `updated_at`. IX(theme_slug, region, language_code, sort). At most 50 blocks per region and language.
+
+An audience only hides an entry; it is not access control.
 
 ### 5.7 Routing and SEO
 
-**url_paths**: `id`, `language_code`, `path` VARCHAR(1024), `path_hash` BINARY(32) UQ(language_code, path_hash), `subject_type`, `subject_id`, `is_canonical` BOOL, `created_at`. Non-canonical rows are redirect sources after slug changes.
+**url_paths** *(Phase 8)*: `id`, `language_code`, `path` VARCHAR(1024) (decoded), `path_hash` CHAR(64) UQ(language_code, path_hash), `subject_type`, `subject_id`, `is_canonical` BOOL, `created_at`. Non-canonical rows are redirect sources after slug changes.
 **redirects**: `id`, `source_path_hash` UQ, `source_path`, `target` VARCHAR(2048), `status_code` SMALLINT (301/302/307/308/410), `hits`, `last_hit_at`, `created_by`, `created_at`.
 **seo_meta**: PK(subject_type, subject_id), `title`, `description`, `canonical_url`, `robots` VARCHAR(64), `og_image_uuid` BINARY(16), `schema` JSON, `updated_at`.
 

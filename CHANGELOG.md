@@ -96,4 +96,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Phase 7 approved. ADR-027 records the Phase 8 (themes, frontend, menus and routing) scope and choices.
 
+- Phase 8 themes, frontend, menus and routing (in progress, not released):
+  - Language-aware routing through `url_paths`: language prefixes, page hierarchy, 301 redirects from old paths, refused conflicting and reserved paths.
+  - Theme engine: validated `theme.json`, template hierarchy and selectable templates, one-level child themes, versioned asset publishing, theme settings with a generated form, a separate Twig environment per theme and a built-in fallback when no theme works.
+  - Menus per language with theme locations, nesting to three levels and audiences; regions holding blocks per theme and language.
+  - Public site: items, front page, archives, terms, search, error pages, visibility rules and password unlock (rate-limited), with a file page cache for anonymous visitors.
+  - Admin: an Appearance section with Themes (activate, settings), Menus (items, nesting, translations, locations) and Widgets (region blocks with an audience each); Reading settings; the content editor offers the active theme's templates.
+  - Bundled `default` theme: Bootstrap 5.3, self-hosted Noto Sans and Noto Sans Arabic, skip link, disclosure menus that work without JavaScript, language switcher, sidebar and footer regions.
+  - Tests: integration tests for every part, the authorization matrix for the new routes, axe-core and keyboard E2E of the default theme in Arabic and English, and screenshot comparisons at desktop and mobile widths.
+  - Changed: Arabic now uses «سمة» for a theme and «قالب» for a template.
+
 No application code has been released yet.

@@ -59,8 +59,20 @@ $run = static function (string $command) use ($root, $site, $password): void {
         exit(1);
     }
 };
+// The bundled default theme ships with the code; this site root is separate.
+$copy = static function (string $from, string $to) use (&$copy): void {
+    mkdir($to, 0o755, true);
+    foreach (scandir($from) ?: [] as $entry) {
+        if ($entry !== '.' && $entry !== '..') {
+            is_dir($from . '/' . $entry) ? $copy($from . '/' . $entry, $to . '/' . $entry) : copy($from . '/' . $entry, $to . '/' . $entry);
+        }
+    }
+};
+$copy($root . '/extensions/themes/default', $site . '/extensions/themes/default');
 $php = escapeshellarg(PHP_BINARY);
 $run("{$php} bin/cms install --config=" . escapeshellarg($site . '/install.json') . ' --no-interaction');
 $run("{$php} bin/cms user:create editor@example.test --name='Nadia Editor' --role=editor --locale=ar --password-env=E2E_ADMIN_PASSWORD --no-interaction");
+
+$run("{$php} " . escapeshellarg(__DIR__ . '/seed.php'));
 
 echo $site, PHP_EOL;

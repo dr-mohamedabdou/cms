@@ -26,6 +26,25 @@ a:hover { color: var(--theme-accent-dark); }
     --bs-btn-active-bg: var(--theme-accent-dark);
     --bs-btn-active-border-color: var(--theme-accent-dark);
 }
+.btn-outline-primary {
+    --bs-btn-color: var(--theme-accent);
+    --bs-btn-border-color: var(--theme-accent);
+    --bs-btn-hover-bg: var(--theme-accent);
+    --bs-btn-hover-border-color: var(--theme-accent);
+    --bs-btn-active-bg: var(--theme-accent-dark);
+    --bs-btn-active-border-color: var(--theme-accent-dark);
+}
+/* On the accent bar, outline buttons are white (the accent is checked for 4.5:1 against white). */
+.site-bar .btn-outline-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-border-color: #fff;
+    --bs-btn-hover-color: var(--theme-accent);
+    --bs-btn-hover-bg: #fff;
+    --bs-btn-hover-border-color: #fff;
+    --bs-btn-active-color: var(--theme-accent);
+    --bs-btn-active-bg: #fff;
+    --bs-btn-active-border-color: #fff;
+}
 .btn-outline-light:focus-visible, .site-bar a:focus-visible, .site-bar button:focus-visible { outline-color: #fff; box-shadow: 0 0 0 5px #1a1a1a; }
 
 /* Header: a bar in the accent colour with the site name, search and languages, then the navigation. */

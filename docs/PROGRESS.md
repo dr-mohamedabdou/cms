@@ -32,17 +32,19 @@ _Last updated: 2026-12-07_
 | Item | Status | Evidence / notes |
 |---|---|---|
 | ADR-027: scope, URLs, themes, menus, regions, cache, deferrals | Done | Owner approved starting Phase 8 on 2026-12-07 |
-| Routing: `url_paths`, language prefixes, hierarchy, 301 on slug change, reserved and conflicting paths | Not started | |
-| Theme engine: manifest validation, template hierarchy, child themes, asset publishing, theme settings | Not started | |
-| Menus per language and theme locations; regions (blocks as widgets) | Not started | |
-| Frontend: items, front page, archives, terms, search, errors, visibility, password unlock | Not started | |
-| Page cache | Not started | |
-| Admin screens: themes, theme settings, menus, widgets, reading settings | Not started | |
-| Default theme (accessible, RTL and LTR) | Not started | |
-| Exit criterion: default theme passes WCAG 2.2 AA automated checks | Not started | |
-| Exit criterion: manual accessibility checklist | Not started | Needs a person; checklist to be written in TESTING_STRATEGY.md |
-| Exit criterion: visual regression in ar and en | Not started | |
-| Docs, E2E sweep, CI | Not started | |
+| Routing: `url_paths`, language prefixes, hierarchy, 301 on slug change, reserved and conflicting paths | Done | `tests/Integration/Routing/`, CI green |
+| Theme engine: manifest validation, template hierarchy, child themes, asset publishing, theme settings | Done | `tests/Unit/Theme/`, `tests/Integration/Theme/` |
+| Menus per language and theme locations; regions (blocks as widgets) | Done | `tests/Integration/Menus/MenusTest.php` |
+| Frontend: items, front page, archives, terms, search, errors, visibility, password unlock | Done | `tests/Integration/Frontend/FrontendTest.php` |
+| Page cache | Done | `tests/Integration/Frontend/PageCacheTest.php` |
+| Admin screens: themes, theme settings, menus, widgets, reading settings | Done | `tests/Integration/Frontend/AppearanceAdminTest.php`, authorization matrix, E2E sweep in ar and en |
+| Default theme (accessible, RTL and LTR) | Done | `extensions/themes/default`, `DefaultThemeTest`, `theme.spec.js` |
+| Exit criterion: default theme passes WCAG 2.2 AA automated checks | Done locally | axe-core on every page type in ar and en (`theme.spec.js`); waiting for CI |
+| Exit criterion: manual accessibility checklist | **Not done** | Written in TESTING_STRATEGY.md §7.2. It needs a person with a screen reader; automated work cannot tick it. |
+| Exit criterion: visual regression in ar and en | Done locally | Screenshot baselines at desktop and mobile widths in both languages; waiting for CI |
+| Docs, E2E sweep, CI | Done locally | Waiting for CI |
+
+Known limits: no Twig sandbox or theme upload until Phase 10; `image_sizes`, block styles and dark mode are accepted in manifests but not applied; search matches titles and excerpts only; the Arabic texts are not natively reviewed.
 
 ## Phase 7 checklist
 

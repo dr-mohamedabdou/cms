@@ -44,6 +44,13 @@ const SCREENS = [
     '/admin/media/upload',
     '/admin/media/folders',
     '/admin/media/picker?kind=image',
+    '/admin/themes',
+    '/admin/themes/default/settings',
+    '/admin/menus',
+    '/admin/menus?language=ar',
+    '/admin/widgets',
+    '/admin/widgets/sidebar?language=ar',
+    '/admin/settings/reading',
 ];
 
 // A 4 × 3 PNG.
@@ -173,6 +180,46 @@ test('an image is uploaded, described and placed on a page with the keyboard', a
     await expect(page.locator('[data-media-preview]').first()).toContainText('harbour.png');
 });
 
+test('a menu is built with the keyboard alone', async () => {
+    await page.goto('/admin/menus');
+    await tabTo(page, page.locator('#name'));
+    await page.keyboard.type('Utility links');
+    await tabTo(page, page.locator('#key'));
+    await page.keyboard.type('utility');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status').filter({ hasText: 'Utility links' })).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/menus\/[0-9a-f-]{36}$/);
+
+    // A web address, then a page placed under it.
+    await tabTo(page, page.locator('#type'));
+    await page.locator('#type').selectOption('url');
+    await tabTo(page, page.locator('#url'));
+    await page.keyboard.type('/');
+    await tabTo(page, page.locator('#label'));
+    await page.keyboard.type('Start');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status').filter({ hasText: 'The item was added.' })).toBeVisible();
+    await page.locator('#type').selectOption('content');
+    await page.locator('#target_content').selectOption({ label: 'About us (Page)' });
+    await tabTo(page, page.getByRole('button', { name: 'Add item' }).last());
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status').filter({ hasText: 'The item was added.' })).toBeVisible();
+    await tabTo(page, page.getByRole('button', { name: /^Indent\s*: About us$/ }));
+    await page.keyboard.press('Enter');
+    await expect(page.locator('li[data-depth="1"]')).toContainText('About us');
+    await expectAccessible(page, 'en menu with items');
+
+    // An error is reported in the summary and on the field.
+    await page.locator('#type').selectOption('url');
+    await page.locator('#url').fill('javascript:alert(1)');
+    await page.locator('#label').fill('Bad');
+    await tabTo(page, page.getByRole('button', { name: 'Add item' }).last());
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#error-summary')).toBeFocused();
+    await expect(page.locator('#url')).toHaveAttribute('aria-invalid', 'true');
+    await expectAccessible(page, 'en menu item with errors');
+});
+
 test('every admin screen is accessible in English', async () => {
     await sweep('en', 'ltr');
 });
@@ -273,7 +320,16 @@ async function sweep(lang, dir) {
         return page.locator('main li a').first().getAttribute('href');
     };
     const item = await itemLink();
-    const screens = [...SCREENS, await userLink(), item, `${item}/revisions`, `${item}/preview`, await termLink(), await mediaLink()];
+    const menuLink = async () => {
+        await page.goto('/admin/menus');
+        return page.locator('tbody a').first().getAttribute('href');
+    };
+    const menuItemLink = async (menu) => {
+        await page.goto(menu);
+        return page.locator('#menu-items + ul a').first().getAttribute('href');
+    };
+    const menu = await menuLink();
+    const screens = [...SCREENS, await userLink(), item, `${item}/revisions`, `${item}/preview`, await termLink(), await mediaLink(), menu, await menuItemLink(menu)];
     const problems = [];
     for (const path of screens) {
         await page.goto(path);

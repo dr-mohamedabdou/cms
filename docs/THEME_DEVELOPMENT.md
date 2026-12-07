@@ -1,6 +1,15 @@
 # Theme Development
 
-Status: **API design. Not yet implemented.** This defines the Release 1 theme contract.
+Status: **Implemented in Phase 8 (in progress, awaiting owner review)**, except where §0 says otherwise. This defines the Release 1 theme contract; the decisions are in ADR-027.
+
+## 0. What Phase 8 implements
+
+- **Implemented:** the manifest and its validation (§3), the template hierarchy and selectable templates (§4), child themes (one level), asset publishing, theme settings with a generated admin form (types `color`, `boolean`, `text`, `select`, `media`), menu locations and regions, and the bundled `default` theme.
+- **Functions available today:** `t`, `url`, `url_path`, `home_url`, `search_url`, `asset`, `core_asset`, `render_blocks`, `field`, `query`, `media`, `media_list`, `menu`, `region`, `region_has_blocks`, `language_switcher`, `seo_head`, `format_date`, `format_datetime`, `iso_date`, `format_number`, `csp_nonce` and `hook` (which returns nothing until Phase 10). `theme.settings` holds the theme's settings.
+- **Accepted by the validator but not applied yet:** `image_sizes`, `supports.block_styles` and `supports.dark_mode`.
+- **Deferred to Phase 10:** the Twig sandbox for third-party themes, theme upload, signatures and `checksums.json` (§9 and §10). In Phase 8, themes are copied onto the server by the operator and trusted like other code there.
+- **`seo_head()`** prints the title, description, canonical URL, `hreflang` alternates and robots. Open Graph and JSON-LD arrive in Phase 9.
+- **Developing a theme:** assets are published once per version. After changing a file under `assets/`, raise the theme's `version` (or delete `public/assets/ext/theme-{slug}/`) to publish it again.
 
 ## 1. Principles
 

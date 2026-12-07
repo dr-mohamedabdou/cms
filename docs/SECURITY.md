@@ -92,6 +92,7 @@ Status: **Proposed. Awaiting approval.** Release 1 implementation targets are ma
 - **SSRF:** outbound HTTP (oEmbed, update checks, plugin HTTP) goes through one client that blocks private, link-local and metadata IP ranges unless allow-listed.
 - **Security headers:** CSP (nonce-based for the admin, configurable for themes). *Phase 5:* admin, account and sign-in pages send `default-src 'self'; script-src 'self' 'nonce-…'; style-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'`, with no inline scripts, style attributes or event handlers (checked on every screen by `AdminScreensTest`); `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'self'` and HSTS (opt-in).
 - **Open redirects:** redirect targets are validated against the site origin or the redirect table.
+- *Phase 8 (ADR-027), public site:* items a visitor may not see (drafts, scheduled, trashed, private, role-limited) answer 404, so their existence is not revealed. A password-protected item is unlocked for the session by a CSRF-protected POST, limited to 10 attempts per IP in 15 minutes (429 with `Retry-After`); the password is never echoed. The page cache serves only anonymous `GET` requests without a session cookie or `Authorization` header and with no query other than `page`, stores only 200 responses without `Set-Cookie`, replaces the CSP nonce on every hit, and is flushed by every content, menu, region, theme and setting event and by every successful change made in the administration. The frontend CSP allows nonce'd inline styles so a theme can print its colour settings; `frame-src` allows only the two video hosts. Menu and region audiences hide entries but are not access control. Menu web addresses accept only `http`, `https`, `mailto`, `tel` and site paths.
 
 ## 7. Audit logging (R1)
 
@@ -135,6 +136,8 @@ Status: **Proposed. Awaiting approval.** Release 1 implementation targets are ma
 
 ### 8.3 Themes
 Themes contain **no PHP**: only Twig templates, JSON and assets (ADR-010). Third-party themes can be rendered under the **Twig sandbox policy** (allow-listed tags, filters, functions and methods). This makes themes substantially safer than plugins. Any logic a theme needs must come from a plugin.
+
+*Phase 8 status:* the manifest validator refuses PHP and server-configuration files and unsafe asset paths, asset publishing copies only known static file types (never SVG, HTML, PHP or `.htaccess`), and every theme renders in its own auto-escaping Twig environment. **The sandbox and theme upload are not built yet (Phase 10)**: themes are copied onto the server by the operator and are trusted like any other code there. Activating a theme needs `themes.manage` and a recent password.
 
 ## 9. API security
 
