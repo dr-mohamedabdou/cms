@@ -1,4 +1,6 @@
 // Admin shell enhancements (ADR-024). Every action also works without this script.
+import './media-picker.js';
+
 document.documentElement.classList.remove('no-js');
 
 // Forms with data-confirm ask before submitting (e.g. suspending a user).

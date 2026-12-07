@@ -1,0 +1,4 @@
+{% set file = media(attrs.file, language) %}
+{% if file %}
+<p class="cms-file"><a href="{{ file.url }}" download>{{ attrs.text ?: file.title }}</a> <span class="text-body-secondary">({{ file.extension|upper }}, {{ file.size|file_size(language) }})</span></p>
+{% endif %}

@@ -14,6 +14,9 @@ use Cms\Content\Type\ContentTypeRepository;
 use Cms\Contracts\Content\BlockTypeInterface;
 use Cms\Contracts\Content\FieldDefinition;
 use Cms\Contracts\I18n\TranslatorInterface;
+use Cms\Media\Field\MediaField;
+use Cms\Media\MediaPresenter;
+use Cms\Media\MediaRepository;
 
 /**
  * Builds the view model of the content editor: one widget per field (with
@@ -36,6 +39,8 @@ final class EditorView
         private readonly ContentTypeRepository $contentTypes,
         private readonly ContentItemRepository $items,
         private readonly TranslatorInterface $translator,
+        private readonly MediaRepository $media,
+        private readonly MediaPresenter $presenter,
     ) {}
 
     /**
@@ -218,6 +223,11 @@ final class EditorView
                 $widget['options'] = $this->relationCandidates($field, is_array($value) ? array_values(array_filter($value, 'is_string')) : [], $locale);
                 $widget['multiple'] = (is_int($field->config['max'] ?? null) ? $field->config['max'] : 1) > 1;
                 break;
+            case 'media':
+            case 'gallery':
+                $widget['media'] = $this->mediaPreviews(is_string($value) ? $value : '', $locale);
+                $widget['kinds'] = $field->type === 'gallery' ? ['image'] : MediaField::kinds($field->config);
+                break;
             case 'group':
                 $nested = FieldDefinitions::nested($field->config);
                 $groupValues = is_array($value) ? $value : [];
@@ -245,6 +255,25 @@ final class EditorView
     }
 
     /**
+     * Previews of the media a field names (one UUID per line), in order.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function mediaPreviews(string $value, string $locale): array
+    {
+        $uuids = array_slice(preg_split('/[\s,]+/', strtolower($value), -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, 100);
+        $found = $this->media->findMany($uuids);
+        $previews = [];
+        foreach ($uuids as $uuid) {
+            if (isset($found[$uuid])) {
+                $previews[] = $this->presenter->present($found[$uuid], $locale);
+            }
+        }
+
+        return $previews;
+    }
+
+    /**
      * Coerces a submitted or stored value to the shape the widget template expects.
      */
     private static function shape(string $type, mixed $value): mixed
@@ -257,6 +286,7 @@ final class EditorView
                 'text' => is_array($value) && is_string($value['text'] ?? null) ? $value['text'] : '',
             ],
             'multi_select', 'relation' => $strings($value),
+            'gallery' => implode("\n", $strings($value)),
             'group', 'repeater' => is_array($value) ? $value : [],
             'boolean' => in_array($value, [true, 1, '1', 'on'], true),
             default => is_string($value) ? $value : (is_int($value) || is_float($value) ? (string) $value : ''),

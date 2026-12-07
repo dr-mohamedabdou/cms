@@ -1,0 +1,75 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+    {% if can_upload %}<a class="btn btn-primary" href="{{ base_path }}/admin/media/upload{% if filters.folder and filters.folder != 'none' %}?folder={{ filters.folder }}{% endif %}">{{ i18n.t('media.upload') }}</a>{% endif %}
+    {% if can_folders %}<a class="btn btn-outline-secondary" href="{{ base_path }}/admin/media/folders">{{ i18n.t('media.folders.title') }}</a>{% endif %}
+</div>
+<form method="get" action="{{ base_path }}/admin/media" class="card card-body mb-3" role="search" aria-label="{{ i18n.t('media.filter') }}">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label" for="q">{{ i18n.t('media.search') }}</label>
+            <input class="form-control" type="search" id="q" name="q" value="{{ filters.q }}">
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label" for="kind">{{ i18n.t('media.field.kind') }}</label>
+            <select class="form-select" id="kind" name="kind">
+                {% for option in kinds %}<option value="{{ option.value }}"{% if option.value == filters.kind %} selected{% endif %}>{{ option.label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label" for="folder">{{ i18n.t('media.field.folder') }}</label>
+            <select class="form-select" id="folder" name="folder">
+                <option value="">{{ i18n.t('media.folders.all') }}</option>
+                <option value="none"{% if filters.folder == 'none' %} selected{% endif %}>{{ i18n.t('media.folders.none') }}</option>
+                {% for option in folders %}<option value="{{ option.value }}"{% if option.value == filters.folder %} selected{% endif %}>{{ option.label }}</option>{% endfor %}
+            </select>
+        </div>
+        {% if can_private %}
+        <div class="col-6 col-md-2">
+            <label class="form-label" for="disk">{{ i18n.t('media.field.disk') }}</label>
+            <select class="form-select" id="disk" name="disk">
+                <option value="">{{ i18n.t('media.disk.all') }}</option>
+                <option value="public"{% if filters.disk == 'public' %} selected{% endif %}>{{ i18n.t('media.disk.public') }}</option>
+                <option value="private"{% if filters.disk == 'private' %} selected{% endif %}>{{ i18n.t('media.disk.private') }}</option>
+            </select>
+        </div>
+        {% endif %}
+        <div class="col-6 col-md-2">
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="missing_alt" name="missing_alt" value="1"{% if filters.missing_alt %} checked{% endif %}>
+                <label class="form-check-label" for="missing_alt">{{ i18n.t('media.missing_alt') }}</label>
+            </div>
+            <button type="submit" class="btn btn-outline-primary">{{ i18n.t('media.filter') }}</button>
+        </div>
+    </div>
+</form>
+<p class="text-body-secondary" role="status">{{ i18n.t('media.count', {count: pagination.total}) }}</p>
+{% if items is empty %}
+<p>{{ i18n.t('media.none') }}</p>
+{% else %}
+<ul class="list-unstyled row row-cols-2 row-cols-sm-3 row-cols-lg-4 row-cols-xxl-6 g-3">
+    {% for m in items %}
+    <li class="col">
+        <div class="card h-100">
+            {% if m.thumb %}
+            <img src="{{ m.thumb }}" alt="" class="card-img-top media-thumb" loading="lazy">
+            {% else %}
+            <div class="card-img-top media-thumb media-icon d-flex align-items-center justify-content-center" aria-hidden="true">{{ m.extension|upper }}</div>
+            {% endif %}
+            <div class="card-body p-2">
+                <a class="stretched-link text-break small fw-semibold" href="{{ base_path }}/admin/media/{{ m.uuid }}" dir="auto">{{ m.title }}</a>
+                <div class="small text-body-secondary">{{ m.extension|upper }} · {{ m.size|file_size(i18n.locale) }}</div>
+                <div class="d-flex flex-wrap gap-1 mt-1">
+                    {% if m.private %}<span class="badge text-bg-dark">{{ i18n.t('media.disk.private') }}</span>{% endif %}
+                    {% if m.kind == 'image' and not m.has_alt %}<span class="badge text-bg-warning">{{ i18n.t('media.no_alt') }}</span>{% endif %}
+                    {% if m.usage > 0 %}<span class="badge text-bg-secondary">{{ i18n.t('media.in_use') }}</span>{% endif %}
+                </div>
+            </div>
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{{ f.pagination(i18n, fmt, base_path, '/admin/media', pagination) }}
+{% endif %}
+{% endblock %}

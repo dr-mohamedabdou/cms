@@ -1,0 +1,17 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+{{ f.errors(i18n, errors, {name: 'media.folders.name', parent: 'media.folders.parent'}) }}
+<form method="post" action="{{ base_path }}/admin/media/folders/{{ folder.uuid }}" novalidate class="card card-body mb-4">
+    {{ f.csrf(csrf_field, csrf_token) }}
+    {{ f.field(i18n, values, errors, 'name', 'media.folders.name', 'text', {maxlength: 191, required: 'required'}) }}
+    {{ f.select(i18n, values, errors, 'parent', 'media.folders.parent', parents) }}
+    <div><button type="submit" class="btn btn-primary">{{ i18n.t('admin.save') }}</button></div>
+</form>
+<section aria-labelledby="delete-title">
+    <h2 class="h5" id="delete-title">{{ i18n.t('media.folders.delete') }}</h2>
+    <p>{{ i18n.t('media.folders.delete_hint') }}</p>
+    {{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/media/folders/' ~ folder.uuid ~ '/delete', 'media.folders.delete', 'outline-danger', 'media.folders.delete.confirm', {name: folder.name}) }}
+</section>
+{% endblock %}

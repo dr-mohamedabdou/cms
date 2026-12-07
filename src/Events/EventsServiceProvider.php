@@ -10,6 +10,7 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\EventDispatcher\ListenerProviderInterface;
 
 use function DI\autowire;
+use function DI\factory;
 use function DI\get;
 
 final class EventsServiceProvider implements ServiceProviderInterface
@@ -17,11 +18,11 @@ final class EventsServiceProvider implements ServiceProviderInterface
     public function definitions(): array
     {
         return [
-            // Optional constructor parameters are not autowired by PHP-DI; pass the container explicitly.
-            ListenerProvider::class => autowire()->constructorParameter('container', get(ContainerInterface::class)),
+            ListenerProvider::class => factory([ListenerProvider::class, 'fromProviders']),
             ListenerProviderInterface::class => get(ListenerProvider::class),
             EventDispatcher::class => autowire(),
             EventDispatcherInterface::class => get(EventDispatcher::class),
+            // Optional constructor parameters are not autowired by PHP-DI; pass the container explicitly.
             FilterRegistry::class => autowire()->constructorParameter('container', get(ContainerInterface::class)),
         ];
     }

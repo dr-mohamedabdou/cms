@@ -119,9 +119,8 @@ final readonly class ContentService
             }
             $this->storeAssignments($item->id, $termIds, $roleIds);
             $saved = $this->items->findById($item->id) ?? throw new \LogicException('The item vanished.');
-            if ($saved->publishedRevisionId === null) {
-                $this->indexer->index($saved);
-            }
+            // The live revision may be unchanged, but listeners also follow the working one.
+            $this->indexer->index($saved);
             $this->syncSharedFields($saved, $revision['fields']);
 
             return $saved;

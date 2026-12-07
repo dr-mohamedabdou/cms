@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms\Events;
 
+use Cms\Foundation\Application;
 use Psr\Container\ContainerInterface;
 use Psr\EventDispatcher\ListenerProviderInterface;
 
@@ -23,6 +24,23 @@ final class ListenerProvider implements ListenerProviderInterface
     private int $sequence = 0;
 
     public function __construct(private readonly ?ContainerInterface $container = null) {}
+
+    /**
+     * Registers the listeners of every provider that implements EventListenerProviderInterface.
+     */
+    public static function fromProviders(ContainerInterface $container, Application $app): self
+    {
+        $provider = new self($container);
+        foreach ($app->providersImplementing(EventListenerProviderInterface::class) as $source) {
+            foreach ($source->listeners() as $event => $listeners) {
+                foreach ($listeners as $listener) {
+                    $provider->listen($event, $listener);
+                }
+            }
+        }
+
+        return $provider;
+    }
 
     /**
      * @param callable|array{0: class-string, 1: string} $listener

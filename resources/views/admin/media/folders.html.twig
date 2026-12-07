@@ -1,0 +1,39 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-xl-7">
+        {% if folders is empty %}<p class="text-body-secondary">{{ i18n.t('media.folders.empty') }}</p>{% else %}
+        <div class="table-responsive">
+        <table class="table align-middle bg-body">
+            <caption class="visually-hidden">{{ i18n.t('media.folders.title') }}</caption>
+            <thead><tr>
+                <th scope="col">{{ i18n.t('media.folders.name') }}</th>
+                <th scope="col">{{ i18n.t('media.folders.items') }}</th>
+            </tr></thead>
+            <tbody>
+                {% for folder in folders %}
+                <tr>
+                    <th scope="row" data-depth="{{ min(folder.depth, 4) }}"><a href="{{ base_path }}/admin/media/folders/{{ folder.uuid }}" dir="auto">{% if folder.depth > 0 %}<span aria-hidden="true">{% for d in 1..folder.depth %}— {% endfor %}</span>{% endif %}{{ folder.name }}</a></th>
+                    <td><a href="{{ base_path }}/admin/media?folder={{ folder.uuid }}">{{ i18n.t('media.folders.show', {count: folder.itemCount}) }}</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        {% endif %}
+    </div>
+    <div class="col-xl-5">
+        <section class="card card-body" aria-labelledby="new-folder">
+            <h2 class="h5" id="new-folder">{{ i18n.t('media.folders.new') }}</h2>
+            {{ f.errors(i18n, errors, {name: 'media.folders.name', parent: 'media.folders.parent'}) }}
+            <form method="post" action="{{ base_path }}/admin/media/folders" novalidate>
+                {{ f.csrf(csrf_field, csrf_token) }}
+                {{ f.field(i18n, values, errors, 'name', 'media.folders.name', 'text', {maxlength: 191, required: 'required'}) }}
+                {{ f.select(i18n, values, errors, 'parent', 'media.folders.parent', parents) }}
+                <button type="submit" class="btn btn-primary">{{ i18n.t('media.folders.add') }}</button>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -13,6 +13,7 @@ use Cms\Contracts\Auth\AuthorizationException;
 use Cms\Contracts\Validation\ValidationException;
 use Cms\Database\Connection;
 use Psr\Clock\ClockInterface;
+use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Trash, restore and permanent deletion (ADR-025). The trash keeps the
@@ -27,6 +28,7 @@ final readonly class TrashService
         private AuditLoggerInterface $audit,
         private Connection $db,
         private ClockInterface $clock,
+        private EventDispatcherInterface $events,
     ) {}
 
     /**
@@ -96,6 +98,7 @@ final readonly class TrashService
             // Revisions point back at the item and the item at its revisions: clear the item's side first.
             $this->items->update($item->id, ['current_revision_id' => null, 'published_revision_id' => null]);
             $this->items->delete($item->id);
+            $this->events->dispatch(new ContentPurged($item->id, $item->uuid));
 
             return $item;
         });

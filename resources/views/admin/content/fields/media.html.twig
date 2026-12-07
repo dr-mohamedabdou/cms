@@ -1,0 +1,16 @@
+{% import 'admin/content/_field.html.twig' as f %}
+{% set ids = [w.id ~ '-media-hint', w.help ? w.id ~ '-help' : null, w.error ? w.id ~ '-error' : null]|filter(v => v) %}
+<div class="mb-3" data-media-field data-multiple="0">
+    {{ f.label(i18n, w) }}
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-2" data-media-preview>
+        {% for m in w.media %}
+        <span class="media-chip d-inline-flex align-items-center gap-2 border rounded p-1">{% if m.thumb %}<img src="{{ m.thumb }}" alt="" class="media-chip-thumb">{% endif %}<span class="small text-break" dir="auto">{{ m.title }}</span></span>
+        {% endfor %}
+    </div>
+    <div class="input-group">
+        <input type="text" class="form-control font-monospace{% if w.error %} is-invalid{% endif %}" id="{{ w.id }}" name="{{ w.name }}" value="{{ w.value }}" dir="ltr" spellcheck="false" autocomplete="off" aria-describedby="{{ ids|join(' ') }}"{% if w.error %} aria-invalid="true"{% endif %}{% if w.required %} aria-required="true"{% endif %}>
+        <button type="button" class="btn btn-outline-secondary" data-media-choose="{{ w.id }}" data-kind="{{ w.kinds|join(',') }}" data-dialog-title="{{ i18n.t('media.picker.title') }}" data-close-label="{{ i18n.t('media.picker.close') }}" hidden>{{ i18n.t('media.picker.open') }}</button>
+    </div>
+    <div class="form-text" id="{{ w.id }}-media-hint">{{ i18n.t('media.field_hint') }}</div>
+    {{ f.feedback(i18n, w) }}
+</div>

@@ -11,6 +11,7 @@ use Cms\Auth\User\User;
 use Cms\Content\ContentPermissions;
 use Cms\Http\Routing\Route;
 use Cms\Http\Routing\Router;
+use Cms\Media\MediaPermissions;
 use Cms\Tests\Support\AuthTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Http\Message\ResponseInterface;
@@ -58,6 +59,20 @@ final class AuthorizationMatrixTest extends AuthTestCase
         ContentPermissions::TYPES_MANAGE => [SystemRoles::ADMINISTRATOR],
     ];
 
+    /**
+     * Default grants of the media permissions (ADR-026), written out
+     * independently of MediaPermissions.
+     *
+     * @var array<string, list<string>>
+     */
+    private const array MEDIA_GRANTS = [
+        MediaPermissions::VIEW => [SystemRoles::ADMINISTRATOR, SystemRoles::EDITOR, SystemRoles::AUTHOR, SystemRoles::CONTRIBUTOR, SystemRoles::VIEWER],
+        MediaPermissions::UPLOAD => [SystemRoles::ADMINISTRATOR, SystemRoles::EDITOR, SystemRoles::AUTHOR, SystemRoles::CONTRIBUTOR],
+        MediaPermissions::EDIT_ANY => [SystemRoles::ADMINISTRATOR, SystemRoles::EDITOR],
+        MediaPermissions::DELETE => [SystemRoles::ADMINISTRATOR, SystemRoles::EDITOR],
+        MediaPermissions::PRIVATE => [SystemRoles::ADMINISTRATOR, SystemRoles::EDITOR],
+    ];
+
     public function testEveryRouteAuthorizesEveryActorAsDeclared(): void
     {
         $actors = ['anonymous' => null, 'no roles' => $this->createUser('nobody@example.test')];
@@ -101,6 +116,15 @@ final class AuthorizationMatrixTest extends AuthTestCase
         }
     }
 
+    public function testTheMediaGrantsMatchTheDefinitions(): void
+    {
+        $defaults = [];
+        foreach (MediaPermissions::definitions() as $definition) {
+            $defaults[$definition->key] = $definition->defaultRoles;
+        }
+        self::assertSame(self::MEDIA_GRANTS, $defaults);
+    }
+
     public function testTheExpectedGrantsCoverEveryCorePermission(): void
     {
         self::assertSame(
@@ -120,7 +144,7 @@ final class AuthorizationMatrixTest extends AuthTestCase
         return match ($route->permission) {
             Route::PUBLIC => true,
             Route::AUTHENTICATED => $role !== null,
-            default => $role === SystemRoles::SUPER_ADMIN || in_array($role, self::EXPECTED_GRANTS[$route->permission] ?? self::CONTENT_GRANTS[$route->permission] ?? [], true),
+            default => $role === SystemRoles::SUPER_ADMIN || in_array($role, self::EXPECTED_GRANTS[$route->permission] ?? self::CONTENT_GRANTS[$route->permission] ?? self::MEDIA_GRANTS[$route->permission] ?? [], true),
         };
     }
 
@@ -159,6 +183,7 @@ final class AuthorizationMatrixTest extends AuthTestCase
             'type' => 'nonexistent_type',
             'key' => 'nonexistent_key',
             'revision' => '00000000-0000-4000-8000-000000000001',
+            'variant' => 'thumb',
         ];
         $result = '';
         $length = strlen($path);

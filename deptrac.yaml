@@ -73,6 +73,9 @@ deptrac:
     - name: Content
       collectors:
         - { type: classLike, value: '^Cms\\Content\\.*' }
+    - name: Media
+      collectors:
+        - { type: classLike, value: '^Cms\\Media\\.*' }
     - name: Admin
       collectors:
         - { type: classLike, value: '^Cms\\Admin\\.*' }
@@ -102,5 +105,6 @@ deptrac:
     Frontend: [Foundation, Contracts, Http]
     Notification: [Foundation, Contracts, Database, Auth]
     Content: [Foundation, Contracts, Database, Security, Http, I18n, View, Console, Auth, Audit, Events]
-    Admin: [Foundation, Contracts, Database, Security, Http, Session, I18n, View, Console, Auth, Audit, Settings, Platform, Notification, Site, Content]
-    Bootstrap: [Contracts, Foundation, Events, Logging, Database, Security, Settings, Platform, I18n, View, Http, Site, Maintenance, Session, Mail, Audit, Auth, Console, Install, Frontend, Notification, Content, Admin]
+    Media: [Foundation, Contracts, Database, Security, Http, I18n, View, Console, Auth, Audit, Events, Content]
+    Admin: [Foundation, Contracts, Database, Security, Http, Session, I18n, View, Console, Auth, Audit, Settings, Platform, Notification, Site, Content, Media]
+    Bootstrap: [Contracts, Foundation, Events, Logging, Database, Security, Settings, Platform, I18n, View, Http, Site, Maintenance, Session, Mail, Audit, Auth, Console, Install, Frontend, Notification, Content, Media, Admin]

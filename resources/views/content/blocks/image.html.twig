@@ -1,0 +1,13 @@
+{% set image = media(attrs.image, language) %}
+{% if image %}
+{% set caption = attrs.caption ?: image.caption %}
+{% set sizes = attrs.size == 'medium' ? '(min-width: 800px) 800px, 100vw' : '100vw' %}
+<figure class="cms-image cms-image-{{ attrs.size }}">
+{% if attrs.link and attrs.link.url %}<a href="{{ attrs.link.url }}">{% endif %}
+  <img class="img-fluid" src="{{ image.url }}"{% if image.srcset and attrs.size != 'full' %} srcset="{{ image.srcset }}" sizes="{{ sizes }}"{% endif %}{% if image.width %} width="{{ image.width }}" height="{{ image.height }}"{% endif %} alt="{{ (attrs.link and attrs.link.url) ? (image.alt ?: image.title) : image.alt }}" loading="lazy" decoding="async">
+{% if attrs.link and attrs.link.url %}</a>{% endif %}
+{% if caption %}
+  <figcaption>{{ caption }}</figcaption>
+{% endif %}
+</figure>
+{% endif %}

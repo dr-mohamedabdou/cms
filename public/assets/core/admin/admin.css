@@ -91,3 +91,38 @@
 [data-depth="3"] { margin-inline-start: 4.5rem; }
 [data-depth="4"] { margin-inline-start: 6rem; }
 th[data-depth] { margin-inline-start: 0; }
+
+/* Media library (ADR-026). */
+.media-thumb {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--bs-secondary-bg);
+}
+
+.media-icon {
+    font-weight: 700;
+    color: var(--bs-secondary-color);
+}
+
+.media-preview {
+    max-block-size: 24rem;
+    object-fit: contain;
+    background: var(--bs-secondary-bg);
+}
+
+.media-chip-thumb {
+    inline-size: 3rem;
+    block-size: 3rem;
+    object-fit: cover;
+}
+
+.media-picker-dialog {
+    inline-size: min(60rem, 95vw);
+    max-block-size: 90vh;
+    color: var(--bs-body-color);
+    background: var(--bs-body-bg);
+}
+
+.media-picker-dialog::backdrop {
+    background: rgb(0 0 0 / 50%);
+}

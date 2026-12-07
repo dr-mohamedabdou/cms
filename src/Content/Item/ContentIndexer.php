@@ -8,6 +8,7 @@ use Cms\Content\Field\FieldGroupRepository;
 use Cms\Content\Field\FieldNormalizer;
 use Cms\Database\Connection;
 use Cms\Foundation\Uid\IdGenerator;
+use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Keeps content_field_index and content_relations in step with an item's
@@ -27,9 +28,16 @@ final readonly class ContentIndexer
         private RevisionRepository $revisions,
         private FieldGroupRepository $fieldGroups,
         private FieldNormalizer $fields,
+        private EventDispatcherInterface $events,
     ) {}
 
     public function index(ContentItem $item): void
+    {
+        $this->rebuild($item);
+        $this->events->dispatch(new ContentIndexed($item));
+    }
+
+    private function rebuild(ContentItem $item): void
     {
         $this->db->table('content_field_index')->where('content_item_id', $item->id)->delete();
         $this->db->table('content_relations')->where('from_item_id', $item->id)->delete();

@@ -1,0 +1,39 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+{{ f.errors(i18n, errors, {files: 'media.field.files', disk: 'media.field.disk', folder: 'media.field.folder'}) }}
+{% if failures is not empty %}
+<section class="mb-3" aria-labelledby="failures-title">
+    <h2 class="h6" id="failures-title">{{ i18n.t('media.failures') }}</h2>
+    <ul>
+        {% for failure in failures %}<li><span dir="auto">{{ failure.name }}</span>: {{ i18n.t(failure.error) }}</li>{% endfor %}
+    </ul>
+</section>
+{% endif %}
+<form method="post" action="{{ base_path }}/admin/media" enctype="multipart/form-data" class="card card-body" novalidate>
+    {{ f.csrf(csrf_field, csrf_token) }}
+    {% set error = errors.files ?? null %}
+    <div class="mb-3">
+        <label class="form-label" for="files">{{ i18n.t('media.field.files') }}</label>
+        <input class="form-control{% if error %} is-invalid{% endif %}" type="file" id="files" name="files[]" multiple accept="{{ accept }}" aria-describedby="files-hint{% if error %} files-error{% endif %}"{% if error %} aria-invalid="true"{% endif %}>
+        <div class="form-text" id="files-hint">{{ i18n.t('media.upload_hint', {size: max_size|file_size(i18n.locale), count: max_files, types: extensions}) }}</div>
+        {% if error %}<div class="invalid-feedback" id="files-error">{{ i18n.t(error) }}</div>{% endif %}
+    </div>
+    {% if disks|length > 1 %}
+    <fieldset class="mb-3">
+        <legend class="form-label fs-6 fw-semibold">{{ i18n.t('media.field.disk') }}</legend>
+        {% for disk in disks %}
+        <div class="form-check">
+            <input class="form-check-input" type="radio" name="disk" id="disk-{{ disk.value }}" value="{{ disk.value }}"{% if (values.disk ?: 'public') == disk.value %} checked{% endif %} aria-describedby="disk-{{ disk.value }}-hint">
+            <label class="form-check-label" for="disk-{{ disk.value }}">{{ disk.label }}</label>
+            <div class="form-text mt-0" id="disk-{{ disk.value }}-hint">{{ i18n.t('media.disk.' ~ disk.value ~ '_hint') }}</div>
+        </div>
+        {% endfor %}
+    </fieldset>
+    {% else %}
+    <input type="hidden" name="disk" value="public">
+    {% endif %}
+    {{ f.select(i18n, values, errors, 'folder', 'media.field.folder', [{value: '', label: i18n.t('media.folders.none')}]|merge(folders)) }}
+    <div><button type="submit" class="btn btn-primary">{{ i18n.t('media.upload') }}</button></div>
+</form>
+{% endblock %}

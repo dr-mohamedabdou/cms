@@ -1,0 +1,33 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+<div id="media-picker-results">
+    <form method="get" action="{{ base_path }}/admin/media/picker" class="row g-2 align-items-end mb-3" role="search" aria-label="{{ i18n.t('media.picker.search') }}" data-picker-search>
+        <input type="hidden" name="kind" value="{{ filters.kind }}">
+        <input type="hidden" name="field" value="{{ filters.field }}">
+        <div class="col">
+            <label class="form-label" for="picker-q">{{ i18n.t('media.search') }}</label>
+            <input class="form-control" type="search" id="picker-q" name="q" value="{{ filters.q }}">
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-outline-primary">{{ i18n.t('media.filter') }}</button></div>
+    </form>
+    <p class="text-body-secondary" role="status">{{ i18n.t('media.count', {count: pagination.total}) }}</p>
+    <ul class="list-unstyled row row-cols-2 row-cols-md-4 g-2">
+        {% for m in items %}
+        <li class="col">
+            <div class="card h-100">
+                {% if m.thumb %}<img src="{{ m.thumb }}" alt="" class="card-img-top media-thumb" loading="lazy">{% else %}<div class="card-img-top media-thumb media-icon d-flex align-items-center justify-content-center" aria-hidden="true">{{ m.extension|upper }}</div>{% endif %}
+                <div class="card-body p-2">
+                    <p class="small fw-semibold text-break mb-1" dir="auto" id="pick-{{ m.uuid }}">{{ m.title }}</p>
+                    <p class="small mb-1"><code dir="ltr" class="user-select-all">{{ m.uuid }}</code></p>
+                    <button type="button" class="btn btn-sm btn-primary" data-pick="{{ m.uuid }}" data-pick-title="{{ m.title }}" data-pick-thumb="{{ m.thumb }}" aria-describedby="pick-{{ m.uuid }}" hidden>{{ i18n.t('media.picker.choose') }}</button>
+                </div>
+            </div>
+        </li>
+        {% else %}
+        <li class="col-12">{{ i18n.t('media.none') }}</li>
+        {% endfor %}
+    </ul>
+    {{ f.pagination(i18n, fmt, base_path, '/admin/media/picker', pagination) }}
+</div>
+{% endblock %}

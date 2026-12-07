@@ -13,8 +13,13 @@ use Cms\Auth\User\UserRepository;
 use Cms\Content\ContentService;
 use Cms\Content\Taxonomy\TermService;
 use Cms\Contracts\Auth\Actor;
+use Cms\Media\FolderService;
+use Cms\Media\MediaItem;
+use Cms\Media\MediaService;
+use Cms\Media\MediaStorage;
 use Cms\Security\ActorContext;
 use Cms\Tests\Support\AuthTestCase;
+use Cms\Tests\Support\MediaFixtures;
 use Cms\Tests\Support\TestClient;
 use Cms\View\PageRenderer;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -30,7 +35,7 @@ use Psr\Http\Message\ResponseInterface;
 #[CoversClass(PageRenderer::class)]
 final class AdminScreensTest extends AuthTestCase
 {
-    private const string KEY_PATTERN = '/(?:>|(?<!value)=")\s*((?:a11y|account|admin|audit|auth|blocks|content|dashboard|fields|schema|terms|language|languages|login|notification|notifications|password|roles|settings|sudo|two_factor|users|validation)\.[a-z0-9_.-]*[a-z0-9_])\s*(?:<|")/';
+    private const string KEY_PATTERN = '/(?:>|(?<!value)=")\s*((?:a11y|account|admin|audit|auth|blocks|content|dashboard|fields|schema|terms|language|languages|login|media|notification|notifications|password|roles|settings|sudo|two_factor|users|validation)\.[a-z0-9_.-]*[a-z0-9_])\s*(?:<|")/';
 
     public function testEveryScreenRendersTranslatedInEnglishAndArabic(): void
     {
@@ -149,6 +154,24 @@ final class AdminScreensTest extends AuthTestCase
         ]]);
         $term = $this->app->make(TermService::class)->create('category', 'en', ['name' => 'Term ' . $suffix]);
         $base = '/admin/content/page/' . $page->uuid;
+        $media = $this->app->make(MediaService::class);
+        $storage = $this->app->make(MediaStorage::class);
+        $upload = static function (string $name, string $bytes, string $disk = 'public', string $folder = '') use ($media, $storage): MediaItem {
+            $path = $storage->temporaryFile();
+            file_put_contents($path, $bytes);
+
+            return $media->upload($path, $name, ['disk' => $disk, 'folder' => $folder]);
+        };
+        $folder = $this->app->make(FolderService::class)->create(['name' => 'Folder ' . $suffix]);
+        $image = $upload('photo.png', MediaFixtures::png(900, 600), 'public', $folder->uuid);
+        $second = $upload('second.jpg', MediaFixtures::jpeg());
+        $private = $upload('minutes.pdf', MediaFixtures::pdf(), 'private');
+        $mediaPage = $this->app->make(ContentService::class)->create('page', 'en', ['title' => 'Media ' . $suffix, 'blocks' => [
+            ['type' => 'image', 'attrs' => ['image' => $image->uuid, 'size' => 'large', 'caption' => 'Caption']],
+            ['type' => 'gallery', 'attrs' => ['images' => [$image->uuid, $second->uuid], 'columns' => '3']],
+            ['type' => 'file', 'attrs' => ['file' => $second->uuid]],
+        ]]);
+        $mediaBase = '/admin/content/page/' . $mediaPage->uuid;
 
         return [
             '/admin', '/admin/users', '/admin/users/invite', '/admin/users/' . $other->uuid, '/admin/users/' . $admin->uuid,
@@ -162,6 +185,10 @@ final class AdminScreensTest extends AuthTestCase
             '/admin/schema/types', '/admin/schema/types/new', '/admin/schema/types/page',
             '/admin/schema/field-groups', '/admin/schema/field-groups/new',
             '/admin/schema/taxonomies', '/admin/schema/taxonomies/new', '/admin/schema/taxonomies/tag',
+            '/admin/media', '/admin/media?kind=image&missing_alt=1', '/admin/media/upload', '/admin/media/picker?kind=image',
+            '/admin/media/' . $image->uuid, '/admin/media/' . $private->uuid,
+            '/admin/media/folders', '/admin/media/folders/' . $folder->uuid,
+            $mediaBase, $mediaBase . '/preview',
         ];
     }
 

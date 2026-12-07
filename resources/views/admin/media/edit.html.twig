@@ -1,0 +1,84 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card mb-3">
+            {% if media.kind == 'image' %}
+            <img src="{{ media.thumb and variants|length > 1 ? variants[1].url : media.url }}" alt="{{ media.alt }}" class="card-img-top media-preview">
+            {% endif %}
+            <div class="card-body">
+                <dl class="row mb-0 small">
+                    <dt class="col-5">{{ i18n.t('media.field.name') }}</dt><dd class="col-7 text-break" dir="auto">{{ item.originalName }}</dd>
+                    <dt class="col-5">{{ i18n.t('media.field.kind') }}</dt><dd class="col-7">{{ i18n.t('media.kind.' ~ item.kind) }} ({{ item.extension|upper }})</dd>
+                    <dt class="col-5">{{ i18n.t('media.field.size') }}</dt><dd class="col-7">{{ item.size|file_size(i18n.locale) }}</dd>
+                    {% if item.width %}<dt class="col-5">{{ i18n.t('media.field.dimensions') }}</dt><dd class="col-7"><span dir="ltr">{{ fmt.number(item.width) }} × {{ fmt.number(item.height) }}</span></dd>{% endif %}
+                    <dt class="col-5">{{ i18n.t('media.field.disk') }}</dt><dd class="col-7">{{ i18n.t('media.disk.' ~ item.disk) }}</dd>
+                    <dt class="col-5">{{ i18n.t('media.field.folder') }}</dt><dd class="col-7">{{ folder ? folder.name : i18n.t('media.folders.none') }}</dd>
+                    <dt class="col-5">{{ i18n.t('media.field.uploaded') }}</dt><dd class="col-7">{{ fmt.dateTime(item.createdAt) }}</dd>
+                    <dt class="col-5">{{ i18n.t('media.field.uuid') }}</dt><dd class="col-7"><code dir="ltr" class="user-select-all">{{ item.uuid }}</code></dd>
+                    <dt class="col-5">{{ i18n.t('media.field.checksum') }}</dt><dd class="col-7"><code dir="ltr" class="text-break small">{{ item.checksum }}</code></dd>
+                </dl>
+                <p class="mt-3 mb-0"><a href="{{ media.url }}"{% if not media.private %} target="_blank" rel="noopener"{% endif %}>{{ i18n.t(media.private ? 'media.download' : 'media.open') }}</a></p>
+            </div>
+        </div>
+        {% if variants is not empty %}
+        <section class="mb-3" aria-labelledby="variants-title">
+            <h2 class="h6" id="variants-title">{{ i18n.t('media.variants') }}</h2>
+            <ul class="small">
+                {% for v in variants %}<li><a href="{{ v.url }}">{{ v.name }}</a> <span dir="ltr">{{ fmt.number(v.width) }} × {{ fmt.number(v.height) }}</span>, {{ v.size|file_size(i18n.locale) }}</li>{% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+    </div>
+    <div class="col-lg-7">
+        {{ f.errors(i18n, errors, error_labels) }}
+        {% if can_edit %}
+        <form method="post" action="{{ base_path }}/admin/media/{{ item.uuid }}" novalidate class="card card-body mb-4">
+            {{ f.csrf(csrf_field, csrf_token) }}
+            {% for language in languages %}
+            {% set prefix = 'texts.' ~ language.code ~ '.' %}
+            <fieldset class="mb-3" lang="{{ language.code }}" dir="{{ language.dir }}">
+                <legend class="h6">{{ language.name }}</legend>
+                {% for key in ['title', 'alt', 'caption'] %}
+                {% set id = 'texts.' ~ language.code ~ '.' ~ key %}
+                {% set error = errors[id] ?? null %}
+                {% set hint = key == 'alt' ? id ~ '-hint' : null %}
+                <div class="mb-2">
+                    <label class="form-label" for="{{ id }}">{{ i18n.t('media.field.' ~ key) }}</label>
+                    {% if key == 'caption' %}
+                    <textarea class="form-control{% if error %} is-invalid{% endif %}" id="{{ id }}" name="texts[{{ language.code }}][{{ key }}]" rows="2" dir="auto"{% if error %} aria-invalid="true" aria-describedby="{{ id }}-error"{% endif %}>{{ values.texts[language.code][key] ?? '' }}</textarea>
+                    {% else %}
+                    <input class="form-control{% if error %} is-invalid{% endif %}" type="text" id="{{ id }}" name="texts[{{ language.code }}][{{ key }}]" value="{{ values.texts[language.code][key] ?? '' }}" dir="auto"{% if error %} aria-invalid="true"{% endif %}{% if hint or error %} aria-describedby="{{ [hint, error ? id ~ '-error' : null]|filter(v => v)|join(' ') }}"{% endif %}>
+                    {% endif %}
+                    {% if hint %}<div class="form-text" id="{{ hint }}">{{ i18n.t('media.alt_hint') }}</div>{% endif %}
+                    {% if error %}<div class="invalid-feedback" id="{{ id }}-error">{{ i18n.t(error) }}</div>{% endif %}
+                </div>
+                {% endfor %}
+            </fieldset>
+            {% endfor %}
+            {{ f.select(i18n, values, errors, 'folder', 'media.field.folder', [{value: '', label: i18n.t('media.folders.none')}]|merge(folders)) }}
+            <div><button type="submit" class="btn btn-primary">{{ i18n.t('admin.save') }}</button></div>
+        </form>
+        {% endif %}
+        <section class="mb-4" aria-labelledby="usage-title">
+            <h2 class="h5" id="usage-title">{{ i18n.t('media.usage') }}</h2>
+            {% if usage is empty %}
+            <p class="text-body-secondary">{{ i18n.t('media.usage.none') }}</p>
+            {% else %}
+            <ul>
+                {% for u in usage %}<li><a href="{{ base_path }}/admin/content/{{ u.type }}/{{ u.uuid }}" lang="{{ u.language }}" dir="auto">{{ u.title }}</a></li>{% endfor %}
+            </ul>
+            {% endif %}
+        </section>
+        {% if can_delete %}
+        <section aria-labelledby="delete-title">
+            <h2 class="h5" id="delete-title">{{ i18n.t('media.delete') }}</h2>
+            <p>{{ i18n.t('media.delete_hint') }}</p>
+            {{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/media/' ~ item.uuid ~ '/delete', 'media.delete.button', 'outline-danger', 'media.delete.confirm', {name: item.originalName}) }}
+        </section>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -66,6 +66,7 @@ final readonly class FormValues
             'datetime' => self::localDateTime($value, $timezone),
             'link' => is_array($value) ? ['url' => is_string($value['url'] ?? null) ? $value['url'] : '', 'text' => is_string($value['text'] ?? null) ? $value['text'] : ''] : ['url' => '', 'text' => ''],
             'relation', 'multi_select' => is_array($value) ? array_values(array_filter($value, 'is_string')) : [],
+            'gallery' => is_array($value) ? implode("\n", array_filter($value, 'is_string')) : (is_string($value) ? $value : ''),
             'group' => $this->fields(FieldDefinitions::nested($field->config), is_array($value) ? $value : [], $timezone),
             'repeater' => array_map(
                 fn(mixed $row): array => $this->fields(FieldDefinitions::nested($field->config), is_array($row) ? $row : [], $timezone),
