@@ -25,8 +25,8 @@ final class MenuPermissions
         $editors = [SystemRoles::ADMINISTRATOR, SystemRoles::EDITOR];
 
         return [
-            new PermissionDefinition(self::MANAGE, ['en' => 'Manage menus and their theme locations', 'ar' => 'إدارة القوائم ومواضعها في القالب'], false, $editors),
-            new PermissionDefinition(self::WIDGETS, ['en' => 'Manage the blocks in theme regions', 'ar' => 'إدارة الكتل في مناطق القالب'], false, $editors),
+            new PermissionDefinition(self::MANAGE, ['en' => 'Manage menus and their theme locations', 'ar' => 'إدارة القوائم ومواضعها في السمة'], false, $editors),
+            new PermissionDefinition(self::WIDGETS, ['en' => 'Manage the blocks in theme regions', 'ar' => 'إدارة الكتل في مناطق السمة'], false, $editors),
         ];
     }
 }

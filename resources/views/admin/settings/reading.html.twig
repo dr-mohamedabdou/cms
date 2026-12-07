@@ -1,0 +1,13 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+{{ f.errors(i18n, errors, {front_page: 'reading.field.front_page', per_page: 'reading.field.per_page'}) }}
+<form method="post" action="{{ base_path }}/admin/settings/reading" novalidate class="card card-body">
+    {{ f.csrf(csrf_field, csrf_token) }}
+    {{ f.select(i18n, values, errors, 'front_page', 'reading.field.front_page', front_page_options, {}, 'reading.hint.front_page') }}
+    {{ f.field(i18n, values, errors, 'per_page', 'reading.field.per_page', 'number', {required: 'required', min: 1, max: max_per_page, inputmode: 'numeric'}, 'reading.hint.per_page') }}
+    <input type="hidden" name="prefix_default_language" value="0">
+    {{ f.checkbox(i18n, values, 'prefix_default_language', 'reading.field.prefix_default_language', 'reading.hint.prefix_default_language') }}
+    <div><button type="submit" class="btn btn-primary">{{ i18n.t('admin.save') }}</button></div>
+</form>
+{% endblock %}

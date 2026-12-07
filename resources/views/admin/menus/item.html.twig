@@ -1,0 +1,18 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+{{ f.errors(i18n, item_errors, {target_content: 'menus.items.field.target_content', target_term: 'menus.items.field.target_term', target_archive: 'menus.items.field.target_archive', url: 'menus.items.field.url', label: 'menus.items.field.label', audience: 'menus.items.field.audience'}) }}
+<div class="row">
+    <div class="col-xl-7">
+        <form method="post" action="{{ base_path }}/admin/menu-items/{{ entry.uuid }}" novalidate class="card card-body mb-4">
+            {{ f.csrf(csrf_field, csrf_token) }}
+            {% include 'admin/menus/_item_fields.html.twig' %}
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary">{{ i18n.t('menus.items.save') }}</button>
+                <a class="btn btn-outline-secondary" href="{{ base_path }}/admin/menus/{{ menu.uuid }}">{{ i18n.t('menus.items.back') }}</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

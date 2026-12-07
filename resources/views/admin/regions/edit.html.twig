@@ -1,0 +1,38 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as m %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+{% if summary is not empty %}
+<div class="alert alert-danger" role="alert" aria-labelledby="error-summary-title" tabindex="-1" id="error-summary">
+    <h2 class="h6" id="error-summary-title">{{ i18n.t('auth.errors_title') }}</h2>
+    <ul class="mb-0">
+        {% for entry in summary %}<li><a href="#{{ entry.id }}">{{ entry.label }}: {{ i18n.t(entry.error) }}</a></li>{% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% if unsaved %}<div class="alert alert-warning" role="status">{{ i18n.t('content.unsaved') }}</div>{% endif %}
+<nav aria-label="{{ i18n.t('menus.languages') }}" class="mb-3">
+    <ul class="nav nav-tabs flex-wrap">
+        {% for tab in tabs %}
+        <li class="nav-item"><a class="nav-link{% if tab.current %} active{% endif %}" href="{{ base_path }}/admin/widgets/{{ region }}?language={{ tab.language.code }}" lang="{{ tab.language.code }}"{% if tab.current %} aria-current="page"{% endif %}>{{ tab.language.nativeName }}</a></li>
+        {% endfor %}
+    </ul>
+</nav>
+<form method="post" action="{{ base_path }}/admin/widgets/{{ region }}" novalidate data-editor{% if focus %} data-focus="{{ focus }}"{% endif %}{% if unsaved %} data-unsaved{% endif %}>
+    {{ m.csrf(csrf_field, csrf_token) }}
+    <input type="hidden" name="language" value="{{ language.code }}">
+    <button type="submit" name="op" value="save" class="visually-hidden" tabindex="-1" aria-hidden="true">{{ i18n.t('widgets.save') }}</button>
+    <section class="card mb-4" aria-labelledby="blocks-heading">
+        <div class="card-body">
+            <h2 class="h5" id="blocks-heading" tabindex="-1">{{ i18n.t('widgets.blocks_in', {language: language.nativeName}) }}</h2>
+            <p class="form-text">{{ i18n.t('widgets.hint', {theme: theme_name}) }}</p>
+            <div lang="{{ language.code }}" dir="{{ language.direction }}">
+            {% include 'admin/content/_blocks.html.twig' with {blocks: blocks.blocks, i18n: i18n} only %}
+            </div>
+            {% if blocks.blocks is empty %}<p class="text-body-secondary">{{ i18n.t('widgets.empty') }}</p>{% endif %}
+            {% include 'admin/content/_add_block.html.twig' with {path: 'root', types: blocks.add_types, label: '', position: 0, i18n: i18n} only %}
+        </div>
+    </section>
+    <button type="submit" name="op" value="save" class="btn btn-primary">{{ i18n.t('widgets.save') }}</button>
+</form>
+{% endblock %}

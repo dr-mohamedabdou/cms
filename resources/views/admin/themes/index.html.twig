@@ -1,0 +1,43 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+{% if active_missing %}
+<div class="alert alert-warning" role="alert">{{ i18n.t('themes.active_missing', {slug: active_slug}) }}</div>
+{% endif %}
+<p class="text-body-secondary">{{ i18n.t('themes.intro') }}</p>
+{% if themes is empty %}
+<p>{{ i18n.t('themes.empty') }}</p>
+{% else %}
+<ul class="list-unstyled row row-cols-1 row-cols-lg-2 g-4">
+    {% for theme in themes %}
+    <li class="col">
+        <section class="card h-100{% if theme.active %} border-primary{% endif %}" aria-labelledby="theme-{{ theme.slug }}">
+            <div class="card-body">
+                <h2 class="h5 card-title" id="theme-{{ theme.slug }}">
+                    {{ theme.name }}
+                    {% if theme.active %}<span class="badge text-bg-primary ms-1">{{ i18n.t('themes.active') }}</span>{% endif %}
+                </h2>
+                <p class="small text-body-secondary mb-2"><code dir="ltr">{{ theme.slug }}</code>{% if theme.version %} · {{ i18n.t('themes.version', {version: theme.version}) }}{% endif %}{% if theme.author %} · {{ theme.author }}{% endif %}</p>
+                {% if theme.parent %}<p class="small mb-2">{{ i18n.t('themes.child_of', {parent: theme.parent}) }}</p>{% endif %}
+                {% if theme.description %}<p class="card-text">{{ theme.description }}</p>{% endif %}
+                {% if not theme.valid %}
+                <div class="alert alert-danger mb-0">
+                    <h3 class="h6">{{ i18n.t('themes.invalid') }}</h3>
+                    <ul class="mb-0">{% for error in theme.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+                </div>
+                {% endif %}
+            </div>
+            {% if theme.valid %}
+            <div class="card-footer d-flex flex-wrap gap-2">
+                {% if not theme.active %}
+                {{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/themes/' ~ theme.slug ~ '/activate', 'themes.activate', 'primary', 'themes.activate.confirm', {name: theme.name}) }}
+                {% endif %}
+                {% if theme.has_settings %}<a class="btn btn-outline-secondary btn-sm" href="{{ base_path }}/admin/themes/{{ theme.slug }}/settings">{{ i18n.t('themes.settings', {name: theme.name}) }}</a>{% endif %}
+            </div>
+            {% endif %}
+        </section>
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

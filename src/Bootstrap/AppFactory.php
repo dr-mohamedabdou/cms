@@ -39,6 +39,7 @@ final class AppFactory
         \Cms\Admin\AdminServiceProvider::class,
         \Cms\Admin\ContentAdminServiceProvider::class,
         \Cms\Admin\MediaAdminServiceProvider::class,
+        \Cms\Admin\FrontendAdminServiceProvider::class,
         \Cms\Install\InstallServiceProvider::class,
         \Cms\Console\ConsoleServiceProvider::class,
         \Cms\Frontend\FrontendServiceProvider::class,

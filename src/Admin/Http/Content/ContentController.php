@@ -31,6 +31,8 @@ use Cms\Database\Connection;
 use Cms\Database\Row;
 use Cms\Http\Exception\NotFoundHttpException;
 use Cms\I18n\LanguageRepository;
+use Cms\Theme\ThemeManifest;
+use Cms\Theme\ThemeRegistry;
 use Cms\View\PageRenderer;
 use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -66,6 +68,7 @@ final readonly class ContentController
         private BlockRenderer $renderer,
         private TranslatorInterface $translator,
         private PageRenderer $pages,
+        private ThemeRegistry $themes,
         private Connection $db,
         private ClockInterface $clock,
     ) {}
@@ -452,6 +455,7 @@ final readonly class ContentController
             'blocks' => $blocks,
             'taxonomies' => $taxonomies,
             'parents' => $parents,
+            'template_options' => $type->supports('template') ? $this->templateOptions($request, $type, is_string($values['template'] ?? null) ? $values['template'] : '') : [],
             'roles' => $roles,
             'transitions' => $transitions,
             'review' => $review,
@@ -561,6 +565,31 @@ final readonly class ContentController
     private function path(ContentItem $item): string
     {
         return '/admin/content/' . $item->typeKey . '/' . $item->uuid;
+    }
+
+    /**
+     * The active theme's templates for the type, plus the stored choice when
+     * the theme no longer offers it (ADR-027). Empty without a theme.
+     *
+     * @return list<array{value: string, label: string}>
+     */
+    private function templateOptions(ServerRequestInterface $request, ContentType $type, string $current): array
+    {
+        $chain = $this->themes->active();
+        if ($chain === null) {
+            return [];
+        }
+        $locale = $this->page->locale($request);
+        $options = [['value' => '', 'label' => $this->t($request, 'content.field.template.default')]];
+        $templates = $chain->templatesFor($type->key);
+        foreach ($templates as $key => $labels) {
+            $options[] = ['value' => $key, 'label' => ThemeManifest::label($labels, $locale, $key)];
+        }
+        if ($current !== '' && !array_key_exists($current, $templates)) {
+            $options[] = ['value' => $current, 'label' => $this->t($request, 'content.field.template.unavailable', ['template' => $current])];
+        }
+
+        return $options;
     }
 
     private function timezone(ServerRequestInterface $request): \DateTimeZone

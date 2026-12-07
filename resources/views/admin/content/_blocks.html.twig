@@ -4,6 +4,15 @@
     <legend class="fs-6 fw-semibold">{{ i18n.t('content.block.legend', {label: b.label, position: b.position, count: b.count}) }}</legend>
     <input type="hidden" name="{{ b.name }}[type]" value="{{ b.type }}">
     {% if b.error %}<div class="alert alert-danger py-2" id="{{ b.error_id }}">{{ i18n.t(b.error) }}</div>{% endif %}
+    {% if b.audience is defined %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ b.id }}-audience">{{ i18n.t('widgets.audience') }}</label>
+        <select class="form-select" id="{{ b.id }}-audience" name="{{ b.name }}[audience]" aria-describedby="{{ b.id }}-audience-hint">
+            {% for option in b.audience.options %}<option value="{{ option.value }}"{% if option.value == b.audience.value %} selected{% endif %}>{{ option.label }}</option>{% endfor %}
+        </select>
+        <div class="form-text" id="{{ b.id }}-audience-hint">{{ i18n.t('widgets.audience_hint') }}</div>
+    </div>
+    {% endif %}
     {% for w in b.attrs %}
         {% include 'admin/content/_widget.html.twig' with {w: w, i18n: i18n} only %}
     {% endfor %}

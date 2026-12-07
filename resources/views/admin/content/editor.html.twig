@@ -155,7 +155,7 @@
                     </div>
                     {% endif %}
                     {% if type.supports('menu_order') %}{{ e.text(i18n, values, errors, 'menu_order', 'content.field.menu_order', false, 11, null, 'text', 'numeric') }}{% endif %}
-                    {% if type.supports('template') %}{{ e.text(i18n, values, errors, 'template', 'content.field.template', false, 64, 'content.field.template.hint') }}{% endif %}
+                    {% if type.supports('template') %}{% if template_options is not empty %}{{ e.select(i18n, values, errors, 'template', 'content.field.template', template_options, 'content.field.template.hint') }}{% else %}{{ e.text(i18n, values, errors, 'template', 'content.field.template', false, 64, 'content.field.template.hint') }}{% endif %}{% endif %}
                 </div>
             </section>
             {% endif %}
@@ -271,6 +271,20 @@
     <div class="mb-3">
         <label class="form-label" for="{{ id }}">{{ i18n.t(label) }}{% if required %} <span class="text-danger-emphasis" aria-hidden="true">*</span>{% endif %}</label>
         <input type="{{ type }}" class="form-control{% if error %} is-invalid{% endif %}" id="{{ id }}" name="{{ name }}" value="{{ values[name] ?? '' }}"{% if type == 'text' %} maxlength="{{ max }}" dir="auto"{% endif %}{% if inputmode %} inputmode="{{ inputmode }}"{% endif %}{% if required %} aria-required="true"{% endif %}{% if error %} aria-invalid="true"{% endif %}{% if described is not empty %} aria-describedby="{{ described|join(' ') }}"{% endif %}>
+        {% if hint %}<div class="form-text" id="{{ id }}-hint">{{ i18n.t(hint) }}</div>{% endif %}
+        {% if error %}<div class="invalid-feedback d-block" id="{{ id }}-error">{{ i18n.t(error) }}</div>{% endif %}
+    </div>
+{% endmacro %}
+
+{% macro select(i18n, values, errors, name, label, options, hint = null) %}
+    {% set error = errors[name] ?? null %}
+    {% set id = 'f-' ~ name %}
+    {% set described = [hint ? id ~ '-hint' : null, error ? id ~ '-error' : null]|filter(v => v) %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ id }}">{{ i18n.t(label) }}</label>
+        <select class="form-select{% if error %} is-invalid{% endif %}" id="{{ id }}" name="{{ name }}"{% if error %} aria-invalid="true"{% endif %}{% if described is not empty %} aria-describedby="{{ described|join(' ') }}"{% endif %}>
+            {% for option in options %}<option value="{{ option.value }}"{% if (values[name] ?? '') == option.value %} selected{% endif %}>{{ option.label }}</option>{% endfor %}
+        </select>
         {% if hint %}<div class="form-text" id="{{ id }}-hint">{{ i18n.t(hint) }}</div>{% endif %}
         {% if error %}<div class="invalid-feedback d-block" id="{{ id }}-error">{{ i18n.t(error) }}</div>{% endif %}
     </div>

@@ -1,0 +1,78 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+<nav aria-label="{{ i18n.t('menus.languages') }}" class="mb-3">
+    <ul class="nav nav-tabs flex-wrap">
+        {% for lang in languages %}
+        <li class="nav-item"><a class="nav-link{% if lang.code == language.code %} active{% endif %}" href="{{ base_path }}/admin/menus?language={{ lang.code }}" lang="{{ lang.code }}"{% if lang.code == language.code %} aria-current="page"{% endif %}>{{ lang.nativeName }}</a></li>
+        {% endfor %}
+    </ul>
+</nav>
+{{ f.errors(i18n, errors, {key: 'menus.field.key', name: 'menus.field.name'}) }}
+<div class="row g-4">
+    <div class="col-xl-7">
+        <section aria-labelledby="menus-list" class="mb-4">
+            <h2 class="h5" id="menus-list">{{ i18n.t('menus.list', {language: language.nativeName}) }}</h2>
+            {% if menus is empty %}<p class="text-body-secondary">{{ i18n.t('menus.empty') }}</p>{% else %}
+            <div class="table-responsive">
+            <table class="table align-middle bg-body">
+                <caption class="visually-hidden">{{ i18n.t('menus.list', {language: language.nativeName}) }}</caption>
+                <thead><tr>
+                    <th scope="col">{{ i18n.t('menus.field.name') }}</th>
+                    <th scope="col">{{ i18n.t('menus.field.key') }}</th>
+                </tr></thead>
+                <tbody>
+                    {% for menu in menus %}
+                    <tr>
+                        <th scope="row"><a href="{{ base_path }}/admin/menus/{{ menu.uuid }}" lang="{{ menu.language }}" dir="auto">{{ menu.name }}</a></th>
+                        <td><code dir="ltr">{{ menu.key }}</code></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% endif %}
+        </section>
+        <section aria-labelledby="menus-locations" class="card card-body">
+            <h2 class="h5" id="menus-locations">{{ i18n.t('menus.locations.title') }}</h2>
+            {% if theme_name is null %}
+            <p class="mb-0">{{ i18n.t('menus.locations.no_theme') }}</p>
+            {% elseif locations is empty %}
+            <p class="mb-0">{{ i18n.t('menus.locations.none_defined', {theme: theme_name}) }}</p>
+            {% else %}
+            <p class="text-body-secondary">{{ i18n.t('menus.locations.intro', {theme: theme_name, language: language.nativeName}) }}</p>
+            <form method="post" action="{{ base_path }}/admin/menus/locations" novalidate>
+                {{ f.csrf(csrf_field, csrf_token) }}
+                <input type="hidden" name="language" value="{{ language.code }}">
+                {% for location in locations %}
+                {% set name = 'locations[' ~ location.key ~ ']' %}
+                {% set error = errors['locations.' ~ location.key] ?? null %}
+                <div class="mb-3">
+                    <label class="form-label" for="location-{{ location.key }}">{{ location.label }}</label>
+                    <select class="form-select{% if error %} is-invalid{% endif %}" id="location-{{ location.key }}" name="{{ name }}"{% if error %} aria-invalid="true" aria-describedby="location-{{ location.key }}-error"{% endif %}>
+                        {% for option in menu_options %}
+                        <option value="{{ option.value }}"{% if option.value == location.value %} selected{% endif %}>{{ option.label }}</option>
+                        {% endfor %}
+                    </select>
+                    {% if error %}<div class="invalid-feedback" id="location-{{ location.key }}-error">{{ i18n.t(error) }}</div>{% endif %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary">{{ i18n.t('menus.locations.save') }}</button>
+            </form>
+            {% endif %}
+        </section>
+    </div>
+    <div class="col-xl-5">
+        <section class="card card-body" aria-labelledby="new-menu">
+            <h2 class="h5" id="new-menu">{{ i18n.t('menus.new', {language: language.nativeName}) }}</h2>
+            <form method="post" action="{{ base_path }}/admin/menus" novalidate>
+                {{ f.csrf(csrf_field, csrf_token) }}
+                <input type="hidden" name="language" value="{{ language.code }}">
+                {{ f.field(i18n, values, errors, 'name', 'menus.field.name', 'text', {required: 'required', maxlength: 100}) }}
+                {{ f.field(i18n, values, errors, 'key', 'menus.field.key', 'text', {required: 'required', maxlength: 64, dir: 'ltr', autocomplete: 'off', spellcheck: 'false'}, 'menus.field.key_hint') }}
+                <button type="submit" class="btn btn-primary">{{ i18n.t('menus.create') }}</button>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

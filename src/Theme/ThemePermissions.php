@@ -22,7 +22,7 @@ final class ThemePermissions
     public static function definitions(): array
     {
         return [
-            new PermissionDefinition(self::MANAGE, ['en' => 'Activate themes and change theme settings', 'ar' => 'تفعيل القوالب وتغيير إعداداتها'], true, [SystemRoles::ADMINISTRATOR]),
+            new PermissionDefinition(self::MANAGE, ['en' => 'Activate themes and change theme settings', 'ar' => 'تفعيل السمات وتغيير إعداداتها'], true, [SystemRoles::ADMINISTRATOR]),
         ];
     }
 }

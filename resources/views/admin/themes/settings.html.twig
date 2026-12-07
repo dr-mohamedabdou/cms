@@ -1,0 +1,62 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+{% if errors is not empty %}
+<div class="alert alert-danger" role="alert" tabindex="-1" id="error-summary" aria-labelledby="error-summary-title">
+    <h2 class="h6" id="error-summary-title">{{ i18n.t('auth.errors_title') }}</h2>
+    <ul class="mb-0">{% for key, error in errors %}<li><a href="#setting-{{ key }}">{{ labels[key] ?? key }}: {{ i18n.t(error) }}</a></li>{% endfor %}</ul>
+</div>
+{% endif %}
+<form method="post" action="{{ base_path }}/admin/themes/{{ theme.slug }}/settings" novalidate class="card card-body">
+    {{ f.csrf(csrf_field, csrf_token) }}
+    {% for w in widgets %}
+    {% set id = 'setting-' ~ w.key %}
+    {% set described = [w.help ? id ~ '-help' : null, w.error ? id ~ '-error' : null, w.type == 'color' ? id ~ '-format' : null]|filter(v => v) %}
+    {% if w.type == 'boolean' %}
+    <div class="form-check mb-3">
+        <input type="hidden" name="{{ w.key }}" value="0">
+        <input class="form-check-input" type="checkbox" id="{{ id }}" name="{{ w.key }}" value="1"{% if w.value %} checked{% endif %}{% if described is not empty %} aria-describedby="{{ described|join(' ') }}"{% endif %}>
+        <label class="form-check-label" for="{{ id }}">{{ w.label }}</label>
+        {% if w.help %}<div class="form-text mt-0" id="{{ id }}-help">{{ w.help }}</div>{% endif %}
+    </div>
+    {% elseif w.type == 'select' %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ id }}">{{ w.label }}</label>
+        <select class="form-select{% if w.error %} is-invalid{% endif %}" id="{{ id }}" name="{{ w.key }}"{% if described is not empty %} aria-describedby="{{ described|join(' ') }}"{% endif %}>
+            {% for option in w.options %}<option value="{{ option.value }}"{% if option.value == w.value %} selected{% endif %}>{{ option.label }}</option>{% endfor %}
+        </select>
+        {% if w.help %}<div class="form-text" id="{{ id }}-help">{{ w.help }}</div>{% endif %}
+        {% if w.error %}<div class="invalid-feedback" id="{{ id }}-error">{{ i18n.t(w.error) }}</div>{% endif %}
+    </div>
+    {% elseif w.type == 'media' %}
+    <div class="mb-3" data-media-field data-multiple="0">
+        <label class="form-label" for="{{ id }}">{{ w.label }}</label>
+        <div class="d-flex flex-wrap gap-2 align-items-center mb-2" data-media-preview>
+            {% for m in w.media %}<span class="media-chip d-inline-flex align-items-center gap-2 border rounded p-1"><span class="small text-break" dir="auto">{{ m.title }}</span></span>{% endfor %}
+        </div>
+        <div class="input-group">
+            <input type="text" class="form-control font-monospace{% if w.error %} is-invalid{% endif %}" id="{{ id }}" name="{{ w.key }}" value="{{ w.value }}" dir="ltr" spellcheck="false" autocomplete="off" aria-describedby="{{ ([id ~ '-media-hint']|merge(described))|join(' ') }}"{% if w.error %} aria-invalid="true"{% endif %}>
+            <button type="button" class="btn btn-outline-secondary" data-media-choose="{{ id }}" data-kind="image" data-dialog-title="{{ i18n.t('media.picker.title') }}" data-close-label="{{ i18n.t('media.picker.close') }}" hidden>{{ i18n.t('media.picker.open') }}</button>
+        </div>
+        <div class="form-text" id="{{ id }}-media-hint">{{ i18n.t('media.field_hint') }}</div>
+        {% if w.help %}<div class="form-text" id="{{ id }}-help">{{ w.help }}</div>{% endif %}
+        {% if w.error %}<div class="invalid-feedback d-block" id="{{ id }}-error">{{ i18n.t(w.error) }}</div>{% endif %}
+    </div>
+    {% else %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ id }}">{{ w.label }}</label>
+        {% if w.type == 'text' and w.max_length > 191 %}
+        <textarea class="form-control{% if w.error %} is-invalid{% endif %}" id="{{ id }}" name="{{ w.key }}" rows="3" maxlength="{{ w.max_length }}" dir="auto"{% if w.error %} aria-invalid="true"{% endif %}{% if described is not empty %} aria-describedby="{{ described|join(' ') }}"{% endif %}>{{ w.value }}</textarea>
+        {% else %}
+        <input class="form-control{% if w.type == 'color' %} font-monospace{% endif %}{% if w.error %} is-invalid{% endif %}" type="text" id="{{ id }}" name="{{ w.key }}" value="{{ w.value }}"{% if w.type == 'color' %} dir="ltr" maxlength="7" spellcheck="false" autocomplete="off"{% else %} maxlength="{{ w.max_length }}" dir="auto"{% endif %}{% if w.error %} aria-invalid="true"{% endif %}{% if described is not empty %} aria-describedby="{{ described|join(' ') }}"{% endif %}>
+        {% endif %}
+        {% if w.type == 'color' %}<div class="form-text" id="{{ id }}-format">{{ i18n.t('themes.settings.color_hint') }}</div>{% endif %}
+        {% if w.help %}<div class="form-text" id="{{ id }}-help">{{ w.help }}</div>{% endif %}
+        {% if w.error %}<div class="invalid-feedback" id="{{ id }}-error">{{ i18n.t(w.error) }}</div>{% endif %}
+    </div>
+    {% endif %}
+    {% endfor %}
+    <div><button type="submit" class="btn btn-primary">{{ i18n.t('admin.save') }}</button></div>
+</form>
+{% endblock %}

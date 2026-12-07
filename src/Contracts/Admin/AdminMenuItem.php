@@ -12,6 +12,7 @@ final readonly class AdminMenuItem
 {
     public const string SECTION_MAIN = 'main';
     public const string SECTION_CONTENT = 'content';
+    public const string SECTION_APPEARANCE = 'appearance';
     public const string SECTION_USERS = 'users';
     public const string SECTION_SETTINGS = 'settings';
     public const string SECTION_SYSTEM = 'system';

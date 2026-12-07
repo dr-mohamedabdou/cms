@@ -1,0 +1,33 @@
+{% extends 'admin/layout.html.twig' %}
+{% block content %}
+{% if theme_name is null %}
+<p>{{ i18n.t('widgets.no_theme') }}</p>
+{% elseif regions is empty %}
+<p>{{ i18n.t('widgets.none', {theme: theme_name}) }}</p>
+{% else %}
+<p class="text-body-secondary">{{ i18n.t('widgets.intro', {theme: theme_name}) }}</p>
+<div class="table-responsive">
+<table class="table align-middle bg-body">
+    <caption class="visually-hidden">{{ i18n.t('widgets.title') }}</caption>
+    <thead><tr>
+        <th scope="col">{{ i18n.t('widgets.region') }}</th>
+        <th scope="col">{{ i18n.t('widgets.blocks') }}</th>
+    </tr></thead>
+    <tbody>
+        {% for region in regions %}
+        <tr>
+            <th scope="row">{{ region.label }} <code class="small" dir="ltr">{{ region.key }}</code></th>
+            <td>
+                <ul class="list-inline mb-0">
+                    {% for entry in region.counts %}
+                    <li class="list-inline-item"><a href="{{ base_path }}/admin/widgets/{{ region.key }}?language={{ entry.language.code }}">{{ i18n.t('widgets.edit_language', {language: entry.language.nativeName, count: entry.count}) }}</a></li>
+                    {% endfor %}
+                </ul>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

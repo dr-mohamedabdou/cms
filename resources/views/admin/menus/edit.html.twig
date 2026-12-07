@@ -1,0 +1,85 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+{% set item_labels = {type: 'menus.items.field.type', target_content: 'menus.items.field.target_content', target_term: 'menus.items.field.target_term', target_archive: 'menus.items.field.target_archive', url: 'menus.items.field.url', label: 'menus.items.field.label', parent: 'menus.items.field.parent', audience: 'menus.items.field.audience'} %}
+{{ f.errors(i18n, errors|merge(item_errors), {name: 'menus.field.name'}|merge(item_labels)) }}
+<p class="text-body-secondary"><code dir="ltr">{{ menu.key }}</code> · <span lang="{{ language.code ?? menu.language }}">{{ language.nativeName ?? menu.language }}</span></p>
+<div class="row g-4">
+    <div class="col-xl-7">
+        <section aria-labelledby="menu-items" class="mb-4">
+            <h2 class="h5" id="menu-items">{{ i18n.t('menus.items.title') }}</h2>
+            {% if rows is empty %}<p class="text-body-secondary">{{ i18n.t('menus.items.empty') }}</p>{% else %}
+            <ul class="list-group">
+                {% for row in rows %}
+                <li class="list-group-item" id="item-{{ row.item.uuid }}" data-depth="{{ row.depth - 1 }}">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <div class="flex-grow-1">
+                            {% if row.depth > 1 %}<span class="visually-hidden">{{ i18n.t('menus.items.level', {level: row.depth}) }} </span>{% endif %}
+                            <a href="{{ base_path }}/admin/menu-items/{{ row.item.uuid }}" dir="auto" class="fw-semibold">{{ row.label }}</a>
+                            <div class="small text-body-secondary">{{ row.detail }}{% if row.item.audience != 'all' %} · {{ i18n.t('menus.items.audience.' ~ row.item.audience) }}{% endif %}{% if row.item.newTab %} · {{ i18n.t('menus.items.field.new_tab') }}{% endif %}</div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-1" role="group" aria-label="{{ i18n.t('menus.items.actions', {label: row.label}) }}">
+                            {% for direction in ['up', 'down', 'in', 'out'] %}{% if row['can_' ~ direction] %}
+                            <form method="post" action="{{ base_path }}/admin/menu-items/{{ row.item.uuid }}/move" class="d-inline">
+                                {{ f.csrf(csrf_field, csrf_token) }}
+                                <input type="hidden" name="direction" value="{{ direction }}">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm">{{ i18n.t('menus.items.move.' ~ direction) }}<span class="visually-hidden">: {{ row.label }}</span></button>
+                            </form>
+                            {% endif %}{% endfor %}
+                            <form method="post" action="{{ base_path }}/admin/menu-items/{{ row.item.uuid }}/delete" class="d-inline" data-confirm="{{ i18n.t('menus.items.delete.confirm', {label: row.label}) }}">
+                                {{ f.csrf(csrf_field, csrf_token) }}
+                                <button type="submit" class="btn btn-outline-danger btn-sm">{{ i18n.t('menus.items.delete') }}<span class="visually-hidden">: {{ row.label }}</span></button>
+                            </form>
+                        </div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </section>
+        <section class="card card-body" aria-labelledby="menu-add-item">
+            <h2 class="h5" id="menu-add-item">{{ i18n.t('menus.items.add') }}</h2>
+            <form method="post" action="{{ base_path }}/admin/menus/{{ menu.uuid }}/items" novalidate>
+                {{ f.csrf(csrf_field, csrf_token) }}
+                {% include 'admin/menus/_item_fields.html.twig' with {entry: null} %}
+                <button type="submit" class="btn btn-primary">{{ i18n.t('menus.items.add') }}</button>
+            </form>
+        </section>
+    </div>
+    <div class="col-xl-5">
+        <section class="card card-body mb-4" aria-labelledby="menu-settings">
+            <h2 class="h5" id="menu-settings">{{ i18n.t('menus.settings') }}</h2>
+            <form method="post" action="{{ base_path }}/admin/menus/{{ menu.uuid }}" novalidate>
+                {{ f.csrf(csrf_field, csrf_token) }}
+                {{ f.field(i18n, values, errors, 'name', 'menus.field.name', 'text', {required: 'required', maxlength: 100}) }}
+                <button type="submit" class="btn btn-primary">{{ i18n.t('menus.save') }}</button>
+            </form>
+        </section>
+        <section class="card card-body mb-4" aria-labelledby="menu-translations">
+            <h2 class="h5" id="menu-translations">{{ i18n.t('menus.translations') }}</h2>
+            <ul class="list-unstyled mb-0">
+                {% for translation in translations %}
+                <li class="mb-2">
+                    <span lang="{{ translation.language.code }}">{{ translation.language.nativeName }}</span>:
+                    {% if translation.menu %}
+                        {% if translation.menu.uuid == menu.uuid %}{{ i18n.t('menus.translations.this') }}{% else %}<a href="{{ base_path }}/admin/menus/{{ translation.menu.uuid }}" dir="auto">{{ translation.menu.name }}</a>{% endif %}
+                    {% else %}
+                    <form method="post" action="{{ base_path }}/admin/menus/{{ menu.uuid }}/translate" class="d-inline">
+                        {{ f.csrf(csrf_field, csrf_token) }}
+                        <input type="hidden" name="language" value="{{ translation.language.code }}">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">{{ i18n.t('menus.translate', {language: translation.language.nativeName}) }}</button>
+                    </form>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+        <section class="card card-body border-danger" aria-labelledby="menu-delete">
+            <h2 class="h5" id="menu-delete">{{ i18n.t('menus.delete') }}</h2>
+            <p>{{ i18n.t('menus.delete.hint') }}</p>
+            {{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/menus/' ~ menu.uuid ~ '/delete', 'menus.delete', 'danger', 'menus.delete.confirm', {name: menu.name}) }}
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{#- The fields of a menu item. `entry` is the stored item when editing (its type is fixed). -#}
+{% import 'admin/_macros.html.twig' as f %}
+{% set type = entry.type ?? null %}
+{% if type is null %}
+{{ f.select(i18n, item, item_errors, 'type', 'menus.items.field.type', choices.type, {}, 'menus.items.field.type_hint') }}
+{% else %}
+<p><span class="fw-semibold">{{ i18n.t('menus.items.field.type') }}:</span> {{ i18n.t('menus.items.type.' ~ type) }}</p>
+{% endif %}
+{% if type is null or type == 'content' %}{{ f.select(i18n, item, item_errors, 'target_content', 'menus.items.field.target_content', choices.content, {}, type is null ? 'menus.items.field.target_content_hint' : null) }}{% endif %}
+{% if type is null or type == 'term' %}{{ f.select(i18n, item, item_errors, 'target_term', 'menus.items.field.target_term', choices.term, {}, type is null ? 'menus.items.field.target_term_hint' : null) }}{% endif %}
+{% if type is null or type == 'archive' %}{{ f.select(i18n, item, item_errors, 'target_archive', 'menus.items.field.target_archive', choices.archive, {}, type is null ? 'menus.items.field.target_archive_hint' : null) }}{% endif %}
+{% if type is null or type == 'url' %}{{ f.field(i18n, item, item_errors, 'url', 'menus.items.field.url', 'url', {maxlength: 2000, dir: 'ltr'}, 'menus.items.field.url_hint') }}{% endif %}
+{{ f.field(i18n, item, item_errors, 'label', 'menus.items.field.label', 'text', {maxlength: 200}, 'menus.items.field.label_hint') }}
+{% if type is null %}{{ f.select(i18n, item, item_errors, 'parent', 'menus.items.field.parent', parents) }}{% endif %}
+{{ f.select(i18n, item, item_errors, 'audience', 'menus.items.field.audience', choices.audience, {}, 'menus.items.field.audience_hint') }}
+{{ f.checkbox(i18n, item, 'new_tab', 'menus.items.field.new_tab') }}
