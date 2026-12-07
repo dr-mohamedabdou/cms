@@ -20,6 +20,7 @@ final class MiddlewareStack
     public const int INSTALL_GUARD = 700;
     public const int SITE_CONTEXT = 600;
     public const int LOCALE = 500;             // Phase 5
+    public const int PAGE_CACHE = 450;         // Phase 8: before sessions, so a hit starts none
     public const int SESSION = 400;
     public const int CSRF = 390;
     public const int AUTHENTICATION = 300;

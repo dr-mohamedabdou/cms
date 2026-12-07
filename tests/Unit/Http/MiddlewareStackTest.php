@@ -37,6 +37,7 @@ final class MiddlewareStackTest extends TestCase
             MaintenanceMiddleware::class,
             InstallGuardMiddleware::class,
             SiteContextMiddleware::class,
+            \Cms\Frontend\PageCacheMiddleware::class,
             SessionMiddleware::class,
             CsrfMiddleware::class,
             AuthenticationMiddleware::class,
