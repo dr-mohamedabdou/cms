@@ -34,6 +34,8 @@ final class AppFactory
         \Cms\Content\ContentServiceProvider::class,
         \Cms\Media\MediaServiceProvider::class,
         \Cms\Routing\RoutingServiceProvider::class,
+        \Cms\Theme\ThemeServiceProvider::class,
+        \Cms\Menus\MenusServiceProvider::class,
         \Cms\Admin\AdminServiceProvider::class,
         \Cms\Admin\ContentAdminServiceProvider::class,
         \Cms\Admin\MediaAdminServiceProvider::class,

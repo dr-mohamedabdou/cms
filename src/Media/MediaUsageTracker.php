@@ -46,6 +46,19 @@ final readonly class MediaUsageTracker
     }
 
     /**
+     * Every UUID-shaped string in a stored value (fields, blocks or settings).
+     *
+     * @return list<string>
+     */
+    public static function uuidsIn(mixed $value): array
+    {
+        $uuids = [];
+        self::collect($value, $uuids);
+
+        return array_keys($uuids);
+    }
+
+    /**
      * @param array<string, true> $uuids
      */
     private static function collect(mixed $value, array &$uuids): void

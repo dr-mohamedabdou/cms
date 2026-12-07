@@ -38,6 +38,7 @@ use Cms\Settings\SettingsRegistry;
 use Cms\Settings\SettingsRepository;
 use Cms\Settings\SettingsService;
 use Psr\Clock\ClockInterface;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -74,6 +75,7 @@ final readonly class Installer
         private IdGenerator $ids,
         private ClockInterface $clock,
         private LoggerInterface $logger,
+        private EventDispatcherInterface $events,
     ) {}
 
     /**
@@ -123,7 +125,7 @@ final readonly class Installer
             $identity = (new IdentityService(new IdentityRepository($connection), new Encrypter(new Keyring($key)), $this->ids, $this->clock, $authorizer))
                 ->create($request->baseUrl, $request->database->database, $request->environment->value, $schemaVersion);
 
-            (new SettingsService(new SettingsRepository($connection), $this->settingsRegistry, $authorizer, $this->clock, $connection, $audit))
+            (new SettingsService(new SettingsRepository($connection), $this->settingsRegistry, $authorizer, $this->clock, $connection, $audit, $this->events))
                 ->setMany(CoreSettings::SITE, [
                     'name' => $request->siteName,
                     'base_url' => $request->baseUrl,

@@ -9,6 +9,7 @@ use Cms\Contracts\Auth\AuthorizerInterface;
 use Cms\Contracts\Validation\ValidationException;
 use Cms\Database\Connection;
 use Psr\Clock\ClockInterface;
+use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Reads and writes typed, namespaced settings (ARCHITECTURE.md §6.11).
@@ -28,6 +29,7 @@ final class SettingsService
         private readonly ClockInterface $clock,
         private readonly Connection $connection,
         private readonly AuditLoggerInterface $audit,
+        private readonly EventDispatcherInterface $events,
     ) {}
 
     public function get(string $namespace, string $key): mixed
@@ -81,9 +83,9 @@ final class SettingsService
      *
      * @throws ValidationException
      */
-    public function setMany(string $namespace, array $values): void
+    public function setMany(string $namespace, array $values, string $permission = self::PERMISSION): void
     {
-        $this->authorizer->authorize(self::PERMISSION);
+        $this->authorizer->authorize($permission);
 
         $normalized = [];
         $errors = [];
@@ -108,5 +110,6 @@ final class SettingsService
         $this->cache = null;
         // After the commit: the audit log never records a change that was rolled back.
         $this->audit->record('settings.updated', 'settings', $namespace, ['values' => array_map(static fn(array $pair): mixed => $pair[1], $normalized)]);
+        $this->events->dispatch(new SettingsChanged($namespace, array_keys($normalized)));
     }
 }

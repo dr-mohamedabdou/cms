@@ -17,4 +17,6 @@ enum SettingType: string
     case Slug = 'slug';
     /** A UUID, or '' for none. */
     case Uuid = 'uuid';
+    /** A JSON object; the owner validates its contents. */
+    case Json = 'json';
 }
