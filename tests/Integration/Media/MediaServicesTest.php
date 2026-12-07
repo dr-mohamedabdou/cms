@@ -193,7 +193,15 @@ final class MediaServicesTest extends MediaTestCase
         $page = $this->page('Gallery', 'en', ['blocks' => [['type' => 'gallery', 'attrs' => ['images' => $image->uuid . "\n" . strtoupper($other->uuid), 'columns' => '3']]]]);
         $revision = $this->content()->currentRevision($page);
         self::assertNotNull($revision);
-        self::assertSame([['type' => 'gallery', 'v' => 1, 'attrs' => ['images' => [$image->uuid, $other->uuid], 'columns' => '3']]], $revision->blocks);
+        // Compared field by field: MySQL's JSON type does not keep object key order.
+        self::assertCount(1, $revision->blocks);
+        $block = $revision->blocks[0];
+        self::assertSame('gallery', $block['type'] ?? null);
+        self::assertSame(1, $block['v'] ?? null);
+        self::assertIsArray($block['attrs'] ?? null);
+        self::assertSame([$image->uuid, $other->uuid], $block['attrs']['images'] ?? null, 'UUIDs are normalized and kept in order.');
+        self::assertSame('3', $block['attrs']['columns'] ?? null);
+        self::assertCount(2, $block['attrs']);
     }
 
     private function assertRefused(\Closure $action): void

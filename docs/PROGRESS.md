@@ -42,7 +42,7 @@ _Last updated: 2026-12-07_
 | Exit criterion: private files inaccessible without permission | Done | `MediaAdminTest`: anonymous visitors are sent to sign-in, viewers, contributors and authors get 403 for the file, its variants and its page and do not see it in the library or picker, and the file is stored outside `public/`. Holders of the permission get the file with `nosniff`, `no-store` and a sandbox CSP. Also covered by `AuthorizationMatrixTest` |
 | Docs: ADR-026 implementation notes, DATABASE_SCHEMA §5.5, SECURITY §6, CHANGELOG, CLAUDE.md | Done | |
 | E2E: media screens in the axe sweep (en and ar), keyboard upload and picker journey | Done | `tests/e2e`: all 11 tests pass locally |
-| CI green | Pending | Waiting for the run of this commit |
+| CI green | Pending | The run of be8e667 failed on the four MySQL jobs only: MySQL's JSON type reordered block keys, and one test compared whole arrays. The test now compares field by field (no product change; stored blocks are read by key). Waiting for the rerun |
 
 Known limitations:
 - SVG is refused (no sanitizer yet). Animated GIFs keep only the first frame. Documents are type-checked but not scanned for malware (ClamAV is a Phase 12 candidate).
