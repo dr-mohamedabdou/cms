@@ -94,4 +94,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - Phase 2 approved. ADR-022 records the Phase 3 scope.
 - Phase 1 architecture approved; ADR-001 to ADR-020 accepted. Added ADR-021 (Phase 2 dependency set).
 
+- Phase 7 approved. ADR-027 records the Phase 8 (themes, frontend, menus and routing) scope and choices.
+
 No application code has been released yet.

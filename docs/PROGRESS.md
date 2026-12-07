@@ -5,9 +5,9 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-07_
 
 ## Current phase
-**Phase 7: Media library. In progress.**
-- Phases 1 to 5 were approved on 2026-12-06 and Phase 6 on 2026-12-07 (see the [approval record](DECISIONS.md#approval-record)).
-- Phase 7 scope and choices: [ADR-026](DECISIONS.md#adr-026-phase-7-media-library-scope-and-implementation-choices).
+**Phase 8: Themes, frontend, menus and routing. In progress.**
+- Phases 1 to 5 were approved on 2026-12-06, and Phases 6 and 7 on 2026-12-07 (see the [approval record](DECISIONS.md#approval-record)).
+- Phase 8 scope and choices: [ADR-027](DECISIONS.md#adr-027-phase-8-themes-frontend-menus-and-routing-scope-and-implementation-choices).
 - Open question Q1 remains: the original specification is not in the repository.
 
 ## Phase status
@@ -20,12 +20,29 @@ _Last updated: 2026-12-07_
 | 4. Authentication & RBAC | **In progress** (owner-approved) | All three exit criteria pass and CI is green. Real SMTP delivery is untested. |
 | 5. Admin shell & i18n | **In progress** (owner-approved) | Both exit criteria pass, locally and in CI. Not marked Complete: no manual screen-reader test, and the Arabic texts are not natively reviewed. |
 | 6. Content engine | **In progress** (owner-approved) | All exit criteria pass, locally and in CI. Approved 2026-12-07. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the editor. |
-| 7. Media library | **In progress** | See the Phase 7 checklist |
-| 8. Themes, frontend, menus & routing | Not started | |
+| 7. Media library | **In progress** (owner-approved) | All exit criteria pass, locally and in CI. Approved 2026-12-07. Not marked Complete: SVG is refused, files are not scanned for malware, the Arabic texts are not natively reviewed and there is no manual screen-reader test. |
+| 8. Themes, frontend, menus & routing | **In progress** | See the Phase 8 checklist |
 | 9. SEO | Not started | |
 | 10. Extensions & starter packs | Not started | Must add the installer's starter-pack step (ADR-022) |
 | 11. Operations (scheduler, backup, updates, management API) | Not started | Replaces the null backup and update providers from Phase 3 |
 | 12. Hardening & release | Not started | Candidate: optional install token (ADR-022 known risk) |
+
+## Phase 8 checklist
+
+| Item | Status | Evidence / notes |
+|---|---|---|
+| ADR-027: scope, URLs, themes, menus, regions, cache, deferrals | Done | Owner approved starting Phase 8 on 2026-12-07 |
+| Routing: `url_paths`, language prefixes, hierarchy, 301 on slug change, reserved and conflicting paths | Not started | |
+| Theme engine: manifest validation, template hierarchy, child themes, asset publishing, theme settings | Not started | |
+| Menus per language and theme locations; regions (blocks as widgets) | Not started | |
+| Frontend: items, front page, archives, terms, search, errors, visibility, password unlock | Not started | |
+| Page cache | Not started | |
+| Admin screens: themes, theme settings, menus, widgets, reading settings | Not started | |
+| Default theme (accessible, RTL and LTR) | Not started | |
+| Exit criterion: default theme passes WCAG 2.2 AA automated checks | Not started | |
+| Exit criterion: manual accessibility checklist | Not started | Needs a person; checklist to be written in TESTING_STRATEGY.md |
+| Exit criterion: visual regression in ar and en | Not started | |
+| Docs, E2E sweep, CI | Not started | |
 
 ## Phase 7 checklist
 
