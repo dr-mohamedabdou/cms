@@ -126,6 +126,9 @@ jobs:
       - run: npx playwright test --trace off
         env:
           CI: '1'
+      - name: Print failed screenshots (temporary debugging)
+        if: failure()
+        run: for f in $(find test-results -name '*-actual.png' -o -name '*-diff.png'); do echo "BEGIN $f"; base64 -w0 "$f"; echo; echo "END $f"; done
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
