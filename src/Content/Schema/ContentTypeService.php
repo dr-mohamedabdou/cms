@@ -8,6 +8,7 @@ use Cms\Content\ContentPermissions;
 use Cms\Content\Json;
 use Cms\Content\Type\ContentType;
 use Cms\Content\Type\ContentTypeRepository;
+use Cms\Content\Type\ContentTypeSaved;
 use Cms\Content\Workflow\WorkflowRepository;
 use Cms\Contracts\Audit\AuditLoggerInterface;
 use Cms\Contracts\Auth\AuthorizerInterface;
@@ -15,6 +16,7 @@ use Cms\Contracts\Auth\PermissionRegistrarInterface;
 use Cms\Contracts\Validation\ValidationException;
 use Cms\Database\Connection;
 use Psr\Clock\ClockInterface;
+use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Manages content types (`content_types.manage`, ADR-025). A new type
@@ -35,6 +37,7 @@ final readonly class ContentTypeService
         private AuditLoggerInterface $audit,
         private Connection $db,
         private ClockInterface $clock,
+        private EventDispatcherInterface $events,
     ) {}
 
     /**
@@ -82,8 +85,10 @@ final readonly class ContentTypeService
         }
         $this->types->update($type->id, $values + ['updated_at' => $this->clock->now()]);
         $this->audit->record('content_type.updated', 'content_type', $key, ['name' => $values['name']]);
+        $updated = $this->require($key);
+        $this->events->dispatch(new ContentTypeSaved($updated));
 
-        return $this->require($key);
+        return $updated;
     }
 
     /**

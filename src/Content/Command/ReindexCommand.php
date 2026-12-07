@@ -6,6 +6,7 @@ namespace Cms\Content\Command;
 
 use Cms\Content\Item\ContentIndexer;
 use Cms\Content\Item\ContentItemRepository;
+use Cms\Contracts\Validation\ValidationException;
 use Cms\Database\Connection;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -34,15 +35,20 @@ final class ReindexCommand extends Command
         $count = 0;
         $after = 0;
         while (($ids = $this->items->idsAfter($after, self::BATCH)) !== []) {
-            $this->db->transaction(function () use ($ids): void {
-                foreach ($ids as $id) {
-                    $item = $this->items->findById($id);
-                    if ($item !== null) {
-                        $this->indexer->index($item);
-                    }
+            foreach ($ids as $id) {
+                try {
+                    $this->db->transaction(function () use ($id): void {
+                        $item = $this->items->findById($id);
+                        if ($item !== null) {
+                            $this->indexer->index($item);
+                        }
+                    });
+                    $count++;
+                } catch (ValidationException $e) {
+                    // A listener refused the item (for example, its URL is now taken); the rest go on.
+                    $output->writeln(sprintf('<comment>Item %d was not reindexed: %s</comment>', $id, implode(', ', $e->errors)));
                 }
-            });
-            $count += count($ids);
+            }
             $after = $ids[array_key_last($ids)];
         }
         $output->writeln(sprintf('<info>Reindexed %d items.</info>', $count));

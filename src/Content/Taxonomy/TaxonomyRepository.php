@@ -86,6 +86,13 @@ final class TaxonomyRepository
         return $row === null ? null : Term::fromRow($row);
     }
 
+    public function findTermBySlug(int $taxonomyId, string $language, string $slug): ?Term
+    {
+        $row = $this->db->selectOne($this->selectTerms() . ' WHERE t.`taxonomy_id` = ? AND t.`language_code` = ? AND t.`slug` = ?', [$taxonomyId, $language, $slug]);
+
+        return $row === null ? null : Term::fromRow($row);
+    }
+
     /**
      * Terms of a taxonomy in a language, parents before children, with item counts.
      *

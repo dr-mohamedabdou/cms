@@ -33,6 +33,7 @@ final class AppFactory
         \Cms\Auth\AuthServiceProvider::class,
         \Cms\Content\ContentServiceProvider::class,
         \Cms\Media\MediaServiceProvider::class,
+        \Cms\Routing\RoutingServiceProvider::class,
         \Cms\Admin\AdminServiceProvider::class,
         \Cms\Admin\ContentAdminServiceProvider::class,
         \Cms\Admin\MediaAdminServiceProvider::class,

@@ -50,6 +50,7 @@ final readonly class SettingDefinition
             SettingType::LanguageCode => self::language($value, $invalid),
             SettingType::LanguageList => self::languageList($value, $invalid),
             SettingType::Timezone => is_string($value) && in_array($value, \DateTimeZone::listIdentifiers(), true) ? $value : throw $invalid('validation.timezone'),
+            SettingType::Uuid => is_string($value) && ($value === '' || preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/Di', $value) === 1) ? strtolower($value) : throw $invalid(),
             SettingType::Slug => is_string($value) && preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/D', $value) === 1 && strlen($value) <= 96 ? $value : throw $invalid('validation.slug'),
         };
     }

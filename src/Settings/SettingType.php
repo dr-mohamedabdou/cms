@@ -15,4 +15,6 @@ enum SettingType: string
     case LanguageList = 'language_list';
     case Timezone = 'timezone';
     case Slug = 'slug';
+    /** A UUID, or '' for none. */
+    case Uuid = 'uuid';
 }
