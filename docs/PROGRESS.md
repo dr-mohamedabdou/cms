@@ -2,12 +2,12 @@
 
 This is the honest status of the project. **Never mark an unfinished feature as complete.** Status values: `Not started`, `In progress`, `Blocked`, `Complete` (Complete means implementation, validation, authorization, error handling, migrations, tests and docs are all done, and CI is green).
 
-_Last updated: 2026-12-06_
+_Last updated: 2026-12-07_
 
 ## Current phase
-**Phase 6: Content engine. In progress.**
-- Phases 1 to 5 were approved on 2026-12-06 (see the [approval record](DECISIONS.md#approval-record)).
-- Phase 6 scope and choices: [ADR-025](DECISIONS.md#adr-025-phase-6-content-engine-scope-and-implementation-choices).
+**Phase 7: Media library. In progress.**
+- Phases 1 to 5 were approved on 2026-12-06 and Phase 6 on 2026-12-07 (see the [approval record](DECISIONS.md#approval-record)).
+- Phase 7 scope and choices: [ADR-026](DECISIONS.md#adr-026-phase-7-media-library-scope-and-implementation-choices).
 - Open question Q1 remains: the original specification is not in the repository.
 
 ## Phase status
@@ -19,13 +19,28 @@ _Last updated: 2026-12-06_
 | 3. Installation & identity | **In progress** (owner-approved) | All roadmap exit criteria met and CI green. Not marked Complete because the web-root HTTP probe is untested. The administrator step and audit entry were delivered in Phase 4; the starter-pack step waits for Phase 10. |
 | 4. Authentication & RBAC | **In progress** (owner-approved) | All three exit criteria pass and CI is green. Real SMTP delivery is untested. |
 | 5. Admin shell & i18n | **In progress** (owner-approved) | Both exit criteria pass, locally and in CI. Not marked Complete: no manual screen-reader test, and the Arabic texts are not natively reviewed. |
-| 6. Content engine | **In progress** | All exit criteria pass, locally and in CI; waiting for owner review. See the checklist |
-| 7. Media library | Not started | |
+| 6. Content engine | **In progress** (owner-approved) | All exit criteria pass, locally and in CI. Approved 2026-12-07. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the editor. |
+| 7. Media library | **In progress** | See the Phase 7 checklist |
 | 8. Themes, frontend, menus & routing | Not started | |
 | 9. SEO | Not started | |
 | 10. Extensions & starter packs | Not started | Must add the installer's starter-pack step (ADR-022) |
 | 11. Operations (scheduler, backup, updates, management API) | Not started | Replaces the null backup and update providers from Phase 3 |
 | 12. Hardening & release | Not started | Candidate: optional install token (ADR-022 known risk) |
+
+## Phase 7 checklist
+
+| Item | Status | Evidence / notes |
+|---|---|---|
+| ADR-026: scope, pipeline, disks, permissions, deferrals | Done | Owner approved starting Phase 7 on 2026-12-07 |
+| Media schema and permissions | Not started | |
+| Upload pipeline: allow-list, finfo, magic bytes, re-encoding, random names, variants (WebP) | Not started | |
+| Public and private disks; authorized private file route | Not started | |
+| Folders, per-language title, alt text and caption, usage tracking | Not started | |
+| Admin library screens and media picker | Not started | |
+| Image, gallery and file blocks; media and gallery fields | Not started | |
+| Exit criterion: malicious upload corpus rejected | Not started | |
+| Exit criterion: private files inaccessible without permission | Not started | |
+| Docs, E2E sweep, CI | Not started | |
 
 ## Phase 6 checklist
 

@@ -74,6 +74,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Changed
 - The accessibility helper in the E2E tests waits for running CSS transitions before checking, so a fading button colour is not read as a contrast failure.
 - Error-summary links in the admin move keyboard focus to the field they name.
+- Phase 6 approved. ADR-026 records the Phase 7 (media library) scope and choices.
 - Phase 5 approved. ADR-025 records the Phase 6 scope and choices; rich text starts with forms and a small inline-markup syntax (ADR-018 decided).
 - Phase 4 approved. ADR-024 records the Phase 5 scope and choices.
 - Enabled languages and the default language are stored in the `languages` table instead of `core.site` settings; a migration moves existing values.
