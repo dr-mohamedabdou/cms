@@ -1,0 +1,10 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+<div class="py-5 text-center">
+    <p class="display-1 fw-bold text-body-secondary mb-0" aria-hidden="true">404</p>
+    <h1>{{ t('frontend.error.404.title') }}</h1>
+    <p class="lead">{{ t('frontend.error.404.text') }}</p>
+    <p><a class="btn btn-primary" href="{{ home_url() }}">{{ t('frontend.error.home') }}</a></p>
+    <div class="d-flex justify-content-center">{% include '@core/search-form.html.twig' with {search_id: 'error'} %}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{
+    "slug": "default",
+    "name": {"en": "Default", "ar": "القالب الافتراضي"},
+    "description": {"en": "A clean, accessible theme for corporate and government sites, in Arabic and English.", "ar": "قالب واضح وسهل الوصول لمواقع الشركات والجهات الحكومية، بالعربية والإنجليزية."},
+    "version": "1.0.0",
+    "requires": {"cms": "^0.1"},
+    "license": "GPL-2.0-or-later",
+    "author": {"name": "CMS core team"},
+    "supports": {"rtl": true, "ltr": true, "dark_mode": false},
+    "menu_locations": {
+        "primary": {"en": "Main navigation", "ar": "التنقل الرئيسي"},
+        "footer": {"en": "Footer links", "ar": "روابط التذييل"}
+    },
+    "regions": {
+        "sidebar": {"en": "Sidebar", "ar": "الشريط الجانبي"},
+        "footer": {"en": "Footer", "ar": "التذييل"}
+    },
+    "templates": {
+        "page": {"full-width": {"en": "Full width (no sidebar)", "ar": "عرض كامل (دون شريط جانبي)"}}
+    },
+    "settings": {
+        "accent": {"type": "color", "default": "#0b5394", "label": {"en": "Accent colour", "ar": "اللون المميز"}, "help": {"en": "Used for links, buttons and the header bar. It must be dark enough to read white text on.", "ar": "يُستخدم للروابط والأزرار وشريط الرأس، ويجب أن يكون داكنًا بما يكفي لقراءة نص أبيض عليه."}},
+        "logo": {"type": "media", "label": {"en": "Logo", "ar": "الشعار"}, "help": {"en": "A public image. Its alternative text is the site name.", "ar": "صورة عامة، ونصها البديل هو اسم الموقع."}},
+        "show_search": {"type": "boolean", "default": true, "label": {"en": "Show the search box in the header", "ar": "إظهار مربع البحث في الرأس"}},
+        "footer_text": {"type": "text", "max_length": 300, "label": {"en": "Footer text", "ar": "نص التذييل"}, "help": {"en": "Shown above the copyright line, for example an address.", "ar": "يظهر فوق سطر حقوق النشر، مثل العنوان."}}
+    },
+    "assets": {
+        "css": ["assets/css/fonts.css", "assets/css/theme.css"]
+    }
+}

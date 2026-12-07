@@ -33,6 +33,27 @@ final class ThemeFixtures
         return $directory;
     }
 
+    /**
+     * Copies the bundled default theme into a test site.
+     */
+    public static function installDefault(string $themesDirectory): void
+    {
+        self::copy(dirname(__DIR__, 2) . '/extensions/themes/default', $themesDirectory . '/default');
+    }
+
+    private static function copy(string $source, string $target): void
+    {
+        if (!is_dir($target)) {
+            mkdir($target, 0o775, true);
+        }
+        foreach (scandir($source) ?: [] as $entry) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+            is_dir($source . '/' . $entry) ? self::copy($source . '/' . $entry, $target . '/' . $entry) : copy($source . '/' . $entry, $target . '/' . $entry);
+        }
+    }
+
     public static function remove(string $directory): void
     {
         if (!is_dir($directory) || is_link($directory)) {

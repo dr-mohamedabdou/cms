@@ -1,0 +1,62 @@
+/*
+ * Default theme (ADR-027). Bootstrap 5.3 comes from the core; this file sets
+ * the type, the accent colour (--theme-accent, from the theme settings) and
+ * the layout. Logical properties keep it right for RTL and LTR.
+ */
+:root {
+    --theme-accent: #0b5394;
+    --theme-accent-dark: color-mix(in srgb, var(--theme-accent) 80%, #000);
+    --bs-body-font-family: "Noto Sans", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    --bs-body-line-height: 1.65;
+    --bs-link-color: var(--theme-accent);
+    --bs-link-hover-color: var(--theme-accent-dark);
+    --bs-link-color-rgb: 11, 83, 148;
+}
+[dir="rtl"] { --bs-body-font-family: "Noto Sans Arabic", "Noto Sans", Tahoma, "Segoe UI", sans-serif; --bs-body-line-height: 1.8; }
+
+a { color: var(--theme-accent); text-underline-offset: .18em; }
+a:hover { color: var(--theme-accent-dark); }
+:focus-visible { outline: 3px solid #1a1a1a; outline-offset: 2px; box-shadow: 0 0 0 5px #fff; }
+
+.btn-primary {
+    --bs-btn-bg: var(--theme-accent);
+    --bs-btn-border-color: var(--theme-accent);
+    --bs-btn-hover-bg: var(--theme-accent-dark);
+    --bs-btn-hover-border-color: var(--theme-accent-dark);
+    --bs-btn-active-bg: var(--theme-accent-dark);
+    --bs-btn-active-border-color: var(--theme-accent-dark);
+}
+.btn-outline-light:focus-visible, .site-bar a:focus-visible, .site-bar button:focus-visible { outline-color: #fff; box-shadow: 0 0 0 5px #1a1a1a; }
+
+/* Header: a bar in the accent colour with the site name, search and languages, then the navigation. */
+.site-bar { background: var(--theme-accent); color: #fff; }
+.site-bar a, .site-bar .site-name { color: #fff; }
+.site-bar .site-name { font-weight: 700; font-size: 1.35rem; text-decoration: none; }
+.site-bar .site-logo { max-height: 3rem; width: auto; }
+.site-bar .form-control { min-width: 12rem; }
+.site-bar .language-switcher [aria-current] { text-decoration: underline; text-underline-offset: .25em; }
+.site-nav { background: #fff; border-bottom: 1px solid var(--bs-border-color); }
+.site-nav .menu-link { color: #1a1a1a; font-weight: 600; padding: .75rem .9rem !important; }
+.site-nav .menu-link[aria-current="page"] { color: var(--theme-accent); text-decoration: underline; text-decoration-thickness: 3px; }
+.site-nav .menu-toggle { color: #1a1a1a; }
+
+/* Content */
+.page-header { border-bottom: 1px solid var(--bs-border-color); margin-bottom: 2rem; padding-bottom: 1rem; }
+.content-body > * + * { margin-top: 1rem; }
+.content-body { max-width: 46rem; }
+.full-width .content-body { max-width: none; }
+.hero { background: color-mix(in srgb, var(--theme-accent) 8%, #fff); border-bottom: 1px solid var(--bs-border-color); }
+.card-list .card { height: 100%; }
+.card-list .card-title a { text-decoration: none; }
+.card-list .card-title a:hover, .card-list .card-title a:focus-visible { text-decoration: underline; }
+.region .cms-block + .cms-block, .region > * + * { margin-top: 1rem; }
+
+/* Footer */
+.site-footer { background: #1f2328; color: #f6f8fa; }
+.site-footer a { color: #f6f8fa; }
+.site-footer .menu-link { padding-inline: 0 !important; margin-inline-end: 1.25rem; }
+.site-footer :focus-visible { outline-color: #fff; box-shadow: 0 0 0 5px #1f2328; }
+
+@media (prefers-reduced-motion: reduce) {
+    * { scroll-behavior: auto !important; transition: none !important; }
+}

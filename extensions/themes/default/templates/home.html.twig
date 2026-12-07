@@ -1,0 +1,25 @@
+{#- The front page: the chosen page, or a welcome and the latest items. -#}
+{% extends item is defined and item ? 'content.html.twig' : 'layout.html.twig' %}
+{% block hero %}
+{% if not (item is defined and item) %}
+<div class="hero py-5">
+    <div class="container">
+        <h1 class="display-5 fw-bold">{{ site.name }}</h1>
+        {% if theme.settings.footer_text %}<p class="lead mb-0">{{ theme.settings.footer_text }}</p>{% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block content %}
+{% if item is defined and item %}
+    {{ parent() }}
+{% else %}
+    <h2 class="h3 mb-4">{{ t('theme.latest') }}</h2>
+    {% if items is not empty %}
+        {% include 'partials/cards.html.twig' with {heading_level: 3} %}
+        {% include '@core/pagination.html.twig' %}
+    {% else %}
+        <p>{{ t('frontend.list.empty') }}</p>
+    {% endif %}
+{% endif %}
+{% endblock %}

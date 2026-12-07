@@ -1,0 +1,4 @@
+{#- Selectable page template: no sidebar, content across the full width. -#}
+{% extends 'content.html.twig' %}
+{% set sidebar = false %}
+{% block content %}<div class="full-width">{{ parent() }}</div>{% endblock %}

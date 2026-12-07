@@ -1,0 +1,13 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+<header class="page-header">
+    <h1 class="display-6 fw-bold">{{ archive.title }}</h1>
+    {% if term is defined and term and term.description %}<p class="lead mb-0">{{ term.description }}</p>{% endif %}
+</header>
+{% if items is not empty %}
+    {% include 'partials/cards.html.twig' %}
+    {% include '@core/pagination.html.twig' %}
+{% else %}
+    <p>{{ t('frontend.list.empty') }}</p>
+{% endif %}
+{% endblock %}

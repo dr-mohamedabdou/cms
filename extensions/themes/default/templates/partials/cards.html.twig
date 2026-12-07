@@ -1,0 +1,14 @@
+{#- Items as cards; expects items and, optionally, heading_level. -#}
+<ul class="list-unstyled row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 card-list">
+    {% for entry in items %}
+    <li class="col">
+        <article class="card shadow-sm">
+            <div class="card-body">
+                <h{{ heading_level|default(2) }} class="card-title h5"><a href="{{ url(entry) }}">{{ entry.title }}</a></h{{ heading_level|default(2) }}>
+                <p class="card-subtitle text-body-secondary small mb-2"><time datetime="{{ iso_date(entry.published_at) }}">{{ format_date(entry.published_at, 'long') }}</time></p>
+                {% if entry.excerpt %}<p class="card-text">{{ entry.excerpt }}</p>{% endif %}
+            </div>
+        </article>
+    </li>
+    {% endfor %}
+</ul>
