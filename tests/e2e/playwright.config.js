@@ -17,7 +17,15 @@ export default defineConfig({
         trace: 'off',
         screenshot: 'only-on-failure',
     },
-    projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+    projects: [{
+        name: 'chromium',
+        use: {
+            ...devices['Desktop Chrome'],
+            // Screenshot baselines must not depend on the machine's font settings
+            // (hinting, subpixel positioning), which differ between CI and laptops.
+            launchOptions: { args: ['--font-render-hinting=none', '--disable-font-subpixel-positioning', '--disable-lcd-text', '--force-color-profile=srgb'] },
+        },
+    }],
     webServer: {
         command: 'sh server/serve.sh',
         url: `${baseURL}/login`,
