@@ -40,7 +40,14 @@ const SCREENS = [
     '/admin/schema/field-groups/new',
     '/admin/schema/taxonomies',
     '/admin/schema/taxonomies/tag',
+    '/admin/media',
+    '/admin/media/upload',
+    '/admin/media/folders',
+    '/admin/media/picker?kind=image',
 ];
+
+// A 4 × 3 PNG.
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAFElEQVQImWMUydvHAANMDEgAhQMALjIBRn9VSGoAAAAASUVORK5CYII=', 'base64');
 
 test.beforeAll(async ({ browser }) => {
     const context = await browser.newContext();
@@ -125,6 +132,45 @@ test('a page is written in the block editor with the keyboard alone', async () =
     await page.keyboard.press('Enter');
     await expect(page.getByRole('status').filter({ hasText: 'is published' })).toBeVisible();
     await expectAccessible(page, 'en editor of a published page');
+});
+
+test('an image is uploaded, described and placed on a page with the keyboard', async () => {
+    await page.goto('/admin/media/upload');
+    await page.locator('#files').setInputFiles({ name: 'harbour.png', mimeType: 'image/png', buffer: PNG });
+    await tabTo(page, page.getByRole('button', { name: 'Upload files' }));
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status').filter({ hasText: '1 file uploaded' })).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/media\/[0-9a-f-]{36}$/);
+    const uuid = page.url().split('/').pop();
+    await tabTo(page, page.locator('[id="texts.en.alt"]'));
+    await page.keyboard.type('Boats in the harbour at dawn');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status').filter({ hasText: 'saved' })).toBeVisible();
+    await expectAccessible(page, 'en media item');
+
+    await page.goto('/admin/content/page/new?language=en');
+    await tabTo(page, page.locator('#f-title'));
+    await page.keyboard.type('Our harbour');
+    await page.locator('#add-type-root').selectOption('image');
+    await tabTo(page, page.getByRole('button', { name: 'Add block', exact: true }));
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#block-0')).toBeFocused();
+    const choose = page.locator('[data-media-choose="f-blocks-0-attrs-image"]');
+    await tabTo(page, choose);
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Choose from the media library' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Choose', exact: true }).first()).toBeVisible();
+    await expectAccessible(page, 'en media picker', 'dialog');
+    await tabTo(page, dialog.getByRole('button', { name: 'Choose', exact: true }).first());
+    await page.keyboard.press('Enter');
+    await expect(dialog).toHaveCount(0);
+    await expect(choose).toBeFocused();
+    await expect(page.locator('#f-blocks-0-attrs-image')).toHaveValue(uuid);
+    await tabTo(page, page.getByRole('button', { name: 'Save draft' }).last());
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status').filter({ hasText: 'was created' })).toBeVisible();
+    await expect(page.locator('[data-media-preview]').first()).toContainText('harbour.png');
 });
 
 test('every admin screen is accessible in English', async () => {
@@ -222,8 +268,12 @@ async function sweep(lang, dir) {
         await page.goto('/admin/taxonomies/category');
         return page.locator('tbody a').first().getAttribute('href');
     };
+    const mediaLink = async () => {
+        await page.goto('/admin/media');
+        return page.locator('main li a').first().getAttribute('href');
+    };
     const item = await itemLink();
-    const screens = [...SCREENS, await userLink(), item, `${item}/revisions`, `${item}/preview`, await termLink()];
+    const screens = [...SCREENS, await userLink(), item, `${item}/revisions`, `${item}/preview`, await termLink(), await mediaLink()];
     const problems = [];
     for (const path of screens) {
         await page.goto(path);

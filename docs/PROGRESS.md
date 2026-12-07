@@ -32,15 +32,24 @@ _Last updated: 2026-12-07_
 | Item | Status | Evidence / notes |
 |---|---|---|
 | ADR-026: scope, pipeline, disks, permissions, deferrals | Done | Owner approved starting Phase 7 on 2026-12-07 |
-| Media schema and permissions | Not started | |
-| Upload pipeline: allow-list, finfo, magic bytes, re-encoding, random names, variants (WebP) | Not started | |
-| Public and private disks; authorized private file route | Not started | |
-| Folders, per-language title, alt text and caption, usage tracking | Not started | |
-| Admin library screens and media picker | Not started | |
-| Image, gallery and file blocks; media and gallery fields | Not started | |
-| Exit criterion: malicious upload corpus rejected | Not started | |
-| Exit criterion: private files inaccessible without permission | Not started | |
-| Docs, E2E sweep, CI | Not started | |
+| Media schema and permissions | Done | Migration `2026_12_10_100000` (with `down()`); `AuthorizationMatrixTest` (media routes, every role; `testTheMediaGrantsMatchTheDefinitions`) |
+| Upload pipeline: allow-list, finfo, magic bytes, re-encoding, random names, variants (WebP) | Done | `UploadRulesTest`, `MediaServicesTest`, `MaliciousUploadTest` |
+| Public and private disks; authorized private file route | Done | `MediaAdminTest`, `MediaServicesTest` |
+| Folders, per-language title, alt text and caption, usage tracking | Done | `MediaServicesTest` (folders, translations, usage from content saves and purges, delete refused while in use) |
+| Admin library screens and media picker | Done | `MediaAdminTest`, `AdminScreensTest` (media screens in en and ar, CSP, one h1); E2E keyboard journey through the picker dialog |
+| Image, gallery and file blocks; media and gallery fields | Done | `AdminScreensTest` (a page with media blocks renders), `MediaServicesTest`, E2E (an image placed on a page) |
+| Exit criterion: malicious upload corpus rejected | Done | `MaliciousUploadTest`: 28 hostile files (PHP behind image headers, polyglots, double extensions, NUL and traversal names, HTML disguised as text, SVG, executables, archives, spoofed MIME types and more), plus oversized files. Each is refused with the expected error, and nothing is left on disk. A polyglot image is stored only after re-encoding strips its payload |
+| Exit criterion: private files inaccessible without permission | Done | `MediaAdminTest`: anonymous visitors are sent to sign-in, viewers, contributors and authors get 403 for the file, its variants and its page and do not see it in the library or picker, and the file is stored outside `public/`. Holders of the permission get the file with `nosniff`, `no-store` and a sandbox CSP. Also covered by `AuthorizationMatrixTest` |
+| Docs: ADR-026 implementation notes, DATABASE_SCHEMA §5.5, SECURITY §6, CHANGELOG, CLAUDE.md | Done | |
+| E2E: media screens in the axe sweep (en and ar), keyboard upload and picker journey | Done | `tests/e2e`: all 11 tests pass locally |
+| CI green | Pending | Waiting for the run of this commit |
+
+Known limitations:
+- SVG is refused (no sanitizer yet). Animated GIFs keep only the first frame. Documents are type-checked but not scanned for malware (ClamAV is a Phase 12 candidate).
+- Image processing needs GD; with only Imagick, image uploads are refused and documents still work.
+- Content can reference public media only until the Phase 8 frontend visibility rules. Files cannot be moved between disks.
+- The picker does not upload; new files are added in the library first.
+- The Arabic texts have not been reviewed by a native speaker, and no manual screen-reader test has been done.
 
 ## Phase 6 checklist
 

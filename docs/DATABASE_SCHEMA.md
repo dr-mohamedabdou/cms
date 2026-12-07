@@ -216,11 +216,11 @@ Phase 6 (ADR-025) dropped the planned `workflow_state` column: the workflow defi
 
 ### 5.5 Media
 
-**media**: `id`, `uuid` UQ, `disk` ENUM(`public`,`private`), `path` VARCHAR(512), `original_name` VARCHAR(255), `mime` VARCHAR(127), `size` BIGINT, `width`/`height` INT NULL, `duration` INT NULL, `checksum_sha256` CHAR(64) IX, `folder_id` FK NULL, `uploaded_by` FK users, `meta` JSON, `created_at`, `deleted_at`.
-**media_translations**: PK(media_id, language_code), `title`, `alt_text`, `caption` TEXT.
+**media**: `id`, `uuid` UQ, `disk` ENUM(`public`,`private`), `path` VARCHAR(512) (relative to the disk root), `original_name` VARCHAR(255) (display text only), `extension` VARCHAR(16), `kind` ENUM(`image`,`document`,`audio`,`video`), `mime` VARCHAR(127), `size` BIGINT, `width`/`height` INT NULL, `duration` INT NULL, `checksum_sha256` CHAR(64) IX, `folder_id` FK NULL (RESTRICT), `uploaded_by` FK users NULL (SET NULL), `meta` JSON, `created_at`, `updated_at`. IX(kind, created_at), IX(folder_id, created_at). *Phase 7 (ADR-026):* there is no `deleted_at`; deletion is permanent and refused while the item is in use.
+**media_translations**: PK(media_id, language_code), `title` VARCHAR(255) NULL, `alt_text` VARCHAR(500) NULL, `caption` TEXT NULL. FK language_code → languages (CASCADE).
 **media_variants**: `id`, `media_id` FK, `variant` VARCHAR(32), `path`, `mime`, `width`, `height`, `size`. UQ(media_id, variant).
-**media_folders**: `id`, `parent_id` FK NULL, `name`, `created_by`.
-**media_usage**: `media_id` FK, `subject_type` VARCHAR(64), `subject_id` BIGINT, `context` VARCHAR(64). PK(media_id, subject_type, subject_id, context).
+**media_folders**: `id`, `uuid` UQ, `parent_id` FK NULL (RESTRICT), `name` VARCHAR(191), `created_by` FK users NULL, `created_at`, `updated_at`. IX(parent_id, name). Up to five levels deep.
+**media_usage**: `media_id` FK, `subject_type` VARCHAR(64), `subject_id` BIGINT, `context` VARCHAR(64). PK(media_id, subject_type, subject_id, context), IX(subject_type, subject_id). Rebuilt for a content item each time it is indexed.
 
 ### 5.6 Navigation and presentation
 

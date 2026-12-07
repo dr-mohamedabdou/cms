@@ -75,6 +75,15 @@ All notable changes to this project are documented here. The format follows [Kee
 - The accessibility helper in the E2E tests waits for running CSS transitions before checking, so a fading button colour is not read as a contrast failure.
 - Error-summary links in the admin move keyboard focus to the field they name.
 - Phase 6 approved. ADR-026 records the Phase 7 (media library) scope and choices.
+
+- Phase 7 media library (in progress, not released):
+  - Schema for media items, per-language title, alt text and caption, image variants, folders and usage. Permissions `media.view`, `media.upload`, `media.edit_any`, `media.delete` and `media.private`.
+  - Upload pipeline: size limit, extension allow-list, `finfo` content sniffing, magic-byte checks, UTF-8 checks for text, GD re-encoding of images (metadata and trailing data dropped, EXIF orientation applied, pixel limit), random storage names, and WebP variants (320, 800 and 1600 px). SVG, HTML, executables and archives are refused.
+  - Public disk under `public/media` and a private disk under `storage/private/media`, served only through an authorized route.
+  - Admin screens: the library (search, filter by type and folder), upload, item editing with usage, folders, and a media picker dialog for fields and blocks that also works without JavaScript.
+  - Image, gallery and file blocks; media and gallery field types; `media()`, `media_list()` and `file_size` in Twig.
+  - Usage tracking from content saves and purges through new `ContentIndexed` and `ContentPurged` events; deleting media in use is refused. Event listeners can now be registered by service providers.
+  - Tests: a malicious upload corpus, private-file access, media services and admin, the media routes in the authorization matrix, and the media screens in the screen, accessibility and keyboard E2E suites.
 - Phase 5 approved. ADR-025 records the Phase 6 scope and choices; rich text starts with forms and a small inline-markup syntax (ADR-018 decided).
 - Phase 4 approved. ADR-024 records the Phase 5 scope and choices.
 - Enabled languages and the default language are stored in the `languages` table instead of `core.site` settings; a migration moves existing values.

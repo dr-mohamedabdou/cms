@@ -57,4 +57,6 @@ Anchored validation regexes use the `D` modifier (`/^…$/D`); without it `$` al
 
 Content (ADR-025): services in `src/Content/`, admin controllers in `src/Admin/Http/Content/` with routes and menu in `ContentAdminServiceProvider`. Integration tests extend `Content\ContentTestCase` (`actAs()`, `page()`). The 50k-item performance test is in the `performance` group.
 
+Media (ADR-026): services in `src/Media/` (`MediaService` for uploads, `FolderService`), admin controllers in `src/Admin/Http/Media/` with routes in `MediaAdminServiceProvider`. Integration tests extend `Media\MediaTestCase` (`upload()`, `stored()`), with sample files in `Tests\Support\MediaFixtures`. A new allowed file type needs a magic-byte check and a case in `MaliciousUploadTest`. SVG stays refused until a sanitizer is reviewed.
+
 New code: a service provider in `src/<Module>/` registered in `Cms\Bootstrap\AppFactory::CORE_PROVIDERS`; routes through `RouteProviderInterface` (a permission is mandatory); a layer rule in `deptrac.yaml`; tests in the matching suite.
