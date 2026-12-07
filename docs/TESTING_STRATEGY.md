@@ -62,7 +62,7 @@
 - axe-core, WCAG 2.0 to 2.2 A and AA rules, on every page type of the default theme in English and Arabic: front page, page, post, archive, search with and without results, password form, and 404. Serious and critical violations fail the run.
 - Keyboard: the skip link, opening and closing a submenu (Enter, Tab, Escape returns focus), the language switcher, search, and unlocking a protected page (focus returns to the field, which describes the error).
 - Without JavaScript, every submenu link is visible.
-- Screenshot comparison with stored baselines: front page, page, archive, 404 and password form in English, the front page, page and 404 in Arabic, and a page at a 390 px mobile width in both languages. The baselines are in `tests/e2e/specs/theme.spec.js-snapshots/`. Update them only after looking at the new screenshots: `npx playwright test specs/theme.spec.js --update-snapshots --trace off`.
+- Screenshot comparison with stored baselines: front page, page, archive, 404 and password form in English, the front page, page and 404 in Arabic, and a page at a 390 px mobile width in both languages. The baselines are in `tests/e2e/specs/theme.spec.js-snapshots/`. Chromium runs with fixed font-rendering flags (`playwright.config.js`) so that text rasterises the same on CI and on laptops. Update the baselines only after looking at the new screenshots: `npx playwright test specs/theme.spec.js --update-snapshots --trace off`.
 - The E2E site's content comes from `tests/e2e/server/seed.php`.
 
 ### 7.2 Manual checklist (to be done by a person before release)

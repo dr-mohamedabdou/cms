@@ -21,7 +21,7 @@ _Last updated: 2026-12-07_
 | 5. Admin shell & i18n | **In progress** (owner-approved) | Both exit criteria pass, locally and in CI. Not marked Complete: no manual screen-reader test, and the Arabic texts are not natively reviewed. |
 | 6. Content engine | **In progress** (owner-approved) | All exit criteria pass, locally and in CI. Approved 2026-12-07. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the editor. |
 | 7. Media library | **In progress** (owner-approved) | All exit criteria pass, locally and in CI. Approved 2026-12-07. Not marked Complete: SVG is refused, files are not scanned for malware, the Arabic texts are not natively reviewed and there is no manual screen-reader test. |
-| 8. Themes, frontend, menus & routing | **In progress** | See the Phase 8 checklist |
+| 8. Themes, frontend, menus & routing | **In progress** (ready for owner review) | Automated exit criteria pass and CI is green. The manual accessibility checklist is not done. |
 | 9. SEO | Not started | |
 | 10. Extensions & starter packs | Not started | Must add the installer's starter-pack step (ADR-022) |
 | 11. Operations (scheduler, backup, updates, management API) | Not started | Replaces the null backup and update providers from Phase 3 |
@@ -39,10 +39,10 @@ _Last updated: 2026-12-07_
 | Page cache | Done | `tests/Integration/Frontend/PageCacheTest.php` |
 | Admin screens: themes, theme settings, menus, widgets, reading settings | Done | `tests/Integration/Frontend/AppearanceAdminTest.php`, authorization matrix, E2E sweep in ar and en |
 | Default theme (accessible, RTL and LTR) | Done | `extensions/themes/default`, `DefaultThemeTest`, `theme.spec.js` |
-| Exit criterion: default theme passes WCAG 2.2 AA automated checks | Done locally | axe-core on every page type in ar and en (`theme.spec.js`); waiting for CI |
+| Exit criterion: default theme passes WCAG 2.2 AA automated checks | Done | axe-core on every page type in ar and en (`theme.spec.js`), locally and in CI |
 | Exit criterion: manual accessibility checklist | **Not done** | Written in TESTING_STRATEGY.md §7.2. It needs a person with a screen reader; automated work cannot tick it. |
-| Exit criterion: visual regression in ar and en | Done locally | Screenshot baselines at desktop and mobile widths in both languages; waiting for CI |
-| Docs, E2E sweep, CI | Done locally | Waiting for CI |
+| Exit criterion: visual regression in ar and en | Done | Screenshot baselines at desktop and mobile widths in both languages, compared on every CI run |
+| Docs, E2E sweep, CI | Done | CI green on 2026-12-07 (all PHP and database combinations, E2E) |
 
 Known limits: no Twig sandbox or theme upload until Phase 10; `image_sizes`, block styles and dark mode are accepted in manifests but not applied; search matches titles and excerpts only; the Arabic texts are not natively reviewed.
 
