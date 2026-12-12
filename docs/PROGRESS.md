@@ -5,9 +5,9 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-12_
 
 ## Current phase
-**Phase 9: SEO. In progress.**
-- Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, and Phase 8 on 2026-12-12 (see the [approval record](DECISIONS.md#approval-record)).
-- Phase 9 scope and choices: [ADR-028](DECISIONS.md#adr-028-phase-9-seo-scope-and-implementation-choices).
+**Phase 10: Extensions & starter packs. In progress.**
+- Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, and Phases 8 and 9 on 2026-12-12 (see the [approval record](DECISIONS.md#approval-record)).
+- Phase 10 scope and choices: [ADR-029](DECISIONS.md#adr-029-phase-10-extensions-starter-packs-and-content-api-scope-and-implementation-choices).
 - Open question Q1 remains: the original specification is not in the repository.
 
 ## Phase status
@@ -22,10 +22,28 @@ _Last updated: 2026-12-12_
 | 6. Content engine | **In progress** (owner-approved) | All exit criteria pass, locally and in CI. Approved 2026-12-07. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the editor. |
 | 7. Media library | **In progress** (owner-approved) | All exit criteria pass, locally and in CI. Approved 2026-12-07. Not marked Complete: SVG is refused, files are not scanned for malware, the Arabic texts are not natively reviewed and there is no manual screen-reader test. |
 | 8. Themes, frontend, menus & routing | **In progress** (owner-approved) | Automated exit criteria pass and CI is green. Approved 2026-12-12. Not marked Complete: the manual accessibility checklist is not done and the Arabic texts are not natively reviewed. |
-| 9. SEO | **In progress** (awaiting owner review) | Automated exit criteria pass and CI is green. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the new screens. |
-| 10. Extensions & starter packs | Not started | Must add the installer's starter-pack step (ADR-022) |
+| 9. SEO | **In progress** (owner-approved) | Automated exit criteria pass and CI is green. Approved 2026-12-12. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the new screens. |
+| 10. Extensions & starter packs | **In progress** | See the Phase 10 checklist |
 | 11. Operations (scheduler, backup, updates, management API) | Not started | Replaces the null backup and update providers from Phase 3 |
 | 12. Hardening & release | Not started | Candidate: optional install token (ADR-022 known risk) |
+
+## Phase 10 checklist
+
+| Item | Status | Evidence / notes |
+|---|---|---|
+| ADR-029: scope, plugin API, policy, signatures, packs, REST API, deferrals | Done | Owner approved starting Phase 10 on 2026-12-12 |
+| Plugin engine: manifest, discovery, lifecycle, capabilities, migrations and linter, loading, safe mode, failure isolation | Not started | |
+| Install policy, package upload, signatures, checksums, integrity check | Not started | |
+| Extensions admin screen (Super Administrators, recent password, audit) | Not started | |
+| Twig sandbox for themes; theme upload | Not started | Deferred here by ADR-027 |
+| Extension API documentation | Not started | |
+| Starter-pack engine, installer step, CLI, admin screen, sample-content removal | Not started | Completes ADR-022's installer pipeline |
+| Packs: Blog & Publishing, General Business, Corporate, Government Portal (lite), University (lite) | Not started | Q4 |
+| Content REST API v1 with personal access tokens | Not started | `Idempotency-Key` deferred to Phase 12 |
+| Exit criterion: `core-only` CI job green | Not started | |
+| Exit criterion: sample plugin passes contract tests | Not started | |
+| Exit criterion: pack apply-then-delete test passes | Not started | |
+| Docs, E2E sweep, CI | Not started | |
 
 ## Phase 9 checklist
 

@@ -357,6 +357,98 @@ Format: context → decision → consequences. The status is one of **Proposed**
   - `ReservedPaths::isSystem()` names the system routes and public directories that a redirect source may not start with.
   - The JSON-LD encoder lives in `ThemeTwigExtension::jsonLd()`, because the Theme layer may not depend on Seo.
 
+### ADR-029: Phase 10 extensions, starter packs and content API: scope and implementation choices
+- **Status:** Accepted (the owner approved Phase 9 and starting Phase 10 on 2026-12-12).
+- **Context:** Phase 10 makes the CMS extensible (DEVELOPMENT_ROADMAP.md). It delivers the plugin engine (manifest, capabilities, lifecycle, migrations, safe mode, failure isolation), the install policy, signature and checksum verification, an integrity check, Extension API documentation, the starter-pack engine with its packs, and the content REST API v1 with tokens. The exit criteria are a green `core-only` CI job, a sample plugin that passes contract tests, and a passing pack apply-then-delete test. ADR-027 also deferred the Twig sandbox and theme upload to this phase. The contracts are PLUGIN_DEVELOPMENT.md, SECURITY.md §8 and API_DOCUMENTATION.md §2; the tables are `extensions` and `api_tokens` in DATABASE_SCHEMA.md.
+- **Decision:**
+  - **Modules:**
+    - `Cms\Extension\Api` is the public, SemVer-governed plugin API. It depends only on `Cms\Contracts` and PSR interfaces.
+    - `Cms\Extension` is the engine (discovery, manifests, lifecycle, loading, policy, signatures, integrity). It bridges plugin registrations into the core registries.
+    - `Cms\StarterPack` applies packs.
+    - `Cms\Api` serves the content REST API.
+
+    Each module has its own deptrac layer, and no core module except Bootstrap, Admin and Console wiring depends on them.
+  - **Loading without the database:**
+    - The list of active plugins, with their autoload map, entry class and granted capabilities, is written to `storage/extensions/plugins.json` whenever a plugin's state changes. The `extensions` table stays the record.
+    - `AppFactory` reads the file, registers each plugin's PSR-4 autoloader and runs `register()`, so routes, permissions, menus, blocks, fields, settings, listeners, filters, hooks and Twig functions join the core registries before the container is built.
+    - `boot()` runs once per request or command, after the container is ready.
+    - `bin/cms extension:sync` rebuilds the file from the table.
+  - **Plugin API:**
+    - `register(PluginRegistrar)` is declarative and does no I/O. `boot`, `install`, `upgrade`, `uninstall` and every handler receive a `PluginContext`, which exposes only the services for granted capabilities and throws for the rest.
+    - Handlers (routes, listeners, filters, hooks, Twig functions) are `[class, method]` pairs. The engine creates the handler class with no constructor arguments and passes the context, so plugins never reach the core container.
+  - **Namespacing:** a plugin's permissions, settings, blocks, Twig functions and routes are namespaced by its slug:
+    - Permissions are `{slug}.*`.
+    - Settings are in `plugin.{slug}`.
+    - Blocks are named `{slug}/*`.
+    - Twig functions are `{slug_with_underscores}_*`.
+    - Admin routes are under `/admin/ext/{slug}`, API routes under `/api/v1/ext/{slug}` and public routes under `/{slug}`.
+    - Tables are `{prefix}p_{slug_with_underscores}_*`. A migration linter refuses SQL that names any other table.
+  - **Capabilities in Phase 10:** `database`, `content.types`, `content.read`, `content.write`, `blocks`, `fields`, `routes.public`, `routes.api`, `admin.pages`, `settings` (implicit), `users.read`, `mail.send`, `filesystem.private`, `audit.write` and `twig.extensions`.
+    - `http.outbound` (needs the SSRF-protected client), `scheduler` (Phase 11) and `audit.read` are not available yet. A manifest that asks for one is refused with a clear message.
+    - Content access goes through the services, still under the acting user's RBAC. Plugins get items as the same array representation as the REST API.
+  - **Public events and filters (Phase 10 set):**
+    - Events: `content.item.saved`, `content.item.transitioned`, `content.item.published`, `content.item.unpublished`, `content.item.deleted`, `content.item.restored`, `media.uploaded`, `media.deleted`, `user.login`, `settings.changed`, `extension.activated` and `extension.deactivated`.
+    - Filters: `sitemap.entries`, `api.content.resource` and `content.render.blocks`.
+    - Theme hooks: `theme.head` and `theme.body_end`.
+
+    The other documented names arrive with the features that need them, and PLUGIN_DEVELOPMENT.md marks which exist.
+  - **Lifecycle:** discovered → installed → active ⇄ inactive → uninstalled, plus `failed`.
+    - **Install** validates the manifest and its requirements (CMS and PHP versions, required plugins), records the package checksum and signature status, runs the plugin's migrations (source `plugin:{slug}`) and calls `install()`.
+    - **Activate** shows the requested capabilities, which the administrator grants as a whole; it publishes assets and writes the state file.
+    - **Upgrade** runs when the files on disk carry a newer version: migrations, then `upgrade()`.
+    - **Uninstall** calls `uninstall($keepData)`; without keepData it rolls back the migrations and deletes the plugin's settings. The admin reminds the operator to delete the files (SECURITY.md §8.1).
+
+    Only Super Administrators (`extensions.manage`, dangerous, a recent password) manage extensions. Every step is audited with the checksum and signature status.
+  - **Failure isolation:**
+    - An exception in `register()` or `boot()` marks the plugin `failed`, records the error, removes it from the state file and notifies Super Administrators; the site keeps working.
+    - Exceptions in a plugin's listeners, filters and hooks are caught and logged with the plugin's slug, so a broken plugin cannot break a core action. They are counted, and the plugin is not disabled for them.
+    - A plugin route that throws gets the normal error page.
+  - **Safe mode:** `CMS_SAFE_MODE=1`, or `bin/cms safe-mode on` (a flag file in `storage/`), loads no plugins and renders the site with the default or built-in theme. The admin shows a banner while it is on.
+  - **Install policy** (`security.extensions.install_mode`, file-only):
+    - `disabled`: no install or activation.
+    - `filesystem_only`: the default; packages placed on the server by the operator.
+    - `signed_only`: admin upload accepted only with a valid signature from a trusted key.
+    - `any`: development only; unsigned uploads too, flagged.
+
+    It applies to plugin and theme packages.
+  - **Upload:** zip packages are extracted with checks (no absolute paths, `..`, symlinks or links; a limit on files and size; a single root folder; refused file types for themes) into a temporary directory, validated and only then moved into place. An existing slug is never overwritten by an upload.
+  - **Signatures and checksums:**
+    - A package's checksum is the SHA-256 of a sorted list of `sha256  path` lines over all its files except `signature.json`.
+    - `signature.json` holds `key_id` and an Ed25519 signature (libsodium) over `cms-package-v1\n{type}\n{slug}\n{version}\n{checksum}`.
+    - Trusted keys come from `security.extensions.trusted_keys` plus a bundled list (`resources/security/trusted-keys.json`, empty until a vendor key exists).
+    - The status is `verified`, `unsigned` or `invalid`. An invalid signature always refuses installation.
+  - **Integrity check:**
+    - `bin/cms integrity:check` compares each installed extension's files with its recorded checksum.
+    - It also compares the core with `resources/integrity/core.json` when that release manifest exists (development checkouts have none, which is reported). `integrity:generate` writes the manifest for release builds.
+    - The Extensions screen shows modified packages. The weekly scheduled run arrives with the scheduler (Phase 11).
+  - **Twig sandbox:**
+    - Every theme renders with Twig's sandbox extension in global mode, under an allow-list of tags, filters and functions, and of the methods and properties of the value objects the core passes to templates.
+    - Themes that need more cannot get it; logic belongs in plugins.
+    - Theme zip upload follows the install policy.
+  - **Starter packs** follow PLUGIN_DEVELOPMENT.md §9:
+    - Packs live in `extensions/starter-packs/{slug}/` and contain JSON and images only.
+    - Applying one creates everything through the public services: languages, settings, taxonomies and terms, content types and field groups, pages and posts with blocks, menus and locations, regions, the front page and the recommended theme when it is present. Validation, permissions and audit therefore apply.
+    - References inside a pack use keys (`page:about`), never IDs.
+    - Sample content carries `source_tag = starter-pack:{slug}:sample` and can be moved to the trash in one action. Nothing references the pack once it is applied.
+    - Packs are applied by the installer (web and CLI `starter_pack`), by `bin/cms pack:apply`, or from *System → Starter packs* (Super Administrators, a recent password, with a warning when content exists).
+    - Missing recommended themes or plugins are listed, and the sections that need them are skipped.
+    - Five packs ship, following Q4: Blog & Publishing, General Business, Corporate, and lite Government Portal and University packs that use core features only.
+  - **Content REST API v1:**
+    - The endpoints in API_DOCUMENTATION.md §2.2, under `/api/v1`. They return JSON and problem+json errors, take language from `?lang=` or `Accept-Language`, and use UUIDs only, cursor pagination and `RateLimit-*` headers.
+    - Anonymous read access covers live, public content and can be switched off (`core.api.anonymous_read`).
+    - Personal access tokens (`cms_pat_` plus 32 random bytes, stored as SHA-256, shown once) have scopes, an optional expiry and an optional IP allow-list. A token's effective permissions are the intersection of its scopes and its user's RBAC.
+    - Users manage their own tokens on `/account/tokens` (permission `api.tokens`, granted to every built-in role) and from `bin/cms token:create`.
+    - Cookies are ignored on `/api/*`, so no CSRF applies there.
+    - Writes need `If-Match` with the revision ETag.
+    - `Idempotency-Key` is deferred to Phase 12; until then it is ignored and documented as such.
+- **Consequences:**
+  - Third-party code can extend the CMS through one documented API, and failures stay contained.
+  - The engine is honest about its limits: capabilities are a contract, not a sandbox (SECURITY.md §8.1).
+  - A `core-only` CI job proves the core runs without any theme, plugin or pack.
+  - Sites can start from a pack and keep no dependency on it.
+  - Headless use and integrations get a stable API.
+  - Outbound HTTP, scheduled tasks and audit reading for plugins wait for the SSRF-protected client and the Phase 11 scheduler.
+
 ---
 
 ## Approval record
@@ -371,3 +463,4 @@ Format: context → decision → consequences. The status is one of **Proposed**
 | 2026-12-07 | Project owner | Approved Phase 6 ("reviewed and OK, can we proceed with Phase 7?") | Phase 6 accepted. Phase 7 started (ADR-026). |
 | 2026-12-07 | Project owner | Approved Phase 7 ("reviewed and OK, can we proceed with Phase 8?") | Phase 7 accepted, with SVG refused, no malware scanning, no native review of the Arabic texts and no manual screen-reader test. Phase 8 started (ADR-027). |
 | 2026-12-12 | Project owner | Approved Phase 8 ("reviewed and OK, can we proceed with Phase 9?") | Phase 8 accepted with the manual accessibility checklist not done and no native review of the Arabic texts. Phase 9 started (ADR-028). |
+| 2026-12-12 | Project owner | Approved Phase 9 ("reviewed and OK, can we proceed with Phase 10?") | Phase 9 accepted with no native review of the Arabic texts and no manual screen-reader test of the new screens. Phase 10 started (ADR-029). |

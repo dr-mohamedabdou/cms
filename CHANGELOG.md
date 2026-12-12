@@ -108,6 +108,7 @@ All notable changes to this project are documented here. The format follows [Kee
   - Changed: Arabic now uses «سمة» for a theme and «قالب» for a template.
 
 - Phase 8 approved. ADR-028 records the Phase 9 (SEO) scope and choices.
+- Phase 9 approved. ADR-029 records the Phase 10 (extensions, starter packs and content API) scope and choices.
 
 - Phase 9 SEO (in progress, not released):
   - Per-language SEO meta for each item: SEO title, meta description, `noindex`, `nofollow` and a social image, in a "Search engines" panel of the content editor.
