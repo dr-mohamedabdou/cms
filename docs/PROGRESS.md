@@ -22,7 +22,7 @@ _Last updated: 2026-12-12_
 | 6. Content engine | **In progress** (owner-approved) | All exit criteria pass, locally and in CI. Approved 2026-12-07. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the editor. |
 | 7. Media library | **In progress** (owner-approved) | All exit criteria pass, locally and in CI. Approved 2026-12-07. Not marked Complete: SVG is refused, files are not scanned for malware, the Arabic texts are not natively reviewed and there is no manual screen-reader test. |
 | 8. Themes, frontend, menus & routing | **In progress** (owner-approved) | Automated exit criteria pass and CI is green. Approved 2026-12-12. Not marked Complete: the manual accessibility checklist is not done and the Arabic texts are not natively reviewed. |
-| 9. SEO | **In progress** | See the Phase 9 checklist |
+| 9. SEO | **In progress** (awaiting owner review) | Automated exit criteria pass and CI is green. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the new screens. |
 | 10. Extensions & starter packs | Not started | Must add the installer's starter-pack step (ADR-022) |
 | 11. Operations (scheduler, backup, updates, management API) | Not started | Replaces the null backup and update providers from Phase 3 |
 | 12. Hardening & release | Not started | Candidate: optional install token (ADR-022 known risk) |
@@ -41,7 +41,7 @@ _Last updated: 2026-12-12_
 | Automatic redirects on slug change | Done | Phase 8 `url_paths` 301s; `RedirectTest::testASlugChangedTwiceRedirectsFromBothOldPathsInOneHop` |
 | Exit criterion: sitemap and `hreflang` validated by tests | Done | `SitemapTest`: every file parsed as XML; alternates reciprocal, with `x-default`; the sitemap's alternates equal the page's `hreflang` links; `noindex`, private, draft and front-page cases; `lastmod`; the 1,000-URL split |
 | Exit criterion: redirect loop protection | Done | `RedirectTest`: loops refused on save (direct, through slug-change redirects, self-target), chains over 10 hops refused, a loop made later by content ignored at request time |
-| Docs, E2E sweep, CI | Done locally | `composer check` (469 tests with the database) and the E2E suite (22 tests) pass locally; CI result to be recorded after the push |
+| Docs, E2E sweep, CI | Done | `composer check` (469 tests with the database) and the E2E suite (22 tests) pass locally; CI green on 2026-12-12 (commit `b66a3e1`, all PHP and database combinations, E2E) |
 
 Known limits: no canonical or JSON-LD overrides (ADR-028); no redirect import or export; sitemaps are built on request (cached by the page cache), not pre-built; the Arabic texts are not natively reviewed; no manual screen-reader test of the new screens.
 
