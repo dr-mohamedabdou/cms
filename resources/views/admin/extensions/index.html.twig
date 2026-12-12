@@ -1,0 +1,81 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+<p class="text-body-secondary">{{ i18n.t('extensions.intro') }}</p>
+<div class="alert alert-info" role="status">
+    <p class="mb-1">{{ i18n.t('extensions.policy.' ~ policy) }}</p>
+    <p class="mb-0 small">{{ i18n.t('extensions.trust_notice') }}</p>
+</div>
+{% if plugins is empty %}
+<p>{{ i18n.t('extensions.empty') }}</p>
+{% else %}
+<ul class="list-unstyled row row-cols-1 row-cols-xl-2 g-4">
+    {% for plugin in plugins %}
+    <li class="col">
+        <section class="card h-100{% if plugin.status == 'active' %} border-primary{% elseif plugin.status == 'failed' %} border-danger{% endif %}" aria-labelledby="plugin-{{ plugin.slug }}">
+            <div class="card-body">
+                <h2 class="h5 card-title" id="plugin-{{ plugin.slug }}">
+                    {{ plugin.name }}
+                    <span class="badge {{ plugin.status == 'active' ? 'text-bg-primary' : (plugin.status == 'failed' ? 'text-bg-danger' : 'text-bg-secondary') }} ms-1">{{ i18n.t('extensions.status.' ~ plugin.status) }}</span>
+                </h2>
+                <p class="small text-body-secondary mb-2">
+                    <code dir="ltr">{{ plugin.slug }}</code>
+                    {% if plugin.version %} · {{ i18n.t('extensions.version', {version: plugin.version}) }}{% endif %}
+                    {% if plugin.installed_version and plugin.installed_version != plugin.version %} · {{ i18n.t('extensions.installed_version', {version: plugin.installed_version}) }}{% endif %}
+                    {% if plugin.author %} · {{ plugin.author }}{% endif %}
+                </p>
+                {% if plugin.description %}<p class="card-text">{{ plugin.description }}</p>{% endif %}
+                {% if plugin.signature %}<p class="small mb-2">{{ i18n.t('extensions.signature.' ~ plugin.signature) }}</p>{% endif %}
+                {% if plugin.capabilities is not empty %}
+                <h3 class="h6">{{ i18n.t('extensions.capabilities') }}</h3>
+                <ul class="small">
+                    {% for capability in plugin.capabilities %}<li>{{ i18n.t('extensions.capability.' ~ capability|replace({'.': '_'})) }} <code dir="ltr">{{ capability }}</code></li>{% endfor %}
+                </ul>
+                {% endif %}
+                {% if plugin.modified %}<div class="alert alert-warning py-2 mb-2">{{ i18n.t('extensions.modified') }}</div>{% endif %}
+                {% if plugin.files_missing %}<div class="alert alert-warning py-2 mb-2">{{ i18n.t('extensions.files_missing') }}</div>{% endif %}
+                {% if plugin.status == 'failed' and plugin.last_error %}
+                <div class="alert alert-danger py-2 mb-2">
+                    <h3 class="h6">{{ i18n.t('extensions.last_error') }}</h3>
+                    <p class="mb-0 small text-break" dir="ltr">{{ plugin.last_error }}</p>
+                </div>
+                {% endif %}
+                {% if not plugin.valid and not plugin.files_missing %}
+                <div class="alert alert-danger mb-0">
+                    <h3 class="h6">{{ i18n.t('extensions.invalid') }}</h3>
+                    <ul class="mb-0">{% for error in plugin.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer d-flex flex-wrap gap-2">
+                {% set base = '/admin/extensions/plugins/' ~ plugin.slug %}
+                {% set params = {name: plugin.name} %}
+                {% if plugin.status == 'available' and plugin.valid and install_allowed %}
+                {{ f.action(i18n, base_path, csrf_field, csrf_token, base ~ '/install', 'extensions.install', 'primary', 'extensions.install.confirm', params) }}
+                {% endif %}
+                {% if plugin.upgradable and install_allowed %}
+                {{ f.action(i18n, base_path, csrf_field, csrf_token, base ~ '/upgrade', 'extensions.upgrade', 'primary', 'extensions.upgrade.confirm', params) }}
+                {% endif %}
+                {% if plugin.status in ['installed', 'inactive', 'failed'] and plugin.valid and not plugin.upgradable and install_allowed %}
+                {{ f.action(i18n, base_path, csrf_field, csrf_token, base ~ '/activate', 'extensions.activate', 'primary', 'extensions.activate.confirm', params) }}
+                {% endif %}
+                {% if plugin.status in ['active', 'failed'] %}
+                {{ f.action(i18n, base_path, csrf_field, csrf_token, base ~ '/deactivate', 'extensions.deactivate', 'outline-secondary', 'extensions.deactivate.confirm', params) }}
+                {% endif %}
+                {% if plugin.status in ['installed', 'inactive'] or (plugin.files_missing and plugin.status != 'active') %}
+                <form method="post" action="{{ base_path }}{{ base }}/uninstall" class="d-inline" data-confirm="{{ i18n.t('extensions.uninstall.confirm', params) }}">
+                    <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="keep_data" value="1" id="keep-{{ plugin.slug }}">
+                        <label class="form-check-label small" for="keep-{{ plugin.slug }}">{{ i18n.t('extensions.keep_data') }}</label>
+                    </div>
+                    <button type="submit" class="btn btn-outline-danger btn-sm">{{ i18n.t('extensions.uninstall', params) }}</button>
+                </form>
+                {% endif %}
+            </div>
+        </section>
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,9 @@
+{
+    "sample-notes.menu": "Sample notes",
+    "sample-notes.welcome": "Welcome to the sample notes plugin.",
+    "sample-notes.title": "Note",
+    "sample-notes.add": "Add note",
+    "sample-notes.added": "The note was added.",
+    "sample-notes.invalid": "Enter a note of up to 191 characters.",
+    "sample-notes.empty": "No notes yet."
+}

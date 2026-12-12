@@ -15,6 +15,7 @@ use Cms\I18n\LocaleFormatterFactory;
 use Cms\I18n\Translator;
 use Twig\Environment;
 
+use function DI\autowire;
 use function DI\factory;
 use function DI\get;
 
@@ -23,6 +24,8 @@ final class ViewServiceProvider implements ServiceProviderInterface
     public function definitions(): array
     {
         return [
+            // Optional constructor parameters are not autowired by PHP-DI: pass the application for extension catalogs.
+            Translator::class => autowire()->constructorParameter('app', get(Application::class)),
             TranslatorInterface::class => get(Translator::class),
             Environment::class => factory([TwigFactory::class, 'create']),
             PageRenderer::class => factory(static function (Application $app, Environment $twig, Responses $responses, TranslatorInterface $translator, SiteContext $site, LocaleFormatterFactory $formatters): PageRenderer {

@@ -7,6 +7,7 @@ namespace Cms\Media;
 use Cms\Contracts\Audit\AuditLoggerInterface;
 use Cms\Contracts\Auth\AuthorizationException;
 use Cms\Contracts\Auth\AuthorizerInterface;
+use Cms\Contracts\Event\DomainEvent;
 use Cms\Contracts\Site\SiteContext;
 use Cms\Contracts\Validation\ValidationException;
 use Cms\Database\Connection;
@@ -14,6 +15,7 @@ use Cms\Foundation\Uid\IdGenerator;
 use Cms\Media\Upload\ImageProcessor;
 use Cms\Media\Upload\UploadValidator;
 use Psr\Clock\ClockInterface;
+use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Uploads, edits and deletes media (ADR-026).
@@ -39,6 +41,7 @@ final readonly class MediaService
         private IdGenerator $ids,
         private ClockInterface $clock,
         private SiteContext $site,
+        private EventDispatcherInterface $events,
     ) {}
 
     /**
@@ -126,6 +129,7 @@ final readonly class MediaService
         }
         $item = $this->media->find(IdGenerator::bytesToUuid($uuid)) ?? throw new \LogicException('The media item was not stored.');
         $this->audit->record('media.uploaded', 'media', $item->uuid, ['name' => mb_substr($item->originalName, 0, 191), 'kind' => $item->kind, 'disk' => $item->disk, 'size' => $item->size]);
+        $this->events->dispatch(new DomainEvent('media.uploaded', ['uuid' => $item->uuid, 'kind' => $item->kind, 'mime' => $item->mime]));
 
         return $item;
     }
@@ -203,6 +207,7 @@ final readonly class MediaService
             $this->storage->delete($item->disk, $variant->path);
         }
         $this->audit->record('media.deleted', 'media', $item->uuid, ['name' => mb_substr($item->originalName, 0, 191), 'disk' => $item->disk]);
+        $this->events->dispatch(new DomainEvent('media.deleted', ['uuid' => $item->uuid]));
     }
 
     /**

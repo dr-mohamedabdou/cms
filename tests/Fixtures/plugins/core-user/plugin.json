@@ -1,0 +1,8 @@
+{
+    "slug": "core-user",
+    "name": {"en": "Core user"},
+    "version": "1.0.0",
+    "autoload": {"psr-4": {"Fixture\\CoreUser\\": "src/"}},
+    "entry": "Fixture\\CoreUser\\Plugin",
+    "permissions": ["database"]
+}

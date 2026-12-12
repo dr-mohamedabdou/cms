@@ -1,0 +1,8 @@
+{
+    "slug": "noisy-listener",
+    "name": {"en": "Noisy listener"},
+    "version": "1.0.0",
+    "autoload": {"psr-4": {"Fixture\\NoisyListener\\": "src/"}},
+    "entry": "Fixture\\NoisyListener\\Plugin",
+    "permissions": ["database"]
+}

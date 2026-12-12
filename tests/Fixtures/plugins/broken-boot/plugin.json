@@ -1,0 +1,8 @@
+{
+    "slug": "broken-boot",
+    "name": {"en": "Broken boot"},
+    "version": "1.0.0",
+    "autoload": {"psr-4": {"Fixture\\BrokenBoot\\": "src/"}},
+    "entry": "Fixture\\BrokenBoot\\Plugin",
+    "permissions": []
+}

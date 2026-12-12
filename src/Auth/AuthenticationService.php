@@ -12,12 +12,14 @@ use Cms\Auth\User\UserRepository;
 use Cms\Auth\User\UserStatus;
 use Cms\Contracts\Audit\AuditLoggerInterface;
 use Cms\Contracts\Auth\Actor;
+use Cms\Contracts\Event\DomainEvent;
 use Cms\Contracts\Notification\Notification;
 use Cms\Contracts\Notification\NotifierInterface;
 use Cms\Foundation\RequestContext;
 use Cms\Security\ActorContext;
 use Cms\Session\Session;
 use Psr\Clock\ClockInterface;
+use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Sign-in, the second factor, re-authentication ("sudo") and sign-out
@@ -58,6 +60,7 @@ final readonly class AuthenticationService
         private RequestContext $request,
         private ClockInterface $clock,
         private NotifierInterface $notifier,
+        private EventDispatcherInterface $events,
     ) {}
 
     public function attempt(Session $session, string $email, #[\SensitiveParameter] string $password): LoginResult
@@ -227,6 +230,7 @@ final readonly class AuthenticationService
         ]);
         $this->actors->set(Actor::user($user->uuid, $user->email));
         $this->audit->record('auth.login.succeeded', 'user', $user->uuid, ['method' => $method]);
+        $this->events->dispatch(new DomainEvent('user.login', ['uuid' => $user->uuid]));
     }
 
     private function registerFailure(User $user, string $reason): void

@@ -8,6 +8,7 @@ use Cms\Foundation\Application;
 use Cms\Foundation\Environment as AppEnvironment;
 use Cms\Foundation\Paths;
 use Cms\View\TwigExtensionProviderInterface;
+use Cms\View\TwigPathProviderInterface;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 
@@ -41,6 +42,13 @@ final class ThemeEnvironmentFactory
         $themeDirectories = $chain?->templateDirectories() ?? [];
         $all = new FilesystemLoader([...$themeDirectories, $this->paths->resources('views/frontend'), $this->paths->resources('views')]);
         $all->addPath($this->paths->resources('views/frontend/core'), 'core');
+        foreach ($this->app->providersImplementing(TwigPathProviderInterface::class) as $provider) {
+            foreach ($provider->twigPaths() as $namespace => $directory) {
+                if (is_dir($directory) && $namespace !== 'core') {
+                    $all->addPath($directory, $namespace);
+                }
+            }
+        }
         $production = $this->app->environment() === AppEnvironment::Production;
 
         $twig = new Environment(new ThemeLoader($all, $themeDirectories === [] ? null : new FilesystemLoader($themeDirectories)), [

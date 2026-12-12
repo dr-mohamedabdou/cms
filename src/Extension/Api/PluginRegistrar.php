@@ -1,0 +1,118 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cms\Extension\Api;
+
+use Cms\Contracts\Content\BlockTypeInterface;
+use Cms\Contracts\Content\FieldTypeInterface;
+
+/**
+ * What a plugin declares in register(). Every name is namespaced by the
+ * plugin's slug, and each method checks the capability it needs.
+ *
+ * Handlers are [class-string, method] pairs. The engine creates the class
+ * with no constructor arguments and calls the method:
+ *  - routes:          method(ServerRequestInterface $request, PluginContext $context): ResponseInterface
+ *  - listeners:       method(Event\PluginEvent $event, PluginContext $context): void
+ *  - filters:         method(mixed $value, PluginContext $context, mixed ...$args): mixed
+ *  - hooks:           method(array $vars, PluginContext $context): string (trusted HTML)
+ *  - Twig functions:  method(PluginContext $context, mixed ...$args): mixed (output is escaped)
+ *
+ * @api
+ */
+interface PluginRegistrar
+{
+    public function slug(): string;
+
+    /**
+     * Defines a permission. The key must start with "{slug}.".
+     *
+     * @param array<string, string> $description locale => text
+     * @param list<string> $defaultRoles roles granted it when it is first created
+     */
+    public function permission(string $key, array $description, bool $dangerous = false, array $defaultRoles = []): void;
+
+    /**
+     * Defines a setting in the plugin's own namespace ("plugin.{slug}").
+     *
+     * @param 'string'|'text'|'bool'|'int'|'json' $type
+     */
+    public function setting(string $key, string $type, mixed $default = null, int $maxLength = 191): void;
+
+    /**
+     * An admin page under /admin/ext/{slug}{path} (capability admin.pages).
+     *
+     * @param list<'GET'|'POST'> $methods
+     * @param array{0: class-string, 1: string} $handler
+     */
+    public function adminRoute(array $methods, string $path, array $handler, string $permission): void;
+
+    /**
+     * An entry in the admin navigation pointing to one of the plugin's admin pages (capability admin.pages).
+     *
+     * @param string $labelKey a translation key from the plugin's lang files ("{slug}.*")
+     */
+    public function adminMenu(string $id, string $labelKey, string $path, string $permission, string $section = 'main', int $order = 100): void;
+
+    /**
+     * A public route under /{slug}{path} (capability routes.public).
+     *
+     * @param list<'GET'|'POST'> $methods
+     * @param array{0: class-string, 1: string} $handler
+     */
+    public function publicRoute(array $methods, string $path, array $handler, string $permission = 'public'): void;
+
+    /**
+     * A REST route under /api/v1/ext/{slug}{path} (capability routes.api).
+     * It runs with the token's user, like the core API.
+     *
+     * @param list<'GET'|'POST'|'PUT'|'PATCH'|'DELETE'> $methods
+     * @param array{0: class-string, 1: string} $handler
+     */
+    public function apiRoute(array $methods, string $path, array $handler, string $permission): void;
+
+    /**
+     * A block type named "{slug}/…" (capability blocks). The class needs a
+     * constructor without required arguments; its template is "@{slug}/…".
+     *
+     * @param class-string<BlockTypeInterface> $class
+     */
+    public function block(string $class): void;
+
+    /**
+     * A field type named "{slug}-…" (capability fields). The class needs a
+     * constructor without required arguments.
+     *
+     * @param class-string<FieldTypeInterface> $class
+     */
+    public function field(string $class): void;
+
+    /**
+     * Listens to a public event (see Event\Events).
+     *
+     * @param array{0: class-string, 1: string} $handler
+     */
+    public function listen(string $event, array $handler): void;
+
+    /**
+     * Adds a filter to a public filter (see Event\Filters).
+     *
+     * @param array{0: class-string, 1: string} $handler
+     */
+    public function filter(string $filter, array $handler, int $priority = 0): void;
+
+    /**
+     * Adds output to a theme hook ("theme.head", "theme.body_end").
+     *
+     * @param array{0: class-string, 1: string} $handler
+     */
+    public function hook(string $hook, array $handler): void;
+
+    /**
+     * A Twig function for themes named "{slug_with_underscores}_{name}" (capability twig.extensions).
+     *
+     * @param array{0: class-string, 1: string} $handler
+     */
+    public function twigFunction(string $name, array $handler): void;
+}

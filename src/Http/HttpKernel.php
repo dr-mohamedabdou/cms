@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms\Http;
 
+use Cms\Foundation\Application;
 use Cms\Http\Middleware\MiddlewareStack;
 use Cms\Http\Response\ResponseEmitter;
 use Psr\Container\ContainerInterface;
@@ -19,6 +20,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 final class HttpKernel implements RequestHandlerInterface
 {
     public function __construct(
+        private readonly Application $app,
         private readonly ContainerInterface $container,
         private readonly MiddlewareStack $stack,
         private readonly RouteDispatcher $dispatcher,
@@ -26,6 +28,8 @@ final class HttpKernel implements RequestHandlerInterface
 
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
+        $this->app->boot();
+
         return $this->pipeline($this->stack->all())->handle($request);
     }
 

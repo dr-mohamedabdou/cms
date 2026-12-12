@@ -1,0 +1,15 @@
+{
+    "slug": "sample-notes",
+    "name": {"en": "Sample notes", "ar": "ملاحظات تجريبية"},
+    "description": {
+        "en": "A small example plugin: notes kept in its own table, an admin page, a public page and a sitemap entry.",
+        "ar": "إضافة تجريبية صغيرة: ملاحظات في جدول خاص بها، وصفحة إدارة، وصفحة عامة، ومدخل في خريطة الموقع."
+    },
+    "version": "1.0.0",
+    "requires": {"cms": ">=0.1", "php": ">=8.3"},
+    "autoload": {"psr-4": {"SampleNotes\\": "src/"}},
+    "entry": "SampleNotes\\Plugin",
+    "permissions": ["database", "admin.pages", "routes.public", "twig.extensions", "audit.write"],
+    "license": "MIT",
+    "author": {"name": "CMS project"}
+}

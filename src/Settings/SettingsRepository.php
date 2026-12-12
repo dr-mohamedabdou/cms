@@ -53,6 +53,12 @@ final readonly class SettingsRepository
         });
     }
 
+    /** Deletes every stored value of a namespace (used when a plugin is uninstalled). */
+    public function deleteNamespace(string $namespace): int
+    {
+        return $this->connection->table(self::TABLE)->where('namespace', $namespace)->delete();
+    }
+
     /**
      * @param list<array<string, mixed>> $rows
      *

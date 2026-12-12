@@ -32,16 +32,16 @@ _Last updated: 2026-12-12_
 | Item | Status | Evidence / notes |
 |---|---|---|
 | ADR-029: scope, plugin API, policy, signatures, packs, REST API, deferrals | Done | Owner approved starting Phase 10 on 2026-12-12 |
-| Plugin engine: manifest, discovery, lifecycle, capabilities, migrations and linter, loading, safe mode, failure isolation | Not started | |
-| Install policy, package upload, signatures, checksums, integrity check | Not started | |
-| Extensions admin screen (Super Administrators, recent password, audit) | Not started | |
+| Plugin engine: manifest, discovery, lifecycle, capabilities, migrations and linter, loading, safe mode, failure isolation | Implemented, CI pending | `PluginLifecycleTest`, `PluginIsolationTest`; `src/Extension/` |
+| Install policy, package upload, signatures, checksums, integrity check | Partly implemented | Policy, checksums, Ed25519 signatures and `integrity:check`/`integrity:generate` in `PackageTrustTest`. Upload not started. |
+| Extensions admin screen (Super Administrators, recent password, audit) | Implemented, CI pending | `ExtensionAdminTest`, `AdminScreensTest` |
 | Twig sandbox for themes; theme upload | Not started | Deferred here by ADR-027 |
 | Extension API documentation | Not started | |
 | Starter-pack engine, installer step, CLI, admin screen, sample-content removal | Not started | Completes ADR-022's installer pipeline |
 | Packs: Blog & Publishing, General Business, Corporate, Government Portal (lite), University (lite) | Not started | Q4 |
 | Content REST API v1 with personal access tokens | Not started | `Idempotency-Key` deferred to Phase 12 |
 | Exit criterion: `core-only` CI job green | Not started | |
-| Exit criterion: sample plugin passes contract tests | Not started | |
+| Exit criterion: sample plugin passes contract tests | Implemented, CI pending | `examples/plugins/sample-notes`, `PluginContractTest` |
 | Exit criterion: pack apply-then-delete test passes | Not started | |
 | Docs, E2E sweep, CI | Not started | |
 

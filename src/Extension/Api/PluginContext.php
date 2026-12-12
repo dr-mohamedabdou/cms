@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cms\Extension\Api;
+
+use Cms\Contracts\Mail\MailerInterface;
+use Cms\Contracts\Site\SiteContext;
+use Psr\Clock\ClockInterface;
+use Psr\Log\LoggerInterface;
+
+/**
+ * The services a plugin may use at runtime. Each method that needs a
+ * capability throws CapabilityNotGrantedException when the plugin does not
+ * hold it.
+ *
+ * @api
+ */
+interface PluginContext
+{
+    public function slug(): string;
+
+    public function version(): string;
+
+    /** Absolute path of the plugin's directory (read-only use). */
+    public function path(): string;
+
+    public function site(): SiteContext;
+
+    public function clock(): ClockInterface;
+
+    /** The plugin's own log channel ("plugin.{slug}"). */
+    public function logger(): LoggerInterface;
+
+    /**
+     * Translates a key from the plugin's lang files, or a core key.
+     *
+     * @param array<string, string|int|float> $parameters
+     */
+    public function translate(string $key, array $parameters = [], ?string $locale = null): string;
+
+    /** The plugin's settings (namespace "plugin.{slug}"); always available. */
+    public function settings(): PluginSettings;
+
+    /** The plugin's own tables (capability database). */
+    public function database(): Database\PluginDatabase;
+
+    /** Content items as the REST API represents them (capabilities content.read and content.write). */
+    public function content(): ContentAccess;
+
+    /** Content types, field groups and taxonomies owned by the plugin (capability content.types). */
+    public function contentModel(): ContentModel;
+
+    /** Public user profiles (capability users.read). */
+    public function users(): UserDirectory;
+
+    /** The mailer (capability mail.send). */
+    public function mailer(): MailerInterface;
+
+    /** Writes to the audit log as the current actor (capability audit.write). */
+    public function audit(): PluginAudit;
+
+    /** The plugin's private directory, storage/private/plugins/{slug} (capability filesystem.private). */
+    public function files(): PluginFiles;
+
+    /** Twig rendering and HTTP responses. */
+    public function http(): Http\Responder;
+}

@@ -36,7 +36,7 @@ final readonly class TaxonomyService
      *
      * @throws ValidationException
      */
-    public function create(array $input): Taxonomy
+    public function create(array $input, string $source = 'admin'): Taxonomy
     {
         $this->authorizer->authorize(ContentPermissions::TYPES_MANAGE);
         $key = SchemaInput::key($input['key'] ?? null);
@@ -48,7 +48,7 @@ final readonly class TaxonomyService
         }
         $values = $this->normalize($input, $errors);
         $now = $this->clock->now();
-        $this->taxonomies->insertTaxonomy($values + ['key' => $key, 'source' => 'admin', 'is_system' => false, 'created_at' => $now, 'updated_at' => $now]);
+        $this->taxonomies->insertTaxonomy($values + ['key' => $key, 'source' => $source, 'is_system' => false, 'created_at' => $now, 'updated_at' => $now]);
         $this->audit->record('taxonomy.created', 'taxonomy', $key);
 
         return $this->require($key);

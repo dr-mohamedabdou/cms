@@ -34,6 +34,7 @@ final class ConsoleKernel
     {
         // The console is operated by someone with shell access to the installation.
         $this->actors->set(Actor::system('console'));
+        $this->app->boot();
         $console = new SymfonyConsole('CMS', Version::CORE);
         $console->setAutoExit(false);
 
@@ -83,6 +84,7 @@ final class ConsoleKernel
     public function command(string $class): Command
     {
         $this->actors->set(Actor::system('console'));
+        $this->app->boot();
 
         return $this->app->make($class);
     }

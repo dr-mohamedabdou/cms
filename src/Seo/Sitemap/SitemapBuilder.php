@@ -9,6 +9,7 @@ use Cms\Content\Type\ContentTypeRepository;
 use Cms\Contracts\Site\SiteContext;
 use Cms\Database\Connection;
 use Cms\Database\Row;
+use Cms\Events\FilterRegistry;
 use Cms\Foundation\Uid\IdGenerator;
 use Cms\Routing\LanguageUrls;
 use Cms\Routing\UrlGenerator;
@@ -27,6 +28,8 @@ final readonly class SitemapBuilder
     public const int PER_FILE = 1000;
     public const string NS = 'http://www.sitemaps.org/schemas/sitemap/0.9';
     public const string XHTML = 'http://www.w3.org/1999/xhtml';
+    /** The plugin filter that adds entries (Cms\Extension\Api\Event\Filters::SITEMAP_ENTRIES). */
+    public const string FILTER = 'sitemap.entries';
 
     public function __construct(
         private Connection $db,
@@ -35,6 +38,7 @@ final readonly class SitemapBuilder
         private ContentTypeRepository $types,
         private SiteContext $site,
         private ClockInterface $clock,
+        private FilterRegistry $filters,
     ) {}
 
     /**
@@ -153,7 +157,50 @@ final readonly class SitemapBuilder
             $entries[] = ['path' => $url, 'lastmod' => null, 'alternates' => array_filter($archives)];
         }
 
+        return [...$entries, ...$this->extraEntries($language)];
+    }
+
+    /**
+     * Entries that plugins add through the "sitemap.entries" filter (ADR-029):
+     * a list of {path, lastmod?, alternates?} with site-relative paths. Anything
+     * that is not a path of this site is dropped.
+     *
+     * @return list<array{path: string, lastmod: ?\DateTimeImmutable, alternates: array<string, string>}>
+     */
+    private function extraEntries(string $language): array
+    {
+        if (!$this->filters->has(self::FILTER)) {
+            return [];
+        }
+        $value = $this->filters->apply(self::FILTER, [], $language);
+        $entries = [];
+        foreach (is_array($value) ? $value : [] as $entry) {
+            if (!is_array($entry) || !is_string($entry['path'] ?? null) || !self::isSitePath($entry['path'])) {
+                continue;
+            }
+            $lastmod = null;
+            if (is_string($entry['lastmod'] ?? null)) {
+                try {
+                    $lastmod = new \DateTimeImmutable($entry['lastmod'], new \DateTimeZone('UTC'));
+                } catch (\Exception) {
+                    $lastmod = null;
+                }
+            }
+            $alternates = [];
+            foreach (is_array($entry['alternates'] ?? null) ? $entry['alternates'] : [] as $code => $path) {
+                if (is_string($path) && self::isSitePath($path) && isset($this->languages->languages()[(string) $code])) {
+                    $alternates[(string) $code] = $path;
+                }
+            }
+            $entries[] = ['path' => $entry['path'], 'lastmod' => $lastmod, 'alternates' => $alternates === [] ? [$language => $entry['path']] : $alternates];
+        }
+
         return $entries;
+    }
+
+    private static function isSitePath(string $path): bool
+    {
+        return preg_match('#^/(?![/\\\\])[^\s<>"]{0,2000}$#D', $path) === 1;
     }
 
     /** The home page is listed unless the language's front page is marked noindex. */

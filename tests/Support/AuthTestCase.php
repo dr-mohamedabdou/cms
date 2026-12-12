@@ -27,19 +27,39 @@ abstract class AuthTestCase extends DatabaseTestCase
 
     protected Application $app;
 
+    /** @var array<string, mixed> */
+    protected array $appConfig = [];
+
     protected function setUp(): void
     {
         parent::setUp();
         $config = $this->db->config();
-        $this->app = TestApplication::create([
+        $this->appConfig = [
             'app' => ['key' => AppKey::generate()->toString(), 'url' => 'http://localhost'],
             'database' => [
                 'host' => $config->host, 'port' => $config->port, 'database' => $config->database,
                 'username' => $config->username, 'password' => $config->password, 'prefix' => $config->prefix,
             ],
-        ], null, [AuthTestProvider::class]);
+        ];
+        $this->app = TestApplication::create($this->appConfig, null, [AuthTestProvider::class]);
         $this->app->make(Migrator::class)->migrate();
         $this->app->make(RbacSynchronizer::class)->sync();
+    }
+
+    /**
+     * Starts a new application on the same site root and database, as the
+     * next request would (plugins are loaded when an application starts).
+     *
+     * @param array<string, mixed> $config overrides for this application only
+     */
+    protected function reboot(array $config = []): void
+    {
+        $siteRoot = dirname($this->app->paths->storage());
+        $merged = $this->appConfig;
+        foreach ($config as $key => $value) {
+            $merged[$key] = is_array($value) && is_array($merged[$key] ?? null) ? array_replace_recursive($merged[$key], $value) : $value;
+        }
+        $this->app = TestApplication::create($merged, $siteRoot, [AuthTestProvider::class]);
     }
 
     protected function clock(): FrozenClock

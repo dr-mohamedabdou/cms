@@ -32,7 +32,7 @@ final class PermissionRegistry
         foreach ($app->providersImplementing(PermissionProviderInterface::class) as $provider) {
             $source = str_starts_with($provider::class, 'Cms\\') ? 'core' : $provider::class;
             foreach ($provider->permissions() as $definition) {
-                $registry->define($definition, $source);
+                $registry->define($definition, $provider instanceof PermissionSourceProviderInterface ? $provider->permissionSource($definition->key) : $source);
             }
         }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms\Bootstrap;
 
+use Cms\Extension\Runtime\PluginLoader;
 use Cms\Foundation\Application;
 use Cms\Foundation\Paths;
 
@@ -37,11 +38,13 @@ final class AppFactory
         \Cms\Theme\ThemeServiceProvider::class,
         \Cms\Menus\MenusServiceProvider::class,
         \Cms\Seo\SeoServiceProvider::class,
+        \Cms\Extension\ExtensionServiceProvider::class,
         \Cms\Admin\AdminServiceProvider::class,
         \Cms\Admin\ContentAdminServiceProvider::class,
         \Cms\Admin\MediaAdminServiceProvider::class,
         \Cms\Admin\FrontendAdminServiceProvider::class,
         \Cms\Admin\SeoAdminServiceProvider::class,
+        \Cms\Admin\ExtensionAdminServiceProvider::class,
         \Cms\Install\InstallServiceProvider::class,
         \Cms\Console\ConsoleServiceProvider::class,
         \Cms\Frontend\FrontendServiceProvider::class,
@@ -52,6 +55,6 @@ final class AppFactory
      */
     public static function create(Paths $paths, array $configOverrides = []): Application
     {
-        return Application::create($paths, self::CORE_PROVIDERS, $configOverrides);
+        return Application::create($paths, self::CORE_PROVIDERS, $configOverrides, PluginLoader::providers(...));
     }
 }

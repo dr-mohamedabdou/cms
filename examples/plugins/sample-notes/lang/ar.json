@@ -1,0 +1,9 @@
+{
+    "sample-notes.menu": "ملاحظات تجريبية",
+    "sample-notes.welcome": "مرحبًا بك في إضافة الملاحظات التجريبية.",
+    "sample-notes.title": "الملاحظة",
+    "sample-notes.add": "إضافة ملاحظة",
+    "sample-notes.added": "أُضيفت الملاحظة.",
+    "sample-notes.invalid": "أدخل ملاحظة لا تزيد على 191 حرفًا.",
+    "sample-notes.empty": "لا توجد ملاحظات بعد."
+}

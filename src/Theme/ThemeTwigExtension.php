@@ -10,6 +10,8 @@ use Cms\Content\Block\ReusableBlockSource;
 use Cms\Content\Item\ContentItem;
 use Cms\Content\Item\ContentItemRepository;
 use Cms\Contracts\Site\SiteContext;
+use Cms\Events\FilterRegistry;
+use Cms\Foundation\Application;
 use Cms\I18n\LocaleFormatter;
 use Cms\I18n\LocaleFormatterFactory;
 use Cms\Routing\LanguageUrls;
@@ -45,6 +47,8 @@ final class ThemeTwigExtension extends AbstractExtension
         private readonly ContentItemRepository $items,
         private readonly LocaleFormatterFactory $formatters,
         private readonly SiteContext $site,
+        private readonly FilterRegistry $filters,
+        private readonly Application $app,
     ) {}
 
     public function getFunctions(): array
@@ -69,8 +73,23 @@ final class ThemeTwigExtension extends AbstractExtension
             new TwigFunction('iso_date', fn(mixed $value): string => $value instanceof \DateTimeInterface ? $this->formatter()->iso($value) : ''),
             new TwigFunction('format_number', fn(mixed $value): string => is_int($value) || is_float($value) ? $this->formatter()->number($value) : ''),
             new TwigFunction('csp_nonce', fn(): string => $this->context->nonce),
-            new TwigFunction('hook', static fn(string $name): Markup => new Markup('', 'UTF-8'), $safe),
+            new TwigFunction('hook', $this->hook(...), $safe),
         ];
+    }
+
+    /**
+     * Output of a theme hook from installed extensions (trusted HTML).
+     *
+     * @param array<string, mixed> $vars
+     */
+    private function hook(string $name, array $vars = []): Markup
+    {
+        $html = '';
+        foreach ($this->app->providersImplementing(ThemeHookProviderInterface::class) as $provider) {
+            $html .= $provider->renderHook('theme.' . $name, $vars + ['language' => $this->context->languageCode()]);
+        }
+
+        return new Markup($html, 'UTF-8');
     }
 
     /**
@@ -114,6 +133,11 @@ final class ThemeTwigExtension extends AbstractExtension
     {
         if (!is_array($blocks)) {
             return '';
+        }
+        // Plugins may adjust the blocks before rendering (filter "content.render.blocks", ADR-029).
+        if ($this->filters->has('content.render.blocks')) {
+            $filtered = $this->filters->apply('content.render.blocks', $blocks, $this->context->languageCode());
+            $blocks = is_array($filtered) ? $filtered : $blocks;
         }
 
         return (new BlockRenderer($this->blockTypes, $twig, $this->reusable, $this->logger))->render($blocks, $this->context->languageCode());

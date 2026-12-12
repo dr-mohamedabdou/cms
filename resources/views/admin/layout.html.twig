@@ -83,6 +83,9 @@
             </nav>
             {% endif %}
             {% block heading %}<h1 class="h3 mb-4">{{ block('title') }}</h1>{% endblock %}
+            {% if safe_mode %}
+            <div class="alert alert-warning" role="status">{{ i18n.t('extensions.safe_mode_banner') }}</div>
+            {% endif %}
             {% for message in flashes %}
             <div class="alert alert-{{ message.level }}" role="{{ message.level == 'danger' ? 'alert' : 'status' }}">{{ i18n.t(message.key, message.parameters) }}</div>
             {% endfor %}

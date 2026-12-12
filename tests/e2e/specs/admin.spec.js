@@ -55,6 +55,7 @@ const SCREENS = [
     '/admin/redirects',
     '/admin/redirects/new',
     '/admin/redirects?q=old',
+    '/admin/extensions',
 ];
 
 // A 4 × 3 PNG.

@@ -35,7 +35,7 @@ use Psr\Http\Message\ResponseInterface;
 #[CoversClass(PageRenderer::class)]
 final class AdminScreensTest extends AuthTestCase
 {
-    private const string KEY_PATTERN = '/(?:>|(?<!value)=")\s*((?:a11y|account|admin|audit|auth|blocks|content|dashboard|fields|schema|terms|language|languages|login|media|notification|notifications|password|roles|settings|sudo|two_factor|users|validation)\.[a-z0-9_.-]*[a-z0-9_])\s*(?:<|")/';
+    private const string KEY_PATTERN = '/(?:>|(?<!value)=")\s*((?:a11y|account|admin|audit|auth|blocks|content|dashboard|extensions|fields|schema|terms|language|languages|login|media|notification|notifications|password|roles|settings|sudo|two_factor|users|validation)\.[a-z0-9_.-]*[a-z0-9_])\s*(?:<|")/';
 
     public function testEveryScreenRendersTranslatedInEnglishAndArabic(): void
     {
@@ -189,6 +189,7 @@ final class AdminScreensTest extends AuthTestCase
             '/admin/media/' . $image->uuid, '/admin/media/' . $private->uuid,
             '/admin/media/folders', '/admin/media/folders/' . $folder->uuid,
             $mediaBase, $mediaBase . '/preview',
+            '/admin/extensions',
         ];
     }
 

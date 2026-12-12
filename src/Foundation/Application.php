@@ -7,7 +7,9 @@ namespace Cms\Foundation;
 use Cms\Foundation\Config\Config;
 use Cms\Foundation\Config\ConfigException;
 use Cms\Foundation\Config\ConfigLoader;
+use Cms\Foundation\Container\BootableProviderInterface;
 use Cms\Foundation\Container\ServiceProviderInterface;
+use Cms\Foundation\Container\SignedProviderInterface;
 use DI\Container;
 use DI\ContainerBuilder;
 use Psr\Container\ContainerInterface;
@@ -24,6 +26,8 @@ final class Application
 {
     private ?Container $container = null;
 
+    private bool $booted = false;
+
     /**
      * @param list<ServiceProviderInterface> $providers
      */
@@ -38,8 +42,10 @@ final class Application
      *
      * @param list<class-string> $coreProviders
      * @param array<string, mixed> $configOverrides
+     * @param (callable(Paths, Config): list<ServiceProviderInterface>)|null $extensionProviders
+     *        providers built at runtime (the plugin engine's), appended after the others
      */
-    public static function create(Paths $paths, array $coreProviders, array $configOverrides = []): self
+    public static function create(Paths $paths, array $coreProviders, array $configOverrides = [], ?callable $extensionProviders = null): self
     {
         $config = ConfigLoader::load($paths, $configOverrides);
 
@@ -52,6 +58,11 @@ final class Application
                 throw new ConfigException(sprintf('"%s" is not a service provider.', $class));
             }
             $providers[] = new $class();
+        }
+        if ($extensionProviders !== null) {
+            foreach ($extensionProviders($paths, $config) as $provider) {
+                $providers[] = $provider;
+            }
         }
 
         return new self($paths, $config, $providers);
@@ -105,6 +116,21 @@ final class Application
 
         /** @var list<T> $result */
         return $result;
+    }
+
+    /**
+     * Runs the bootable providers once (plugins' boot()). Called by the HTTP and
+     * console kernels before they handle anything.
+     */
+    public function boot(): void
+    {
+        if ($this->booted) {
+            return;
+        }
+        $this->booted = true;
+        foreach ($this->providersImplementing(BootableProviderInterface::class) as $provider) {
+            $provider->boot($this);
+        }
     }
 
     public function container(): ContainerInterface
@@ -176,7 +202,10 @@ final class Application
      */
     private function compiledContainerClass(): string
     {
-        $signature = Version::CORE . '|' . implode('|', array_map(static fn(object $p): string => $p::class, $this->providers));
+        $signature = Version::CORE . '|' . implode('|', array_map(
+            static fn(object $p): string => $p::class . ($p instanceof SignedProviderInterface ? '#' . $p->signature() : ''),
+            $this->providers,
+        ));
 
         return 'CmsContainer_' . substr(hash('sha256', $signature), 0, 16);
     }

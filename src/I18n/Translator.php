@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cms\I18n;
 
 use Cms\Contracts\I18n\TranslatorInterface;
+use Cms\Foundation\Application;
 use Cms\Foundation\Paths;
 
 /**
@@ -19,7 +20,7 @@ final class Translator implements TranslatorInterface
     /** @var array<string, array<string, string>> */
     private array $catalogs = [];
 
-    public function __construct(private readonly Paths $paths) {}
+    public function __construct(private readonly Paths $paths, private readonly ?Application $app = null) {}
 
     public function translate(string $key, array $parameters, string $locale): string
     {
@@ -78,6 +79,10 @@ final class Translator implements TranslatorInterface
                 if (is_string($key) && is_string($message)) {
                     $catalog[$key] = $message;
                 }
+            }
+            foreach ($this->app?->providersImplementing(TranslationCatalogProviderInterface::class) ?? [] as $provider) {
+                // Extensions add messages; they never replace the core's.
+                $catalog += $provider->translations($locale);
             }
             $this->catalogs[$locale] = $catalog;
         }

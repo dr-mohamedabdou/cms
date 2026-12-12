@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cms\Theme;
 
 use Cms\Foundation\Version;
+use Cms\Foundation\VersionConstraint;
 
 /**
  * Reads and checks a theme directory (THEME_DEVELOPMENT.md §3, ADR-027).
@@ -245,33 +246,13 @@ final class ManifestValidator
 
     public static function constraintIsValid(string $constraint): bool
     {
-        return $constraint === '*' || preg_match('/^(\^|~|>=)?\d+(\.\d+){0,2}$/D', $constraint) === 1;
+        return VersionConstraint::isValid($constraint);
     }
 
-    /**
-     * Whether a version meets a constraint: "*", ">=1.2", "^1.2" (same major,
-     * or same minor below 1.0) or "~1.2" (same minor). Pre-release labels are
-     * ignored.
-     */
+    /** Whether a version meets a constraint (see VersionConstraint). */
     public static function satisfies(string $constraint, string $version): bool
     {
-        if ($constraint === '*') {
-            return true;
-        }
-        preg_match('/^(\^|~|>=)?(.*)$/D', $constraint, $m);
-        $operator = $m[1] ?? '';
-        $want = array_map(intval(...), array_pad(explode('.', $m[2] ?? '0'), 3, '0'));
-        $have = array_map(intval(...), array_pad(explode('.', explode('-', $version)[0]), 3, '0'));
-        if (version_compare(implode('.', $have), implode('.', $want), '<')) {
-            return false;
-        }
-
-        return match ($operator) {
-            '>=' => true,
-            '~' => $have[0] === $want[0] && $have[1] === $want[1],
-            '^' => $have[0] === $want[0] && ($want[0] > 0 || $have[1] === $want[1]),
-            default => $have === $want,
-        };
+        return VersionConstraint::satisfies($constraint, $version);
     }
 
     /**

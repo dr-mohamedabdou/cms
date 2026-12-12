@@ -22,7 +22,15 @@ final class TwigFactory
     {
         $production = $app->environment() === Environment::Production;
 
-        $twig = new Twig(new FilesystemLoader($paths->resources('views')), [
+        $loader = new FilesystemLoader($paths->resources('views'));
+        foreach ($app->providersImplementing(TwigPathProviderInterface::class) as $provider) {
+            foreach ($provider->twigPaths() as $namespace => $directory) {
+                if (is_dir($directory)) {
+                    $loader->addPath($directory, $namespace);
+                }
+            }
+        }
+        $twig = new Twig($loader, [
             'autoescape' => 'html',
             'strict_variables' => true,
             'cache' => $production ? $paths->cache('twig') : false,

@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cms\Extension\Api;
+
+/**
+ * Public profile data of users: never hashes, secrets or sign-in details.
+ *
+ * @api
+ */
+interface UserDirectory
+{
+    /**
+     * @return array{uuid: string, display_name: string, locale: string|null}|null
+     */
+    public function find(string $uuid): ?array;
+
+    /**
+     * The acting user, or null for anonymous visitors and the system.
+     *
+     * @return array{uuid: string, display_name: string, locale: string|null}|null
+     */
+    public function current(): ?array;
+
+    /** Whether the acting user holds a permission. */
+    public function can(string $permission): bool;
+}

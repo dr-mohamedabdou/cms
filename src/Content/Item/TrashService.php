@@ -11,6 +11,7 @@ use Cms\Content\Type\ContentType;
 use Cms\Content\Type\ContentTypeRepository;
 use Cms\Contracts\Audit\AuditLoggerInterface;
 use Cms\Contracts\Auth\AuthorizationException;
+use Cms\Contracts\Event\DomainEvent;
 use Cms\Contracts\Validation\ValidationException;
 use Cms\Database\Connection;
 use Psr\Clock\ClockInterface;
@@ -51,6 +52,7 @@ final readonly class TrashService
             return $this->items->findById($item->id) ?? $item;
         });
         $this->audit->record('content.trashed', 'content', $item->uuid, ['type' => $item->typeKey, 'previous' => $item->trashedStatus]);
+        $this->events->dispatch(new DomainEvent('content.item.deleted', ['uuid' => $item->uuid, 'type' => $item->typeKey, 'language' => $item->language]));
 
         return $item;
     }
@@ -73,6 +75,7 @@ final readonly class TrashService
             return $this->items->findById($item->id) ?? $item;
         });
         $this->audit->record('content.restored', 'content', $item->uuid, ['type' => $item->typeKey, 'status' => $item->status]);
+        $this->events->dispatch(new DomainEvent('content.item.restored', ['uuid' => $item->uuid, 'type' => $item->typeKey, 'language' => $item->language]));
 
         return $item;
     }

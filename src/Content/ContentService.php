@@ -22,6 +22,7 @@ use Cms\Content\Type\ContentTypeRepository;
 use Cms\Contracts\Audit\AuditLoggerInterface;
 use Cms\Contracts\Auth\AuthorizationException;
 use Cms\Contracts\Content\FieldDefinition;
+use Cms\Contracts\Event\DomainEvent;
 use Cms\Contracts\Site\SiteContext;
 use Cms\Contracts\Validation\ValidationException;
 use Cms\Database\Connection;
@@ -29,6 +30,7 @@ use Cms\Database\Row;
 use Cms\Foundation\Uid\IdGenerator;
 use Cms\I18n\LanguageRepository;
 use Psr\Clock\ClockInterface;
+use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Creates and edits content items (ADR-025). Every save that changes the
@@ -67,6 +69,7 @@ final readonly class ContentService
         private SiteContext $site,
         private PasswordHasher $hasher,
         private ItemSeoRepository $seo,
+        private EventDispatcherInterface $events,
     ) {}
 
     /**
@@ -134,6 +137,7 @@ final readonly class ContentService
             return $saved;
         });
         $this->audit->record('content.updated', 'content', $item->uuid, ['type' => $item->typeKey, 'language' => $item->language, 'revision' => $item->revisionCount]);
+        $this->events->dispatch(self::savedEvent($item));
 
         return $item;
     }
@@ -261,6 +265,7 @@ final readonly class ContentService
             return $item;
         });
         $this->audit->record($action, 'content', $item->uuid, ['type' => $type->key, 'language' => $language] + ($source === null ? [] : ['source' => $source->uuid]));
+        $this->events->dispatch(self::savedEvent($item));
 
         return $item;
     }
@@ -660,5 +665,16 @@ final readonly class ContentService
         } catch (\Exception) {
             return new \DateTimeZone('UTC');
         }
+    }
+
+    private static function savedEvent(ContentItem $item): DomainEvent
+    {
+        return new DomainEvent('content.item.saved', [
+            'uuid' => $item->uuid,
+            'type' => $item->typeKey,
+            'language' => $item->language,
+            'status' => $item->status,
+            'revision' => $item->revisionCount,
+        ]);
     }
 }

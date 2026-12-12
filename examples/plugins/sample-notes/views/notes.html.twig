@@ -1,0 +1,16 @@
+{% extends 'admin/layout.html.twig' %}
+{% block content %}
+<form method="post" action="{{ base_path }}/admin/ext/sample-notes" class="row g-2 align-items-end mb-4">
+    <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+    <div class="col-sm-8">
+        <label class="form-label" for="title">{{ i18n.t('sample-notes.title') }}</label>
+        <input class="form-control" id="title" name="title" maxlength="191" required>
+    </div>
+    <div class="col-sm-4"><button type="submit" class="btn btn-primary">{{ i18n.t('sample-notes.add') }}</button></div>
+</form>
+{% if notes is empty %}
+<p>{{ i18n.t('sample-notes.empty') }}</p>
+{% else %}
+<ul>{% for note in notes %}<li>{{ note.title }}</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

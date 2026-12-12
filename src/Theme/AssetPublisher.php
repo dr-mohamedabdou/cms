@@ -45,12 +45,38 @@ final readonly class AssetPublisher
         }
     }
 
+    /**
+     * Publishes an extension's assets directory as public/assets/ext/{name}/{version}/
+     * (plugins use "plugin-{slug}") unless that version is already published,
+     * and removes its other published versions.
+     */
+    public function publishDirectory(string $source, string $name, string $version): void
+    {
+        $target = $this->paths->public('assets/ext/' . $name . '/' . $version);
+        if (!is_file($target . '/' . self::MARKER)) {
+            $this->copyDirectory($source, $name, $version);
+        }
+    }
+
+    /** Removes every published version of an extension's assets. */
+    public function unpublish(string $name): void
+    {
+        $root = $this->paths->public('assets/ext/' . $name);
+        if (is_dir($root) && !is_link($root)) {
+            self::removeTree($root);
+        }
+    }
+
     private function copy(ThemeManifest $theme): void
     {
-        $source = $theme->path . '/assets';
-        $target = $this->target($theme);
+        $this->copyDirectory($theme->path . '/assets', 'theme-' . $theme->slug, $theme->version);
+    }
+
+    private function copyDirectory(string $source, string $name, string $version): void
+    {
+        $target = $this->paths->public('assets/ext/' . $name . '/' . $version);
         if (!is_dir($target) && !mkdir($target, 0o755, true) && !is_dir($target)) {
-            throw new \RuntimeException('The theme assets directory could not be created.');
+            throw new \RuntimeException('The extension assets directory could not be created.');
         }
         if (is_dir($source)) {
             $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($source, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::SELF_FIRST);
@@ -75,15 +101,15 @@ final readonly class AssetPublisher
                 }
             }
         }
-        file_put_contents($target . '/' . self::MARKER, $theme->version . "\n");
-        $this->removeOtherVersions($theme);
+        file_put_contents($target . '/' . self::MARKER, $version . "\n");
+        $this->removeOtherVersions($name, $version);
     }
 
-    private function removeOtherVersions(ThemeManifest $theme): void
+    private function removeOtherVersions(string $name, string $version): void
     {
-        $root = $this->paths->public('assets/ext/theme-' . $theme->slug);
+        $root = $this->paths->public('assets/ext/' . $name);
         foreach (glob($root . '/*', GLOB_ONLYDIR) ?: [] as $directory) {
-            if (basename($directory) !== $theme->version) {
+            if (basename($directory) !== $version) {
                 self::removeTree($directory);
             }
         }

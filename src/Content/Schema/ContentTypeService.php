@@ -45,7 +45,7 @@ final readonly class ContentTypeService
      *
      * @throws ValidationException
      */
-    public function create(array $input): ContentType
+    public function create(array $input, string $source = 'admin'): ContentType
     {
         $this->authorizer->authorize(ContentPermissions::TYPES_MANAGE);
         $key = SchemaInput::key($input['key'] ?? null);
@@ -57,8 +57,8 @@ final readonly class ContentTypeService
         }
         $values = $this->normalize($input, $errors);
         $now = $this->clock->now();
-        $type = $this->db->transaction(function () use ($key, $values, $now): ContentType {
-            $this->types->insert($values + ['key' => $key, 'source' => 'admin', 'settings' => '{}', 'is_system' => false, 'created_at' => $now, 'updated_at' => $now]);
+        $type = $this->db->transaction(function () use ($key, $values, $now, $source): ContentType {
+            $this->types->insert($values + ['key' => $key, 'source' => $source, 'settings' => '{}', 'is_system' => false, 'created_at' => $now, 'updated_at' => $now]);
             $type = $this->types->find($key) ?? throw new \LogicException('The content type was not stored.');
             $this->permissions->register(ContentPermissions::typeDefinitions($key, array_map(mb_strtolower(...), $type->namePlural)), self::source($key));
 

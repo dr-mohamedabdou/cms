@@ -13,6 +13,7 @@ use Cms\Content\Type\ContentType;
 use Cms\Content\Type\ContentTypeRepository;
 use Cms\Contracts\Audit\AuditLoggerInterface;
 use Cms\Contracts\Auth\AuthorizationException;
+use Cms\Contracts\Event\DomainEvent;
 use Cms\Contracts\Notification\Notification;
 use Cms\Contracts\Notification\NotifierInterface;
 use Cms\Contracts\Validation\ValidationException;
@@ -20,6 +21,7 @@ use Cms\Database\Connection;
 use Cms\Database\Row;
 use Cms\Foundation\Uid\IdGenerator;
 use Psr\Clock\ClockInterface;
+use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Moves items through their type's workflow (ADR-025) and runs scheduled
@@ -40,6 +42,7 @@ final readonly class WorkflowService
         private NotifierInterface $notifier,
         private Connection $db,
         private ClockInterface $clock,
+        private EventDispatcherInterface $events,
     ) {}
 
     /**
@@ -106,6 +109,13 @@ final readonly class WorkflowService
             return [$updated, $transition, $item->status];
         });
         $this->audit->record('content.transition', 'content', $item->uuid, ['transition' => $transition->key, 'from' => $from, 'to' => $item->status]);
+        $payload = ['uuid' => $item->uuid, 'type' => $item->typeKey, 'language' => $item->language];
+        $this->events->dispatch(new DomainEvent('content.item.transitioned', $payload + ['transition' => $transition->key, 'from' => $from, 'to' => $item->status]));
+        if ($item->status === 'published' && $from !== 'published') {
+            $this->events->dispatch(new DomainEvent('content.item.published', $payload));
+        } elseif ($from === 'published' && $item->status !== 'published') {
+            $this->events->dispatch(new DomainEvent('content.item.unpublished', $payload));
+        }
         $this->notifyOwner($item, $transition->key, $comment);
 
         return $item;
