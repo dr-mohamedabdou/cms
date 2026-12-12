@@ -23,7 +23,7 @@ _Last updated: 2026-12-12_
 | 7. Media library | **In progress** (owner-approved) | All exit criteria pass, locally and in CI. Approved 2026-12-07. Not marked Complete: SVG is refused, files are not scanned for malware, the Arabic texts are not natively reviewed and there is no manual screen-reader test. |
 | 8. Themes, frontend, menus & routing | **In progress** (owner-approved) | Automated exit criteria pass and CI is green. Approved 2026-12-12. Not marked Complete: the manual accessibility checklist is not done and the Arabic texts are not natively reviewed. |
 | 9. SEO | **In progress** (owner-approved) | Automated exit criteria pass and CI is green. Approved 2026-12-12. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the new screens. |
-| 10. Extensions & starter packs | **In progress** | See the Phase 10 checklist |
+| 10. Extensions & starter packs | **In progress** (ready for owner review) | All exit criteria pass and CI is green. Not marked Complete: awaiting owner review, the Arabic texts are not natively reviewed and there is no manual screen-reader test of the new screens. See the Phase 10 checklist |
 | 11. Operations (scheduler, backup, updates, management API) | Not started | Replaces the null backup and update providers from Phase 3 |
 | 12. Hardening & release | Not started | Candidate: optional install token (ADR-022 known risk) |
 
@@ -33,9 +33,9 @@ _Last updated: 2026-12-12_
 |---|---|---|
 | ADR-029: scope, plugin API, policy, signatures, packs, REST API, deferrals | Done | Owner approved starting Phase 10 on 2026-12-12 |
 | Plugin engine: manifest, discovery, lifecycle, capabilities, migrations and linter, loading, safe mode, failure isolation | Implemented, CI green | `PluginLifecycleTest`, `PluginIsolationTest`; `src/Extension/` |
-| Install policy, package upload, signatures, checksums, integrity check | Implemented, CI pending | Policy, checksums, Ed25519 signatures and `integrity:check`/`integrity:generate` in `PackageTrustTest`; upload in `PackageArchiveTest` (hostile zips) and `PackageUploadTest` (policy, signatures, no overwrite, themes without PHP, screen) |
+| Install policy, package upload, signatures, checksums, integrity check | Implemented, CI green | Policy, checksums, Ed25519 signatures and `integrity:check`/`integrity:generate` in `PackageTrustTest`; upload in `PackageArchiveTest` (hostile zips) and `PackageUploadTest` (policy, signatures, no overwrite, themes without PHP, screen) |
 | Extensions admin screen (Super Administrators, recent password, audit) | Implemented, CI green | `ExtensionAdminTest`, `AdminScreensTest` |
-| Twig sandbox for themes; theme upload | Implemented, CI pending | `ThemeSandbox`, `ThemeSandboxTest` (refused constructs fall back to the core templates); theme upload through the package upload (`PackageUploadTest`) |
+| Twig sandbox for themes; theme upload | Implemented, CI green | `ThemeSandbox`, `ThemeSandboxTest` (refused constructs fall back to the core templates); theme upload through the package upload (`PackageUploadTest`) |
 | Extension API documentation | Written | PLUGIN_DEVELOPMENT.md §1–§8 rewritten from the implemented API (manifest, capabilities, handlers, lifecycle, events, filters, hooks, block and field types, database) and §10 (packaging, signing, upload); THEME_DEVELOPMENT.md §9–§10 |
 | Starter-pack engine, installer step, CLI, admin screen, sample-content removal | Implemented, CI green | `StarterPackEngineTest` (failures roll back, unsafe packs refused), `StarterPackAdminTest`, `InstallationTest` (web install with a pack, then `pack:apply --pending`); `src/StarterPack/`. The installer records the pack rather than applying it (ADR-029 implementation notes) |
 | Packs: Blog & Publishing, General Business, Corporate, Government Portal (lite), University (lite) | Implemented, CI green | `extensions/starter-packs/`; Arabic texts not natively reviewed |
@@ -43,7 +43,7 @@ _Last updated: 2026-12-12_
 | Exit criterion: `core-only` CI job green | Done | `CoreOnlyTest` and the `core-only` job, green on CI since commit 6d2b2c5. It failed once (e758056) because a data provider read the removed packs directory; fixed in 16863bb |
 | Exit criterion: sample plugin passes contract tests | Done | `examples/plugins/sample-notes`, `PluginContractTest` |
 | Exit criterion: pack apply-then-delete test passes | Done | `ShippedPacksTest` applies each of the five packs with and without samples, then moves the samples to the trash; green on CI since commit 16863bb |
-| Docs, E2E sweep, CI | Passes locally, CI pending | `composer check` (592 tests with the database) and the full E2E suite (22 tests, including the theme screenshots and the new upload screen) pass locally |
+| Docs, E2E sweep, CI | Done | `composer check` (592 tests with the database) and the full E2E suite (22 tests, including the theme screenshots and the new upload screen) pass locally; CI green on 2026-12-12 (commit `f85241c`, all PHP and database combinations, core-only, E2E) |
 
 ## Phase 9 checklist
 
