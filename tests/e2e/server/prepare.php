@@ -71,6 +71,8 @@ $copy = static function (string $from, string $to) use (&$copy): void {
 $copy($root . '/extensions/themes/default', $site . '/extensions/themes/default');
 $php = escapeshellarg(PHP_BINARY);
 $run("{$php} bin/cms install --config=" . escapeshellarg($site . '/install.json') . ' --no-interaction');
+// The development upload policy, so the upload form is part of the accessibility sweep.
+file_put_contents($site . '/config/security.php', "<?php\n\nreturn ['extensions' => ['install_mode' => 'any']];\n");
 $run("{$php} bin/cms user:create editor@example.test --name='Nadia Editor' --role=editor --locale=ar --password-env=E2E_ADMIN_PASSWORD --no-interaction");
 
 $run("{$php} " . escapeshellarg(__DIR__ . '/seed.php'));

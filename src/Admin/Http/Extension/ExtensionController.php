@@ -5,15 +5,20 @@ declare(strict_types=1);
 namespace Cms\Admin\Http\Extension;
 
 use Cms\Admin\Http\AdminPage;
+use Cms\Contracts\Auth\AuthorizationException;
 use Cms\Contracts\I18n\TranslatorInterface;
 use Cms\Extension\ExtensionException;
 use Cms\Extension\ExtensionRepository;
 use Cms\Extension\Lifecycle\PluginManager;
 use Cms\Extension\Package\InstallPolicy;
+use Cms\Extension\Package\PackageArchive;
+use Cms\Extension\Package\PackageUploader;
 use Cms\Extension\Plugin\PluginDiscovery;
 use Cms\Extension\Runtime\SafeMode;
+use Cms\Foundation\Paths;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\UploadedFileInterface;
 
 /**
  * System → Extensions (`extensions.manage`, Super Administrators, ADR-029):
@@ -32,6 +37,8 @@ final readonly class ExtensionController
         private InstallPolicy $policy,
         private SafeMode $safeMode,
         private TranslatorInterface $translator,
+        private PackageUploader $uploader,
+        private Paths $paths,
     ) {}
 
     public function index(ServerRequestInterface $request): ResponseInterface
@@ -75,8 +82,61 @@ final readonly class ExtensionController
             'plugins' => $list,
             'policy' => $this->policy->mode(),
             'install_allowed' => $this->policy->allowsInstall(),
+            'upload_allowed' => $this->policy->allowsUpload(),
             'safe_mode' => $this->safeMode->enabled(),
         ]);
+    }
+
+    /** The upload form. It asks for the password first, so the file is not lost to the sudo prompt. */
+    public function uploadForm(ServerRequestInterface $request): ResponseInterface
+    {
+        if (($redirect = $this->page->requireSudo($request, self::PATH . '/upload')) !== null) {
+            return $redirect;
+        }
+
+        return $this->uploadPage($request, ['type' => $this->page->query($request, 'type') === PackageUploader::THEME ? PackageUploader::THEME : PackageUploader::PLUGIN]);
+    }
+
+    public function upload(ServerRequestInterface $request): ResponseInterface
+    {
+        if (($redirect = $this->page->requireSudo($request, self::PATH . '/upload')) !== null) {
+            return $redirect;
+        }
+        $type = $this->page->input($request, 'type');
+        $values = ['type' => $type];
+        if (!in_array($type, [PackageUploader::PLUGIN, PackageUploader::THEME], true)) {
+            return $this->uploadPage($request, $values, ['type' => 'extensions.error.upload_type'], 422);
+        }
+        $file = $request->getUploadedFiles()['package'] ?? null;
+        if (!$file instanceof UploadedFileInterface || $file->getError() === UPLOAD_ERR_NO_FILE) {
+            return $this->uploadPage($request, $values, ['package' => 'extensions.error.upload_missing'], 422);
+        }
+        if ($file->getError() !== UPLOAD_ERR_OK) {
+            $key = in_array($file->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) ? 'extensions.error.archive_too_large' : 'extensions.error.upload_failed';
+
+            return $this->uploadPage($request, $values, ['package' => $key], 422, ['limit' => (string) (PackageArchive::MAX_ARCHIVE_BYTES / 1024 / 1024)]);
+        }
+        $directory = $this->paths->storage('tmp');
+        if (!is_dir($directory)) {
+            @mkdir($directory, 0o700, true);
+        }
+        $temporary = $directory . '/upload-' . bin2hex(random_bytes(16));
+        try {
+            $file->moveTo($temporary);
+            $package = $this->uploader->upload($temporary, $type);
+        } catch (ExtensionException $e) {
+            return $this->uploadPage($request, $values, ['package' => $e->key], 422, $e->params);
+        } catch (\RuntimeException $e) {
+            if ($e instanceof AuthorizationException) {
+                throw $e;
+            }
+            @unlink($temporary);
+
+            return $this->uploadPage($request, $values, ['package' => 'extensions.error.upload_failed'], 422);
+        }
+        $this->page->flash($request, 'success', 'extensions.uploaded.' . $package->type, ['slug' => $package->slug, 'version' => $package->version]);
+
+        return $this->page->redirect($request, $package->type === PackageUploader::THEME ? '/admin/themes' : self::PATH);
     }
 
     public function install(ServerRequestInterface $request): ResponseInterface
@@ -108,6 +168,29 @@ final readonly class ExtensionController
 
             return null;
         });
+    }
+
+    /**
+     * @param array<string, string> $values
+     * @param array<string, string> $errors field => translation key
+     * @param array<string, string> $params for the error messages
+     */
+    private function uploadPage(ServerRequestInterface $request, array $values, array $errors = [], int $status = 200, array $params = []): ResponseInterface
+    {
+        $locale = $this->page->locale($request);
+        $messages = [];
+        foreach ($errors as $field => $key) {
+            $messages[$field] = $this->translator->translate($key, $params + ['limit' => (string) (PackageArchive::MAX_ARCHIVE_BYTES / 1024 / 1024)], $locale);
+        }
+
+        return $this->page->render($request, 'admin/extensions/upload.html.twig', [
+            'page_title' => 'extensions.upload.title',
+            'values' => $values,
+            'errors' => $messages,
+            'allowed' => $this->policy->allowsUpload(),
+            'policy' => $this->policy->mode(),
+            'max_size' => PackageArchive::MAX_ARCHIVE_BYTES,
+        ], $status);
     }
 
     /**

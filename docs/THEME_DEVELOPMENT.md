@@ -8,7 +8,7 @@ Status: **Implemented in Phase 8 (in progress, awaiting owner review)**, except 
 - **Functions available today:** `t`, `url`, `url_path`, `home_url`, `search_url`, `asset`, `core_asset`, `render_blocks`, `field`, `query`, `media`, `media_list`, `menu`, `region`, `region_has_blocks`, `language_switcher`, `seo_head`, `format_date`, `format_datetime`, `iso_date`, `format_number`, `csp_nonce` and `hook` (which returns nothing until Phase 10). `theme.settings` holds the theme's settings.
 - **Accepted by the validator but not applied yet:** `image_sizes`, `supports.block_styles` and `supports.dark_mode`.
 - **Deferred to Phase 10:** the Twig sandbox for third-party themes, theme upload, signatures and `checksums.json` (§9 and §10). In Phase 8, themes are copied onto the server by the operator and trusted like other code there.
-- **Phase 10 (in progress):** every theme now renders in the Twig sandbox (§9).
+- **Phase 10 (in progress):** every theme now renders in the Twig sandbox (§9), and themes can be uploaded as zip files under the install policy (§10).
 - **`seo_head()`** prints the title, the description, a `robots` meta (`noindex` and/or `nofollow` from the item's SEO panel, or both while "Discourage search engines" is on), the canonical URL, `hreflang` alternates (left out on `noindex` pages), Open Graph (`og:type`, `og:site_name`, `og:title`, `og:description`, `og:url`, `og:locale` with alternates, `og:image` with its size and alt text), a Twitter card, and the page's JSON-LD (Organization, WebSite, BreadcrumbList, Article) in one `<script type="application/ld+json">` carrying the CSP nonce. Themes must not print these tags themselves (Phase 9, ADR-028).
 - **Developing a theme:** assets are published once per version. After changing a file under `assets/`, raise the theme's `version` (or delete `public/assets/ext/theme-{slug}/`) to publish it again.
 
@@ -163,4 +163,4 @@ Semantic landmarks, a skip link, a visible focus style (≥ 3:1), keyboard-opera
 
 ## 10. Packaging
 
-A theme is distributed as a zip with the theme directory at its root, `manifest.sig` (optional, required when `install_mode = signed_only`) and a `checksums.json`. On activation, the theme's `assets/` are copied to `public/assets/ext/theme-{slug}/{version}/`.
+A theme is distributed as a zip with one top-level folder named after its slug, and an optional `signature.json`; the format, limits, signatures and install policy are in PLUGIN_DEVELOPMENT.md §10. Under the `signed_only` policy a Super Administrator can upload a signed theme in *System → Extensions → Upload a package*; it then appears under *Appearance → Themes*. An upload never replaces an existing theme. On activation, the theme's `assets/` are copied to `public/assets/ext/theme-{slug}/{version}/`.

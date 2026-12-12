@@ -37,6 +37,9 @@
         "phpstan/phpstan": "^2.0",
         "phpunit/phpunit": "^11.4"
     },
+    "suggest": {
+        "ext-zip": "Needed to upload plugin and theme packages in the admin (PLUGIN_DEVELOPMENT.md §10)."
+    },
     "autoload": {
         "psr-4": {
             "Cms\\": "src/"

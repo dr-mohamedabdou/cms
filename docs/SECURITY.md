@@ -125,6 +125,7 @@ Status: **Proposed. Awaiting approval.** Release 1 implementation targets are ma
 | Control | Description |
 |---|---|
 | **Install policy** (`config/security.php`, file-only, not editable from the admin) | `extensions.install_mode`: `disabled` / `filesystem_only` (default for production: extensions placed by the operator via SFTP/CLI) / `signed_only` (admin upload allowed only for packages signed by a trusted key) / `any` (development) |
+| **Package upload** (Phase 10) | Only under `signed_only` or `any`, by Super Administrators with a recent password. The zip is extracted into a private folder under `storage/` with checks: one top-level folder, safe names only (no absolute paths, `..`, backslashes, hidden files or control characters), no links, special files or encrypted entries, no duplicate names, and limits on files and bytes that are counted while writing. The manifest and signature are checked before the package is copied into `extensions/`, and an existing package is never replaced. Evidence: `PackageArchiveTest` (hostile zips) and `PackageUploadTest`. |
 | **No code editor** | The admin never offers a file or theme code editor. |
 | **Package signatures** | Ed25519 signatures with a trusted-keys list (vendor key bundled, plus optional organization keys). Unsigned packages are flagged prominently. |
 | **Integrity manifest** | A SHA-256 manifest for core and each extension. `bin/cms integrity:check` and a weekly scheduled check alert on modified files. |
@@ -140,7 +141,7 @@ Themes contain **no PHP**: only Twig templates, JSON and assets (ADR-010). Third
 
 *Phase 8 status:* the manifest validator refuses PHP and server-configuration files and unsafe asset paths, asset publishing copies only known static file types (never SVG, HTML, PHP or `.htaccess`), and every theme renders in its own auto-escaping Twig environment. **The sandbox and theme upload are not built yet (Phase 10)**: themes are copied onto the server by the operator and are trusted like any other code there.
 
-*Phase 10 status:* every theme renders in Twig's sandbox under a strict allow-list (THEME_DEVELOPMENT.md §9): no `|raw`, `constant`, `source`, `template_from_string` or `dump`, no `autoescape` or other unlisted tags, and no object methods or properties. A template that breaks the policy is refused and the page falls back to the core templates (`ThemeSandboxTest`). Activating a theme needs `themes.manage` and a recent password.
+*Phase 10 status:* every theme renders in Twig's sandbox under a strict allow-list (THEME_DEVELOPMENT.md §9): no `|raw`, `constant`, `source`, `template_from_string` or `dump`, no `autoescape` or other unlisted tags, and no object methods or properties. A template that breaks the policy is refused and the page falls back to the core templates (`ThemeSandboxTest`). Themes can be uploaded under the install policy (§8.2), and an uploaded theme is refused if it contains any PHP or server-configuration file. Activating a theme needs `themes.manage` and a recent password.
 
 ## 9. API security
 

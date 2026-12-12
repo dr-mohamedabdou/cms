@@ -6,6 +6,9 @@
     <p class="mb-1">{{ i18n.t('extensions.policy.' ~ policy) }}</p>
     <p class="mb-0 small">{{ i18n.t('extensions.trust_notice') }}</p>
 </div>
+{% if upload_allowed %}
+<p><a class="btn btn-outline-primary" href="{{ base_path }}/admin/extensions/upload">{{ i18n.t('extensions.upload.link') }}</a></p>
+{% endif %}
 {% if plugins is empty %}
 <p>{{ i18n.t('extensions.empty') }}</p>
 {% else %}

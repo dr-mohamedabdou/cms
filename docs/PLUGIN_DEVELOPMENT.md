@@ -277,3 +277,31 @@ Blocks use the stored block format: `{"type": "paragraph", "attrs": {"text": "�
 - **Console:** `bin/cms pack:list`, `bin/cms pack:apply {slug} [--sample]`, `bin/cms pack:apply --pending` and `bin/cms pack:remove-samples {slug}`.
 - **Admin:** *System → Starter packs* (Super Administrators, a recent password). It warns when the site already has content.
 
+
+## 10. Packaging, signing and upload
+
+Plugins and themes are distributed the same way (ADR-029).
+
+- **Zip layout:** the archive contains exactly one top-level folder, named after the slug (`acme-events/plugin.json`, `acme-theme/theme.json`). Every path uses only letters, digits, `_`, `-` and `.`, and no name starts with a dot. macOS clutter (`__MACOSX/`, `.DS_Store`) is ignored. Archives may not contain links, special files or encrypted entries.
+- **Limits:** the zip is at most 20 MiB; once extracted it holds at most 2,000 files, 50 MiB in total, 20 MiB per file, 16 folder levels and 240 characters per path. Sizes are counted while extracting, so a zip whose headers lie is still stopped.
+- **Checksum:** the SHA-256 of the sorted `"{sha256}  {path}\n"` lines of every file except `signature.json` (`Cms\Extension\Package\PackageChecksum`).
+- **Signature (`signature.json`, optional):**
+
+  ```json
+  {"key_id": "acme-2027", "algorithm": "ed25519", "signature": "<base64>"}
+  ```
+
+  The signature is Ed25519 (libsodium) over `cms-package-v1\n{type}\n{slug}\n{version}\n{checksum}`, where `type` is `plugin` or `theme`. A site trusts the keys in `resources/security/trusted-keys.json` and in `security.extensions.trusted_keys` (key id → base64 public key) in `config/security.php`.
+- **Install policy** (`security.extensions.install_mode`, configuration file only):
+
+  | Mode | Packages placed on the server | Uploads in the admin |
+  |---|---|---|
+  | `disabled` | Not installed or activated | Refused |
+  | `filesystem_only` (default) | Installed | Refused |
+  | `signed_only` | Installed | Accepted when signed by a trusted key |
+  | `any` (development only) | Installed | Accepted unsigned too |
+
+  An invalid signature (malformed, unknown key or not matching) always refuses the package.
+- **Uploading:** *System → Extensions → Upload a package* (Super Administrators, a recent password). The zip is extracted into a private folder under `storage/`. The manifest is then checked (a theme may contain no PHP or server files), the folder name must equal the slug, and the signature is checked against the policy. Only then is the package copied into `extensions/plugins/` or `extensions/themes/`. An upload never replaces an existing folder, nor a plugin that is still installed. To ship a new version, the operator replaces the files on the server and uses *Upgrade*.
+- **After an upload:** a plugin still has to be installed and activated, and those steps check it again. A theme appears under *Appearance → Themes*. Each upload is audited (`extension.plugin.uploaded` or `extension.theme.uploaded`) with its checksum, signature status and the policy in force.
+- **Server requirement:** uploads need the PHP `zip` extension. Without it the screen says so, and packages can still be placed on the server.

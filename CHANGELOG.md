@@ -133,6 +133,7 @@ All notable changes to this project are documented here. The format follows [Kee
   - Five packs in Arabic and English: Blog & Publishing, General Business, Corporate, Government Portal (lite, with a `service` type, service fields and an `audience` taxonomy) and University (lite, with a `program` type, programme fields and a `faculty` taxonomy).
   - *System → Starter packs* (`/admin/starter-packs`, Super Administrators, recent password), a dashboard widget, and console commands `pack:list`, `pack:apply [--sample|--pending]` and `pack:remove-samples`.
   - Themes render in Twig's sandbox: a strict allow-list of tags, filters and functions with no `raw`, `constant`, `source`, `template_from_string` or `dump`, and no object methods or properties. A template that breaks it falls back to the core templates.
+  - Plugin and theme zip upload (*System → Extensions → Upload a package*) under the `signed_only` or `any` install policy: safe extraction into `storage/`, manifest and signature checks, and an existing package is never replaced. Needs the PHP `zip` extension (suggested, not required).
   - Installer starter-pack step: the web form and the CLI `starter_pack` section record the chosen pack, which is applied afterwards (`pack:apply --pending`, or the admin after a web install). The CLI no longer rejects the section.
 
 No application code has been released yet.

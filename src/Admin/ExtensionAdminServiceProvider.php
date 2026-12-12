@@ -33,6 +33,8 @@ final class ExtensionAdminServiceProvider implements ServiceProviderInterface, R
     {
         $manage = ExtensionPermissions::MANAGE;
         $routes->get('/admin/extensions', [ExtensionController::class, 'index'], permission: $manage, name: 'admin.extensions');
+        $routes->get('/admin/extensions/upload', [ExtensionController::class, 'uploadForm'], permission: $manage);
+        $routes->post('/admin/extensions/upload', [ExtensionController::class, 'upload'], permission: $manage);
         foreach (['install', 'activate', 'deactivate', 'upgrade', 'uninstall'] as $action) {
             $routes->post('/admin/extensions/plugins/' . self::PLUGIN . '/' . $action, [ExtensionController::class, $action], permission: $manage);
         }

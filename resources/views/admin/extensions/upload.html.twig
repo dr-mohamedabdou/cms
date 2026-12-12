@@ -1,0 +1,43 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+<p><a href="{{ base_path }}/admin/extensions">{{ i18n.t('extensions.upload.back') }}</a></p>
+<div class="alert alert-info" role="status">
+    <p class="mb-1">{{ i18n.t('extensions.policy.' ~ policy) }}</p>
+    <p class="mb-0 small">{{ i18n.t('extensions.upload.notice') }}</p>
+</div>
+{% if errors is not empty %}
+<div class="alert alert-danger" role="alert" aria-labelledby="error-summary-title" tabindex="-1" id="error-summary">
+    <h2 class="h6" id="error-summary-title">{{ i18n.t('auth.errors_title') }}</h2>
+    <ul class="mb-0">
+        {% for field, error in errors %}<li><a href="#{{ field }}">{{ error }}</a></li>{% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% if not allowed %}
+<p>{{ i18n.t('extensions.error.upload_disabled') }}</p>
+{% else %}
+<form method="post" action="{{ base_path }}/admin/extensions/upload" enctype="multipart/form-data" class="card card-body" novalidate>
+    {{ f.csrf(csrf_field, csrf_token) }}
+    <fieldset class="mb-3" id="type"{% if errors.type is defined %} aria-describedby="type-error"{% endif %}>
+        <legend class="form-label fs-6 fw-semibold">{{ i18n.t('extensions.upload.type') }}</legend>
+        {% for option in ['plugin', 'theme'] %}
+        <div class="form-check">
+            <input class="form-check-input" type="radio" name="type" id="type-{{ option }}" value="{{ option }}"{% if (values.type ?? 'plugin') == option %} checked{% endif %} aria-describedby="type-{{ option }}-hint">
+            <label class="form-check-label" for="type-{{ option }}">{{ i18n.t('extensions.upload.type.' ~ option) }}</label>
+            <div class="form-text mt-0" id="type-{{ option }}-hint">{{ i18n.t('extensions.upload.type.' ~ option ~ '_hint') }}</div>
+        </div>
+        {% endfor %}
+        {% if errors.type is defined %}<div class="invalid-feedback d-block" id="type-error">{{ errors.type }}</div>{% endif %}
+    </fieldset>
+    {% set error = errors.package ?? null %}
+    <div class="mb-3">
+        <label class="form-label" for="package">{{ i18n.t('extensions.upload.package') }}</label>
+        <input class="form-control{% if error %} is-invalid{% endif %}" type="file" id="package" name="package" accept=".zip,application/zip" aria-describedby="package-hint{% if error %} package-error{% endif %}"{% if error %} aria-invalid="true"{% endif %}>
+        <div class="form-text" id="package-hint">{{ i18n.t('extensions.upload.package_hint', {size: max_size|file_size(i18n.locale)}) }}</div>
+        {% if error %}<div class="invalid-feedback" id="package-error">{{ error }}</div>{% endif %}
+    </div>
+    <div><button type="submit" class="btn btn-primary">{{ i18n.t('extensions.upload.submit') }}</button></div>
+</form>
+{% endif %}
+{% endblock %}

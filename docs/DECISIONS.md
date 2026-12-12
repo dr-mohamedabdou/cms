@@ -479,6 +479,12 @@ Format: context → decision → consequences. The status is one of **Proposed**
     - Filters, functions and tests: everything the core and plugins register, except the `raw` filter, the `constant` function and test, and the `source`, `template_from_string` and `dump` functions. The helpers that return HTML (`render_blocks`, `seo_head`, `region`, `hook` and the `inline_markup` filter) are marked safe by the core, so themes need no `|raw`.
     - Methods and properties: none. The core passes templates arrays and scalars only, so the method and property allow-list in the original decision is empty.
   - A template that breaks the policy raises a security error when it is compiled or rendered. The theme renderer logs it and renders the page with the core templates, as for any broken theme template, and the response is not cached. `ThemeSandboxTest` covers each refused construct.
+- **Implementation notes (package upload, 2026-12-12):**
+  - `PackageArchive` extracts with the checks listed in the decision. It writes each file itself, counting bytes, instead of calling `ZipArchive::extractTo()`, and compares each file's CRC. Every entry is checked before anything is written.
+  - `PackageUploader` checks the manifest with the plugin or theme validator, verifies the signature with the package type, applies the policy and copies the package into place. Creating the target folder is the claim, so two uploads of one slug cannot both succeed. A plugin that is still installed, even with its files gone, blocks an upload of the same slug.
+  - An upload only places the package. Installing a plugin is the existing lifecycle, which verifies it again; the policy's `signed_only` rule is enforced at upload, as packages on the server are trusted (decision above).
+  - The upload page asks for the password before the form is shown, so a sudo prompt never discards a chosen file.
+  - The PHP `zip` extension is suggested, not required, so that hosts without it can still install the CMS.
 - **Consequences:**
   - Third-party code can extend the CMS through one documented API, and failures stay contained.
   - The engine is honest about its limits: capabilities are a contract, not a sandbox (SECURITY.md §8.1).

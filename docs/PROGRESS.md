@@ -33,9 +33,9 @@ _Last updated: 2026-12-12_
 |---|---|---|
 | ADR-029: scope, plugin API, policy, signatures, packs, REST API, deferrals | Done | Owner approved starting Phase 10 on 2026-12-12 |
 | Plugin engine: manifest, discovery, lifecycle, capabilities, migrations and linter, loading, safe mode, failure isolation | Implemented, CI green | `PluginLifecycleTest`, `PluginIsolationTest`; `src/Extension/` |
-| Install policy, package upload, signatures, checksums, integrity check | Partly implemented | Policy, checksums, Ed25519 signatures and `integrity:check`/`integrity:generate` in `PackageTrustTest`. Upload not started. |
+| Install policy, package upload, signatures, checksums, integrity check | Implemented, CI pending | Policy, checksums, Ed25519 signatures and `integrity:check`/`integrity:generate` in `PackageTrustTest`; upload in `PackageArchiveTest` (hostile zips) and `PackageUploadTest` (policy, signatures, no overwrite, themes without PHP, screen) |
 | Extensions admin screen (Super Administrators, recent password, audit) | Implemented, CI green | `ExtensionAdminTest`, `AdminScreensTest` |
-| Twig sandbox for themes; theme upload | Partly implemented | Sandbox: `ThemeSandbox`, `ThemeSandboxTest` (refused constructs fall back to the core templates). Theme upload not started |
+| Twig sandbox for themes; theme upload | Implemented, CI pending | `ThemeSandbox`, `ThemeSandboxTest` (refused constructs fall back to the core templates); theme upload through the package upload (`PackageUploadTest`) |
 | Extension API documentation | Not started | |
 | Starter-pack engine, installer step, CLI, admin screen, sample-content removal | Implemented, CI pending | `StarterPackEngineTest` (failures roll back, unsafe packs refused), `StarterPackAdminTest`, `InstallationTest` (web install with a pack, then `pack:apply --pending`); `src/StarterPack/`. The installer records the pack rather than applying it (ADR-029 implementation notes) |
 | Packs: Blog & Publishing, General Business, Corporate, Government Portal (lite), University (lite) | Implemented, CI pending | `extensions/starter-packs/`; Arabic texts not natively reviewed |

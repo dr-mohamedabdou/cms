@@ -190,6 +190,7 @@ final class AdminScreensTest extends AuthTestCase
             '/admin/media/folders', '/admin/media/folders/' . $folder->uuid,
             $mediaBase, $mediaBase . '/preview',
             '/admin/extensions',
+            '/admin/extensions/upload',
             '/admin/starter-packs',
             '/admin/settings/api',
             '/account/tokens',
