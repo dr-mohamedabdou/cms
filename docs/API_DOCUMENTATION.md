@@ -1,6 +1,6 @@
 # API Documentation
 
-Status: **Design. Not yet implemented.** This document is the contract the implementation will follow. Endpoints are marked **R1** (Release 1) or **R3**.
+Status: §2 (content REST API v1) is **implemented in Phase 10, not yet released**; §2.3 lists where the implementation differs from or adds to this design. §3 is implemented (Phase 3). §4 and §5 are design only. Endpoints are marked **R1** (Release 1) or **R3**.
 
 1. [Conventions](#1-conventions)
 2. [Content REST API v1](#2-content-rest-api-v1)
@@ -95,6 +95,33 @@ Content item representation:
 ```
 
 Plugins can register REST routes under `/api/v1/ext/{plugin-slug}/...` through the Extension API, with the same authentication, permission declaration and problem+json conventions.
+
+### 2.3 Implementation notes (Phase 10)
+
+- **Authentication.** Only `Authorization: Bearer cms_pat_<43 base64url characters>` authenticates. A malformed, unknown, revoked or expired token, a suspended user, or a client address outside the token's allow-list gets `401` with `WWW-Authenticate: Bearer realm="api"` and `"code": "api.error.token_invalid"`. Session cookies never authenticate `/api/*`; no CSRF applies there.
+- **Settings** (`/admin/settings/api`, `core.api.*`): `anonymous_read` (default on; when off, requests without a token get `401` with `"code": "api.error.anonymous_disabled"`), `write_enabled` (default **off**; unsafe methods on core endpoints then get `403` with `"code": "api.error.writes_disabled"`; plugin routes under `/api/v1/ext/` are not affected) and `rate_limit` (requests per minute per token or per anonymous address, default 120, 10 to 10,000).
+- **Scopes cap permissions.** Each scope lets through a fixed set of permissions; the user's roles must also grant them:
+
+  | Scope | Permissions it lets through |
+  |---|---|
+  | `content:read` | `content.view` (reading drafts, private items and working revisions) |
+  | `content:write` | `content.view`, `content.{type}.create`, `edit_any`, `delete_own`, `delete_any` |
+  | `content:publish` | `content.view`, `content.{type}.publish_own`, `publish_any` |
+  | `media:read` | `media.view`, `media.private` |
+  | `media:write` | `media.view`, `media.upload`, `media.edit_any`, `media.delete` |
+  | `taxonomy:write` | `taxonomies.manage` |
+  | `menus:read` | none beyond public reading |
+  | `users:read` | `users.view` (for plugins; there is no core users endpoint) |
+
+  No scope lets through settings, users, roles, extensions or `api.tokens`, so a token can never manage the site or mint tokens.
+- **Visibility.** Without `content.view` (anonymous, or a token without a content scope), only live, public items of routable types are returned, with their published revision. With it, any item is returned with its working revision, plus `publish_at`, `unpublish_at`, `created_at` and the `transitions` the actor may apply.
+- **Representation.** As in §2.2, plus `visibility` and `parent` (a UUID). `seo` has `title`, `description` and `noindex`; there is no `canonical`. `path` is site-relative. `terms` maps taxonomy keys to term UUIDs. The `api.content.resource` filter may add keys but cannot change `uuid`, `type`, `language`, `status` or `revision`.
+- **Writes.** Bodies are JSON objects (`Content-Type: application/json`, at most 1 MiB). Accepted properties: `title`, `slug`, `excerpt`, `fields`, `blocks`, `parent`, `menu_order`, `template`, `terms`, `visibility`, `seo`, and `language` on create; anything else is a `400`. Responses carry `ETag: "<revision>"`. `PATCH` without `If-Match` is `428`; a stale `If-Match` is `412` with the current `ETag`. Content routes for writes declare `authenticated`; the content services then check the per-type permissions, so a refusal is `403`. Validation errors are `422` with `errors` keyed by field.
+- **Pagination.** `limit` is 1 to 50 (default 20). `cursor` is opaque; `meta` also gives `total`. Lists are newest first.
+- **Filters.** Holders of `content.view` may pass `filter[status]` (any status, including `trash`) and `q` on content lists. Other filters and `sort` in §1 are not implemented yet.
+- **Not implemented yet:** `?render=html`, `Idempotency-Key` (Phase 12), `Deprecation`/`Sunset` headers (no deprecations yet), and `request_id` is the existing `X-Request-Id` header.
+- **Menus** return the menu at a location of the active theme as an anonymous visitor sees it (labels, site-relative URLs, `new_tab`, children); `404` when no theme is active or the location is unknown.
+- **Media uploads** take one multipart field `file` and an optional `disk` (`public` or `private`; `private` needs `media.private`). They go through the same validation as the admin library.
 
 ---
 

@@ -4,16 +4,23 @@ declare(strict_types=1);
 
 namespace Cms\Tests\Integration;
 
+use Cms\Api\ApiPermissions;
+use Cms\Api\ApiSettings;
+use Cms\Api\Token\ApiTokenService;
+use Cms\Api\Token\Scopes;
 use Cms\Auth\Rbac\CorePermissions;
 use Cms\Auth\Rbac\RbacPermissionChecker;
 use Cms\Auth\Rbac\SystemRoles;
 use Cms\Auth\User\User;
 use Cms\Content\ContentPermissions;
+use Cms\Contracts\Auth\Actor;
 use Cms\Http\Routing\Route;
 use Cms\Http\Routing\Router;
 use Cms\Media\MediaPermissions;
 use Cms\Menus\MenuPermissions;
+use Cms\Security\ActorContext;
 use Cms\Seo\SeoPermissions;
+use Cms\Settings\SettingsService;
 use Cms\Tests\Support\AuthTestCase;
 use Cms\Theme\ThemePermissions;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -47,6 +54,16 @@ final class AuthorizationMatrixTest extends AuthTestCase
         CorePermissions::IDENTITY_MANAGE => [],
         CorePermissions::AUDIT_READ => [SystemRoles::ADMINISTRATOR],
         CorePermissions::LANGUAGES_MANAGE => [SystemRoles::ADMINISTRATOR],
+    ];
+
+    /**
+     * Default grants of the content API permissions (ADR-029), written out
+     * independently of ApiPermissions.
+     *
+     * @var array<string, list<string>>
+     */
+    private const array API_GRANTS = [
+        ApiPermissions::TOKENS => [SystemRoles::ADMINISTRATOR, SystemRoles::EDITOR, SystemRoles::AUTHOR, SystemRoles::CONTRIBUTOR, SystemRoles::VIEWER],
     ];
 
     /**
@@ -96,6 +113,9 @@ final class AuthorizationMatrixTest extends AuthTestCase
         foreach (array_keys(SystemRoles::definitions()) as $role) {
             $actors[$role] = $this->createUser($role . '@example.test', [$role], twoFactor: $role === SystemRoles::SUPER_ADMIN);
         }
+
+        // API writes are off by default; the matrix checks authorization alone.
+        $this->app->make(ActorContext::class)->runAs(Actor::system(), fn() => $this->app->make(SettingsService::class)->set(ApiSettings::NAMESPACE, 'write_enabled', true));
 
         $routes = $this->app->make(Router::class)->routes();
         self::assertNotEmpty($routes);
@@ -170,7 +190,7 @@ final class AuthorizationMatrixTest extends AuthTestCase
         return match ($route->permission) {
             Route::PUBLIC => true,
             Route::AUTHENTICATED => $role !== null,
-            default => $role === SystemRoles::SUPER_ADMIN || in_array($role, self::EXPECTED_GRANTS[$route->permission] ?? self::CONTENT_GRANTS[$route->permission] ?? self::MEDIA_GRANTS[$route->permission] ?? self::APPEARANCE_GRANTS[$route->permission] ?? [], true),
+            default => $role === SystemRoles::SUPER_ADMIN || in_array($role, self::EXPECTED_GRANTS[$route->permission] ?? self::CONTENT_GRANTS[$route->permission] ?? self::MEDIA_GRANTS[$route->permission] ?? self::APPEARANCE_GRANTS[$route->permission] ?? self::API_GRANTS[$route->permission] ?? [], true),
         };
     }
 
@@ -182,12 +202,32 @@ final class AuthorizationMatrixTest extends AuthTestCase
 
     private function request(string $method, Route $route, ?User $user): ResponseInterface
     {
+        if (str_starts_with($route->path, '/api/')) {
+            return $this->apiRequest($method, $route, $user);
+        }
         $client = $this->client();
         $token = $user === null ? $client->startSession() : $this->signIn($client, $user);
         $path = self::fill($route->path);
         $request = $client->request($method, $path)->withHeader('Accept', 'text/html');
         if ($method !== 'GET') {
             $request = $request->withParsedBody(['_csrf' => $token]);
+        }
+
+        return $client->send($request);
+    }
+
+    /**
+     * The content API takes no cookies: users call it with a token that has
+     * every scope, so the user's roles alone decide.
+     */
+    private function apiRequest(string $method, Route $route, ?User $user): ResponseInterface
+    {
+        $client = $this->client();
+        $request = $client->request($method, self::fill($route->path))->withHeader('Accept', 'application/json');
+        if ($user !== null) {
+            $tokens = $this->app->make(ApiTokenService::class);
+            $created = $this->app->make(ActorContext::class)->runAs(Actor::system(), static fn(): array => $tokens->create($user, 'matrix', Scopes::ALL, null, []));
+            $request = $request->withHeader('Authorization', 'Bearer ' . $created['secret']);
         }
 
         return $client->send($request);
@@ -213,6 +253,8 @@ final class AuthorizationMatrixTest extends AuthTestCase
             'path' => 'nonexistent-page',
             'theme' => 'nonexistent-theme',
             'plugin' => 'nonexistent-plugin',
+            'taxonomy' => 'nonexistent_taxonomy',
+            'location' => 'nonexistent-location',
             'region' => 'nonexistent_region',
             'language' => 'en',
             'page' => '1',

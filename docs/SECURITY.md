@@ -142,7 +142,7 @@ Themes contain **no PHP**: only Twig templates, JSON and assets (ADR-010). Third
 
 ## 9. API security
 
-- **Content API:** personal access tokens (`cms_pat_` prefix plus 32 random bytes, stored as SHA-256). They are scoped (`content:read`, `content:write`, `media:write`…), expiring, revocable and optionally IP-restricted, with per-token rate limits. The API is disabled by default for writes.
+- **Content API:** personal access tokens (`cms_pat_` prefix plus 32 random bytes, stored as SHA-256). They are scoped (`content:read`, `content:write`, `media:write`…), expiring, revocable and optionally IP-restricted, with per-token rate limits. The API is disabled by default for writes. **Implemented in Phase 10** (API_DOCUMENTATION.md §2.3): a token's permissions are the intersection of its scopes and its user's roles (`ActorContext` carries the scope ceiling and `RbacAuthorizer` applies it), no scope reaches settings, users, roles, extensions or token management, and a suspended user's tokens stop working. Token creation and revocation are audited (`api.token.created`, `api.token.revoked`). Actions taken through a token are audited as the token's user; the audit entry does not yet name the token.
 - **Management API:** Ed25519 HTTP Message Signatures (RFC 9421 profile) with timestamp skew ≤ 300 s, single-use nonces and `Content-Digest`. Scopes are granted by the local admin. It is disabled until paired. See [API_DOCUMENTATION.md](API_DOCUMENTATION.md#4-management-api-v1).
 - Problem+json errors never leak internals.
 

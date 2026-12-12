@@ -1,0 +1,68 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+<p>{{ i18n.t('api.tokens.intro') }}</p>
+{% if not write_enabled %}<p class="form-text">{{ i18n.t('api.tokens.writes_off') }}</p>{% endif %}
+{% if secret %}
+<div class="alert alert-success" role="status" tabindex="-1" id="new-token">
+    <h2 class="h6">{{ i18n.t('api.tokens.created') }}</h2>
+    <p>{{ i18n.t('api.tokens.copy_now') }}</p>
+    <label class="form-label" for="token-secret">{{ i18n.t('api.tokens.secret') }}</label>
+    <input class="form-control font-monospace" id="token-secret" type="text" value="{{ secret }}" readonly dir="ltr" spellcheck="false" autocomplete="off">
+</div>
+{% endif %}
+<section class="mb-4" aria-labelledby="tokens-list">
+    <h2 class="h5" id="tokens-list">{{ i18n.t('api.tokens.list') }}</h2>
+    {% if tokens is empty %}
+    <p>{{ i18n.t('api.tokens.empty') }}</p>
+    {% else %}
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr>
+                <th scope="col">{{ i18n.t('api.tokens.name') }}</th>
+                <th scope="col">{{ i18n.t('api.tokens.scopes') }}</th>
+                <th scope="col">{{ i18n.t('api.tokens.last_used') }}</th>
+                <th scope="col">{{ i18n.t('api.tokens.expires') }}</th>
+                <th scope="col">{{ i18n.t('api.tokens.status') }}</th>
+                <th scope="col"><span class="visually-hidden">{{ i18n.t('api.tokens.actions') }}</span></th>
+            </tr></thead>
+            <tbody>
+            {% for token in tokens %}
+                <tr>
+                    <td><span dir="auto">{{ token.name }}</span><div class="small text-body-secondary"><code dir="ltr">cms_pat_{{ token.prefix }}…</code></div></td>
+                    <td>{% for scope in token.scopes %}<code dir="ltr" class="me-1">{{ scope }}</code>{% endfor %}{% if token.allowedIps is not empty %}<div class="small text-body-secondary">{{ i18n.t('api.tokens.ip_restricted', {count: token.allowedIps|length}) }}</div>{% endif %}</td>
+                    <td>{% if token.lastUsedAt %}<time datetime="{{ fmt.iso(token.lastUsedAt) }}">{{ fmt.dateTime(token.lastUsedAt) }}</time>{% else %}{{ i18n.t('api.tokens.never') }}{% endif %}</td>
+                    <td>{% if token.expiresAt %}<time datetime="{{ fmt.iso(token.expiresAt) }}">{{ fmt.dateTime(token.expiresAt) }}</time>{% else %}{{ i18n.t('api.tokens.no_expiry') }}{% endif %}</td>
+                    <td>
+                        {% if token.revokedAt %}<span class="badge text-bg-secondary">{{ i18n.t('api.tokens.status.revoked') }}</span>
+                        {% elseif token.isExpired(now) %}<span class="badge text-bg-warning">{{ i18n.t('api.tokens.status.expired') }}</span>
+                        {% else %}<span class="badge text-bg-success">{{ i18n.t('api.tokens.status.active') }}</span>{% endif %}
+                    </td>
+                    <td class="text-end">{% if token.isActive(now) %}{{ f.action(i18n, base_path, csrf_field, csrf_token, '/account/tokens/' ~ token.uuid ~ '/revoke', 'api.tokens.revoke', 'outline-danger', 'api.tokens.revoke_confirm', {name: token.name}) }}{% endif %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</section>
+<section class="card card-body" aria-labelledby="tokens-new">
+    <h2 class="h5" id="tokens-new">{{ i18n.t('api.tokens.new') }}</h2>
+    {{ f.errors(i18n, errors, {name: 'api.tokens.name', scopes: 'api.tokens.scopes', expires: 'api.tokens.expires_days', allowed_ips: 'api.tokens.allowed_ips'}) }}
+    <form method="post" action="{{ base_path }}/account/tokens" novalidate>
+        {{ f.csrf(csrf_field, csrf_token) }}
+        {{ f.field(i18n, values, errors, 'name', 'api.tokens.name', 'text', {maxlength: 100, required: 'required', dir: 'auto', autocomplete: 'off'}) }}
+        {% set options = [] %}
+        {% for scope in scopes %}{% set options = options|merge([{value: scope.value, label: i18n.t(scope.key), code: scope.value}]) %}{% endfor %}
+        {{ f.checkboxes(i18n, errors, 'scopes', 'api.tokens.scopes', options, values.scopes, 'api.tokens.scopes_hint') }}
+        {{ f.field(i18n, values, errors, 'expires', 'api.tokens.expires_days', 'number', {min: 1, max: max_days, inputmode: 'numeric'}, 'api.tokens.expires_hint') }}
+        <div class="mb-3">
+            <label class="form-label" for="allowed_ips">{{ i18n.t('api.tokens.allowed_ips') }}</label>
+            <textarea class="form-control font-monospace{% if errors.allowed_ips is defined %} is-invalid{% endif %}" id="allowed_ips" name="allowed_ips" rows="2" dir="ltr" spellcheck="false" aria-describedby="allowed_ips-hint{% if errors.allowed_ips is defined %} allowed_ips-error{% endif %}"{% if errors.allowed_ips is defined %} aria-invalid="true"{% endif %}>{{ values.allowed_ips }}</textarea>
+            <div class="form-text" id="allowed_ips-hint">{{ i18n.t('api.tokens.allowed_ips_hint') }}</div>
+            {% if errors.allowed_ips is defined %}<div class="invalid-feedback" id="allowed_ips-error">{{ i18n.t(errors.allowed_ips) }}</div>{% endif %}
+        </div>
+        <button type="submit" class="btn btn-primary">{{ i18n.t('api.tokens.create') }}</button>
+    </form>
+</section>
+{% endblock %}

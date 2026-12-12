@@ -1,0 +1,18 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+<p>{{ i18n.t('api.settings.intro') }}</p>
+{{ f.errors(i18n, errors, {rate_limit: 'api.settings.rate_limit'}) }}
+<form method="post" action="{{ base_path }}/admin/settings/api" novalidate>
+    {{ f.csrf(csrf_field, csrf_token) }}
+    <section class="card card-body mb-4" aria-labelledby="api-access">
+        <h2 class="h5" id="api-access">{{ i18n.t('api.settings.access') }}</h2>
+        <input type="hidden" name="anonymous_read" value="0">
+        {{ f.checkbox(i18n, values, 'anonymous_read', 'api.settings.anonymous_read', 'api.settings.anonymous_read_hint') }}
+        <input type="hidden" name="write_enabled" value="0">
+        {{ f.checkbox(i18n, values, 'write_enabled', 'api.settings.write_enabled', 'api.settings.write_enabled_hint') }}
+        {{ f.field(i18n, values, errors, 'rate_limit', 'api.settings.rate_limit', 'number', {min: min_rate, max: max_rate, inputmode: 'numeric', required: 'required'}, 'api.settings.rate_limit_hint') }}
+    </section>
+    <button type="submit" class="btn btn-primary">{{ i18n.t('admin.save') }}</button>
+</form>
+{% endblock %}

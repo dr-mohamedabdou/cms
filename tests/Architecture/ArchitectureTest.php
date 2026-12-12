@@ -59,6 +59,14 @@ final class ArchitectureTest extends TestCase
         // Update this list deliberately when adding a public endpoint.
         sort($public);
         self::assertSame([
+            'GET /api/v1/content/{type:[a-z][a-z0-9_]{0,63}}',
+            'GET /api/v1/content/{type:[a-z][a-z0-9_]{0,63}}/by-path',
+            'GET /api/v1/content/{type:[a-z][a-z0-9_]{0,63}}/{uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}}',
+            'GET /api/v1/menus/{location:[a-z][a-z0-9_-]{0,63}}',
+            'GET /api/v1/search',
+            'GET /api/v1/site',
+            'GET /api/v1/taxonomies/{taxonomy:[a-z][a-z0-9_]{0,63}}/terms',
+            'GET /api/v1/types',
             'GET /install',
             'GET /invite/{token:[a-f0-9]{64}}',
             'GET /login',

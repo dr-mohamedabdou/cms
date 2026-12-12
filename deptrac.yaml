@@ -97,6 +97,9 @@ deptrac:
     - name: Extension
       collectors:
         - { type: classLike, value: '^Cms\\Extension\\(?!Api\\).*' }
+    - name: Api
+      collectors:
+        - { type: classLike, value: '^Cms\\Api\\.*' }
     - name: Bootstrap
       collectors:
         - { type: classLike, value: '^Cms\\Bootstrap\\.*' }
@@ -128,7 +131,8 @@ deptrac:
     Theme: [Foundation, Contracts, Database, Security, Http, Session, I18n, View, Settings, Events, Auth, Audit, Content, Media, Routing]
     Menus: [Foundation, Contracts, Database, Security, Http, I18n, View, Settings, Events, Auth, Audit, Content, Media, Routing, Theme]
     Seo: [Foundation, Contracts, Database, Security, Http, I18n, Settings, Events, Auth, Audit, Content, Media, Routing]
-    Admin: [Extension, Foundation, Contracts, Database, Security, Http, Session, I18n, View, Console, Auth, Audit, Settings, Platform, Notification, Site, Content, Media, Routing, Theme, Menus, Seo]
+    Admin: [Api, Extension, Foundation, Contracts, Database, Security, Http, Session, I18n, View, Console, Auth, Audit, Settings, Platform, Notification, Site, Content, Media, Routing, Theme, Menus, Seo]
     ExtensionApi: [Contracts]
     Extension: [Foundation, Contracts, Events, Logging, Database, Security, Http, Session, I18n, View, Console, Settings, Mail, Audit, Auth, Notification, Content, Media, Theme, ExtensionApi]
-    Bootstrap: [Extension, ExtensionApi, Contracts, Foundation, Events, Logging, Database, Security, Settings, Platform, I18n, View, Http, Site, Maintenance, Session, Mail, Audit, Auth, Console, Install, Frontend, Notification, Content, Media, Routing, Theme, Menus, Seo, Admin]
+    Api: [Extension, Foundation, Contracts, Events, Database, Security, Http, I18n, Console, Settings, Audit, Auth, Content, Media, Routing, Theme, Menus, Site]
+    Bootstrap: [Api, Extension, ExtensionApi, Contracts, Foundation, Events, Logging, Database, Security, Settings, Platform, I18n, View, Http, Site, Maintenance, Session, Mail, Audit, Auth, Console, Install, Frontend, Notification, Content, Media, Routing, Theme, Menus, Seo, Admin]

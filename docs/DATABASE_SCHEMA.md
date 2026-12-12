@@ -125,7 +125,7 @@ Abbreviations: `PK` primary key, `UQ` unique, `IX` index, `FK` foreign key, `ULI
 
 ### 5.2 Users and access
 
-*Implemented in Phase 4* (`users`, `roles`, `permissions`, `role_permissions`, `user_roles`, `user_tokens`, `user_identities`, `rate_limits`). `api_tokens` and `sessions` are deferred (ADR-023).
+*Implemented in Phase 4* (`users`, `roles`, `permissions`, `role_permissions`, `user_roles`, `user_tokens`, `user_identities`, `rate_limits`). `api_tokens` was added in Phase 10 (ADR-029); `sessions` is deferred (ADR-023).
 
 **users**
 | Column | Type | Notes |

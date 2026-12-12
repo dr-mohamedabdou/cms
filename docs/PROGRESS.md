@@ -39,8 +39,8 @@ _Last updated: 2026-12-12_
 | Extension API documentation | Not started | |
 | Starter-pack engine, installer step, CLI, admin screen, sample-content removal | Not started | Completes ADR-022's installer pipeline |
 | Packs: Blog & Publishing, General Business, Corporate, Government Portal (lite), University (lite) | Not started | Q4 |
-| Content REST API v1 with personal access tokens | Not started | `Idempotency-Key` deferred to Phase 12 |
-| Exit criterion: `core-only` CI job green | Not started | |
+| Content REST API v1 with personal access tokens | Implemented, CI pending | `ContentApiReadTest`, `ContentApiWriteTest`, `ApiAdminTest`, `TokenRulesTest`, authorization matrix with bearer tokens; `src/Api/`. `Idempotency-Key` deferred to Phase 12 |
+| Exit criterion: `core-only` CI job green | Done | `CoreOnlyTest` and the `core-only` job, green on CI since commit 6d2b2c5 |
 | Exit criterion: sample plugin passes contract tests | Implemented, CI pending | `examples/plugins/sample-notes`, `PluginContractTest` |
 | Exit criterion: pack apply-then-delete test passes | Not started | |
 | Docs, E2E sweep, CI | Not started | |

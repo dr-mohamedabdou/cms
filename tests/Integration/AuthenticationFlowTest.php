@@ -283,6 +283,9 @@ final class AuthenticationFlowTest extends AuthTestCase
             if ($route->path === '/install') {
                 continue; // Closed (404) on an installed site, before CSRF; covered by InstallerHttpTest.
             }
+            if (str_starts_with($route->path, '/api/')) {
+                continue; // The API takes no cookies, so no CSRF applies; ContentApiReadTest checks that sessions are ignored there.
+            }
             foreach (array_diff($route->methods, ['GET']) as $method) {
                 $path = (string) preg_replace('/\{[a-z_]+:[^}]+\}\}?/', str_repeat('a', 64), $route->path);
                 self::assertSame(419, $client->send($client->request($method, $path)->withParsedBody([]))->getStatusCode(), $method . ' ' . $route->path);

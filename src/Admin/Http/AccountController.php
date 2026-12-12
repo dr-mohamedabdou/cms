@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Cms\Admin\Http;
 
+use Cms\Api\ApiPermissions;
 use Cms\Auth\AccountService;
 use Cms\Auth\Http\AuthPage;
+use Cms\Contracts\Auth\AuthorizerInterface;
 use Cms\Contracts\I18n\TranslatorInterface;
 use Cms\Contracts\Validation\ValidationException;
 use Psr\Http\Message\ResponseInterface;
@@ -22,6 +24,7 @@ final readonly class AccountController
         private AuthPage $authPage,
         private AccountService $accounts,
         private TranslatorInterface $translator,
+        private AuthorizerInterface $authorizer,
     ) {}
 
     public function show(ServerRequestInterface $request): ResponseInterface
@@ -97,6 +100,7 @@ final readonly class AccountController
             'errors' => $errors,
             'language_options' => $languages,
             'timezone_options' => $timezones,
+            'can_tokens' => $this->authorizer->isAllowed(ApiPermissions::TOKENS),
         ], $status);
     }
 }

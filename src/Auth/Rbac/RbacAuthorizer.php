@@ -15,7 +15,8 @@ use Cms\Security\ActorContext;
  * Role-based authorization for the current actor (SECURITY.md §5):
  *  - the system actor (installer, console) may do everything;
  *  - an active user holds the permissions of their roles, and a Super
- *    Administrator holds every permission;
+ *    Administrator holds every permission, both within the permission
+ *    ceiling of an API token, if the request has one;
  *  - anyone else holds none.
  */
 final class RbacAuthorizer implements AuthorizerInterface
@@ -39,7 +40,7 @@ final class RbacAuthorizer implements AuthorizerInterface
         return match ($actor->type) {
             ActorType::System => true,
             ActorType::Anonymous => false,
-            ActorType::User => $actor->id !== null && $this->userHolds($actor->id, $permission),
+            ActorType::User => $actor->id !== null && $this->actors->permits($permission) && $this->userHolds($actor->id, $permission),
         };
     }
 

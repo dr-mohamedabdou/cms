@@ -28,6 +28,10 @@
             </form>
             <h2 class="h5 mt-4">{{ i18n.t('admin.two_factor') }}</h2>
             <p class="mb-0">{{ i18n.t(user.hasTwoFactor() ? 'admin.two_factor.on' : 'admin.two_factor.off') }} · <a href="{{ base_path }}/account/2fa">{{ i18n.t('admin.two_factor.manage') }}</a></p>
+            {% if can_tokens %}
+            <h2 class="h5 mt-4">{{ i18n.t('api.tokens.title') }}</h2>
+            <p class="mb-0">{{ i18n.t('api.tokens.account_hint') }} <a href="{{ base_path }}/account/tokens">{{ i18n.t('api.tokens.manage') }}</a></p>
+            {% endif %}
         </div></div>
     </section>
 </div>

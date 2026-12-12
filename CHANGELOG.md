@@ -119,4 +119,15 @@ All notable changes to this project are documented here. The format follows [Kee
   - New setting type `Text` (may be empty, allows line breaks).
   - Tests: `SeoMetaTest`, `SitemapTest`, `RedirectTest`, the authorization matrix for the new routes, and E2E coverage of the new screens.
 
+- Phase 10 extensions and content API (in progress, not released):
+  - Plugin engine: manifests, capabilities, the lifecycle (install, activate, deactivate, upgrade, uninstall with or without data), per-plugin migrations with a table-name linter, failure isolation and safe mode. Console commands `extension:*`, `plugin:*`, `safe-mode`, `integrity:check` and `integrity:generate`.
+  - Install policy, package checksums, Ed25519 signatures against `resources/security/trusted-keys.json`, and a core integrity check.
+  - Extensions screen (`/admin/extensions`, Super Administrators, recent password required).
+  - A sample plugin (`examples/plugins/sample-notes`) and contract tests.
+  - A `core-only` CI job that deletes every bundled theme, plugin, pack and example, then runs the site, admin and console.
+  - Content REST API v1 under `/api/v1`: site, types, content (list, show, by path, create, update with `If-Match`, workflow transitions, revisions, translations, trash), taxonomy terms, menus, media (list, upload) and search. Responses are JSON with problem+json errors, cursor pagination, `?lang=`/`Accept-Language` and `RateLimit-*` headers. Cookies are ignored there.
+  - Personal access tokens (`cms_pat_…`, stored as SHA-256 and shown once) with scopes that cap the user's permissions, an optional expiry and an optional IP allow-list. They are managed on `/account/tokens` (new permission `api.tokens`) or with `bin/cms token:create`.
+  - API settings (`/admin/settings/api`): anonymous reading (on by default), writing (off by default) and the rate limit.
+  - Plugins read and write content in the API's representation; the `api.content.resource` filter can extend it.
+
 No application code has been released yet.
