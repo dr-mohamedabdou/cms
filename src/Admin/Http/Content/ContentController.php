@@ -19,6 +19,7 @@ use Cms\Content\Item\ContentReader;
 use Cms\Content\Item\ContentStatus;
 use Cms\Content\Item\RevisionRepository;
 use Cms\Content\Item\TrashService;
+use Cms\Content\Seo\ItemSeoRepository;
 use Cms\Content\Taxonomy\TaxonomyRepository;
 use Cms\Content\Type\ContentType;
 use Cms\Content\Type\ContentTypeRepository;
@@ -31,6 +32,7 @@ use Cms\Database\Connection;
 use Cms\Database\Row;
 use Cms\Http\Exception\NotFoundHttpException;
 use Cms\I18n\LanguageRepository;
+use Cms\Media\MediaRepository;
 use Cms\Theme\ThemeManifest;
 use Cms\Theme\ThemeRegistry;
 use Cms\View\PageRenderer;
@@ -71,6 +73,8 @@ final readonly class ContentController
         private ThemeRegistry $themes,
         private Connection $db,
         private ClockInterface $clock,
+        private ItemSeoRepository $seo,
+        private MediaRepository $media,
     ) {}
 
     public function overview(ServerRequestInterface $request): ResponseInterface
@@ -160,6 +164,7 @@ final readonly class ContentController
             'publish_at' => '', 'unpublish_at' => '', 'visibility' => 'public', 'visibility_roles' => [], 'note' => '',
             'fields' => $this->formValues->fields($this->fieldGroups->fieldsFor($type->key), [], $this->timezone($request)),
             'blocks' => [], 'terms' => [],
+            'seo' => self::seoValues(null),
         ]);
     }
 
@@ -437,6 +442,16 @@ final readonly class ContentController
             }
         }
         $summaryWidgets = [...$fieldWidgets, ...$blocks['blocks']];
+        foreach (['title', 'description', 'image'] as $key) {
+            $summaryWidgets[] = ['error_key' => 'seo.' . $key, 'label' => $this->t($request, 'content.seo.' . $key)];
+        }
+        $seo = is_array($values['seo'] ?? null) ? $values['seo'] : self::seoValues(null);
+        $seoImage = [];
+        if (is_string($seo['image'] ?? null) && $seo['image'] !== '') {
+            foreach ($this->media->findMany([$seo['image']]) as $media) {
+                $seoImage[] = ['title' => $media->title($locale, $media->originalName)];
+            }
+        }
         $languageModel = $this->languages->find($language);
         $heading = $item === null
             ? $this->t($request, 'content.new', ['type' => $type->name($locale)])
@@ -469,6 +484,8 @@ final readonly class ContentController
             'base_revision' => $item === null ? 0 : (int) ($this->page->input($request, 'revision') !== '' ? $this->page->input($request, 'revision') : $item->revisionCount),
             'live' => $item !== null && $item->isLive($this->clock->now()),
             'breadcrumbs' => $this->crumbs($request, $type, $item, $item === null ? $heading : null),
+            'seo' => $seo,
+            'seo_image' => $seoImage,
         ], $status);
     }
 
@@ -498,6 +515,27 @@ final readonly class ContentController
             'fields' => $this->formValues->fields($this->fieldGroups->fieldsFor($type->key), $revision->fields ?? [], $timezone),
             'blocks' => $this->formValues->blocks($revision->blocks ?? [], $timezone),
             'terms' => $this->taxonomies->termUuidsFor($item->id),
+            'seo' => self::seoValues($this->seo->find($item->id)->toArray()),
+        ];
+    }
+
+    /**
+     * Form values of the "Search engines" panel.
+     *
+     * @param array<mixed>|null $stored
+     *
+     * @return array{title: string, description: string, image: string, noindex: bool, nofollow: bool}
+     */
+    private static function seoValues(?array $stored): array
+    {
+        $string = static fn(string $key): string => is_string($stored[$key] ?? null) ? $stored[$key] : '';
+
+        return [
+            'title' => $string('title'),
+            'description' => $string('description'),
+            'image' => $string('image'),
+            'noindex' => in_array($stored['noindex'] ?? null, [true, '1', 'on'], true),
+            'nofollow' => in_array($stored['nofollow'] ?? null, [true, '1', 'on'], true),
         ];
     }
 
@@ -518,6 +556,7 @@ final readonly class ContentController
         $values['fields'] = is_array($body['fields'] ?? null) ? $body['fields'] : [];
         $values['blocks'] = is_array($body['blocks'] ?? null) ? $body['blocks'] : [];
         $values['terms'] = is_array($body['terms'] ?? null) ? $body['terms'] : [];
+        $values['seo'] = self::seoValues(is_array($body['seo'] ?? null) ? $body['seo'] : null);
 
         return $values;
     }

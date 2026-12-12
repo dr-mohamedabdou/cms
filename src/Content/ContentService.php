@@ -14,11 +14,14 @@ use Cms\Content\Item\ContentItemRepository;
 use Cms\Content\Item\ContentStatus;
 use Cms\Content\Item\Revision;
 use Cms\Content\Item\RevisionRepository;
+use Cms\Content\Seo\ItemSeo;
+use Cms\Content\Seo\ItemSeoRepository;
 use Cms\Content\Taxonomy\TaxonomyRepository;
 use Cms\Content\Type\ContentType;
 use Cms\Content\Type\ContentTypeRepository;
 use Cms\Contracts\Audit\AuditLoggerInterface;
 use Cms\Contracts\Auth\AuthorizationException;
+use Cms\Contracts\Content\FieldDefinition;
 use Cms\Contracts\Site\SiteContext;
 use Cms\Contracts\Validation\ValidationException;
 use Cms\Database\Connection;
@@ -38,7 +41,8 @@ use Psr\Clock\ClockInterface;
  * value): title, slug, excerpt, fields, blocks, parent (UUID), menu_order,
  * template, terms (taxonomy key => term UUIDs), publish_at and unpublish_at
  * (local `YYYY-MM-DDTHH:MM`), visibility, visibility_roles (role slugs),
- * password, note.
+ * password, note, seo (title, description, noindex, nofollow, image: a
+ * public image UUID; routable types only, ADR-028).
  */
 final readonly class ContentService
 {
@@ -62,6 +66,7 @@ final readonly class ContentService
         private ClockInterface $clock,
         private SiteContext $site,
         private PasswordHasher $hasher,
+        private ItemSeoRepository $seo,
     ) {}
 
     /**
@@ -102,7 +107,7 @@ final readonly class ContentService
                 throw ValidationException::single('revision', 'validation.content.conflict');
             }
             $current = $this->currentRevision($item);
-            [$itemValues, $revision, $termIds, $roleIds] = $this->normalize($type, $item->language, $input, $item, $current, $timezone);
+            [$itemValues, $revision, $termIds, $roleIds, $seo] = $this->normalize($type, $item->language, $input, $item, $current, $timezone);
             $unchanged = $current !== null && $current->title === $revision['title'] && $current->excerpt === $revision['excerpt']
                 && Json::same($current->fields, $revision['fields']) && Json::same($current->blocks, $revision['blocks']);
             if ($unchanged) {
@@ -118,6 +123,9 @@ final readonly class ContentService
                 ]);
             }
             $this->storeAssignments($item->id, $termIds, $roleIds);
+            if ($seo !== null) {
+                $this->seo->save($item->id, $seo);
+            }
             $saved = $this->items->findById($item->id) ?? throw new \LogicException('The item vanished.');
             // The live revision may be unchanged, but listeners also follow the working one.
             $this->indexer->index($saved);
@@ -225,7 +233,7 @@ final readonly class ContentService
     private function insert(ContentType $type, string $language, string $group, array $input, \DateTimeZone $timezone, string $action, ?ContentItem $source = null): ContentItem
     {
         $item = $this->db->transaction(function () use ($type, $language, $group, $input, $timezone): ContentItem {
-            [$itemValues, $revision, $termIds, $roleIds] = $this->normalize($type, $language, $input, null, null, $timezone);
+            [$itemValues, $revision, $termIds, $roleIds, $seo] = $this->normalize($type, $language, $input, null, null, $timezone);
             $now = $this->clock->now();
             $user = $this->access->currentUserId();
             $id = $this->items->insert($itemValues + [
@@ -244,6 +252,9 @@ final readonly class ContentService
             $revisionId = $this->writeRevision($id, 1, $revision);
             $this->items->update($id, ['current_revision_id' => $revisionId]);
             $this->storeAssignments($id, $termIds, $roleIds);
+            if ($seo !== null) {
+                $this->seo->save($id, $seo);
+            }
             $item = $this->items->findById($id) ?? throw new \LogicException('The item was not stored.');
             $this->indexer->index($item);
 
@@ -337,7 +348,7 @@ final readonly class ContentService
     /**
      * @param array<string, mixed> $input
      *
-     * @return array{0: array<string, mixed>, 1: array{title: string, excerpt: string, fields: array<string, mixed>, blocks: list<array<string, mixed>>, note: ?string}, 2: list<int>|null, 3: list<int>|null}
+     * @return array{0: array<string, mixed>, 1: array{title: string, excerpt: string, fields: array<string, mixed>, blocks: list<array<string, mixed>>, note: ?string}, 2: list<int>|null, 3: list<int>|null, 4: ItemSeo|null}
      *
      * @throws ValidationException
      */
@@ -480,11 +491,43 @@ final readonly class ContentService
             $values += $visibilityValues;
         }
 
+        $seo = null;
+        if ($type->isRoutable && $has('seo')) {
+            $seo = $this->seoInput($input['seo'], $language, $timezone, $errors);
+        }
+
         if ($errors !== []) {
             throw new ValidationException($errors);
         }
 
-        return [$values, ['title' => $title, 'excerpt' => $excerpt, 'fields' => $fieldValues, 'blocks' => $blocks, 'note' => $note], $termIds, $roleIds];
+        return [$values, ['title' => $title, 'excerpt' => $excerpt, 'fields' => $fieldValues, 'blocks' => $blocks, 'note' => $note], $termIds, $roleIds, $seo];
+    }
+
+    /**
+     * @param array<string, string> $errors
+     */
+    private function seoInput(mixed $input, string $language, \DateTimeZone $timezone, array &$errors): ItemSeo
+    {
+        $input = is_array($input) ? $input : [];
+        $line = static fn(string $key): string => is_string($input[$key] ?? null) ? trim(preg_replace('/\s+/u', ' ', $input[$key]) ?? '') : '';
+        $title = $line('title');
+        if (mb_strlen($title) > ItemSeo::MAX_TITLE || preg_match('/[\p{Cc}\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', $title) === 1) {
+            $errors['seo.title'] = 'validation.too_long';
+        }
+        $description = $line('description');
+        if (mb_strlen($description) > ItemSeo::MAX_DESCRIPTION || preg_match('/[\p{Cc}\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', $description) === 1) {
+            $errors['seo.description'] = 'validation.too_long';
+        }
+        $flag = static fn(string $key): bool => in_array($input[$key] ?? null, [true, 1, '1', 'on'], true);
+        $image = null;
+        try {
+            $value = $this->fields->normalizeAll([new FieldDefinition('image', 'media', config: ['kinds' => ['image']])], ['image' => $input['image'] ?? null], $language, $timezone)['image'] ?? null;
+            $image = is_string($value) ? $value : null;
+        } catch (ValidationException) {
+            $errors['seo.image'] = 'validation.media.reference';
+        }
+
+        return new ItemSeo($title, $description, $flag('noindex'), $flag('nofollow'), $image);
     }
 
     /**

@@ -32,16 +32,18 @@ _Last updated: 2026-12-12_
 | Item | Status | Evidence / notes |
 |---|---|---|
 | ADR-028: scope, meta, sitemaps, robots, redirects, JSON-LD, deferrals | Done | Owner approved starting Phase 9 on 2026-12-12 |
-| Per-language SEO meta (`seo_meta`) in the content editor | Not started | |
-| Site SEO settings screen (organization, social image, indexing, robots lines) | Not started | |
-| `seo_head()`: Open Graph, Twitter card, robots, JSON-LD (Organization, WebSite, BreadcrumbList, Article) | Not started | |
-| Sitemap index and per-language sitemaps with `hreflang` | Not started | |
-| robots.txt | Not started | |
-| Redirects manager (admin screen, 301/302/307/308/410, hits) | Not started | |
-| Automatic redirects on slug change | Done in Phase 8 | Chain tests still to add |
-| Exit criterion: sitemap and `hreflang` validated by tests | Not started | |
-| Exit criterion: redirect loop protection | Not started | |
-| Docs, E2E sweep, CI | Not started | |
+| Per-language SEO meta (`seo_meta`) in the content editor | Done | Migration `2026_12_12_100000` (with `down()`); `SeoMetaTest` (save, validation, private and non-image refused, purge, media usage); editor in the E2E sweep |
+| Site SEO settings screen (organization, social image, indexing, robots lines) | Done | `SeoMetaTest` (settings validation and output), `SettingDefinitionTest` (new `Text` type), authorization matrix, E2E sweep in ar and en |
+| `seo_head()`: Open Graph, Twitter card, robots, JSON-LD (Organization, WebSite, BreadcrumbList, Article) | Done | `SeoMetaTest` (parses the head and the JSON-LD; script-closing content stays escaped) |
+| Sitemap index and per-language sitemaps with `hreflang` | Done | `SitemapTest` |
+| robots.txt | Done | `SitemapTest` (normal and discouraged) |
+| Redirects manager (admin screen, 301/302/307/308/410, hits) | Done | `RedirectTest` (11 tests), authorization matrix, E2E (sweep and a keyboard journey that edits a redirect, is refused a loop and follows it on the site) |
+| Automatic redirects on slug change | Done | Phase 8 `url_paths` 301s; `RedirectTest::testASlugChangedTwiceRedirectsFromBothOldPathsInOneHop` |
+| Exit criterion: sitemap and `hreflang` validated by tests | Done | `SitemapTest`: every file parsed as XML; alternates reciprocal, with `x-default`; the sitemap's alternates equal the page's `hreflang` links; `noindex`, private, draft and front-page cases; `lastmod`; the 1,000-URL split |
+| Exit criterion: redirect loop protection | Done | `RedirectTest`: loops refused on save (direct, through slug-change redirects, self-target), chains over 10 hops refused, a loop made later by content ignored at request time |
+| Docs, E2E sweep, CI | Done locally | `composer check` (469 tests with the database) and the E2E suite (22 tests) pass locally; CI result to be recorded after the push |
+
+Known limits: no canonical or JSON-LD overrides (ADR-028); no redirect import or export; sitemaps are built on request (cached by the page cache), not pre-built; the Arabic texts are not natively reviewed; no manual screen-reader test of the new screens.
 
 ## Phase 8 checklist
 

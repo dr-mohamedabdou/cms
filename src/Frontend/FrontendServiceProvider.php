@@ -14,6 +14,7 @@ use Cms\Http\Middleware\MiddlewareStack;
 use Cms\Http\Routing\Route;
 use Cms\Http\Routing\RouteCollector;
 use Cms\Http\Routing\RouteProviderInterface;
+use Cms\Seo\Redirect\RedirectsChanged;
 use Cms\Settings\SettingsChanged;
 use Cms\Theme\FrontendChanged;
 
@@ -30,6 +31,9 @@ final class FrontendServiceProvider implements ServiceProviderInterface, RoutePr
 
     public function routes(RouteCollector $routes): void
     {
+        $routes->get('/robots.txt', RobotsController::class, permission: Route::PUBLIC, name: 'robots');
+        $routes->get('/sitemap.xml', [SitemapController::class, 'index'], permission: Route::PUBLIC, name: 'sitemap');
+        $routes->get('/sitemaps/{language:[a-z]{2,3}(?:-[a-z0-9]{2,8})?}-{page:[1-9][0-9]{0,5}}.xml', [SitemapController::class, 'file'], permission: Route::PUBLIC, name: 'sitemap.file');
         // POST unlocks a password-protected item at its own address.
         $routes->fallback(['GET', 'POST'], '/', FrontendController::class, permission: Route::PUBLIC, name: 'home');
         $routes->fallback(['GET', 'POST'], '/{path:.+}', FrontendController::class, permission: Route::PUBLIC, name: 'frontend');
@@ -50,6 +54,7 @@ final class FrontendServiceProvider implements ServiceProviderInterface, RoutePr
             ContentTypeSaved::class => $flush,
             FrontendChanged::class => $flush,
             SettingsChanged::class => $flush,
+            RedirectsChanged::class => $flush,
         ];
     }
 }

@@ -85,6 +85,9 @@ deptrac:
     - name: Menus
       collectors:
         - { type: classLike, value: '^Cms\\Menus\\.*' }
+    - name: Seo
+      collectors:
+        - { type: classLike, value: '^Cms\\Seo\\.*' }
     - name: Admin
       collectors:
         - { type: classLike, value: '^Cms\\Admin\\.*' }
@@ -111,12 +114,13 @@ deptrac:
     Mail: [Foundation, Contracts]
     Audit: [Foundation, Contracts, Database, Logging, Security, Console]
     Auth: [Foundation, Contracts, Database, Security, Http, Session, I18n, View, Console]
-    Frontend: [Foundation, Contracts, Http, Database, Security, Session, Auth, I18n, View, Settings, Events, Content, Media, Routing, Theme, Menus]
+    Frontend: [Foundation, Contracts, Http, Database, Security, Session, Auth, I18n, View, Settings, Events, Content, Media, Routing, Theme, Menus, Seo]
     Notification: [Foundation, Contracts, Database, Auth]
     Content: [Foundation, Contracts, Database, Security, Http, I18n, View, Console, Auth, Audit, Events]
     Media: [Foundation, Contracts, Database, Security, Http, I18n, View, Console, Auth, Audit, Events, Content]
     Routing: [Foundation, Contracts, Database, Http, I18n, Settings, Events, Content]
     Theme: [Foundation, Contracts, Database, Security, Http, Session, I18n, View, Settings, Events, Auth, Audit, Content, Media, Routing]
     Menus: [Foundation, Contracts, Database, Security, Http, I18n, View, Settings, Events, Auth, Audit, Content, Media, Routing, Theme]
-    Admin: [Foundation, Contracts, Database, Security, Http, Session, I18n, View, Console, Auth, Audit, Settings, Platform, Notification, Site, Content, Media, Routing, Theme, Menus]
-    Bootstrap: [Contracts, Foundation, Events, Logging, Database, Security, Settings, Platform, I18n, View, Http, Site, Maintenance, Session, Mail, Audit, Auth, Console, Install, Frontend, Notification, Content, Media, Routing, Theme, Menus, Admin]
+    Seo: [Foundation, Contracts, Database, Security, Http, I18n, Settings, Events, Auth, Audit, Content, Media, Routing]
+    Admin: [Foundation, Contracts, Database, Security, Http, Session, I18n, View, Console, Auth, Audit, Settings, Platform, Notification, Site, Content, Media, Routing, Theme, Menus, Seo]
+    Bootstrap: [Contracts, Foundation, Events, Logging, Database, Security, Settings, Platform, I18n, View, Http, Site, Maintenance, Session, Mail, Audit, Auth, Console, Install, Frontend, Notification, Content, Media, Routing, Theme, Menus, Seo, Admin]

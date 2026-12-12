@@ -7,6 +7,7 @@ namespace Cms\Media;
 use Cms\Content\Item\ContentIndexed;
 use Cms\Content\Item\ContentPurged;
 use Cms\Content\Item\RevisionRepository;
+use Cms\Content\Seo\ItemSeoRepository;
 
 /**
  * Keeps media_usage in step with content (ADR-026). An item uses every media
@@ -24,7 +25,7 @@ final readonly class MediaUsageTracker
 
     private const string UUID = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/D';
 
-    public function __construct(private MediaRepository $media, private RevisionRepository $revisions) {}
+    public function __construct(private MediaRepository $media, private RevisionRepository $revisions, private ItemSeoRepository $seo) {}
 
     public function onIndexed(ContentIndexed $event): void
     {
@@ -36,6 +37,10 @@ final readonly class MediaUsageTracker
                 self::collect($revision->fields, $uuids);
                 self::collect($revision->blocks, $uuids);
             }
+        }
+        $image = $this->seo->find($item->id)->image;
+        if ($image !== null) {
+            $uuids[$image] = true;
         }
         $this->media->replaceUsage(self::SUBJECT, $item->id, self::CONTEXT, $this->media->idsOf(array_keys($uuids)));
     }

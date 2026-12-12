@@ -347,6 +347,15 @@ Format: context → decision → consequences. The status is one of **Proposed**
   - Sitemaps scale to large sites on shared hosting without a background job. The Phase 11 scheduler may pre-build them later.
   - Editors can manage redirects safely, and loops are prevented when a redirect is saved and ignored when one appears later.
   - Canonical overrides, JSON-LD overrides, SEO analysis and redirect import are left to modules or later phases.
+- **Implementation notes (2026-12-12):**
+  - The SEO settings need a value that may be empty or span lines (extra robots.txt lines), so `SettingType::Text` was added: it accepts the empty string and line breaks, refuses other control characters and has a maximum length.
+  - The SEO settings screen uses `system.settings.manage`, like the other settings screens; only redirects have their own permission.
+  - robots.txt disallows only `{base}/admin`: the private file routes are under `/admin/media/{uuid}/file`, so one line covers both.
+  - A 410 renders the theme's 404 template with status 410; themes need no new template.
+  - The page cache now stores and replays `X-Robots-Tag` (a cache hit used to drop it, so a cached sitemap lost its `noindex` header). Regression test in `SitemapTest`.
+  - Sitemap XML is built as escaped strings (`ENT_XML1`), so the `xmlwriter` extension is not a new hosting requirement.
+  - `ReservedPaths::isSystem()` names the system routes and public directories that a redirect source may not start with.
+  - The JSON-LD encoder lives in `ThemeTwigExtension::jsonLd()`, because the Theme layer may not depend on Seo.
 
 ---
 

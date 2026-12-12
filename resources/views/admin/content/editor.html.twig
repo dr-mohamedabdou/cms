@@ -63,6 +63,50 @@
                 </div>
             </section>
             {% endif %}
+            {% if type.isRoutable %}
+            {% set se = errors['seo.title'] ?? null %}{% set de = errors['seo.description'] ?? null %}{% set ie = errors['seo.image'] ?? null %}
+            <section class="card mb-4" aria-labelledby="seo-heading">
+                <div class="card-body">
+                    <h2 class="h5" id="seo-heading">{{ i18n.t('content.section.seo') }}</h2>
+                    <p class="form-text">{{ i18n.t('content.seo.hint') }}</p>
+                    <div class="mb-3">
+                        <label class="form-label" for="f-seo-title">{{ i18n.t('content.seo.title') }}</label>
+                        <input type="text" class="form-control{% if se %} is-invalid{% endif %}" id="f-seo-title" name="seo[title]" value="{{ seo.title }}" maxlength="70" lang="{{ language.code }}" dir="auto" aria-describedby="f-seo-title-hint{% if se %} f-seo-title-error{% endif %}"{% if se %} aria-invalid="true"{% endif %}>
+                        <div class="form-text" id="f-seo-title-hint">{{ i18n.t('content.seo.title.hint') }}</div>
+                        {% if se %}<div class="invalid-feedback d-block" id="f-seo-title-error">{{ i18n.t(se) }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="f-seo-description">{{ i18n.t('content.seo.description') }}</label>
+                        <textarea class="form-control{% if de %} is-invalid{% endif %}" id="f-seo-description" name="seo[description]" rows="2" maxlength="300" lang="{{ language.code }}" dir="auto" aria-describedby="f-seo-description-hint{% if de %} f-seo-description-error{% endif %}"{% if de %} aria-invalid="true"{% endif %}>{{ seo.description }}</textarea>
+                        <div class="form-text" id="f-seo-description-hint">{{ i18n.t('content.seo.description.hint') }}</div>
+                        {% if de %}<div class="invalid-feedback d-block" id="f-seo-description-error">{{ i18n.t(de) }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3" data-media-field data-multiple="0">
+                        <label class="form-label" for="f-seo-image">{{ i18n.t('content.seo.image') }}</label>
+                        <div class="d-flex flex-wrap gap-2 align-items-center mb-2" data-media-preview>
+                            {% for m in seo_image %}<span class="media-chip d-inline-flex align-items-center gap-2 border rounded p-1"><span class="small text-break" dir="auto">{{ m.title }}</span></span>{% endfor %}
+                        </div>
+                        <div class="input-group">
+                            <input type="text" class="form-control font-monospace{% if ie %} is-invalid{% endif %}" id="f-seo-image" name="seo[image]" value="{{ seo.image }}" dir="ltr" spellcheck="false" autocomplete="off" aria-describedby="f-seo-image-hint{% if ie %} f-seo-image-error{% endif %}"{% if ie %} aria-invalid="true"{% endif %}>
+                            <button type="button" class="btn btn-outline-secondary" data-media-choose="f-seo-image" data-kind="image" data-dialog-title="{{ i18n.t('media.picker.title') }}" data-close-label="{{ i18n.t('media.picker.close') }}" hidden>{{ i18n.t('media.picker.open') }}</button>
+                        </div>
+                        <div class="form-text" id="f-seo-image-hint">{{ i18n.t('content.seo.image.hint') }}</div>
+                        {% if ie %}<div class="invalid-feedback d-block" id="f-seo-image-error">{{ i18n.t(ie) }}</div>{% endif %}
+                    </div>
+                    <input type="hidden" name="seo[noindex]" value="0">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="f-seo-noindex" name="seo[noindex]" value="1"{% if seo.noindex %} checked{% endif %} aria-describedby="f-seo-noindex-hint">
+                        <label class="form-check-label" for="f-seo-noindex">{{ i18n.t('content.seo.noindex') }}</label>
+                        <div class="form-text" id="f-seo-noindex-hint">{{ i18n.t('content.seo.noindex.hint') }}</div>
+                    </div>
+                    <input type="hidden" name="seo[nofollow]" value="0">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="f-seo-nofollow" name="seo[nofollow]" value="1"{% if seo.nofollow %} checked{% endif %}>
+                        <label class="form-check-label" for="f-seo-nofollow">{{ i18n.t('content.seo.nofollow') }}</label>
+                    </div>
+                </div>
+            </section>
+            {% endif %}
         </div>
 
         <div class="col-xl-4">

@@ -6,6 +6,7 @@ namespace Cms\Content\Item;
 
 use Cms\Content\ContentAccess;
 use Cms\Content\ContentPermissions;
+use Cms\Content\Seo\ItemSeoRepository;
 use Cms\Content\Type\ContentType;
 use Cms\Content\Type\ContentTypeRepository;
 use Cms\Contracts\Audit\AuditLoggerInterface;
@@ -29,6 +30,7 @@ final readonly class TrashService
         private Connection $db,
         private ClockInterface $clock,
         private EventDispatcherInterface $events,
+        private ItemSeoRepository $seo,
     ) {}
 
     /**
@@ -98,6 +100,7 @@ final readonly class TrashService
             // Revisions point back at the item and the item at its revisions: clear the item's side first.
             $this->items->update($item->id, ['current_revision_id' => null, 'published_revision_id' => null]);
             $this->items->delete($item->id);
+            $this->seo->delete($item->id);
             $this->events->dispatch(new ContentPurged($item->id, $item->uuid));
 
             return $item;

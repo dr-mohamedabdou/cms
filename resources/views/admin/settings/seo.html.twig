@@ -1,0 +1,60 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% import _self as s %}
+{% block content %}
+{{ f.errors(i18n, errors, {organization_name: 'seo.field.organization_name', organization_type: 'seo.field.organization_type', organization_logo: 'seo.field.organization_logo', profiles: 'seo.field.profiles', default_image: 'seo.field.default_image', robots_extra: 'seo.field.robots_extra'}) }}
+<form method="post" action="{{ base_path }}/admin/settings/seo" novalidate>
+    {{ f.csrf(csrf_field, csrf_token) }}
+    <section class="card card-body mb-4" aria-labelledby="seo-organization">
+        <h2 class="h5" id="seo-organization">{{ i18n.t('seo.section.organization') }}</h2>
+        <p class="form-text mt-0">{{ i18n.t('seo.hint.organization') }}</p>
+        {{ f.field(i18n, values, errors, 'organization_name', 'seo.field.organization_name', 'text', {maxlength: 191, dir: 'auto'}, 'seo.hint.organization_name') }}
+        <div class="mb-3">
+            <label class="form-label" for="organization_type">{{ i18n.t('seo.field.organization_type') }}</label>
+            <select class="form-select{% if errors.organization_type is defined %} is-invalid{% endif %}" id="organization_type" name="organization_type"{% if errors.organization_type is defined %} aria-invalid="true" aria-describedby="organization_type-error"{% endif %}>
+                {% for option in organization_types %}<option value="{{ option.value }}"{% if values.organization_type == option.value %} selected{% endif %}>{{ i18n.t(option.label) }}</option>{% endfor %}
+            </select>
+            {% if errors.organization_type is defined %}<div class="invalid-feedback" id="organization_type-error">{{ i18n.t(errors.organization_type) }}</div>{% endif %}
+        </div>
+        {{ s.media(i18n, values, errors, media, 'organization_logo', 'seo.field.organization_logo', 'seo.hint.organization_logo') }}
+        <div class="mb-0">
+            <label class="form-label" for="profiles">{{ i18n.t('seo.field.profiles') }}</label>
+            <textarea class="form-control font-monospace{% if errors.profiles is defined %} is-invalid{% endif %}" id="profiles" name="profiles" rows="3" dir="ltr" spellcheck="false" aria-describedby="profiles-hint{% if errors.profiles is defined %} profiles-error{% endif %}"{% if errors.profiles is defined %} aria-invalid="true"{% endif %}>{{ values.profiles }}</textarea>
+            <div class="form-text" id="profiles-hint">{{ i18n.t('seo.hint.profiles', {max: max_profiles}) }}</div>
+            {% if errors.profiles is defined %}<div class="invalid-feedback" id="profiles-error">{{ i18n.t(errors.profiles, {max: max_profiles}) }}</div>{% endif %}
+        </div>
+    </section>
+    <section class="card card-body mb-4" aria-labelledby="seo-sharing">
+        <h2 class="h5" id="seo-sharing">{{ i18n.t('seo.section.sharing') }}</h2>
+        {{ s.media(i18n, values, errors, media, 'default_image', 'seo.field.default_image', 'seo.hint.default_image') }}
+    </section>
+    <section class="card card-body mb-4" aria-labelledby="seo-crawlers">
+        <h2 class="h5" id="seo-crawlers">{{ i18n.t('seo.section.crawlers') }}</h2>
+        <input type="hidden" name="discourage_indexing" value="0">
+        {{ f.checkbox(i18n, values, 'discourage_indexing', 'seo.field.discourage_indexing', 'seo.hint.discourage_indexing') }}
+        <div class="mb-0">
+            <label class="form-label" for="robots_extra">{{ i18n.t('seo.field.robots_extra') }}</label>
+            <textarea class="form-control font-monospace{% if errors.robots_extra is defined %} is-invalid{% endif %}" id="robots_extra" name="robots_extra" rows="4" dir="ltr" spellcheck="false" aria-describedby="robots_extra-hint{% if errors.robots_extra is defined %} robots_extra-error{% endif %}"{% if errors.robots_extra is defined %} aria-invalid="true"{% endif %}>{{ values.robots_extra }}</textarea>
+            <div class="form-text" id="robots_extra-hint">{{ i18n.t('seo.hint.robots_extra') }} <a href="{{ base_path }}/robots.txt">robots.txt</a> · <a href="{{ base_path }}/sitemap.xml">sitemap.xml</a></div>
+            {% if errors.robots_extra is defined %}<div class="invalid-feedback" id="robots_extra-error">{{ i18n.t(errors.robots_extra) }}</div>{% endif %}
+        </div>
+    </section>
+    <div><button type="submit" class="btn btn-primary">{{ i18n.t('admin.save') }}</button></div>
+</form>
+{% endblock %}
+
+{% macro media(i18n, values, errors, media, name, label, hint) %}
+    {% set error = errors[name] ?? null %}
+    <div class="mb-3" data-media-field data-multiple="0">
+        <label class="form-label" for="{{ name }}">{{ i18n.t(label) }}</label>
+        <div class="d-flex flex-wrap gap-2 align-items-center mb-2" data-media-preview>
+            {% for m in media[name] %}<span class="media-chip d-inline-flex align-items-center gap-2 border rounded p-1"><span class="small text-break" dir="auto">{{ m.title }}</span></span>{% endfor %}
+        </div>
+        <div class="input-group">
+            <input type="text" class="form-control font-monospace{% if error %} is-invalid{% endif %}" id="{{ name }}" name="{{ name }}" value="{{ values[name] }}" dir="ltr" spellcheck="false" autocomplete="off" aria-describedby="{{ name }}-hint{% if error %} {{ name }}-error{% endif %}"{% if error %} aria-invalid="true"{% endif %}>
+            <button type="button" class="btn btn-outline-secondary" data-media-choose="{{ name }}" data-kind="image" data-dialog-title="{{ i18n.t('media.picker.title') }}" data-close-label="{{ i18n.t('media.picker.close') }}" hidden>{{ i18n.t('media.picker.open') }}</button>
+        </div>
+        <div class="form-text" id="{{ name }}-hint">{{ i18n.t(hint) }} {{ i18n.t('media.field_hint') }}</div>
+        {% if error %}<div class="invalid-feedback d-block" id="{{ name }}-error">{{ i18n.t(error) }}</div>{% endif %}
+    </div>
+{% endmacro %}

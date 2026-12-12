@@ -20,6 +20,7 @@ use Cms\Menus\MenuService;
 use Cms\Menus\RegionService;
 use Cms\Routing\ReadingSettingsService;
 use Cms\Security\ActorContext;
+use Cms\Seo\Redirect\RedirectService;
 
 $root = dirname(__DIR__, 3);
 $factory = require $root . '/bootstrap/app.php';
@@ -94,3 +95,7 @@ $menus->assign('default', 'footer', 'en', $footer->uuid);
 
 $regions->save('default', 'sidebar', 'en', [$heading('Opening hours'), $paragraph('Sunday to Thursday, 8:00 to 15:00.')], ['all', 'all']);
 $regions->save('default', 'sidebar', 'ar', [$heading('ساعات العمل'), $paragraph('من الأحد إلى الخميس، من 8:00 إلى 15:00.')], ['all', 'all']);
+
+$redirects = $app->make(RedirectService::class);
+$redirects->create(['source' => '/old-about', 'target' => '/about', 'status' => '301']);
+$redirects->create(['source' => '/old-notices', 'status' => '410']);

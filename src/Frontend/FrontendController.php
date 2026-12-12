@@ -9,6 +9,8 @@ use Cms\Content\Item\ContentItem;
 use Cms\Content\Item\ContentReader;
 use Cms\Content\Taxonomy\TaxonomyRepository;
 use Cms\Content\Type\ContentType;
+use Cms\Content\Type\ContentTypeRepository;
+use Cms\Contracts\Site\SiteContext;
 use Cms\Foundation\RequestContext;
 use Cms\Http\Error\ErrorResponder;
 use Cms\Http\Exception\NotFoundHttpException;
@@ -20,6 +22,9 @@ use Cms\Routing\Resolution;
 use Cms\Routing\RouteResolver;
 use Cms\Routing\RoutingSettings;
 use Cms\Routing\UrlGenerator;
+use Cms\Seo\PageSeo;
+use Cms\Seo\Redirect\RedirectMatcher;
+use Cms\Seo\Redirect\RedirectTarget;
 use Cms\Session\Session;
 use Cms\Settings\SettingsService;
 use Cms\Theme\ContentPresenter;
@@ -59,6 +64,10 @@ final readonly class FrontendController
         private RequestContext $requestContext,
         private Responses $responses,
         private ClockInterface $clock,
+        private RedirectMatcher $redirects,
+        private PageSeo $seo,
+        private SiteContext $site,
+        private ContentTypeRepository $types,
     ) {}
 
     public function __invoke(ServerRequestInterface $request): ResponseInterface
@@ -67,13 +76,25 @@ final readonly class FrontendController
             // The public site is HTML; API clients get the standard problem response.
             throw new NotFoundHttpException();
         }
-        $resolution = $this->resolver->resolve(rawurldecode(BasePath::routePath($request)));
+        $path = rawurldecode(BasePath::routePath($request));
+        $resolution = $this->resolver->resolve($path);
+        // Managed redirects win over content (ADR-028).
+        $managed = $this->redirects->match($path);
+        if ($managed !== null) {
+            $location = RedirectTarget::location($managed, BasePath::fromRequest($request), $request->getUri()->getQuery());
+            if ($location !== null) {
+                return $this->responses->redirect($location, $managed->status);
+            }
+            $this->begin($request, $resolution->language);
+
+            return $this->notFound(410);
+        }
         if ($resolution->kind === Resolution::REDIRECT && $resolution->location !== null) {
             $query = $request->getUri()->getQuery();
 
             return $this->responses->redirect(BasePath::fromRequest($request) . $resolution->location . ($query === '' ? '' : '?' . $query), 301);
         }
-        $context = $this->renderer->begin($request, $resolution->language);
+        $context = $this->begin($request, $resolution->language);
 
         if ($request->getMethod() === 'POST') {
             return $this->unlock($request, $resolution, $context);
@@ -105,6 +126,7 @@ final readonly class FrontendController
         if ($list === null) {
             return $this->notFound();
         }
+        $this->structuredData($context, [], true);
 
         return $this->renderer->render(TemplateResolver::home(), $list, 200, $this->cacheable($context));
     }
@@ -142,6 +164,7 @@ final readonly class FrontendController
                 }
             }
         }
+        $this->itemSeo($context, $item, $view, $frontPage);
 
         return $this->renderer->render(
             TemplateResolver::item($item->typeKey, $item->slug, $item->template, $frontPage),
@@ -166,6 +189,7 @@ final readonly class FrontendController
         if ($list === null) {
             return $this->notFound();
         }
+        $this->structuredData($context, [$this->seo->breadcrumbs([$this->homeCrumb($code), ['name' => $context->title, 'url' => $this->absolute($context->canonical)]])]);
 
         return $this->renderer->render(
             TemplateResolver::archive($type->key),
@@ -196,6 +220,7 @@ final readonly class FrontendController
         if ($list === null) {
             return $this->notFound();
         }
+        $this->structuredData($context, [$this->seo->breadcrumbs([$this->homeCrumb($code), ['name' => $term->name, 'url' => $this->absolute($context->canonical)]])]);
 
         return $this->renderer->render(
             TemplateResolver::taxonomy($taxonomy->key, $term->slug),
@@ -325,7 +350,11 @@ final readonly class FrontendController
         return $session instanceof Session ? $session : null;
     }
 
-    private function notFound(): ResponseInterface
+    /**
+     * The not-found page; 410 (a managed "gone" redirect) uses the same
+     * page with its own status.
+     */
+    private function notFound(int $status = 404): ResponseInterface
     {
         $context = $this->renderer->context();
         $context->title = '';
@@ -333,8 +362,105 @@ final readonly class FrontendController
         $context->noindex = true;
         $context->canonical = null;
         $context->alternates = [];
+        $context->image = null;
+        $context->structuredData = [];
 
-        return $this->renderer->render(TemplateResolver::error(404), ['error' => ['status' => 404]], 404);
+        return $this->renderer->render(TemplateResolver::error(404), ['error' => ['status' => 404]], $status);
+    }
+
+    private function begin(ServerRequestInterface $request, string $language): RenderContext
+    {
+        $context = $this->renderer->begin($request, $language);
+        $context->discourage = $this->seo->site()->discourageIndexing;
+
+        return $context;
+    }
+
+    /**
+     * The item's SEO meta, social image and structured data (ADR-028).
+     *
+     * @param array<string, mixed> $view
+     */
+    private function itemSeo(RenderContext $context, ContentItem $item, array $view, bool $frontPage): void
+    {
+        $meta = $this->seo->itemMeta($item->id);
+        if ($meta->title !== '') {
+            $context->title = $meta->title;
+        }
+        if ($meta->description !== '') {
+            $context->description = $meta->description;
+        }
+        $context->noindex = $context->noindex || $meta->noindex;
+        $context->nofollow = $meta->nofollow;
+        $context->image = $this->seo->socialImage($meta->image, $item->language);
+        $type = $this->types->findById($item->typeId);
+        $url = $this->absolute($context->canonical);
+        $nodes = [];
+        if (!$frontPage && $url !== null) {
+            $trail = [$this->homeCrumb($item->language)];
+            foreach (is_array($view['parents'] ?? null) ? $view['parents'] : [] as $parent) {
+                if (is_array($parent) && is_string($parent['title'] ?? null)) {
+                    $trail[] = ['name' => $parent['title'], 'url' => $this->absolute(is_string($parent['url'] ?? null) ? $parent['url'] : null)];
+                }
+            }
+            $archive = $type === null ? null : $this->urls->archive($type, $item->language);
+            if ($type !== null && $archive !== null && !$type->isHierarchical) {
+                $trail[] = ['name' => $type->plural($item->language), 'url' => $this->absolute($archive)];
+            }
+            $title = is_string($view['title'] ?? null) ? $view['title'] : $item->title;
+            $trail[] = ['name' => $title, 'url' => $url];
+            $nodes[] = $this->seo->breadcrumbs($trail);
+            if ($type !== null && !$type->isHierarchical) {
+                $context->ogType = 'article';
+                $published = $view['published_at'] ?? null;
+                $nodes[] = $this->seo->article([
+                    'headline' => $title,
+                    'description' => $context->description,
+                    'url' => $url,
+                    'published' => $published instanceof \DateTimeInterface ? $published : $item->createdAt,
+                    'modified' => $item->updatedAt,
+                    'language' => $item->language,
+                    'image' => $context->image['url'] ?? null,
+                ]);
+            }
+        }
+        $this->structuredData($context, $nodes, $frontPage);
+    }
+
+    /**
+     * The page's JSON-LD graph: the Organization always, the WebSite on
+     * home pages, then the page's own nodes.
+     *
+     * @param list<array<string, mixed>|null> $nodes
+     */
+    private function structuredData(RenderContext $context, array $nodes, bool $home = false): void
+    {
+        $code = $context->languageCode();
+        $homeUrl = $this->site->url($this->urls->home($code));
+        $graph = [$this->seo->organization($this->site->url($this->urls->home($this->languages->defaultLanguage())), $code)];
+        if ($home) {
+            $graph[] = $this->seo->website($homeUrl, $this->site->url($this->urls->search($code)), $code);
+        }
+        foreach ($nodes as $node) {
+            if ($node !== null) {
+                $graph[] = $node;
+            }
+        }
+        $context->structuredData = $graph;
+        $context->image ??= $this->seo->socialImage(null, $code);
+    }
+
+    /**
+     * @return array{name: string, url: string}
+     */
+    private function homeCrumb(string $language): array
+    {
+        return ['name' => $this->site->name, 'url' => $this->site->url($this->urls->home($language))];
+    }
+
+    private function absolute(?string $path): ?string
+    {
+        return $path === null ? null : $this->site->url($path);
     }
 
 }

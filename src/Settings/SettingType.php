@@ -7,6 +7,8 @@ namespace Cms\Settings;
 enum SettingType: string
 {
     case String = 'string';
+    /** Text that may be empty, with line breaks allowed (up to maxLength). */
+    case Text = 'text';
     case Integer = 'integer';
     case Boolean = 'boolean';
     case Url = 'url';

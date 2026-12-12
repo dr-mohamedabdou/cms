@@ -159,31 +159,98 @@ final class ThemeTwigExtension extends AbstractExtension
         return $links;
     }
 
+    /**
+     * The page's head meta (ADR-027, ADR-028): title, description, robots,
+     * canonical URL, hreflang alternates, Open Graph, Twitter card and the
+     * JSON-LD graph. Every URL is absolute.
+     */
     private function seoHead(): string
     {
         $e = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
-        $title = $this->context->title === '' ? $this->site->name : $this->context->title . ' – ' . $this->site->name;
+        $c = $this->context;
+        $title = $c->title === '' ? $this->site->name : $c->title . ' – ' . $this->site->name;
+        $description = mb_substr($c->description, 0, 300);
+        $noindex = $c->noindex || $c->discourage;
         $html = '<title>' . $e($title) . "</title>\n";
-        if ($this->context->description !== '') {
-            $html .= '<meta name="description" content="' . $e(mb_substr($this->context->description, 0, 300)) . "\">\n";
+        if ($description !== '') {
+            $html .= '<meta name="description" content="' . $e($description) . "\">\n";
         }
-        if ($this->context->noindex) {
-            $html .= "<meta name=\"robots\" content=\"noindex\">\n";
+        $robots = array_keys(array_filter(['noindex' => $noindex, 'nofollow' => $c->nofollow || $c->discourage]));
+        if ($robots !== []) {
+            $html .= '<meta name="robots" content="' . implode(', ', $robots) . "\">\n";
         }
-        if ($this->context->canonical !== null) {
-            $html .= '<link rel="canonical" href="' . $e($this->site->url($this->context->canonical)) . "\">\n";
+        if ($c->canonical !== null) {
+            $html .= '<link rel="canonical" href="' . $e($this->site->url($c->canonical)) . "\">\n";
         }
-        if (!$this->context->noindex && count($this->context->alternates) > 1) {
-            foreach ($this->context->alternates as $code => $path) {
+        if (!$noindex && count($c->alternates) > 1) {
+            foreach ($c->alternates as $code => $path) {
                 $html .= '<link rel="alternate" hreflang="' . $e($code) . '" href="' . $e($this->site->url($path)) . "\">\n";
             }
-            $default = $this->context->alternates[$this->languages->defaultLanguage()] ?? null;
+            $default = $c->alternates[$this->languages->defaultLanguage()] ?? null;
             if ($default !== null) {
                 $html .= '<link rel="alternate" hreflang="x-default" href="' . $e($this->site->url($default)) . "\">\n";
             }
         }
+        if ($c->canonical !== null) {
+            $html .= $this->openGraph($c->title === '' ? $this->site->name : $c->title, $description, $e);
+        }
+        if ($c->structuredData !== []) {
+            $json = self::jsonLd($c->structuredData);
+            $html .= '<script type="application/ld+json" nonce="' . $e($c->nonce) . '">' . $json . "</script>\n";
+        }
 
         return $html;
+    }
+
+    /**
+     * @param \Closure(string): string $e
+     */
+    private function openGraph(string $title, string $description, \Closure $e): string
+    {
+        $c = $this->context;
+        $meta = static fn(string $attribute, string $name, string $value): string => '<meta ' . $attribute . '="' . $name . '" content="' . $e($value) . "\">\n";
+        $locale = static fn(?string $value): string => str_replace('-', '_', $value ?? '');
+        $html = $meta('property', 'og:type', $c->ogType);
+        $html .= $meta('property', 'og:site_name', $this->site->name);
+        $html .= $meta('property', 'og:title', $title);
+        if ($description !== '') {
+            $html .= $meta('property', 'og:description', $description);
+        }
+        $html .= $meta('property', 'og:url', $this->site->url($c->canonical ?? '/'));
+        $html .= $meta('property', 'og:locale', $locale($c->language->locale ?? $c->languageCode()));
+        foreach (array_keys($c->alternates) as $code) {
+            if ($code !== $c->languageCode()) {
+                $html .= $meta('property', 'og:locale:alternate', $locale($this->languages->language($code)->locale ?? $code));
+            }
+        }
+        $image = $c->image;
+        if ($image !== null) {
+            $html .= $meta('property', 'og:image', $image['url']);
+            if ($image['width'] !== null && $image['height'] !== null) {
+                $html .= $meta('property', 'og:image:width', (string) $image['width']);
+                $html .= $meta('property', 'og:image:height', (string) $image['height']);
+            }
+            if ($image['alt'] !== '') {
+                $html .= $meta('property', 'og:image:alt', $image['alt']);
+            }
+        }
+        $html .= $meta('name', 'twitter:card', $image === null ? 'summary' : 'summary_large_image');
+
+        return $html;
+    }
+
+    /**
+     * JSON for a `<script type="application/ld+json">` element: `<`, `>`, `&`
+     * and quotes are escaped, so no value can end the element.
+     *
+     * @param list<array<string, mixed>> $nodes
+     */
+    public static function jsonLd(array $nodes): string
+    {
+        return json_encode(
+            ['@context' => 'https://schema.org', '@graph' => $nodes],
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR,
+        );
     }
 
     private function formatter(): LocaleFormatter

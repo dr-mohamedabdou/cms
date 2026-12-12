@@ -36,6 +36,25 @@ final readonly class ReservedPaths
     }
 
     /**
+     * Whether the first segment belongs to the core's own routes or a public
+     * directory, in any language: such paths never reach the public site.
+     */
+    public function isSystem(string $segment): bool
+    {
+        if (in_array($segment, self::DIRECTORIES, true)) {
+            return true;
+        }
+        foreach ($this->router->routes() as $route) {
+            $first = explode('/', ltrim($route->path, '/'))[0];
+            if ($first !== '' && !str_starts_with($first, '{') && $first === $segment) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * @return list<string>
      */
     public function segments(string $language): array

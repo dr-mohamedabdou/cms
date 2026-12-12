@@ -1,0 +1,47 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+<p class="text-body-secondary">{{ i18n.t('redirects.intro') }}</p>
+<div class="d-flex flex-wrap gap-2 align-items-end mb-3">
+    <form method="get" action="{{ base_path }}/admin/redirects" class="d-flex gap-2 align-items-end" role="search">
+        <div>
+            <label class="form-label" for="redirects-q">{{ i18n.t('redirects.search') }}</label>
+            <input class="form-control" type="search" id="redirects-q" name="q" value="{{ search }}" maxlength="200" dir="auto">
+        </div>
+        <button type="submit" class="btn btn-outline-secondary">{{ i18n.t('redirects.search.submit') }}</button>
+    </form>
+    <a class="btn btn-primary ms-auto" href="{{ base_path }}/admin/redirects/new">{{ i18n.t('redirects.new') }}</a>
+</div>
+{% if rows is empty %}
+<p>{{ search != '' ? i18n.t('redirects.none_found') : i18n.t('redirects.empty') }}</p>
+{% else %}
+<div class="table-responsive">
+<table class="table align-middle bg-body">
+    <caption class="visually-hidden">{{ i18n.t('redirects.title') }}</caption>
+    <thead><tr>
+        <th scope="col">{{ i18n.t('redirects.field.source') }}</th>
+        <th scope="col">{{ i18n.t('redirects.field.target') }}</th>
+        <th scope="col">{{ i18n.t('redirects.field.status') }}</th>
+        <th scope="col" class="text-end">{{ i18n.t('redirects.hits') }}</th>
+        <th scope="col">{{ i18n.t('redirects.last_hit') }}</th>
+        <th scope="col"><span class="visually-hidden">{{ i18n.t('admin.actions') }}</span></th>
+    </tr></thead>
+    <tbody>
+        {% for row in rows %}
+        {% set r = row.redirect %}
+        <tr>
+            <th scope="row"><a href="{{ base_path }}/admin/redirects/{{ r.uuid }}"><code dir="ltr" class="text-break">{{ r.source }}</code></a>
+                {% if row.shadows %}<div class="small text-warning-emphasis">{{ i18n.t('redirects.shadows') }}</div>{% endif %}</th>
+            <td>{% if r.target is null %}<span class="text-body-secondary">{{ i18n.t('redirects.gone') }}</span>{% else %}<code dir="ltr" class="text-break">{{ r.target }}</code>{% endif %}</td>
+            <td>{{ r.status }}</td>
+            <td class="text-end">{{ fmt.number(r.hits) }}</td>
+            <td>{% if r.lastHitAt %}<time datetime="{{ fmt.iso(r.lastHitAt) }}">{{ fmt.dateTime(r.lastHitAt, 'medium', 'short') }}</time>{% else %}<span class="text-body-secondary">{{ i18n.t('redirects.never') }}</span>{% endif %}</td>
+            <td class="text-end">{{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/redirects/' ~ r.uuid ~ '/delete', 'redirects.delete', 'outline-danger', 'redirects.delete.confirm', {source: r.source}) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{{ f.pagination(i18n, fmt, base_path, '/admin/redirects', pagination) }}
+{% endif %}
+{% endblock %}

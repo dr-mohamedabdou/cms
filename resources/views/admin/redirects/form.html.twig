@@ -1,0 +1,20 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+{{ f.errors(i18n, errors, {source: 'redirects.field.source', target: 'redirects.field.target', status: 'redirects.field.status'}) }}
+<form method="post" action="{{ base_path }}/admin/redirects{% if redirect %}/{{ redirect.uuid }}{% endif %}" novalidate class="card card-body">
+    {{ f.csrf(csrf_field, csrf_token) }}
+    {{ f.field(i18n, values, errors, 'source', 'redirects.field.source', 'text', {required: 'required', maxlength: 1024, dir: 'ltr', spellcheck: 'false', autocomplete: 'off'}, 'redirects.hint.source') }}
+    {{ f.field(i18n, values, errors, 'target', 'redirects.field.target', 'text', {maxlength: 2048, dir: 'ltr', spellcheck: 'false', autocomplete: 'off'}, 'redirects.hint.target') }}
+    <div class="mb-3">
+        <label class="form-label" for="status">{{ i18n.t('redirects.field.status') }}</label>
+        <select class="form-select{% if errors.status is defined %} is-invalid{% endif %}" id="status" name="status"{% if errors.status is defined %} aria-invalid="true" aria-describedby="status-error"{% endif %}>
+            {% for option in statuses %}<option value="{{ option.value }}"{% if values.status == option.value %} selected{% endif %}>{{ i18n.t(option.label) }}</option>{% endfor %}
+        </select>
+        {% if errors.status is defined %}<div class="invalid-feedback" id="status-error">{{ i18n.t(errors.status) }}</div>{% endif %}
+    </div>
+    {% if redirect %}<p class="text-body-secondary small">{{ i18n.t('redirects.stats', {hits: redirect.hits}) }}</p>{% endif %}
+    <div class="d-flex gap-2"><button type="submit" class="btn btn-primary">{{ i18n.t('admin.save') }}</button>
+    <a class="btn btn-outline-secondary" href="{{ base_path }}/admin/redirects">{{ i18n.t('redirects.back') }}</a></div>
+</form>
+{% endblock %}

@@ -29,6 +29,8 @@ final class SettingDefinitionTest extends TestCase
         yield 'slug' => [SettingType::Slug, 'gov-theme', 'gov-theme'];
         yield 'email' => [SettingType::Email, ' admin@example.gov ', 'admin@example.gov'];
         yield 'boolean' => [SettingType::Boolean, false, false];
+        yield 'text may be empty' => [SettingType::Text, '  ', ''];
+        yield 'text keeps line breaks' => [SettingType::Text, " a\r\nb ", "a\nb"];
     }
 
     #[DataProvider('validValues')]
@@ -52,6 +54,9 @@ final class SettingDefinitionTest extends TestCase
         yield 'bad timezone' => [SettingType::Timezone, 'Mars/Base'];
         yield 'bad slug' => [SettingType::Slug, '../theme'];
         yield 'integer as string' => [SettingType::Integer, '5'];
+        yield 'text with a tab' => [SettingType::Text, "a\tb"];
+        yield 'text too long' => [SettingType::Text, str_repeat('a', 192)];
+        yield 'text not a string' => [SettingType::Text, ['a']];
     }
 
     #[DataProvider('invalidValues')]

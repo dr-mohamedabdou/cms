@@ -45,6 +45,7 @@ final readonly class SettingDefinition
             SettingType::Boolean => is_bool($value) ? $value : throw $invalid(),
             SettingType::Integer => is_int($value) ? $value : throw $invalid(),
             SettingType::String => $this->string($value, $invalid),
+            SettingType::Text => $this->text($value, $invalid),
             SettingType::Url => self::url($this->string($value, $invalid), $invalid),
             SettingType::Email => self::email($this->string($value, $invalid), $invalid),
             SettingType::LanguageCode => self::language($value, $invalid),
@@ -69,6 +70,22 @@ final readonly class SettingDefinition
             throw $invalid('validation.required');
         }
         if (mb_strlen($value) > $this->maxLength || preg_match('//u', $value) !== 1 || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', $value) === 1) {
+            throw $invalid('validation.too_long');
+        }
+
+        return $value;
+    }
+
+    /**
+     * @param \Closure(string=): ValidationException $invalid
+     */
+    private function text(mixed $value, \Closure $invalid): string
+    {
+        if (!is_string($value)) {
+            throw $invalid();
+        }
+        $value = trim(str_replace(["\r\n", "\r"], "\n", $value));
+        if (mb_strlen($value) > $this->maxLength || preg_match('//u', $value) !== 1 || preg_match('/[\x00-\x09\x0B-\x1F\x7F]/', $value) === 1) {
             throw $invalid('validation.too_long');
         }
 

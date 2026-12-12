@@ -236,8 +236,8 @@ An audience only hides an entry; it is not access control.
 ### 5.7 Routing and SEO
 
 **url_paths** *(Phase 8)*: `id`, `language_code`, `path` VARCHAR(1024) (decoded), `path_hash` CHAR(64) UQ(language_code, path_hash), `subject_type`, `subject_id`, `is_canonical` BOOL, `created_at`. Non-canonical rows are redirect sources after slug changes.
-**redirects**: `id`, `source_path_hash` UQ, `source_path`, `target` VARCHAR(2048), `status_code` SMALLINT (301/302/307/308/410), `hits`, `last_hit_at`, `created_by`, `created_at`.
-**seo_meta**: PK(subject_type, subject_id), `title`, `description`, `canonical_url`, `robots` VARCHAR(64), `og_image_uuid` BINARY(16), `schema` JSON, `updated_at`.
+**redirects** *(Phase 9, migration `2026_12_12_100000`)*: `id`, `uuid` BINARY(16) UQ, `source_path` VARCHAR(1024) (decoded, with the language prefix, without the base path, query string or trailing slash), `source_hash` CHAR(64) UQ, `target` VARCHAR(2048) NULL (a site path or an http(s) URL; NULL for 410), `status_code` SMALLINT (301/302/307/308/410), `hits`, `last_hit_at` NULL, `created_by` and `updated_by` (FK users, SET NULL), `created_at`, `updated_at`.
+**seo_meta** *(Phase 9)*: PK(subject_type, subject_id), `title` VARCHAR(191) NULL (at most 70 characters are accepted), `description` VARCHAR(500) NULL (at most 300), `noindex` BOOL, `nofollow` BOOL, `image_uuid` BINARY(16) NULL (a public image), `updated_at`. Only `subject_type = 'content'` is used; a row exists only when a field is set, and it is deleted when its item is purged. The `canonical_url`, `robots` and `schema` columns of the R1 sketch were not built (ADR-028): the canonical URL is always the item's own address, and a free-form JSON-LD override would accept unvalidated markup.
 
 ### 5.8 Security and audit
 

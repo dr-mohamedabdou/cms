@@ -13,6 +13,7 @@ use Cms\Http\Routing\Route;
 use Cms\Http\Routing\Router;
 use Cms\Media\MediaPermissions;
 use Cms\Menus\MenuPermissions;
+use Cms\Seo\SeoPermissions;
 use Cms\Tests\Support\AuthTestCase;
 use Cms\Theme\ThemePermissions;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -76,8 +77,9 @@ final class AuthorizationMatrixTest extends AuthTestCase
     ];
 
     /**
-     * Default grants of the appearance permissions (ADR-027), written out
-     * independently of ThemePermissions and MenuPermissions.
+     * Default grants of the appearance and SEO permissions (ADR-027,
+     * ADR-028), written out independently of ThemePermissions,
+     * MenuPermissions and SeoPermissions.
      *
      * @var array<string, list<string>>
      */
@@ -85,6 +87,7 @@ final class AuthorizationMatrixTest extends AuthTestCase
         ThemePermissions::MANAGE => [SystemRoles::ADMINISTRATOR],
         MenuPermissions::MANAGE => [SystemRoles::ADMINISTRATOR, SystemRoles::EDITOR],
         MenuPermissions::WIDGETS => [SystemRoles::ADMINISTRATOR, SystemRoles::EDITOR],
+        SeoPermissions::REDIRECTS => [SystemRoles::ADMINISTRATOR, SystemRoles::EDITOR],
     ];
 
     public function testEveryRouteAuthorizesEveryActorAsDeclared(): void
@@ -142,7 +145,7 @@ final class AuthorizationMatrixTest extends AuthTestCase
     public function testTheAppearanceGrantsMatchTheDefinitions(): void
     {
         $defaults = [];
-        foreach ([...ThemePermissions::definitions(), ...MenuPermissions::definitions()] as $definition) {
+        foreach ([...ThemePermissions::definitions(), ...MenuPermissions::definitions(), ...SeoPermissions::definitions()] as $definition) {
             $defaults[$definition->key] = $definition->defaultRoles;
         }
         self::assertSame(self::APPEARANCE_GRANTS, $defaults);
@@ -210,6 +213,8 @@ final class AuthorizationMatrixTest extends AuthTestCase
             'path' => 'nonexistent-page',
             'theme' => 'nonexistent-theme',
             'region' => 'nonexistent_region',
+            'language' => 'en',
+            'page' => '1',
         ];
         $result = '';
         $length = strlen($path);

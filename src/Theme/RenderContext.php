@@ -29,6 +29,19 @@ final class RenderContext
     public string $description = '';
     public ?string $canonical = null;
     public bool $noindex = false;
+    public bool $nofollow = false;
+
+    /** The site discourages search engines (ADR-028): every page is noindex, nofollow. */
+    public bool $discourage = false;
+
+    /** Open Graph type: website or article. */
+    public string $ogType = 'website';
+
+    /** @var array{url: string, width: ?int, height: ?int, alt: string, mime: string}|null absolute social image */
+    public ?array $image = null;
+
+    /** @var list<array<string, mixed>> schema.org nodes for the page's JSON-LD graph */
+    public array $structuredData = [];
 
     /** @var array<string, string> language code => site-relative URL of this page in that language */
     public array $alternates = [];

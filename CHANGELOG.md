@@ -70,6 +70,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Fixed
 - On MySQL, saving content that had not changed wrote a new revision, because MySQL's JSON type returns object keys in a different order. Stored and new values are now compared without key order but with strict types.
 - Anchored validation regexes accepted a value with a trailing newline (PCRE `$`), for example a redirect target of `/admin\n`. All such patterns now use the `D` modifier.
+- The page cache dropped the `X-Robots-Tag` header on a cache hit; it is now stored and replayed.
 
 ### Changed
 - The accessibility helper in the E2E tests waits for running CSS transitions before checking, so a fading button colour is not read as a contrast failure.
@@ -105,5 +106,16 @@ All notable changes to this project are documented here. The format follows [Kee
   - Bundled `default` theme: Bootstrap 5.3, self-hosted Noto Sans and Noto Sans Arabic, skip link, disclosure menus that work without JavaScript, language switcher, sidebar and footer regions.
   - Tests: integration tests for every part, the authorization matrix for the new routes, axe-core and keyboard E2E of the default theme in Arabic and English, and screenshot comparisons at desktop and mobile widths.
   - Changed: Arabic now uses «سمة» for a theme and «قالب» for a template.
+
+- Phase 8 approved. ADR-028 records the Phase 9 (SEO) scope and choices.
+
+- Phase 9 SEO (in progress, not released):
+  - Per-language SEO meta for each item: SEO title, meta description, `noindex`, `nofollow` and a social image, in a "Search engines" panel of the content editor.
+  - Site SEO settings (`/admin/settings/seo`): organization name, type, logo and profile links, a default social image, "Discourage search engines" and extra robots.txt lines.
+  - `seo_head()` now prints robots, Open Graph, a Twitter card and JSON-LD (Organization, WebSite with a search action, BreadcrumbList and Article).
+  - `/sitemap.xml` (index) and `/sitemaps/{language}-{n}.xml` with `hreflang` alternates and `x-default`, up to 1,000 URLs per file; a generated `/robots.txt`.
+  - Redirects manager (`/admin/redirects`, permission `redirects.manage`): 301, 302, 307, 308 and 410, hit counts, search, a warning when a source hides a live page, and loop and chain-length protection on save and at request time.
+  - New setting type `Text` (may be empty, allows line breaks).
+  - Tests: `SeoMetaTest`, `SitemapTest`, `RedirectTest`, the authorization matrix for the new routes, and E2E coverage of the new screens.
 
 No application code has been released yet.

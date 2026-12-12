@@ -51,6 +51,10 @@ const SCREENS = [
     '/admin/widgets',
     '/admin/widgets/sidebar?language=ar',
     '/admin/settings/reading',
+    '/admin/settings/seo',
+    '/admin/redirects',
+    '/admin/redirects/new',
+    '/admin/redirects?q=old',
 ];
 
 // A 4 × 3 PNG.
@@ -348,3 +352,27 @@ async function expectAccessibleAfter(action, label) {
     await action();
     await expectAccessible(page, label);
 }
+
+test('a redirect is edited with the keyboard, a loop is refused, and the site follows it', async () => {
+    await page.goto('/admin/redirects');
+    await page.getByRole('link', { name: '/old-about' }).click();
+    await expect(page.locator('#source')).toHaveValue('/old-about');
+    await expectAccessible(page, 'en /admin/redirects/{uuid}');
+
+    // Pointing the redirect at itself would make a loop.
+    await tabTo(page, page.locator('#target'));
+    await page.keyboard.press('Control+A');
+    await page.keyboard.type('/old-about');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#target')).toHaveAttribute('aria-invalid', 'true');
+    await expectAccessible(page, 'en /admin/redirects/{uuid} with errors');
+
+    await page.locator('#target').fill('/about');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/admin\/redirects$/);
+
+    await page.goto('/old-about');
+    await expect(page).toHaveURL(/\/about$/);
+    const gone = await page.goto('/old-notices');
+    expect(gone?.status()).toBe(410);
+});

@@ -1,0 +1,266 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cms\Seo\Sitemap;
+
+use Cms\Content\Item\LiveCondition;
+use Cms\Content\Type\ContentTypeRepository;
+use Cms\Contracts\Site\SiteContext;
+use Cms\Database\Connection;
+use Cms\Database\Row;
+use Cms\Foundation\Uid\IdGenerator;
+use Cms\Routing\LanguageUrls;
+use Cms\Routing\UrlGenerator;
+use Psr\Clock\ClockInterface;
+
+/**
+ * Sitemaps per language with hreflang alternates (ADR-028). A language's
+ * entries are its home page, the archives of routable types, then its
+ * live, public, indexable items of routable types in id order, read in one
+ * query per file with their canonical path joined. Each entry lists its
+ * translations that are themselves listed, and x-default (the default
+ * language), when there are at least two.
+ */
+final readonly class SitemapBuilder
+{
+    public const int PER_FILE = 1000;
+    public const string NS = 'http://www.sitemaps.org/schemas/sitemap/0.9';
+    public const string XHTML = 'http://www.w3.org/1999/xhtml';
+
+    public function __construct(
+        private Connection $db,
+        private LanguageUrls $languages,
+        private UrlGenerator $urls,
+        private ContentTypeRepository $types,
+        private SiteContext $site,
+        private ClockInterface $clock,
+    ) {}
+
+    /**
+     * The sitemap files: language code => number of files.
+     *
+     * @return array<string, int>
+     */
+    public function files(): array
+    {
+        $files = [];
+        foreach (array_keys($this->languages->languages()) as $code) {
+            $total = count($this->fixedEntries($code)) + $this->countItems($code);
+            $files[$code] = max(1, (int) ceil($total / self::PER_FILE));
+        }
+
+        return $files;
+    }
+
+    public function indexXml(): string
+    {
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<sitemapindex xmlns="' . self::NS . '">' . "\n";
+        foreach ($this->files() as $code => $count) {
+            for ($n = 1; $n <= $count; $n++) {
+                $xml .= '<sitemap><loc>' . self::e($this->site->url(self::filePath($code, $n))) . "</loc></sitemap>\n";
+            }
+        }
+
+        return $xml . "</sitemapindex>\n";
+    }
+
+    /**
+     * One sitemap file, or null when the language or page does not exist.
+     */
+    public function fileXml(string $language, int $page): ?string
+    {
+        $files = $this->files();
+        if (!isset($files[$language]) || $page < 1 || $page > $files[$language]) {
+            return null;
+        }
+        $default = $this->languages->defaultLanguage();
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="' . self::NS . '" xmlns:xhtml="' . self::XHTML . '">' . "\n";
+        foreach ($this->entries($language, $page) as $entry) {
+            $xml .= '<url><loc>' . self::e($this->site->url($entry['path'])) . '</loc>';
+            if ($entry['lastmod'] !== null) {
+                $xml .= '<lastmod>' . $entry['lastmod']->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z') . '</lastmod>';
+            }
+            if (count($entry['alternates']) > 1) {
+                foreach ($entry['alternates'] as $code => $path) {
+                    $xml .= $this->link($code, $path);
+                }
+                if (isset($entry['alternates'][$default])) {
+                    $xml .= $this->link('x-default', $entry['alternates'][$default]);
+                }
+            }
+            $xml .= "</url>\n";
+        }
+
+        return $xml . "</urlset>\n";
+    }
+
+    public static function filePath(string $language, int $page): string
+    {
+        return '/sitemaps/' . rawurlencode($language) . '-' . $page . '.xml';
+    }
+
+    /**
+     * @return list<array{path: string, lastmod: ?\DateTimeImmutable, alternates: array<string, string>}>
+     */
+    public function entries(string $language, int $page): array
+    {
+        $fixed = $this->fixedEntries($language);
+        $offset = ($page - 1) * self::PER_FILE;
+        $entries = array_slice($fixed, $offset, self::PER_FILE);
+        $itemOffset = max(0, $offset - count($fixed));
+        $limit = self::PER_FILE - count($entries);
+        if ($limit <= 0) {
+            return $entries;
+        }
+        $rows = $this->itemRows($language, $limit, $itemOffset);
+        $groups = array_values(array_unique(array_map(static fn(array $r): string => $r['group'], $rows)));
+        $alternates = $this->groupAlternates($groups);
+        foreach ($rows as $row) {
+            $entries[] = ['path' => $row['url'], 'lastmod' => $row['lastmod'], 'alternates' => $alternates[$row['group']] ?? [$language => $row['url']]];
+        }
+
+        return $entries;
+    }
+
+    /**
+     * The home page and the type archives of a language.
+     *
+     * @return list<array{path: string, lastmod: ?\DateTimeImmutable, alternates: array<string, string>}>
+     */
+    private function fixedEntries(string $language): array
+    {
+        $codes = array_keys($this->languages->languages());
+        $homes = [];
+        foreach ($codes as $code) {
+            if ($this->homeListed($code)) {
+                $homes[$code] = $this->urls->home($code);
+            }
+        }
+        $entries = [];
+        if (isset($homes[$language])) {
+            $entries[] = ['path' => $homes[$language], 'lastmod' => null, 'alternates' => $homes];
+        }
+        foreach ($this->types->all() as $type) {
+            $url = $this->urls->archive($type, $language);
+            if ($url === null) {
+                continue;
+            }
+            $archives = [];
+            foreach ($codes as $code) {
+                $archives[$code] = $this->urls->archive($type, $code) ?? '';
+            }
+            $entries[] = ['path' => $url, 'lastmod' => null, 'alternates' => array_filter($archives)];
+        }
+
+        return $entries;
+    }
+
+    /** The home page is listed unless the language's front page is marked noindex. */
+    private function homeListed(string $language): bool
+    {
+        $group = $this->urls->frontPageGroup();
+        if ($group === '') {
+            return true;
+        }
+        $row = $this->db->selectOne(
+            'SELECT m.`noindex` FROM ' . $this->db->quoteTable('content_items') . ' i JOIN ' . $this->db->quoteTable('seo_meta')
+            . " m ON m.`subject_type` = 'content' AND m.`subject_id` = i.`id` WHERE i.`translation_group_uuid` = ? AND i.`language_code` = ?",
+            [IdGenerator::uuidToBytes($group), $language],
+        );
+
+        return $row === null || !Row::bool($row, 'noindex');
+    }
+
+    private function countItems(string $language): int
+    {
+        [$sql, $bindings] = $this->itemQuery([$language]);
+
+        return Row::scalarInt($this->db->scalar('SELECT COUNT(*) ' . $sql, $bindings));
+    }
+
+    /**
+     * @return list<array{group: string, url: string, lastmod: \DateTimeImmutable}>
+     */
+    private function itemRows(string $language, int $limit, int $offset): array
+    {
+        [$sql, $bindings] = $this->itemQuery([$language]);
+        $rows = [];
+        foreach ($this->db->select('SELECT i.`translation_group_uuid` AS grp, i.`language_code` AS lang, i.`updated_at`, p.`path` ' . $sql . ' ORDER BY i.`id` LIMIT ' . $limit . ' OFFSET ' . $offset, $bindings) as $row) {
+            $rows[] = [
+                'group' => IdGenerator::bytesToUuid(Row::string($row, 'grp')),
+                'url' => $this->languages->withPrefix($language, LanguageUrls::encode(Row::string($row, 'path'))),
+                'lastmod' => new \DateTimeImmutable(Row::string($row, 'updated_at'), new \DateTimeZone('UTC')),
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Listed translations of each group: group => language => URL.
+     *
+     * @param list<string> $groups
+     *
+     * @return array<string, array<string, string>>
+     */
+    private function groupAlternates(array $groups): array
+    {
+        if ($groups === []) {
+            return [];
+        }
+        [$sql, $bindings] = $this->itemQuery(array_keys($this->languages->languages()));
+        $sql .= ' AND i.`translation_group_uuid` IN (' . implode(', ', array_fill(0, count($groups), '?')) . ')';
+        array_push($bindings, ...array_map(IdGenerator::uuidToBytes(...), $groups));
+        $alternates = [];
+        foreach ($this->db->select('SELECT i.`translation_group_uuid` AS grp, i.`language_code` AS lang, p.`path` ' . $sql, $bindings) as $row) {
+            $code = Row::string($row, 'lang');
+            $alternates[IdGenerator::bytesToUuid(Row::string($row, 'grp'))][$code] = $this->languages->withPrefix($code, LanguageUrls::encode(Row::string($row, 'path')));
+        }
+        // Keep the languages' configured order.
+        $order = array_flip(array_keys($this->languages->languages()));
+        foreach ($alternates as &$links) {
+            uksort($links, static fn(string $a, string $b): int => ($order[$a] ?? 0) <=> ($order[$b] ?? 0));
+        }
+
+        return $alternates;
+    }
+
+    /**
+     * FROM and WHERE for listed items in some languages: live, public, not
+     * trashed, of a routable type, with a canonical path, not noindex and
+     * not the front page (the home page stands for it).
+     *
+     * @param list<string> $languages
+     *
+     * @return array{0: string, 1: list<mixed>}
+     */
+    private function itemQuery(array $languages): array
+    {
+        $sql = 'FROM ' . $this->db->quoteTable('content_items') . ' i'
+            . ' JOIN ' . $this->db->quoteTable('content_types') . ' t ON t.`id` = i.`content_type_id` AND t.`is_routable` = 1'
+            . ' JOIN ' . $this->db->quoteTable('url_paths') . " p ON p.`subject_type` = 'content' AND p.`subject_id` = i.`id` AND p.`is_canonical` = 1"
+            . ' LEFT JOIN ' . $this->db->quoteTable('seo_meta') . " m ON m.`subject_type` = 'content' AND m.`subject_id` = i.`id`"
+            . ' WHERE i.`language_code` IN (' . implode(', ', array_fill(0, count($languages), '?')) . ')'
+            . " AND i.`deleted_at` IS NULL AND i.`visibility` = 'public' AND (m.`noindex` IS NULL OR m.`noindex` = 0)"
+            . ' AND ' . LiveCondition::sql('i');
+        $bindings = [...$languages, ...LiveCondition::bindings($this->clock)];
+        $front = $this->urls->frontPageGroup();
+        if ($front !== '') {
+            $sql .= ' AND i.`translation_group_uuid` <> ?';
+            $bindings[] = IdGenerator::uuidToBytes($front);
+        }
+
+        return [$sql, $bindings];
+    }
+
+    private function link(string $hreflang, string $path): string
+    {
+        return '<xhtml:link rel="alternate" hreflang="' . self::e($hreflang) . '" href="' . self::e($this->site->url($path)) . '"/>';
+    }
+
+    private static function e(string $value): string
+    {
+        return htmlspecialchars($value, ENT_QUOTES | ENT_XML1 | ENT_SUBSTITUTE, 'UTF-8');
+    }
+}

@@ -24,7 +24,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 final readonly class PageCacheMiddleware implements MiddlewareInterface
 {
     public const string STATUS_HEADER = 'X-Cms-Cache';
-    private const array STORED_HEADERS = ['Content-Type', 'Content-Language', 'Content-Security-Policy', 'Cache-Control'];
+    private const array STORED_HEADERS = ['Content-Type', 'Content-Language', 'Content-Security-Policy', 'Cache-Control', 'X-Robots-Tag'];
     private const array SESSION_COOKIES = ['cms_session', '__Host-cms_session'];
 
     public function __construct(

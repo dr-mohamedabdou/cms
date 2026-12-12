@@ -416,7 +416,7 @@ Menus have nested items pointing to content, terms, archives or custom URLs. The
 A namespaced key/value table (`core.site.name`, `theme.{slug}.*`, `plugin.{slug}.*`) with JSON values, a typed schema per namespace for validation and admin form generation, and an autoload flag. Settings can be exported and imported as JSON, which is the base for starter packs and future central configuration management.
 
 ### 6.12 SEO
-Per-item meta (title, description, canonical, robots, Open Graph/Twitter image, JSON-LD override) per language. Sitemaps are per language with `hreflang`. Also included: an editable `robots.txt`, a redirect manager (301/302/410) with automatic redirects on slug change, breadcrumbs JSON-LD and Organization/WebSite schema from settings. Advanced SEO (analysis, scoring) is a module.
+Per-item meta (title, description, robots, Open Graph/Twitter image) per language. *Phase 9 (ADR-028):* canonical and JSON-LD overrides were not built; they are left to an advanced SEO module. Sitemaps are per language with `hreflang`. Also included: an editable `robots.txt`, a redirect manager (301/302/410) with automatic redirects on slug change, breadcrumbs JSON-LD and Organization/WebSite schema from settings. Advanced SEO (analysis, scoring) is a module.
 
 ### 6.13 Scheduler and jobs
 `bin/cms schedule:run` runs from cPanel cron every minute and processes scheduled publishing, the jobs table (email, image variants, sitemap rebuild), backups and log pruning. A **pseudo-cron** fallback triggers due tasks after the response is sent when no cron heartbeat has been seen for 5 minutes. Admins see a dashboard warning when cron is missing.
