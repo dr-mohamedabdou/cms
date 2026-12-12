@@ -1,198 +1,231 @@
 # Plugin Development
 
-Status: **API design. Not yet implemented.** This defines the Release 1 plugin contract and the starter-pack format. Read [SECURITY.md §8](SECURITY.md#8-extensions-plugin-trust-model-r1) first.
+Status: **Implemented in Phase 10 (in progress, awaiting owner review).** This is the Release 1 plugin contract, the package format and the starter-pack format (ADR-029). Read [SECURITY.md §8](SECURITY.md#8-extensions-plugin-trust-model-r1) first. The example plugin `examples/plugins/sample-notes` uses most of what is described here, and `PluginContractTest` checks it against this contract.
 
 ## 1. Concepts
 
 | Term | Meaning |
 |---|---|
 | **Plugin** | An installable PHP package that extends the CMS through the Extension API |
-| **Module** | A first-party plugin maintained with the CMS (e.g. Events, Government Portal). It uses the same API. |
-| **Extension API** | The stable, SemVer-governed surface: `Cms\Contracts\*`, `Cms\Extension\Api\*`, documented events and filters, field/block type SPI |
-| **Starter pack** | A declarative, one-time site configuration (see §9). Contains no PHP. |
+| **Module** | A first-party plugin maintained with the CMS (`"type": "module"`). It uses the same API. |
+| **Extension API** | The stable, SemVer-governed surface: `Cms\Contracts\*`, `Cms\Extension\Api\*` (marked `@api`), the events and filters in §5 and the block and field type interfaces in §6 |
+| **Capability** | A part of the API a plugin asks for in its manifest and an administrator grants at activation (§3) |
+| **Starter pack** | A declarative, one-time site configuration (§9). Contains no PHP. |
 
-Plugins **must not** use classes marked `@internal`, alter core tables, include core files directly or rely on undocumented events.
+Plugins **must not** use classes marked `@internal` (everything outside the two namespaces above), alter core tables, include core files directly or rely on undocumented events. The layer rules (`deptrac.yaml`) and `PluginContractTest` enforce this for the plugins that ship with the CMS.
 
 ## 2. Directory layout
 
 ```text
 extensions/plugins/acme-events/
-├── plugin.json
-├── src/                      ← PSR-4: Acme\Events\
-│   ├── EventsPlugin.php      ← entry class
-│   ├── Http/ Admin/ Services/ Blocks/ Fields/
-├── migrations/               ← plugin migrations (own tables only)
-├── views/                    ← Twig (admin and frontend partials), namespace @acme-events
+├── plugin.json               ← manifest (§3)
+├── signature.json            ← optional signature (§10)
+├── src/                      ← PSR-4, from "autoload" in the manifest
+│   └── Plugin.php            ← entry class (§4)
+├── migrations/               ← plugin migrations (own tables only, §7)
+├── views/                    ← Twig templates, namespace @acme-events
 ├── assets/                   ← published to public/assets/ext/plugin-acme-events/{version}/
-├── lang/{ar,en}.json
-└── tests/
+└── lang/en.json, lang/ar.json ← translation keys, each starting with "acme-events."
 ```
 
-Plugins may bundle Composer dependencies in `vendor/`, but those dependencies must be namespace-prefixed (scoped, for example with PHP-Scoper) to avoid version conflicts with the core or other plugins. The plugin engine registers a PSR-4 autoloader for `src/` from the manifest.
+The plugin folder is outside the web root, so its PHP files cannot be requested over HTTP. Plugins may bundle Composer dependencies in `vendor/`, but those dependencies must be namespace-prefixed (scoped, for example with PHP-Scoper) to avoid version conflicts with the core or other plugins. Namespaces of the core and its libraries (`Cms\`, `Psr\`, `Twig\`, `Symfony\` and others) are refused in `autoload`.
 
 ## 3. Manifest: `plugin.json`
 
 ```json
 {
-  "$schema": "https://cms.example/schemas/plugin-1.json",
   "slug": "acme-events",
-  "name": { "en": "Events", "ar": "الفعاليات" },
-  "description": { "en": "Event listings and calendars.", "ar": "قوائم وتقويم الفعاليات." },
+  "name": {"en": "Events", "ar": "الفعاليات"},
+  "description": {"en": "Event listings.", "ar": "قوائم الفعاليات."},
   "version": "1.0.0",
-  "type": "module",
-  "requires": { "cms": "^1.0", "php": ">=8.3", "plugins": {} },
-  "suggests": { "plugins": { "acme-forms": "^1.0" } },
-  "autoload": { "psr-4": { "Acme\\Events\\": "src/" } },
-  "entry": "Acme\\Events\\EventsPlugin",
-  "permissions": [
-    "database",
-    "content.types",
-    "routes.public",
-    "admin.pages",
-    "scheduler",
-    "mail.send"
-  ],
-  "provides": { "content_types": ["event"], "blocks": ["acme-events/upcoming"], "permissions": ["events.manage"] },
+  "type": "plugin",
+  "requires": {"cms": ">=0.1", "php": ">=8.3", "plugins": {"acme-forms": "^1.0"}, "extensions": ["intl"]},
+  "suggests": {"plugins": {"acme-maps": "^2.0"}},
+  "autoload": {"psr-4": {"Acme\\Events\\": "src/"}},
+  "entry": "Acme\\Events\\Plugin",
+  "permissions": ["database", "content.types", "routes.public", "admin.pages", "mail.send"],
   "license": "proprietary",
-  "author": { "name": "Acme" }
+  "author": {"name": "Acme"},
+  "homepage": "https://example.com/events"
 }
 ```
 
-### Capability permissions
+- **Allowed keys:** `$schema`, `slug`, `name`, `description`, `version`, `type` (`plugin` or `module`), `requires`, `suggests`, `autoload`, `entry`, `permissions`, `provides` (informational), `license`, `author` and `homepage` (`https://` only). Unknown keys are refused.
+- **Slug:** 3 to 40 lowercase letters, digits and hyphens. It must equal the folder name and must not be reserved (`admin`, `api`, `core`, `theme` and others).
+- **Requirements:** `requires.cms` and `requires.php` are version constraints. `requires.plugins` must be installed (and active, to activate). `requires.extensions` lists PHP extensions. A failed requirement stops installation with a message.
+- **`permissions`** lists the capabilities below. Unknown capabilities are refused. Capabilities that need features this version lacks (`http.outbound`, `scheduler`, `audit.read`) are refused with "not available in this version".
 
-| Capability | Grants access to |
+### Capabilities
+
+| Capability | Grants |
 |---|---|
-| `database` | Own tables via `$ctx->db()` (prefixed), migrations |
-| `content.types` | Register content types, fields, taxonomies |
-| `content.read` / `content.write` | Content services (still subject to the acting user's RBAC) |
-| `blocks` / `fields` | Register block and field types |
-| `routes.public` / `routes.api` | Register frontend or REST routes |
-| `admin.pages` | Admin menu entries and pages |
-| `settings` | Own settings namespace (implicit, always granted) |
-| `users.read` | Read user profiles (no hashes or secrets) |
-| `mail.send` | Mailer |
-| `http.outbound` | Outbound HTTP client (SSRF-protected) |
-| `filesystem.private` | Own directory under `storage/private/plugins/{slug}` |
-| `scheduler` | Scheduled tasks and jobs |
-| `audit.write` / `audit.read` | Audit log |
-| `twig.extensions` | Add Twig functions and filters for themes |
+| `database` | Own tables through `$context->database()` and migrations (§7) |
+| `content.types` | `$context->contentModel()`: own content types and taxonomies |
+| `content.read` / `content.write` | `$context->content()`: items in the REST API representation, still subject to the acting user's permissions |
+| `blocks` / `fields` | `$registrar->block()` and `$registrar->field()` (§6) |
+| `routes.public` / `routes.api` | Public routes under `/{slug}…`, REST routes under `/api/v1/ext/{slug}…` |
+| `admin.pages` | Admin pages under `/admin/ext/{slug}…` and admin menu entries |
+| `settings` | Own settings namespace `plugin.{slug}` (always granted) |
+| `users.read` | `$context->users()`: public profiles and permission checks (no hashes or secrets) |
+| `mail.send` | `$context->mailer()` |
+| `filesystem.private` | `$context->files()`: `storage/private/plugins/{slug}` |
+| `audit.write` | `$context->audit()`: entries named `{slug_with_underscores}.{action}` |
+| `twig.extensions` | `$registrar->twigFunction()`: functions for themes |
 
-Administrators review the requested capabilities at activation. **These are API boundaries, not a sandbox** (see SECURITY.md §8.1).
+Administrators review the requested capabilities at activation and grant them as a whole. A method that needs a capability the plugin does not hold throws `CapabilityNotGrantedException`. **These are API boundaries, not a sandbox** (SECURITY.md §8.1).
 
 ## 4. Entry class and lifecycle
+
+The entry class implements `Cms\Extension\Api\PluginInterface`, and `InstallablePluginInterface` when it needs install, upgrade or uninstall steps. It has a constructor without required arguments.
 
 ```php
 namespace Acme\Events;
 
-use Cms\Extension\Api\PluginInterface;
+use Cms\Extension\Api\Event\Events;
+use Cms\Extension\Api\Event\Filters;
 use Cms\Extension\Api\InstallablePluginInterface;
 use Cms\Extension\Api\PluginContext;
+use Cms\Extension\Api\PluginInterface;
+use Cms\Extension\Api\PluginRegistrar;
 
-final class EventsPlugin implements PluginInterface, InstallablePluginInterface
+final class Plugin implements PluginInterface, InstallablePluginInterface
 {
-    /** Declarative registration. Runs on every request where the plugin is active, before boot. No I/O. */
-    public function register(PluginContext $ctx): void
+    /** Declarations only. Runs on every request while the plugin is active. No I/O. */
+    public function register(PluginRegistrar $plugin): void
     {
-        $ctx->contentTypes()->define('event', fn ($t) => $t
-            ->label(['en' => 'Event', 'ar' => 'فعالية'])
-            ->urlBase(['en' => 'events', 'ar' => 'faaliyat'])
-            ->supports('title', 'excerpt', 'blocks', 'featured_image', 'revisions')
-            ->hasArchive());
-
-        $ctx->fields()->group('event_details', fn ($g) => $g
-            ->for('event')
-            ->field('starts_at', 'datetime', required: true, indexed: true)
-            ->field('venue', 'text', translatable: true)
-            ->field('registration', 'relation', config: ['types' => ['form']]));
-
-        $ctx->blocks()->register(new Blocks\UpcomingEventsBlock());
-        $ctx->permissions()->define('events.manage', ['en' => 'Manage events', 'ar' => 'إدارة الفعاليات']);
-        $ctx->admin()->menu('events', label: ['en' => 'Events', 'ar' => 'الفعاليات'], permission: 'events.manage', route: 'acme-events.admin.index');
-        $ctx->routes()->admin(fn ($r) => $r->get('/events', Admin\EventsController::class . '::index', name: 'acme-events.admin.index', permission: 'events.manage'));
+        $plugin->permission('acme-events.manage', ['en' => 'Manage events', 'ar' => 'إدارة الفعاليات'], false, ['administrator']);
+        $plugin->setting('per_page', 'int', 10);
+        $plugin->adminRoute(['GET', 'POST'], '', [Admin\EventsPage::class, 'index'], 'acme-events.manage');
+        $plugin->adminMenu('events', 'acme-events.menu', '/', 'acme-events.manage', 'content', 50);
+        $plugin->publicRoute(['GET'], '/upcoming', [Site\Upcoming::class, 'index']);
+        $plugin->listen(Events::CONTENT_PUBLISHED, [Listeners::class, 'published']);
+        $plugin->filter(Filters::SITEMAP_ENTRIES, [Listeners::class, 'sitemap']);
+        $plugin->hook(Filters::HOOK_HEAD, [Listeners::class, 'head']);
+        $plugin->twigFunction('upcoming', [Listeners::class, 'upcoming']); // acme_events_upcoming() in themes
     }
 
-    /** Runtime wiring: event subscriptions and filters. */
-    public function boot(PluginContext $ctx): void
-    {
-        $ctx->events()->listen('content.item.published', [Services\EventNotifier::class, 'onPublished']);
-        $ctx->filters()->add('sitemap.entries', [Services\SitemapContributor::class, 'add']);
-        $ctx->scheduler()->daily('acme-events.cleanup', Services\Cleanup::class);
-    }
+    /** Runs after every plugin has registered, on every request. */
+    public function boot(PluginContext $context): void {}
 
-    public function install(PluginContext $ctx): void   {}    // migrations run automatically before this
-    public function upgrade(PluginContext $ctx, string $fromVersion): void {}
-    public function uninstall(PluginContext $ctx, bool $keepData): void {}
+    public function install(PluginContext $context): void {}   // after the migrations ran
+    public function upgrade(PluginContext $context, string $fromVersion): void {}
+    public function uninstall(PluginContext $context, bool $keepData): void {}
 }
 ```
+
+**Handlers** are `[class-string, method]` pairs. The engine creates the class with no constructor arguments when it is first needed and calls:
+
+| Kind | Signature |
+|---|---|
+| Route (admin, public, API) | `method(ServerRequestInterface $request, PluginContext $context): ResponseInterface` |
+| Event listener | `method(PluginEvent $event, PluginContext $context): void` |
+| Filter | `method(mixed $value, PluginContext $context, mixed ...$args): mixed` |
+| Theme hook | `method(array $vars, PluginContext $context): string` (HTML, printed as is) |
+| Twig function | `method(PluginContext $context, mixed ...$args): mixed` (output escaped) |
+
+**`PluginContext`** gives `slug()`, `version()`, `path()`, `site()` (`SiteContext`), `clock()`, `logger()` (channel `plugin.{slug}`), `translate()`, `settings()` and `http()` to every plugin, and the capability-guarded services in §3. `http()` renders the plugin's templates (`admin()` inside the admin layout, `render()`), builds `json()`, `html()` and `redirect()` responses, and reads `input()`, `parameter()` and `flash()` messages. Admin forms must include the CSRF field that the admin layout provides; POST requests without it get 419.
+
+**Routes** each declare a permission; admin pages cannot be `public`. A path is empty or made of `/segment` and `/{placeholder}` parts, and it is placed under the plugin's prefix, so a plugin cannot take over a core URL. Only `GET` and `POST` are allowed outside the API.
+
+**Lifecycle** (*System → Extensions* or `bin/cms plugin:*`; Super Administrators with a recent password):
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Discovered: files placed / package uploaded
-    Discovered --> Installed: validate manifest, signature, requirements → run migrations → install()
-    Installed --> Active: admin grants capabilities → publish assets → register()/boot()
+    [*] --> Available: files placed / package uploaded (§10)
+    Available --> Installed: manifest, requirements, checksum and signature → migrations → install()
+    Installed --> Active: capabilities granted → assets published → register()/boot()
     Active --> Inactive: deactivate (code stays on disk!)
-    Inactive --> Active
-    Active --> Failed: boot exception → auto-skipped, admin notified
+    Inactive --> Active: files unchanged since install
+    Active --> Failed: boot exception → skipped, admin notified
     Failed --> Active: fixed + reactivate
-    Inactive --> Uninstalled: uninstall(keepData) → down migrations if !keepData
-    Uninstalled --> [*]: delete files (required for untrusted code)
+    Inactive --> Uninstalled: uninstall(keepData) → down migrations unless keepData
+    Uninstalled --> [*]: delete the files (required for untrusted code)
 ```
 
-## 5. Events and filters (public API)
+- A failed install is undone (migrations rolled back, record removed).
+- Activation is refused when the files changed since installation (`extensions.error.modified`); upgrade first.
+- *Upgrade* runs when the version on disk is newer: new migrations, then `upgrade($context, $fromVersion)`.
+- A plugin that throws during `register()` or `boot()` is marked `failed` and skipped on the next requests; the error is shown on the Extensions screen. `bin/cms safe-mode on` (or `CMS_SAFE_MODE=1`) starts the site with no plugins.
+- Console: `extension:list`, `extension:sync`, `plugin:install`, `plugin:activate`, `plugin:deactivate`, `plugin:upgrade`, `plugin:uninstall [--keep-data]`, `integrity:check`, `integrity:generate` and `safe-mode`.
 
-Events are dispatched through PSR-14. Names follow `{domain}.{entity}.{verb}`. Cancellable `*ing` events run before an action, and `*ed` events run after commit.
+## 5. Events, filters and theme hooks (public API)
 
-| Event | Payload | Notes |
-|---|---|---|
-| `content.item.saving` / `saved` | item, revision, actor | `saving` can add validation errors |
-| `content.item.transitioning` / `transitioned` | item, from, to, comment | Workflow |
-| `content.item.published` / `unpublished` | item | After commit |
-| `content.item.deleted` / `restored` | item | |
-| `content.type.registered` | type | |
-| `media.uploaded` / `deleted` | media | |
-| `user.created` / `user.login` / `user.login_failed` | user | |
-| `menu.rendering` | menu tree | Mutable |
-| `settings.changed` | namespace, keys | |
-| `extension.activated` / `deactivated` | slug | |
-| `system.updated` | from, to | |
-| `schedule.run` | | Every scheduler tick |
+Events are delivered after the core has made the change, as `Cms\Extension\Api\Event\PluginEvent` (`name`, `payload` array, `string($key)`). A listener that throws is logged and does not stop the request or other listeners.
 
-| Filter | Value |
+| Event (`Events::…`) | Payload |
 |---|---|
-| `content.query.args` | Query arguments |
-| `content.render.blocks` | Rendered HTML of a block tree |
-| `seo.meta.resolve` | SEO meta array |
-| `sitemap.entries` | Sitemap entries |
-| `admin.dashboard.widgets` | Dashboard widget list |
-| `security.html_sanitizer.policy` | Allowed sanitizer extensions (cannot remove core restrictions) |
-| `api.content.resource` | API representation |
+| `content.item.saved` | `uuid`, `type`, `language`, `status`, `revision` |
+| `content.item.transitioned` | `uuid`, `type`, `language`, `transition`, `from`, `to` |
+| `content.item.published` / `unpublished` | `uuid`, `type`, `language` |
+| `content.item.deleted` / `restored` | `uuid`, `type`, `language` |
+| `media.uploaded` | `uuid`, `kind`, `mime` |
+| `media.deleted` | `uuid` |
+| `user.login` | `uuid` |
+| `settings.changed` | `namespace`, `keys` |
+| `extension.activated` / `deactivated` | `slug` |
 
-## 6. Block and field type SPI
+| Filter (`Filters::…`) | Value and arguments |
+|---|---|
+| `sitemap.entries` | List of `{loc, lastmod, alternates}`; argument: the language. Entries must be URLs of this site. |
+| `api.content.resource` | The REST representation of an item (array) |
+| `content.render.blocks` | The rendered HTML of an item's blocks (trusted); argument: the item UUID |
 
-```php
-interface BlockTypeInterface
-{
-    public function name(): string;                 // "acme-events/upcoming"
-    public function version(): int;                 // attrs schema version
-    public function schema(): array;                // JSON Schema for attrs
-    public function label(): array;                 // ["en"=>…, "ar"=>…]
-    public function migrate(array $attrs, int $fromVersion): array; // upgrade stored attrs
-    public function render(BlockRenderContext $ctx, array $attrs, string $innerHtml): string; // usually delegates to Twig
-    public function editor(): BlockEditorDescriptor; // form schema / JS module for the admin editor
-}
-```
-Field types implement `FieldTypeInterface` (`validate`, `normalize`, `toIndex`, `toApi`, `editorDescriptor`).
+Filters with a higher priority run first; equal priorities run in registration order. A filter that throws is skipped (the value passes through unchanged) and logged.
+
+Theme hooks `theme.head` and `theme.body_end` let a plugin add HTML where a theme calls `{{ hook('head') }}` and `{{ hook('body_end') }}`. The handler receives the variables the theme passes plus `language`. Its output is trusted HTML, so a plugin must escape what it prints. Link to the plugin's published assets rather than printing inline scripts or styles, which the Content Security Policy blocks.
+
+Events that are designed but not delivered yet (for example `*.saving`, `user.created`, `system.updated`, `schedule.run`) are not part of this version's API.
+
+## 6. Block and field types
+
+A plugin with the `blocks` capability registers classes implementing `Cms\Contracts\Content\BlockTypeInterface`:
+
+- `name()`: `"{slug}/…"`. `label()`: a translation key. `version()`: the attribute format version.
+- `attributes()`: a list of `FieldDefinition`s, edited and validated by the field types.
+- `children()`, `childLimits()` and `parents()`: nesting rules.
+- `validate(array $attrs)`: extra checks, returning attribute key → translation key.
+- `template()`: the Twig template in the plugin's `views/`, rendered as `@{slug}/…` with auto-escaping.
+
+With the `fields` capability, classes implementing `FieldTypeInterface` are named `"{slug}-…"` and provide `normalize()`, `isEmpty()`, `indexValues()`, `validateConfig()` and `template()`. When the plugin is deactivated, its blocks stay in the content and are skipped when pages render (a warning is logged).
 
 ## 7. Database access
 
 ```php
-$table = $ctx->db()->table('registrations');      // → {prefix}p_acme_events_registrations
-$table->insert(['event_uuid' => $uuid, 'email' => $email, 'created_at' => $ctx->clock()->now()]);
+// migrations/2027_01_01_000000_create_registrations.php
+return new class extends PluginMigration {
+    public function up(Schema $schema): void
+    {
+        $schema->create('registrations', function (Table $table): void {
+            $table->id();
+            $table->uuid('event_uuid');
+            $table->string('email');
+            $table->dateTime('created_at');
+            $table->index(['event_uuid']);
+        });
+    }
+
+    public function down(Schema $schema): void
+    {
+        $schema->drop('registrations');
+    }
+};
+
+// At runtime (capability database):
+$context->database()->table('registrations')->insert(['event_uuid' => $uuid, 'email' => $email, 'created_at' => $context->clock()->now()]);
+$rows = $context->database()->table('registrations')->where('event_uuid', $uuid)->orderBy('created_at', 'desc')->limit(20)->get();
 ```
-Migrations live in `migrations/`. The migration linter rejects statements that touch tables outside the plugin's prefix.
+
+- Every table name is prefixed `{prefix}p_{slug_with_underscores}_`, so a plugin can reach only its own tables. Core tables cannot be named.
+- `Schema` offers `create`, `alter`, `drop` and `hasTable`. `Table` offers typed columns (`id`, `uuid`, `string`, `text`, `integer`, `bigInteger`, `boolean`, `decimal`, `dateTime` (UTC, microseconds), `date`, `json`), `timestamps()`, `index()`, `unique()` and `dropColumn()`.
+- `Query` offers `select`, `where`, `whereIn`, `whereNull`, `orderBy`, `limit`, `offset`, `get`, `first`, `count`, `insert`, `update` and `delete`. Every value is bound as a parameter. `transaction()` wraps several statements.
+- Migration files are linted before they run: a migration that names core classes is refused. Migrations run in file-name order and are recorded per plugin (`plugin:{slug}`). Uninstalling without keeping data runs every `down()`.
+- Public identifiers are UUIDs and timestamps are UTC, as in the core (CLAUDE.md rules 4 and 5).
 
 ## 8. Testing plugins
-The `cms/testing` package (R2 SDK; an internal version exists in R1) provides `PluginTestCase`, which boots a disposable installation with an SQLite-compatible test schema or a MySQL container, activates the plugin and offers HTTP and service helpers.
+
+- The plugins that ship with the CMS are tested by `PluginContractTest`: a valid manifest, only public API classes (`ApiUsageScanner`), translations in both languages, a clean install, activation and boot, and an uninstall that leaves no tables, migrations, permissions, settings, private files or published assets. `PluginLifecycleTest` and `PluginIsolationTest` cover the engine.
+- A third-party plugin can follow the same pattern: an integration test extending `Tests\Integration\Extension\ExtensionTestCase` copies the plugin into a disposable site (`placePlugin()`), then drives it through `PluginManager` and the HTTP client.
+- A public testing package (`cms/testing`) is planned for Release 2 (the SDK).
 
 ## 9. Starter packs
 

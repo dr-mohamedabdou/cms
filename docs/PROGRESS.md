@@ -36,14 +36,14 @@ _Last updated: 2026-12-12_
 | Install policy, package upload, signatures, checksums, integrity check | Implemented, CI pending | Policy, checksums, Ed25519 signatures and `integrity:check`/`integrity:generate` in `PackageTrustTest`; upload in `PackageArchiveTest` (hostile zips) and `PackageUploadTest` (policy, signatures, no overwrite, themes without PHP, screen) |
 | Extensions admin screen (Super Administrators, recent password, audit) | Implemented, CI green | `ExtensionAdminTest`, `AdminScreensTest` |
 | Twig sandbox for themes; theme upload | Implemented, CI pending | `ThemeSandbox`, `ThemeSandboxTest` (refused constructs fall back to the core templates); theme upload through the package upload (`PackageUploadTest`) |
-| Extension API documentation | Not started | |
-| Starter-pack engine, installer step, CLI, admin screen, sample-content removal | Implemented, CI pending | `StarterPackEngineTest` (failures roll back, unsafe packs refused), `StarterPackAdminTest`, `InstallationTest` (web install with a pack, then `pack:apply --pending`); `src/StarterPack/`. The installer records the pack rather than applying it (ADR-029 implementation notes) |
-| Packs: Blog & Publishing, General Business, Corporate, Government Portal (lite), University (lite) | Implemented, CI pending | `extensions/starter-packs/`; Arabic texts not natively reviewed |
+| Extension API documentation | Written | PLUGIN_DEVELOPMENT.md §1–§8 rewritten from the implemented API (manifest, capabilities, handlers, lifecycle, events, filters, hooks, block and field types, database) and §10 (packaging, signing, upload); THEME_DEVELOPMENT.md §9–§10 |
+| Starter-pack engine, installer step, CLI, admin screen, sample-content removal | Implemented, CI green | `StarterPackEngineTest` (failures roll back, unsafe packs refused), `StarterPackAdminTest`, `InstallationTest` (web install with a pack, then `pack:apply --pending`); `src/StarterPack/`. The installer records the pack rather than applying it (ADR-029 implementation notes) |
+| Packs: Blog & Publishing, General Business, Corporate, Government Portal (lite), University (lite) | Implemented, CI green | `extensions/starter-packs/`; Arabic texts not natively reviewed |
 | Content REST API v1 with personal access tokens | Implemented, CI green | `ContentApiReadTest`, `ContentApiWriteTest`, `ApiAdminTest`, `TokenRulesTest`, authorization matrix with bearer tokens; `src/Api/`. `Idempotency-Key` deferred to Phase 12 |
-| Exit criterion: `core-only` CI job green | Done | `CoreOnlyTest` and the `core-only` job, green on CI since commit 6d2b2c5 |
+| Exit criterion: `core-only` CI job green | Done | `CoreOnlyTest` and the `core-only` job, green on CI since commit 6d2b2c5. It failed once (e758056) because a data provider read the removed packs directory; fixed in 16863bb |
 | Exit criterion: sample plugin passes contract tests | Done | `examples/plugins/sample-notes`, `PluginContractTest` |
-| Exit criterion: pack apply-then-delete test passes | Passes locally, CI pending | `ShippedPacksTest` applies each of the five packs with and without samples, then moves the samples to the trash |
-| Docs, E2E sweep, CI | Not started | |
+| Exit criterion: pack apply-then-delete test passes | Done | `ShippedPacksTest` applies each of the five packs with and without samples, then moves the samples to the trash; green on CI since commit 16863bb |
+| Docs, E2E sweep, CI | Passes locally, CI pending | `composer check` (592 tests with the database) and the full E2E suite (22 tests, including the theme screenshots and the new upload screen) pass locally |
 
 ## Phase 9 checklist
 
