@@ -471,6 +471,14 @@ Format: context → decision → consequences. The status is one of **Proposed**
     - The Government Portal defaults to Arabic and adds a `service` type with fee, processing-time, requirements and channel fields and an `audience` taxonomy.
     - The University pack adds a `program` type with degree, duration, language and credit fields and a `faculty` taxonomy.
     - `ShippedPacksTest` applies every pack, with and without samples, and removes its samples. This is the apply-then-delete exit criterion.
+    - Its data provider lists the five slugs rather than reading the directory, because PHPUnit evaluates providers even for tests outside the selected group and the `core-only` job deletes the packs.
+- **Implementation notes (Twig sandbox, 2026-12-12):**
+  - `Cms\Theme\ThemeSandbox` adds Twig's `SandboxExtension` in global mode to every theme environment. The admin and the core templates used without a theme are not sandboxed; core templates included from a theme (`@core/…`) run inside it.
+  - The policy is strict (`SecurityPolicy::setStrict(true)`):
+    - Tags: `apply`, `block`, `embed`, `extends`, `for`, `from`, `if`, `import`, `include`, `macro`, `set`, `use`, `verbatim` and `with`. Not allowed: `autoescape`, `deprecated`, `do`, `flush`, `guard`, `sandbox` and any tag a later extension adds.
+    - Filters, functions and tests: everything the core and plugins register, except the `raw` filter, the `constant` function and test, and the `source`, `template_from_string` and `dump` functions. The helpers that return HTML (`render_blocks`, `seo_head`, `region`, `hook` and the `inline_markup` filter) are marked safe by the core, so themes need no `|raw`.
+    - Methods and properties: none. The core passes templates arrays and scalars only, so the method and property allow-list in the original decision is empty.
+  - A template that breaks the policy raises a security error when it is compiled or rendered. The theme renderer logs it and renders the page with the core templates, as for any broken theme template, and the response is not cached. `ThemeSandboxTest` covers each refused construct.
 - **Consequences:**
   - Third-party code can extend the CMS through one documented API, and failures stay contained.
   - The engine is honest about its limits: capabilities are a contract, not a sandbox (SECURITY.md §8.1).

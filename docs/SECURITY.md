@@ -138,7 +138,9 @@ Status: **Proposed. Awaiting approval.** Release 1 implementation targets are ma
 ### 8.3 Themes
 Themes contain **no PHP**: only Twig templates, JSON and assets (ADR-010). Third-party themes can be rendered under the **Twig sandbox policy** (allow-listed tags, filters, functions and methods). This makes themes substantially safer than plugins. Any logic a theme needs must come from a plugin.
 
-*Phase 8 status:* the manifest validator refuses PHP and server-configuration files and unsafe asset paths, asset publishing copies only known static file types (never SVG, HTML, PHP or `.htaccess`), and every theme renders in its own auto-escaping Twig environment. **The sandbox and theme upload are not built yet (Phase 10)**: themes are copied onto the server by the operator and are trusted like any other code there. Activating a theme needs `themes.manage` and a recent password.
+*Phase 8 status:* the manifest validator refuses PHP and server-configuration files and unsafe asset paths, asset publishing copies only known static file types (never SVG, HTML, PHP or `.htaccess`), and every theme renders in its own auto-escaping Twig environment. **The sandbox and theme upload are not built yet (Phase 10)**: themes are copied onto the server by the operator and are trusted like any other code there.
+
+*Phase 10 status:* every theme renders in Twig's sandbox under a strict allow-list (THEME_DEVELOPMENT.md §9): no `|raw`, `constant`, `source`, `template_from_string` or `dump`, no `autoescape` or other unlisted tags, and no object methods or properties. A template that breaks the policy is refused and the page falls back to the core templates (`ThemeSandboxTest`). Activating a theme needs `themes.manage` and a recent password.
 
 ## 9. API security
 

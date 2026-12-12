@@ -35,7 +35,7 @@ _Last updated: 2026-12-12_
 | Plugin engine: manifest, discovery, lifecycle, capabilities, migrations and linter, loading, safe mode, failure isolation | Implemented, CI green | `PluginLifecycleTest`, `PluginIsolationTest`; `src/Extension/` |
 | Install policy, package upload, signatures, checksums, integrity check | Partly implemented | Policy, checksums, Ed25519 signatures and `integrity:check`/`integrity:generate` in `PackageTrustTest`. Upload not started. |
 | Extensions admin screen (Super Administrators, recent password, audit) | Implemented, CI green | `ExtensionAdminTest`, `AdminScreensTest` |
-| Twig sandbox for themes; theme upload | Not started | Deferred here by ADR-027 |
+| Twig sandbox for themes; theme upload | Partly implemented | Sandbox: `ThemeSandbox`, `ThemeSandboxTest` (refused constructs fall back to the core templates). Theme upload not started |
 | Extension API documentation | Not started | |
 | Starter-pack engine, installer step, CLI, admin screen, sample-content removal | Implemented, CI pending | `StarterPackEngineTest` (failures roll back, unsafe packs refused), `StarterPackAdminTest`, `InstallationTest` (web install with a pack, then `pack:apply --pending`); `src/StarterPack/`. The installer records the pack rather than applying it (ADR-029 implementation notes) |
 | Packs: Blog & Publishing, General Business, Corporate, Government Portal (lite), University (lite) | Implemented, CI pending | `extensions/starter-packs/`; Arabic texts not natively reviewed |

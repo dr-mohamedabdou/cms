@@ -68,6 +68,9 @@ final class ThemeEnvironmentFactory
                 $twig->addExtension($this->app->make($class));
             }
         }
+        if ($chain !== null) {
+            ThemeSandbox::enable($twig);
+        }
 
         return $twig;
     }

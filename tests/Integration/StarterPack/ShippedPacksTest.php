@@ -19,20 +19,26 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 final class ShippedPacksTest extends StarterPackTestCase
 {
+    private const PACKS = ['blog', 'business', 'corporate', 'government-portal', 'university'];
+
     /**
+     * A fixed list, not the directory: PHPUnit evaluates data providers even for
+     * tests outside the selected group, and the core-only CI job removes the packs.
+     *
      * @return iterable<string, array{string}>
      */
     public static function shippedPacks(): iterable
     {
-        foreach (glob(dirname(__DIR__, 3) . '/extensions/starter-packs/*/pack.json') ?: [] as $file) {
-            $slug = basename(dirname($file));
+        foreach (self::PACKS as $slug) {
             yield $slug => [$slug];
         }
     }
 
     public function testFivePacksShip(): void
     {
-        self::assertSame(['blog', 'business', 'corporate', 'government-portal', 'university'], array_keys(iterator_to_array(self::shippedPacks())));
+        $found = array_map(static fn(string $file): string => basename(dirname($file)), glob(dirname(__DIR__, 3) . '/extensions/starter-packs/*/pack.json') ?: []);
+
+        self::assertSame(self::PACKS, $found, 'Every shipped pack is in the list above, so each one is applied by this test.');
     }
 
     #[DataProvider('shippedPacks')]
