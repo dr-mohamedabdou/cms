@@ -76,6 +76,49 @@ jobs:
       - name: Console smoke test
         run: php bin/cms about && php bin/cms route:list
 
+  core-only:
+    name: Core only (no theme, plugin or starter pack)
+    runs-on: ubuntu-latest
+    services:
+      database:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: cms_test
+          MARIADB_USER: cms
+          MARIADB_PASSWORD: cms
+        ports:
+          - 3306:3306
+    env:
+      CMS_TEST_DB_HOST: 127.0.0.1
+      CMS_TEST_DB_PORT: '3306'
+      CMS_TEST_DB_DATABASE: cms_test
+      CMS_TEST_DB_USERNAME: cms
+      CMS_TEST_DB_PASSWORD: cms
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, mbstring, pdo_mysql, sodium, zip, gd, fileinfo
+          coverage: none
+          tools: composer:v2
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Remove every bundled extension, starter pack and example
+        run: rm -rf extensions/themes extensions/plugins extensions/starter-packs examples tests/Fixtures/plugins tests/Integration/Extension
+      - name: Wait for the database
+        run: |
+          for i in $(seq 1 60); do
+            php -r 'try { new PDO("mysql:host=127.0.0.1;port=3306;dbname=cms_test", "cms", "cms"); exit(0); } catch (Throwable) { exit(1); }' && exit 0
+            sleep 2
+          done
+          echo "Database did not become ready" >&2
+          exit 1
+      - run: vendor/bin/phpunit --testsuite unit,http,architecture
+      - run: vendor/bin/phpunit --group core-only --fail-on-skipped
+      - name: Console smoke test
+        run: php bin/cms about && php bin/cms route:list
+
   accessibility:
     name: Accessibility and keyboard (axe-core, Playwright)
     runs-on: ubuntu-latest
