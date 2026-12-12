@@ -1,0 +1,185 @@
+[
+  {
+    "key": "post:welcome",
+    "type": "post",
+    "terms": {
+      "category": [
+        {
+          "$ref": "term:news"
+        }
+      ]
+    },
+    "translations": {
+      "en": {
+        "title": "Welcome to the blog",
+        "slug": "welcome",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "This is the first post. Edit it or move it to the trash when you are ready to publish your own."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "What comes next",
+              "level": "2"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Use categories to group posts and tags to connect related topics."
+            }
+          }
+        ],
+        "excerpt": "The first post of the blog."
+      },
+      "ar": {
+        "title": "مرحبًا بكم في المدونة",
+        "slug": "مرحبا",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "هذه أول تدوينة. حرّرها أو انقلها إلى سلة المحذوفات عندما تكون جاهزًا لنشر تدويناتك."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "ما التالي",
+              "level": "2"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "استخدم التصنيفات لتجميع التدوينات والوسوم لربط الموضوعات المتقاربة."
+            }
+          }
+        ],
+        "excerpt": "أول تدوينة في المدونة."
+      }
+    }
+  },
+  {
+    "key": "post:writing-guide",
+    "type": "post",
+    "terms": {
+      "category": [
+        {
+          "$ref": "term:guides"
+        }
+      ]
+    },
+    "translations": {
+      "en": {
+        "title": "A short guide to clear writing",
+        "slug": "clear-writing",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Clear writing helps every reader."
+            }
+          },
+          {
+            "type": "list",
+            "attrs": {
+              "ordered": false,
+              "items": "Put the main point first.\nUse short sentences.\nExplain terms the first time you use them."
+            }
+          },
+          {
+            "type": "quote",
+            "attrs": {
+              "text": "Write to be understood, not to impress.",
+              "citation": ""
+            }
+          }
+        ],
+        "excerpt": "Three habits that make posts easier to read."
+      },
+      "ar": {
+        "title": "دليل قصير للكتابة الواضحة",
+        "slug": "الكتابة-الواضحة",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "الكتابة الواضحة تفيد كل قارئ."
+            }
+          },
+          {
+            "type": "list",
+            "attrs": {
+              "ordered": false,
+              "items": "ابدأ بالفكرة الرئيسة.\nاستخدم جملًا قصيرة.\nاشرح المصطلحات عند أول استخدام لها."
+            }
+          },
+          {
+            "type": "quote",
+            "attrs": {
+              "text": "اكتب لتُفهم، لا لتُبهر.",
+              "citation": ""
+            }
+          }
+        ],
+        "excerpt": "ثلاث عادات تجعل التدوينات أسهل قراءة."
+      }
+    }
+  },
+  {
+    "key": "post:why-publish",
+    "type": "post",
+    "terms": {
+      "category": [
+        {
+          "$ref": "term:opinion"
+        }
+      ]
+    },
+    "translations": {
+      "en": {
+        "title": "Why we publish in two languages",
+        "slug": "two-languages",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Publishing in Arabic and English lets more readers follow our work."
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Each article is written for its readers, not translated word for word."
+            }
+          }
+        ],
+        "excerpt": "Our approach to bilingual publishing."
+      },
+      "ar": {
+        "title": "لماذا ننشر بلغتين",
+        "slug": "لغتان",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "النشر بالعربية والإنجليزية يتيح لمزيد من القراء متابعة عملنا."
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "نكتب كل مقال لقرائه، ولا نترجمه كلمة بكلمة."
+            }
+          }
+        ],
+        "excerpt": "نهجنا في النشر بلغتين."
+      }
+    }
+  }
+]

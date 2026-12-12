@@ -1,0 +1,84 @@
+[
+  {
+    "key": "main",
+    "location": "primary",
+    "name": {
+      "en": "Main",
+      "ar": "الرئيسية"
+    },
+    "items": [
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:home"
+        },
+        "label": {
+          "en": "Home",
+          "ar": "الرئيسية"
+        }
+      },
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:services"
+        },
+        "children": [
+          {
+            "type": "content",
+            "target": {
+              "$ref": "page:consulting"
+            }
+          },
+          {
+            "type": "content",
+            "target": {
+              "$ref": "page:support"
+            }
+          }
+        ]
+      },
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:about"
+        }
+      },
+      {
+        "type": "archive",
+        "target": "post",
+        "label": {
+          "en": "News",
+          "ar": "الأخبار"
+        }
+      },
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:contact"
+        }
+      }
+    ]
+  },
+  {
+    "key": "footer",
+    "location": "footer",
+    "name": {
+      "en": "Footer",
+      "ar": "التذييل"
+    },
+    "items": [
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:about"
+        }
+      },
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:contact"
+        }
+      }
+    ]
+  }
+]

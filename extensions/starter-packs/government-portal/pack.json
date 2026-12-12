@@ -1,0 +1,49 @@
+{
+  "name": {
+    "en": "Government Portal (lite)",
+    "ar": "بوابة حكومية (مبسطة)"
+  },
+  "description": {
+    "en": "A government portal in Arabic first: a service catalogue with fees, processing times and audiences, news, open data and an accessibility statement.",
+    "ar": "بوابة حكومية بالعربية أولًا: دليل خدمات بالرسوم ومدة الإنجاز والفئات المستفيدة، وأخبار، وبيانات مفتوحة، وبيان لإمكانية الوصول."
+  },
+  "version": "1.0.0",
+  "requires": {
+    "cms": ">=0.1"
+  },
+  "theme": {
+    "slug": "default",
+    "required": false,
+    "fallback": "default"
+  },
+  "plugins": {
+    "required": [],
+    "recommended": []
+  },
+  "languages": {
+    "enabled": [
+      "ar",
+      "en"
+    ],
+    "default": "ar"
+  },
+  "content_types": "content/types.json",
+  "taxonomies": "content/taxonomies.json",
+  "field_groups": "content/fields.json",
+  "terms": "content/terms.json",
+  "content": [
+    "content/pages.json"
+  ],
+  "sample_content": [
+    "content/sample-services.json"
+  ],
+  "menus": "content/menus.json",
+  "regions": "content/regions.json",
+  "reading": {
+    "front_page": {
+      "$ref": "page:home"
+    },
+    "per_page": 12
+  },
+  "slug": "government-portal"
+}

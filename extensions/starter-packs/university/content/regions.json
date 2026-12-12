@@ -1,0 +1,34 @@
+{
+  "sidebar": {
+    "en": [
+      {
+        "type": "heading",
+        "attrs": {
+          "text": "Admissions are open",
+          "level": "2"
+        }
+      },
+      {
+        "type": "paragraph",
+        "attrs": {
+          "text": "Apply before the end of the month."
+        }
+      }
+    ],
+    "ar": [
+      {
+        "type": "heading",
+        "attrs": {
+          "text": "القبول مفتوح",
+          "level": "2"
+        }
+      },
+      {
+        "type": "paragraph",
+        "attrs": {
+          "text": "قدّم طلبك قبل نهاية الشهر."
+        }
+      }
+    ]
+  }
+}

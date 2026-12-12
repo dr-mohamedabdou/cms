@@ -1,0 +1,187 @@
+[
+  {
+    "key": "service:id-renewal",
+    "type": "service",
+    "terms": {
+      "audience": [
+        {
+          "$ref": "term:residents"
+        }
+      ]
+    },
+    "translations": {
+      "en": {
+        "title": "Renew an identity card",
+        "slug": "renew-identity-card",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Renew your identity card online before it expires."
+            }
+          }
+        ],
+        "excerpt": "Renew your identity card online before it expires.",
+        "fields": {
+          "fee": "Free",
+          "duration": "3 working days",
+          "requirements": "A recent photo\nThe current card",
+          "channels": "Online, service centres"
+        }
+      },
+      "ar": {
+        "title": "تجديد بطاقة الهوية",
+        "slug": "تجديد-الهوية",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "جدّد بطاقة هويتك إلكترونيًا قبل انتهائها."
+            }
+          }
+        ],
+        "excerpt": "جدّد بطاقة هويتك إلكترونيًا قبل انتهائها.",
+        "fields": {
+          "fee": "مجانًا",
+          "duration": "3 أيام عمل",
+          "requirements": "صورة حديثة\nالبطاقة الحالية",
+          "channels": "إلكترونيًا، مراكز الخدمة"
+        }
+      }
+    }
+  },
+  {
+    "key": "service:business-licence",
+    "type": "service",
+    "terms": {
+      "audience": [
+        {
+          "$ref": "term:businesses"
+        }
+      ]
+    },
+    "translations": {
+      "en": {
+        "title": "Apply for a business licence",
+        "slug": "business-licence",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Register a new business and receive its licence."
+            }
+          }
+        ],
+        "excerpt": "Register a new business and receive its licence.",
+        "fields": {
+          "fee": "Depends on the activity",
+          "duration": "5 working days",
+          "requirements": "Commercial registration\nA lease contract",
+          "channels": "Online"
+        }
+      },
+      "ar": {
+        "title": "إصدار رخصة تجارية",
+        "slug": "رخصة-تجارية",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "سجّل نشاطًا تجاريًا جديدًا واحصل على رخصته."
+            }
+          }
+        ],
+        "excerpt": "سجّل نشاطًا تجاريًا جديدًا واحصل على رخصته.",
+        "fields": {
+          "fee": "حسب النشاط",
+          "duration": "5 أيام عمل",
+          "requirements": "السجل التجاري\nعقد الإيجار",
+          "channels": "إلكترونيًا"
+        }
+      }
+    }
+  },
+  {
+    "key": "service:visitor-permit",
+    "type": "service",
+    "terms": {
+      "audience": [
+        {
+          "$ref": "term:visitors"
+        }
+      ]
+    },
+    "translations": {
+      "en": {
+        "title": "Request a visitor permit",
+        "slug": "visitor-permit",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Request a permit for a short visit."
+            }
+          }
+        ],
+        "excerpt": "Request a permit for a short visit.",
+        "fields": {
+          "fee": "Free",
+          "duration": "1 working day",
+          "requirements": "A valid passport",
+          "channels": "Online, airport counters"
+        }
+      },
+      "ar": {
+        "title": "طلب تصريح زيارة",
+        "slug": "تصريح-زيارة",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "اطلب تصريحًا لزيارة قصيرة."
+            }
+          }
+        ],
+        "excerpt": "اطلب تصريحًا لزيارة قصيرة.",
+        "fields": {
+          "fee": "مجانًا",
+          "duration": "يوم عمل واحد",
+          "requirements": "جواز سفر ساري",
+          "channels": "إلكترونيًا، منافذ المطار"
+        }
+      }
+    }
+  },
+  {
+    "key": "post:portal-launch",
+    "type": "post",
+    "translations": {
+      "en": {
+        "title": "The new portal is live",
+        "slug": "portal-launch",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "All services are now available in one place, in Arabic and English."
+            }
+          }
+        ],
+        "excerpt": "One place for every service."
+      },
+      "ar": {
+        "title": "إطلاق البوابة الجديدة",
+        "slug": "إطلاق-البوابة",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "أصبحت جميع الخدمات متاحة الآن في مكان واحد، بالعربية والإنجليزية."
+            }
+          }
+        ],
+        "excerpt": "مكان واحد لكل الخدمات."
+      }
+    }
+  }
+]

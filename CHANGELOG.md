@@ -129,5 +129,9 @@ All notable changes to this project are documented here. The format follows [Kee
   - Personal access tokens (`cms_pat_…`, stored as SHA-256 and shown once) with scopes that cap the user's permissions, an optional expiry and an optional IP allow-list. They are managed on `/account/tokens` (new permission `api.tokens`) or with `bin/cms token:create`.
   - API settings (`/admin/settings/api`): anonymous reading (on by default), writing (off by default) and the rate limit.
   - Plugins read and write content in the API's representation; the `api.content.resource` filter can extend it.
+  - Starter packs (`Cms\StarterPack`, PLUGIN_DEVELOPMENT.md §9): JSON-and-images packs that are checked before any change and applied through the public services in one transaction. Applying a pack sets up languages, content types, taxonomies and terms, field groups, media, content with translations, menus and locations, regions and the front page. Existing schema and menus are kept and reported. Every item is tagged `starter-pack:{slug}`, and sample content can be moved to the trash in one step.
+  - Five packs in Arabic and English: Blog & Publishing, General Business, Corporate, Government Portal (lite, with a `service` type, service fields and an `audience` taxonomy) and University (lite, with a `program` type, programme fields and a `faculty` taxonomy).
+  - *System → Starter packs* (`/admin/starter-packs`, Super Administrators, recent password), a dashboard widget, and console commands `pack:list`, `pack:apply [--sample|--pending]` and `pack:remove-samples`.
+  - Installer starter-pack step: the web form and the CLI `starter_pack` section record the chosen pack, which is applied afterwards (`pack:apply --pending`, or the admin after a web install). The CLI no longer rejects the section.
 
 No application code has been released yet.

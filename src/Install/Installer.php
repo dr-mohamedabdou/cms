@@ -21,6 +21,7 @@ use Cms\Database\Migrations\MigrationRepository;
 use Cms\Database\Migrations\MigrationSource;
 use Cms\Database\Migrations\Migrator;
 use Cms\Database\Schema\Schema;
+use Cms\Extension\ExtensionException;
 use Cms\Foundation\Paths;
 use Cms\Foundation\RequestContext;
 use Cms\Foundation\Uid\IdGenerator;
@@ -37,6 +38,8 @@ use Cms\Settings\CoreSettings;
 use Cms\Settings\SettingsRegistry;
 use Cms\Settings\SettingsRepository;
 use Cms\Settings\SettingsService;
+use Cms\StarterPack\PackLoader;
+use Cms\StarterPack\StarterPackService;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
@@ -54,8 +57,10 @@ use Psr\Log\LoggerInterface;
  *  8. Record the installation in the audit log.
  *
  * Any failure after step 2 drops the tables created, removes the written
- * config and lock, and throws InstallationFailedException. Phase 10 adds the
- * starter-pack step.
+ * config and lock, and throws InstallationFailedException. A chosen starter
+ * pack is recorded (core.starter_packs.pending) and applied afterwards
+ * through the normal services: `bin/cms pack:apply --pending`, which the CLI
+ * installer runs, or System → Starter packs after a web install (ADR-029).
  */
 final readonly class Installer
 {
@@ -76,6 +81,7 @@ final readonly class Installer
         private ClockInterface $clock,
         private LoggerInterface $logger,
         private EventDispatcherInterface $events,
+        private PackLoader $packs,
     ) {}
 
     /**
@@ -99,6 +105,14 @@ final readonly class Installer
         $problem = $this->passwords->problem($request->adminPassword, [$request->adminEmail, $request->adminName]);
         if ($problem !== null) {
             throw ValidationException::single('admin_password', $problem);
+        }
+
+        if ($request->starterPack !== '') {
+            try {
+                $this->packs->load($request->starterPack);
+            } catch (ExtensionException) {
+                throw ValidationException::single('starter_pack', 'validation.starter_pack');
+            }
         }
 
         $connection = new Connection($request->database);
@@ -125,12 +139,17 @@ final readonly class Installer
             $identity = (new IdentityService(new IdentityRepository($connection), new Encrypter(new Keyring($key)), $this->ids, $this->clock, $authorizer))
                 ->create($request->baseUrl, $request->database->database, $request->environment->value, $schemaVersion);
 
-            (new SettingsService(new SettingsRepository($connection), $this->settingsRegistry, $authorizer, $this->clock, $connection, $audit, $this->events))
-                ->setMany(CoreSettings::SITE, [
-                    'name' => $request->siteName,
-                    'base_url' => $request->baseUrl,
-                    'timezone' => $request->timezone,
-                ]);
+            $settings = new SettingsService(new SettingsRepository($connection), $this->settingsRegistry, $authorizer, $this->clock, $connection, $audit, $this->events);
+            $settings->setMany(CoreSettings::SITE, [
+                'name' => $request->siteName,
+                'base_url' => $request->baseUrl,
+                'timezone' => $request->timezone,
+            ]);
+            if ($request->starterPack !== '') {
+                // Applied after installation through the normal services: by the
+                // CLI right away, or offered to the administrator after a web install.
+                $settings->setMany(StarterPackService::NAMESPACE, ['pending' => ['slug' => $request->starterPack, 'sample' => $request->starterPackSample]]);
+            }
             (new LanguageService(new LanguageRepository($connection), $authorizer, $audit, $this->clock))
                 ->configure($request->languages, $request->defaultLanguage);
 
@@ -152,7 +171,7 @@ final readonly class Installer
 
         $this->logger->notice('CMS installed: installation {uuid}, schema {schema}.', ['uuid' => $identity->uuid, 'schema' => $schemaVersion]);
 
-        return new InstallResult($identity, $applied, $admin->email, $admin->uuid);
+        return new InstallResult($identity, $applied, $admin->email, $admin->uuid, $request->starterPack);
     }
 
     /**

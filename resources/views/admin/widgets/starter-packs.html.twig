@@ -1,0 +1,10 @@
+{% if widget.pending %}
+<p>{{ i18n.t('packs.pending.notice', {pack: widget.pending.slug}) }}</p>
+<a class="btn btn-primary btn-sm" href="{{ base_path }}/admin/starter-packs">{{ i18n.t('packs.widget.review') }}</a>
+{% elseif widget.applied is not empty %}
+<p class="mb-2">{{ i18n.t('packs.widget.applied', {packs: widget.applied|join(', ')}) }}</p>
+<a href="{{ base_path }}/admin/starter-packs">{{ i18n.t('packs.widget.open') }}</a>
+{% else %}
+<p class="mb-2">{{ i18n.t('packs.widget.none') }}</p>
+<a href="{{ base_path }}/admin/starter-packs">{{ i18n.t('packs.widget.open') }}</a>
+{% endif %}

@@ -1,0 +1,43 @@
+{
+  "category": [
+    {
+      "key": "term:news",
+      "translations": {
+        "en": {
+          "name": "News",
+          "slug": "news"
+        },
+        "ar": {
+          "name": "أخبار",
+          "slug": "أخبار"
+        }
+      }
+    },
+    {
+      "key": "term:guides",
+      "translations": {
+        "en": {
+          "name": "Guides",
+          "slug": "guides"
+        },
+        "ar": {
+          "name": "أدلة",
+          "slug": "أدلة"
+        }
+      }
+    },
+    {
+      "key": "term:opinion",
+      "translations": {
+        "en": {
+          "name": "Opinion",
+          "slug": "opinion"
+        },
+        "ar": {
+          "name": "رأي",
+          "slug": "رأي"
+        }
+      }
+    }
+  ]
+}

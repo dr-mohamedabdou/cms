@@ -1,0 +1,187 @@
+[
+  {
+    "key": "program:civil-engineering",
+    "type": "program",
+    "terms": {
+      "faculty": [
+        {
+          "$ref": "term:engineering"
+        }
+      ]
+    },
+    "translations": {
+      "en": {
+        "title": "BSc Civil Engineering",
+        "slug": "civil-engineering",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Design and build the infrastructure of tomorrow."
+            }
+          }
+        ],
+        "excerpt": "Design and build the infrastructure of tomorrow.",
+        "fields": {
+          "degree": "Bachelor of Science",
+          "duration": "5 years",
+          "study_language": "English",
+          "credits": 160
+        }
+      },
+      "ar": {
+        "title": "بكالوريوس الهندسة المدنية",
+        "slug": "الهندسة-المدنية",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "صمّم وابنِ البنية التحتية للمستقبل."
+            }
+          }
+        ],
+        "excerpt": "صمّم وابنِ البنية التحتية للمستقبل.",
+        "fields": {
+          "degree": "بكالوريوس العلوم",
+          "duration": "5 سنوات",
+          "study_language": "الإنجليزية",
+          "credits": 160
+        }
+      }
+    }
+  },
+  {
+    "key": "program:mba",
+    "type": "program",
+    "terms": {
+      "faculty": [
+        {
+          "$ref": "term:business"
+        }
+      ]
+    },
+    "translations": {
+      "en": {
+        "title": "Master of Business Administration",
+        "slug": "mba",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "An evening programme for working professionals."
+            }
+          }
+        ],
+        "excerpt": "An evening programme for working professionals.",
+        "fields": {
+          "degree": "Master",
+          "duration": "2 years",
+          "study_language": "English",
+          "credits": 42
+        }
+      },
+      "ar": {
+        "title": "ماجستير إدارة الأعمال",
+        "slug": "ماجستير-إدارة-الأعمال",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "برنامج مسائي للمهنيين العاملين."
+            }
+          }
+        ],
+        "excerpt": "برنامج مسائي للمهنيين العاملين.",
+        "fields": {
+          "degree": "ماجستير",
+          "duration": "سنتان",
+          "study_language": "الإنجليزية",
+          "credits": 42
+        }
+      }
+    }
+  },
+  {
+    "key": "program:arabic-literature",
+    "type": "program",
+    "terms": {
+      "faculty": [
+        {
+          "$ref": "term:arts"
+        }
+      ]
+    },
+    "translations": {
+      "en": {
+        "title": "BA Arabic Language and Literature",
+        "slug": "arabic-literature",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Study the language, its literature and its heritage."
+            }
+          }
+        ],
+        "excerpt": "Study the language, its literature and its heritage.",
+        "fields": {
+          "degree": "Bachelor of Arts",
+          "duration": "4 years",
+          "study_language": "Arabic",
+          "credits": 132
+        }
+      },
+      "ar": {
+        "title": "بكالوريوس اللغة العربية وآدابها",
+        "slug": "اللغة-العربية",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "ادرس اللغة وآدابها وتراثها."
+            }
+          }
+        ],
+        "excerpt": "ادرس اللغة وآدابها وتراثها.",
+        "fields": {
+          "degree": "بكالوريوس الآداب",
+          "duration": "4 سنوات",
+          "study_language": "العربية",
+          "credits": 132
+        }
+      }
+    }
+  },
+  {
+    "key": "post:open-day",
+    "type": "post",
+    "translations": {
+      "en": {
+        "title": "Open day for new students",
+        "slug": "open-day",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Visit the campus, meet the faculty and ask about admissions."
+            }
+          }
+        ],
+        "excerpt": "Meet us on campus."
+      },
+      "ar": {
+        "title": "اليوم المفتوح للطلبة الجدد",
+        "slug": "اليوم-المفتوح",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "زر الحرم الجامعي والتقِ أعضاء هيئة التدريس واسأل عن القبول."
+            }
+          }
+        ],
+        "excerpt": "قابِلنا في الحرم الجامعي."
+      }
+    }
+  }
+]

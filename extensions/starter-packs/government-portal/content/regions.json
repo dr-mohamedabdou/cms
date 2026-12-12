@@ -1,0 +1,34 @@
+{
+  "sidebar": {
+    "ar": [
+      {
+        "type": "heading",
+        "attrs": {
+          "text": "مركز الاتصال",
+          "level": "2"
+        }
+      },
+      {
+        "type": "paragraph",
+        "attrs": {
+          "text": "متاح على مدار الساعة لخدمتكم."
+        }
+      }
+    ],
+    "en": [
+      {
+        "type": "heading",
+        "attrs": {
+          "text": "Call centre",
+          "level": "2"
+        }
+      },
+      {
+        "type": "paragraph",
+        "attrs": {
+          "text": "Available around the clock."
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+[
+  {
+    "key": "main",
+    "location": "primary",
+    "name": {
+      "en": "Main",
+      "ar": "الرئيسية"
+    },
+    "items": [
+      {
+        "type": "url",
+        "url": {
+          "en": "/",
+          "ar": "/ar"
+        },
+        "label": {
+          "en": "Home",
+          "ar": "الرئيسية"
+        }
+      },
+      {
+        "type": "term",
+        "target": {
+          "$ref": "term:news"
+        }
+      },
+      {
+        "type": "term",
+        "target": {
+          "$ref": "term:guides"
+        }
+      },
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:about"
+        },
+        "children": [
+          {
+            "type": "content",
+            "target": {
+              "$ref": "page:write-for-us"
+            }
+          }
+        ]
+      },
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:contact"
+        }
+      }
+    ]
+  },
+  {
+    "key": "footer",
+    "location": "footer",
+    "name": {
+      "en": "Footer",
+      "ar": "التذييل"
+    },
+    "items": [
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:about"
+        }
+      },
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:contact"
+        }
+      }
+    ]
+  }
+]

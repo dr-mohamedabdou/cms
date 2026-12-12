@@ -1,0 +1,86 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+<p class="text-body-secondary">{{ i18n.t('packs.intro') }}</p>
+{% if pending %}
+<div class="alert alert-info" role="status">
+    <p>{{ i18n.t('packs.pending.notice', {pack: pending.slug}) }}</p>
+    <div class="d-flex flex-wrap gap-2">
+        <form method="post" action="{{ base_path }}/admin/starter-packs/{{ pending.slug }}/apply" class="d-inline">
+            <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+            {% if pending.sample %}<input type="hidden" name="sample" value="1">{% endif %}
+            <button type="submit" class="btn btn-primary btn-sm">{{ i18n.t('packs.pending.apply', {pack: pending.slug}) }}</button>
+        </form>
+        {{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/starter-packs/pending/dismiss', 'packs.pending.dismiss') }}
+    </div>
+</div>
+{% endif %}
+{% if has_content %}
+<div class="alert alert-warning" role="note">{{ i18n.t('packs.content_warning') }}</div>
+{% endif %}
+{% if packs is empty %}
+<p>{{ i18n.t('packs.empty') }}</p>
+{% else %}
+<ul class="list-unstyled row row-cols-1 row-cols-xl-2 g-4">
+    {% for pack in packs %}
+    <li class="col">
+        <section class="card h-100{% if pack.applied_at %} border-primary{% elseif pack.error %} border-danger{% endif %}" aria-labelledby="pack-{{ pack.slug }}">
+            <div class="card-body">
+                <h2 class="h5 card-title" id="pack-{{ pack.slug }}">
+                    {{ pack.name }}
+                    {% if pack.applied_at %}<span class="badge text-bg-primary ms-1">{{ i18n.t('packs.status.applied') }}</span>{% endif %}
+                </h2>
+                <p class="small text-body-secondary mb-2">
+                    <code dir="ltr">{{ pack.slug }}</code>
+                    {% if pack.version %} · {{ i18n.t('extensions.version', {version: pack.version}) }}{% endif %}
+                </p>
+                {% if pack.description %}<p class="card-text">{{ pack.description }}</p>{% endif %}
+                {% if not pack.error %}
+                <dl class="row small mb-2">
+                    <dt class="col-sm-4">{{ i18n.t('packs.languages') }}</dt>
+                    <dd class="col-sm-8" dir="ltr">{{ pack.languages|join(', ') }}</dd>
+                    {% if pack.theme %}
+                    <dt class="col-sm-4">{{ i18n.t('packs.theme') }}</dt>
+                    <dd class="col-sm-8"><code dir="ltr">{{ pack.theme }}</code></dd>
+                    {% endif %}
+                    {% if pack.plugins is not empty %}
+                    <dt class="col-sm-4">{{ i18n.t('packs.plugins') }}</dt>
+                    <dd class="col-sm-8" dir="ltr">{{ pack.plugins|join(', ') }}</dd>
+                    {% endif %}
+                </dl>
+                {% endif %}
+                {% if pack.applied_at %}
+                <p class="small mb-0">{{ i18n.t('packs.applied_at') }} <time datetime="{{ fmt.iso(pack.applied_at) }}">{{ fmt.dateTime(pack.applied_at) }}</time></p>
+                {% endif %}
+                {% if pack.error %}
+                <div class="alert alert-danger mb-0">
+                    <h3 class="h6">{{ i18n.t('packs.invalid') }}</h3>
+                    <p class="mb-0">{{ pack.error }}</p>
+                </div>
+                {% endif %}
+            </div>
+            {% if not pack.error %}
+            <div class="card-footer d-flex flex-wrap gap-2">
+                {% set params = {name: pack.name} %}
+                {% if not pack.applied_at %}
+                <form method="post" action="{{ base_path }}/admin/starter-packs/{{ pack.slug }}/apply" class="d-inline" data-confirm="{{ i18n.t(has_content ? 'packs.apply.confirm_content' : 'packs.apply.confirm', params) }}">
+                    <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+                    {% if pack.has_samples %}
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="sample" value="1" id="sample-{{ pack.slug }}" checked>
+                        <label class="form-check-label small" for="sample-{{ pack.slug }}">{{ i18n.t('packs.with_samples') }}</label>
+                    </div>
+                    {% endif %}
+                    <button type="submit" class="btn btn-primary btn-sm">{{ i18n.t('packs.apply', params) }}</button>
+                </form>
+                {% elseif pack.samples > 0 %}
+                {{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/starter-packs/' ~ pack.slug ~ '/remove-samples', 'packs.remove_samples', 'outline-danger', 'packs.remove_samples.confirm', {count: fmt.number(pack.samples)}) }}
+                {% endif %}
+            </div>
+            {% endif %}
+        </section>
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

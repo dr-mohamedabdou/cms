@@ -1,0 +1,198 @@
+[
+  {
+    "key": "page:home",
+    "type": "page",
+    "translations": {
+      "en": {
+        "title": "Learn, discover, lead",
+        "slug": "home",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Undergraduate and graduate programmes taught by experienced faculty."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "Study with us",
+              "level": "2"
+            }
+          },
+          {
+            "type": "list",
+            "attrs": {
+              "ordered": false,
+              "items": "Accredited programmes\nScholarships for outstanding students\nResearch centres open to students"
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "تعلّم واكتشف وقُد",
+        "slug": "الرئيسية",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "برامج للبكالوريوس والدراسات العليا يدرّسها أعضاء هيئة تدريس ذوو خبرة."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "ادرس معنا",
+              "level": "2"
+            }
+          },
+          {
+            "type": "list",
+            "attrs": {
+              "ordered": false,
+              "items": "برامج معتمدة\nمنح للطلبة المتفوقين\nمراكز بحثية مفتوحة للطلبة"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:admissions",
+    "type": "page",
+    "menu_order": 1,
+    "translations": {
+      "en": {
+        "title": "Admissions",
+        "slug": "admissions",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "How to apply, key dates and entry requirements."
+            }
+          },
+          {
+            "type": "list",
+            "attrs": {
+              "ordered": true,
+              "items": "Create an applicant account.\nUpload your documents.\nFollow your application online."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "القبول والتسجيل",
+        "slug": "القبول",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "طريقة التقديم والمواعيد المهمة وشروط القبول."
+            }
+          },
+          {
+            "type": "list",
+            "attrs": {
+              "ordered": true,
+              "items": "أنشئ حساب متقدم.\nارفع مستنداتك.\nتابع طلبك إلكترونيًا."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:research",
+    "type": "page",
+    "menu_order": 2,
+    "translations": {
+      "en": {
+        "title": "Research",
+        "slug": "research",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Our research centres work with industry and government on regional challenges."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "البحث العلمي",
+        "slug": "البحث-العلمي",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "تعمل مراكزنا البحثية مع القطاع الصناعي والجهات الحكومية على تحديات المنطقة."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:about",
+    "type": "page",
+    "menu_order": 3,
+    "translations": {
+      "en": {
+        "title": "About the university",
+        "slug": "about",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "A public university with faculties of engineering, business and the arts."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "عن الجامعة",
+        "slug": "عن-الجامعة",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "جامعة حكومية تضم كليات الهندسة وإدارة الأعمال والآداب."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:contact",
+    "type": "page",
+    "menu_order": 4,
+    "translations": {
+      "en": {
+        "title": "Contact",
+        "slug": "contact",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Admissions office, student services and campus maps."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "اتصل بنا",
+        "slug": "اتصل-بنا",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "مكتب القبول وخدمات الطلبة وخرائط الحرم الجامعي."
+            }
+          }
+        ]
+      }
+    }
+  }
+]

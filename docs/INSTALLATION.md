@@ -3,7 +3,7 @@
 Status:
 - **Implemented in Phase 3:** the web installer (§3) and the non-interactive installer (§4), apart from the administrator and starter-pack steps.
 - **Implemented in Phase 4:** the administrator step and the audit-log entry for the installation.
-- **Phase 10:** the starter-pack step.
+- **Implemented in Phase 10:** the starter-pack step (ADR-029). The installer records the chosen pack; it is applied afterwards through the normal services.
 - **Still planned:** cron and the scheduler (§5), and upgrades (§7).
 
 See ADR-022.
@@ -45,7 +45,7 @@ Never upload the whole project into `public_html`. The installer detects this an
 
 ## 3. Web installer
 
-Open the site in a browser; every page redirects to `/install` until the CMS is installed. The installer is a single form that needs no JavaScript, available in Arabic and English. It needs cookies, because its CSRF token is held in the session. **Implemented now:** the requirements check, database, site, administrator and finalize steps, and the audit-log entry. **Not yet:** the starter-pack step (Phase 10). If any step after the database check fails, the installer drops the tables it created, removes the files it wrote and reports the failure.
+Open the site in a browser; every page redirects to `/install` until the CMS is installed. The installer is a single form that needs no JavaScript, available in Arabic and English. It needs cookies, because its CSRF token is held in the session. **Implemented:** the requirements check, the database, site, administrator, starter-pack and finalize steps, and the audit-log entry. If any step after the database check fails, the installer drops the tables it created, removes the files it wrote and reports the failure.
 
 Planned steps (design):
 
@@ -54,18 +54,18 @@ Planned steps (design):
 3. **Database:** host, port, name, user, password and table prefix. The installer tests the connection, checks the version, charset support and privileges, and refuses a non-empty database that has the same prefix.
 4. **Site:** site name, default language, enabled languages (Arabic and English at installation; more can be added afterwards under *Languages*), timezone, base URL (detected, confirmable) and environment (production/staging/development).
 5. **Administrator:** name, email and password (at least 12 characters, not a common password and not containing the name or email). The account becomes the Super Administrator. **Implemented:** two-factor authentication is required for that role, so the first sign-in asks the administrator to enrol an authenticator app before anything else.
-6. **Starter pack (optional):** Corporate, Government Portal, University, General Business, Blog & Publishing or *Blank*. Shows the recommended theme and modules, and whether they are available. Optional sample content.
+6. **Starter pack (optional):** Blog & Publishing, General Business, Corporate, Government Portal (lite), University (lite) or *Blank site*, with optional sample content. **Implemented:** the choice is checked and recorded. After the first sign-in, *System → Starter packs* and a dashboard widget offer to apply it. Missing recommended themes and plugins are reported when it is applied (PLUGIN_DEVELOPMENT.md §9).
 7. **Finalize:**
    - Generate the app key, installation UUID and Ed25519 key pair.
    - Write `config/app.php` (chmod 600).
    - Run migrations and seed roles, permissions and languages.
-   - Create the admin and apply the starter pack.
+   - Create the admin and record the chosen starter pack.
    - Write `storage/installed.lock` and audit-log the completed installation.
    - Show the cron line to add.
 
 ## 4. Non-interactive installation
 
-Implemented. The `admin` section is required. Until Phase 10 the `starter_pack` section is **rejected** with an error rather than silently ignored, so remove it from the file for now. Plaintext `database.password` and `admin.password` are rejected: put each password in an environment variable and name it in `password_env`. `--force` replaces an existing `config/app.php`.
+Implemented. The `admin` section is required. `starter_pack` is optional; when given it must be an object with `slug` and `sample_content`. Plaintext `database.password` and `admin.password` are rejected: put each password in an environment variable and name it in `password_env`. `--force` replaces an existing `config/app.php`.
 
 Used for automation, CI and, in Release 3, central provisioning:
 ```bash
@@ -79,7 +79,12 @@ php bin/cms install --config=/secure/path/site.json --no-interaction
   "starter_pack": { "slug": "government-portal", "sample_content": false }
 }
 ```
-Secrets are read from environment variables, never from the JSON file. The command outputs the installation UUID, the public-key fingerprint and the administrator's email and UUID as JSON.
+Secrets are read from environment variables, never from the JSON file. The command outputs the installation UUID, the public-key fingerprint, the administrator's email and UUID, and the recorded starter pack as JSON.
+
+A starter pack is recorded, not applied, by `install`. The command prints the next step on stderr, so stdout stays valid JSON. Apply the pack with:
+```bash
+php bin/cms pack:apply --pending
+```
 
 ## 5. Cron
 

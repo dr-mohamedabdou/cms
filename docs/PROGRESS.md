@@ -16,7 +16,7 @@ _Last updated: 2026-12-12_
 |---|---|---|
 | 1. Architecture & planning | **Complete** | Approved 2026-12-06. Reconciliation with the original specification is blocked until it is supplied (Q1). |
 | 2. Foundation | **In progress** (owner-approved) | All exit criteria met and CI green. Still unverified: building the Docker environment, and serving through Apache. An attempt to set up Apache in the development container was not permitted by the session's permission settings. |
-| 3. Installation & identity | **In progress** (owner-approved) | All roadmap exit criteria met and CI green. Not marked Complete because the web-root HTTP probe is untested. The administrator step and audit entry were delivered in Phase 4; the starter-pack step waits for Phase 10. |
+| 3. Installation & identity | **In progress** (owner-approved) | All roadmap exit criteria met and CI green. Not marked Complete because the web-root HTTP probe is untested. The administrator step and audit entry were delivered in Phase 4; the starter-pack step in Phase 10. |
 | 4. Authentication & RBAC | **In progress** (owner-approved) | All three exit criteria pass and CI is green. Real SMTP delivery is untested. |
 | 5. Admin shell & i18n | **In progress** (owner-approved) | Both exit criteria pass, locally and in CI. Not marked Complete: no manual screen-reader test, and the Arabic texts are not natively reviewed. |
 | 6. Content engine | **In progress** (owner-approved) | All exit criteria pass, locally and in CI. Approved 2026-12-07. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the editor. |
@@ -32,17 +32,17 @@ _Last updated: 2026-12-12_
 | Item | Status | Evidence / notes |
 |---|---|---|
 | ADR-029: scope, plugin API, policy, signatures, packs, REST API, deferrals | Done | Owner approved starting Phase 10 on 2026-12-12 |
-| Plugin engine: manifest, discovery, lifecycle, capabilities, migrations and linter, loading, safe mode, failure isolation | Implemented, CI pending | `PluginLifecycleTest`, `PluginIsolationTest`; `src/Extension/` |
+| Plugin engine: manifest, discovery, lifecycle, capabilities, migrations and linter, loading, safe mode, failure isolation | Implemented, CI green | `PluginLifecycleTest`, `PluginIsolationTest`; `src/Extension/` |
 | Install policy, package upload, signatures, checksums, integrity check | Partly implemented | Policy, checksums, Ed25519 signatures and `integrity:check`/`integrity:generate` in `PackageTrustTest`. Upload not started. |
-| Extensions admin screen (Super Administrators, recent password, audit) | Implemented, CI pending | `ExtensionAdminTest`, `AdminScreensTest` |
+| Extensions admin screen (Super Administrators, recent password, audit) | Implemented, CI green | `ExtensionAdminTest`, `AdminScreensTest` |
 | Twig sandbox for themes; theme upload | Not started | Deferred here by ADR-027 |
 | Extension API documentation | Not started | |
-| Starter-pack engine, installer step, CLI, admin screen, sample-content removal | Not started | Completes ADR-022's installer pipeline |
-| Packs: Blog & Publishing, General Business, Corporate, Government Portal (lite), University (lite) | Not started | Q4 |
-| Content REST API v1 with personal access tokens | Implemented, CI pending | `ContentApiReadTest`, `ContentApiWriteTest`, `ApiAdminTest`, `TokenRulesTest`, authorization matrix with bearer tokens; `src/Api/`. `Idempotency-Key` deferred to Phase 12 |
+| Starter-pack engine, installer step, CLI, admin screen, sample-content removal | Implemented, CI pending | `StarterPackEngineTest` (failures roll back, unsafe packs refused), `StarterPackAdminTest`, `InstallationTest` (web install with a pack, then `pack:apply --pending`); `src/StarterPack/`. The installer records the pack rather than applying it (ADR-029 implementation notes) |
+| Packs: Blog & Publishing, General Business, Corporate, Government Portal (lite), University (lite) | Implemented, CI pending | `extensions/starter-packs/`; Arabic texts not natively reviewed |
+| Content REST API v1 with personal access tokens | Implemented, CI green | `ContentApiReadTest`, `ContentApiWriteTest`, `ApiAdminTest`, `TokenRulesTest`, authorization matrix with bearer tokens; `src/Api/`. `Idempotency-Key` deferred to Phase 12 |
 | Exit criterion: `core-only` CI job green | Done | `CoreOnlyTest` and the `core-only` job, green on CI since commit 6d2b2c5 |
-| Exit criterion: sample plugin passes contract tests | Implemented, CI pending | `examples/plugins/sample-notes`, `PluginContractTest` |
-| Exit criterion: pack apply-then-delete test passes | Not started | |
+| Exit criterion: sample plugin passes contract tests | Done | `examples/plugins/sample-notes`, `PluginContractTest` |
+| Exit criterion: pack apply-then-delete test passes | Passes locally, CI pending | `ShippedPacksTest` applies each of the five packs with and without samples, then moves the samples to the trash |
 | Docs, E2E sweep, CI | Not started | |
 
 ## Phase 9 checklist

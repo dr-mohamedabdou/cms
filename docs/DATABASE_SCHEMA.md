@@ -192,7 +192,7 @@ Abbreviations: `PK` primary key, `UQ` unique, `IX` index, `FK` foreign key, `ULI
 | password_hash | VARCHAR(255) NULL | |
 | menu_order | INT | |
 | publish_at, unpublish_at, published_at | DATETIME(6) NULL | |
-| source_tag | VARCHAR(96) NULL | e.g. `starter-pack:blog:sample` for one-click sample removal |
+| source_tag | VARCHAR(96) NULL | `starter-pack:{slug}` for content a starter pack created, `starter-pack:{slug}:sample` for its sample content (one-step removal) |
 | created_at, updated_at, deleted_at | DATETIME(6) | |
 
 Indexes: UQ(`content_type_id`,`language_code`,`parent_scope`,`slug`), IX(`status`,`publish_at`), IX(`status`,`unpublish_at`), IX(`content_type_id`,`language_code`,`status`,`published_at`), IX(`content_type_id`,`updated_at`), IX(`content_type_id`,`status`,`updated_at`), IX(`owner_id`), IX(`parent_id`), UQ(`translation_group_uuid`,`language_code`). The revision foreign keys are not declared, because items and revisions reference each other; the services keep them consistent.

@@ -40,6 +40,7 @@ final class AppFactory
         \Cms\Seo\SeoServiceProvider::class,
         \Cms\Extension\ExtensionServiceProvider::class,
         \Cms\Api\ApiServiceProvider::class,
+        \Cms\StarterPack\StarterPackServiceProvider::class,
         \Cms\Admin\AdminServiceProvider::class,
         \Cms\Admin\ContentAdminServiceProvider::class,
         \Cms\Admin\MediaAdminServiceProvider::class,

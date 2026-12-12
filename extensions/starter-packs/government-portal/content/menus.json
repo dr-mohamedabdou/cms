@@ -1,0 +1,98 @@
+[
+  {
+    "key": "main",
+    "location": "primary",
+    "name": {
+      "en": "Main",
+      "ar": "الرئيسية"
+    },
+    "items": [
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:home"
+        },
+        "label": {
+          "en": "Home",
+          "ar": "الرئيسية"
+        }
+      },
+      {
+        "type": "archive",
+        "target": "service",
+        "label": {
+          "en": "Services",
+          "ar": "الخدمات"
+        },
+        "children": [
+          {
+            "type": "term",
+            "target": {
+              "$ref": "term:residents"
+            }
+          },
+          {
+            "type": "term",
+            "target": {
+              "$ref": "term:businesses"
+            }
+          },
+          {
+            "type": "term",
+            "target": {
+              "$ref": "term:visitors"
+            }
+          }
+        ]
+      },
+      {
+        "type": "archive",
+        "target": "post",
+        "label": {
+          "en": "News",
+          "ar": "الأخبار"
+        }
+      },
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:about"
+        }
+      },
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:contact"
+        }
+      }
+    ]
+  },
+  {
+    "key": "footer",
+    "location": "footer",
+    "name": {
+      "en": "Footer",
+      "ar": "التذييل"
+    },
+    "items": [
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:open-data"
+        }
+      },
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:accessibility"
+        }
+      },
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:contact"
+        }
+      }
+    ]
+  }
+]

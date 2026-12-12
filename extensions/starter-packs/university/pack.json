@@ -1,0 +1,49 @@
+{
+  "name": {
+    "en": "University (lite)",
+    "ar": "جامعة (مبسطة)"
+  },
+  "description": {
+    "en": "A university site: a programme catalogue by faculty with degree, duration and credits, admissions, research and news.",
+    "ar": "موقع جامعي: دليل البرامج حسب الكلية بالدرجة والمدة والساعات المعتمدة، والقبول، والبحث العلمي، والأخبار."
+  },
+  "version": "1.0.0",
+  "requires": {
+    "cms": ">=0.1"
+  },
+  "theme": {
+    "slug": "default",
+    "required": false,
+    "fallback": "default"
+  },
+  "plugins": {
+    "required": [],
+    "recommended": []
+  },
+  "languages": {
+    "enabled": [
+      "en",
+      "ar"
+    ],
+    "default": "en"
+  },
+  "content_types": "content/types.json",
+  "taxonomies": "content/taxonomies.json",
+  "field_groups": "content/fields.json",
+  "terms": "content/terms.json",
+  "content": [
+    "content/pages.json"
+  ],
+  "sample_content": [
+    "content/sample-programmes.json"
+  ],
+  "menus": "content/menus.json",
+  "regions": "content/regions.json",
+  "reading": {
+    "front_page": {
+      "$ref": "page:home"
+    },
+    "per_page": 12
+  },
+  "slug": "university"
+}

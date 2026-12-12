@@ -1,0 +1,80 @@
+[
+  {
+    "key": "post:results",
+    "type": "post",
+    "translations": {
+      "en": {
+        "title": "Group publishes annual results",
+        "slug": "annual-results",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Revenue grew in all three businesses during the year."
+            }
+          },
+          {
+            "type": "quote",
+            "attrs": {
+              "text": "A year of steady progress for the whole group.",
+              "citation": "Chief Executive"
+            }
+          }
+        ],
+        "excerpt": "Highlights of the year."
+      },
+      "ar": {
+        "title": "المجموعة تنشر نتائجها السنوية",
+        "slug": "النتائج-السنوية",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "نمت الإيرادات في القطاعات الثلاثة خلال العام."
+            }
+          },
+          {
+            "type": "quote",
+            "attrs": {
+              "text": "عام من التقدم المطّرد للمجموعة كلها.",
+              "citation": "الرئيس التنفيذي"
+            }
+          }
+        ],
+        "excerpt": "أبرز ما تحقق خلال العام."
+      }
+    }
+  },
+  {
+    "key": "post:new-facility",
+    "type": "post",
+    "translations": {
+      "en": {
+        "title": "New logistics centre opens",
+        "slug": "logistics-centre",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "The new centre shortens delivery times across the region."
+            }
+          }
+        ],
+        "excerpt": "A larger site for faster deliveries."
+      },
+      "ar": {
+        "title": "افتتاح مركز لوجستي جديد",
+        "slug": "مركز-لوجستي",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "يختصر المركز الجديد أوقات التسليم في أنحاء المنطقة."
+            }
+          }
+        ],
+        "excerpt": "موقع أكبر لتسليم أسرع."
+      }
+    }
+  }
+]

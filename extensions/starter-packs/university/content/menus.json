@@ -1,0 +1,98 @@
+[
+  {
+    "key": "main",
+    "location": "primary",
+    "name": {
+      "en": "Main",
+      "ar": "الرئيسية"
+    },
+    "items": [
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:home"
+        },
+        "label": {
+          "en": "Home",
+          "ar": "الرئيسية"
+        }
+      },
+      {
+        "type": "archive",
+        "target": "program",
+        "label": {
+          "en": "Programmes",
+          "ar": "البرامج"
+        },
+        "children": [
+          {
+            "type": "term",
+            "target": {
+              "$ref": "term:engineering"
+            }
+          },
+          {
+            "type": "term",
+            "target": {
+              "$ref": "term:business"
+            }
+          },
+          {
+            "type": "term",
+            "target": {
+              "$ref": "term:arts"
+            }
+          }
+        ]
+      },
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:admissions"
+        }
+      },
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:research"
+        }
+      },
+      {
+        "type": "archive",
+        "target": "post",
+        "label": {
+          "en": "News",
+          "ar": "الأخبار"
+        }
+      },
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:about"
+        }
+      }
+    ]
+  },
+  {
+    "key": "footer",
+    "location": "footer",
+    "name": {
+      "en": "Footer",
+      "ar": "التذييل"
+    },
+    "items": [
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:admissions"
+        }
+      },
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:contact"
+        }
+      }
+    ]
+  }
+]

@@ -11,6 +11,7 @@ use Cms\Foundation\Environment;
 use Cms\Settings\CoreSettings;
 use Cms\Settings\SettingDefinition;
 use Cms\Settings\SettingType;
+use Cms\StarterPack\PackLoader;
 
 /**
  * Validated installer input. Built from the web form or the CLI JSON file.
@@ -35,13 +36,16 @@ final readonly class InstallRequest
         public string $adminName,
         #[\SensitiveParameter]
         public string $adminPassword,
+        public string $starterPack = '',
+        public bool $starterPackSample = false,
     ) {}
 
     /**
      * Field names match the web form: db_host, db_port, db_name, db_user,
      * db_password, db_prefix, site_name, base_url, default_language,
      * languages (list), timezone, environment, admin_email, admin_name,
-     * admin_password and (web form only) admin_password_confirmation.
+     * admin_password, (web form only) admin_password_confirmation, and the
+     * optional starter_pack (a pack slug, '' for none) and starter_pack_sample.
      *
      * @param array<string, mixed> $input
      * @param PasswordPolicy|null $passwords checks the administrator password's strength when given
@@ -142,6 +146,13 @@ final readonly class InstallRequest
             $errors['admin_password'] = $problem;
         }
 
+        $starterPack = $input['starter_pack'] ?? '';
+        if (!is_string($starterPack) || ($starterPack !== '' && (preg_match(PackLoader::SLUG, $starterPack) !== 1 || strlen($starterPack) > PackLoader::MAX_SLUG))) {
+            $errors['starter_pack'] = 'validation.invalid';
+            $starterPack = '';
+        }
+        $sample = $input['starter_pack_sample'] ?? false;
+
         if ($errors !== []) {
             throw new ValidationException($errors);
         }
@@ -164,6 +175,8 @@ final readonly class InstallRequest
             $adminEmail,
             $adminName,
             $adminPassword,
+            $starterPack,
+            $starterPack !== '' && ($sample === true || $sample === '1' || $sample === 'on'),
         );
     }
 

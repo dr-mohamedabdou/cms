@@ -30,6 +30,27 @@ final readonly class ContentItemRepository
         return $this->one('i.`uuid` = ?', [$bytes], $lock);
     }
 
+    /**
+     * UUIDs of the untrashed items with a source tag (starter packs), newest first.
+     *
+     * @return list<string>
+     */
+    public function uuidsWithSourceTag(string $tag): array
+    {
+        $uuids = [];
+        foreach ($this->db->select('SELECT `uuid` FROM ' . $this->db->quoteTable(self::TABLE) . ' WHERE `source_tag` = ? AND `status` <> ? ORDER BY `id` DESC', [$tag, ContentStatus::TRASH]) as $row) {
+            $uuids[] = IdGenerator::bytesToUuid(Row::string($row, 'uuid'));
+        }
+
+        return $uuids;
+    }
+
+    /** Items that are not in the trash, in every type and language. */
+    public function countUntrashed(): int
+    {
+        return Row::scalarInt($this->db->scalar('SELECT COUNT(*) FROM ' . $this->db->quoteTable(self::TABLE) . ' WHERE `status` <> ?', [ContentStatus::TRASH]));
+    }
+
     public function findById(int $id, bool $lock = false): ?ContentItem
     {
         return $this->one('i.`id` = ?', [$id], $lock);

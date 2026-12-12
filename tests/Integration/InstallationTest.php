@@ -27,6 +27,7 @@ use Cms\Settings\SettingsService;
 use Cms\Tests\Support\DatabaseTestCase;
 use Cms\Tests\Support\TestApplication;
 use Cms\Tests\Support\TestClient;
+use Cms\Tests\Support\ThemeFixtures;
 use Nyholm\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -106,6 +107,41 @@ final class InstallationTest extends DatabaseTestCase
         putenv('CMS_TEST_ADMIN_PASSWORD');
     }
 
+    public function testAStarterPackChosenInTheWebInstallerIsAppliedAfterwards(): void
+    {
+        ThemeFixtures::installDefault($this->siteRoot . '/extensions/themes');
+        $this->copyPack('business');
+        $client = new TestClient($this->app());
+        $form = (string) $client->get('http://portal.test/install')->getBody();
+        self::assertStringContainsString('General Business', $form);
+
+        $response = $client->post('http://portal.test/install', ['starter_pack' => 'business', 'starter_pack_sample' => '1'] + $this->input());
+        self::assertSame(200, $response->getStatusCode(), (string) $response->getBody());
+        self::assertStringContainsString('business', (string) $response->getBody());
+
+        $installed = TestApplication::create([], $this->siteRoot, installed: false);
+        $tester = new CommandTester($installed->make(ConsoleKernel::class)->console()->find('pack:apply'));
+        self::assertSame(0, $tester->execute(['--pending' => true]), $tester->getDisplay());
+        self::assertStringContainsString('Starter pack business applied.', $tester->getDisplay());
+
+        $kernel = TestApplication::create([], $this->siteRoot, installed: false)->make(HttpKernel::class);
+        $home = $kernel->handle(new ServerRequest('GET', '/'));
+        self::assertSame(200, $home->getStatusCode());
+        self::assertStringContainsString('نساعد عملاءنا بخدمات موثوقة وأسعار واضحة.', (string) $home->getBody(), 'The default language chosen in the installer (Arabic) is kept.');
+    }
+
+    public function testAnUnknownStarterPackIsRefusedBeforeAnythingIsInstalled(): void
+    {
+        $client = new TestClient($this->app());
+        $client->get('http://portal.test/install');
+
+        $response = $client->post('http://portal.test/install', ['starter_pack' => 'no-such-pack'] + $this->input());
+
+        self::assertSame(422, $response->getStatusCode());
+        self::assertStringContainsString('This starter pack cannot be used.', (string) $response->getBody());
+        self::assertFileDoesNotExist($this->siteRoot . '/storage/installed.lock');
+    }
+
     public function testCliRejectsPlaintextPasswordsAndUnsupportedSections(): void
     {
         $file = $this->siteRoot . '/site.json';
@@ -121,7 +157,7 @@ final class InstallationTest extends DatabaseTestCase
 
         file_put_contents($file, json_encode(['starter_pack' => 'corporate'], JSON_THROW_ON_ERROR));
         self::assertSame(1, $tester->execute(['--config' => $file]));
-        self::assertStringContainsString('Phase 10', $tester->getDisplay());
+        self::assertStringContainsString('"starter_pack" must be an object', $tester->getDisplay());
     }
 
     public function testANonEmptyPrefixIsRefused(): void
@@ -207,6 +243,19 @@ final class InstallationTest extends DatabaseTestCase
         $app = TestApplication::create([], $this->siteRoot, installed: false);
         self::assertSame(InstallState::LockMissing, $app->make(InstallationState::class)->state());
         self::assertSame(503, $app->make(HttpKernel::class)->handle(new ServerRequest('GET', '/install'))->getStatusCode());
+    }
+
+    private function copyPack(string $slug): void
+    {
+        $source = dirname(__DIR__, 2) . '/extensions/starter-packs/' . $slug;
+        $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($source, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::SELF_FIRST);
+        foreach ($iterator as $file) {
+            if (!$file instanceof \SplFileInfo) {
+                continue;
+            }
+            $target = $this->siteRoot . '/extensions/starter-packs/' . $slug . '/' . substr($file->getPathname(), strlen($source) + 1);
+            $file->isDir() ? @mkdir($target, 0o775, true) : (is_dir(dirname($target)) || mkdir(dirname($target), 0o775, true)) && copy($file->getPathname(), $target);
+        }
     }
 
     private function app(): Application

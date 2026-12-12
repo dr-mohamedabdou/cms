@@ -1,0 +1,43 @@
+{
+  "audience": [
+    {
+      "key": "term:residents",
+      "translations": {
+        "en": {
+          "name": "Residents",
+          "slug": "residents"
+        },
+        "ar": {
+          "name": "المواطنون والمقيمون",
+          "slug": "المقيمون"
+        }
+      }
+    },
+    {
+      "key": "term:businesses",
+      "translations": {
+        "en": {
+          "name": "Businesses",
+          "slug": "businesses"
+        },
+        "ar": {
+          "name": "قطاع الأعمال",
+          "slug": "الأعمال"
+        }
+      }
+    },
+    {
+      "key": "term:visitors",
+      "translations": {
+        "en": {
+          "name": "Visitors",
+          "slug": "visitors"
+        },
+        "ar": {
+          "name": "الزوار",
+          "slug": "الزوار"
+        }
+      }
+    }
+  ]
+}

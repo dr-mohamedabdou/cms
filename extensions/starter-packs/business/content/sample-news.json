@@ -1,0 +1,66 @@
+[
+  {
+    "key": "post:new-office",
+    "type": "post",
+    "translations": {
+      "en": {
+        "title": "We have moved to a new office",
+        "slug": "new-office",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Our new office is easier to reach and has parking for visitors."
+            }
+          }
+        ],
+        "excerpt": "Our new address and opening hours."
+      },
+      "ar": {
+        "title": "انتقلنا إلى مكتب جديد",
+        "slug": "مكتب-جديد",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "مكتبنا الجديد أسهل وصولًا ويضم مواقف للزوار."
+            }
+          }
+        ],
+        "excerpt": "عنواننا الجديد وساعات العمل."
+      }
+    }
+  },
+  {
+    "key": "post:training",
+    "type": "post",
+    "translations": {
+      "en": {
+        "title": "Training sessions this season",
+        "slug": "training-season",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Book a place in our training sessions for teams of every size."
+            }
+          }
+        ],
+        "excerpt": "Dates and topics of the coming sessions."
+      },
+      "ar": {
+        "title": "جلسات التدريب لهذا الموسم",
+        "slug": "جلسات-التدريب",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "احجز مكانًا في جلسات التدريب للفرق بجميع أحجامها."
+            }
+          }
+        ],
+        "excerpt": "مواعيد الجلسات القادمة وموضوعاتها."
+      }
+    }
+  }
+]

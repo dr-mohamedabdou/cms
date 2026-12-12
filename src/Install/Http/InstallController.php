@@ -7,6 +7,7 @@ namespace Cms\Install\Http;
 use Cms\Auth\Password\PasswordPolicy;
 use Cms\Contracts\I18n\TranslatorInterface;
 use Cms\Contracts\Validation\ValidationException;
+use Cms\Extension\ExtensionException;
 use Cms\Http\RequestAttribute;
 use Cms\Http\Response\Responses;
 use Cms\Http\Routing\BasePath;
@@ -18,6 +19,7 @@ use Cms\Install\Requirements\RequirementResult;
 use Cms\Install\Requirements\RequirementsChecker;
 use Cms\Session\CsrfMiddleware;
 use Cms\Session\Session;
+use Cms\StarterPack\PackLoader;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Twig\Environment;
@@ -38,6 +40,7 @@ final readonly class InstallController
         private RequirementsChecker $requirements,
         private Installer $installer,
         private PasswordPolicy $passwords,
+        private PackLoader $packs,
     ) {}
 
     public function show(ServerRequestInterface $request): ResponseInterface
@@ -103,9 +106,30 @@ final readonly class InstallController
             'languages' => self::LANGUAGES,
             'timezones' => \DateTimeZone::listIdentifiers(),
             'environments' => ['production', 'staging', 'development'],
+            'packs' => $this->packs($locale),
         ]);
 
         return $this->responses->html($html, $status)->withHeader('Cache-Control', 'no-store');
+    }
+
+    /**
+     * The starter packs that can be read, for the optional starter-pack step.
+     *
+     * @return list<array{slug: string, name: string, description: string}>
+     */
+    private function packs(string $locale): array
+    {
+        $packs = [];
+        foreach ($this->packs->slugs() as $slug) {
+            try {
+                $pack = $this->packs->load($slug);
+            } catch (ExtensionException) {
+                continue;
+            }
+            $packs[] = ['slug' => $slug, 'name' => $pack->nameIn($locale), 'description' => $pack->descriptionIn($locale)];
+        }
+
+        return $packs;
     }
 
     /**

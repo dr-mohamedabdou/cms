@@ -253,6 +253,7 @@ final class AuthorizationMatrixTest extends AuthTestCase
             'path' => 'nonexistent-page',
             'theme' => 'nonexistent-theme',
             'plugin' => 'nonexistent-plugin',
+            'pack' => 'nonexistent-pack',
             'taxonomy' => 'nonexistent_taxonomy',
             'location' => 'nonexistent-location',
             'region' => 'nonexistent_region',

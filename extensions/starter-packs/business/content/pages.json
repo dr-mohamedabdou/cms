@@ -1,0 +1,261 @@
+[
+  {
+    "key": "page:home",
+    "type": "page",
+    "translations": {
+      "en": {
+        "title": "Welcome",
+        "slug": "home",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "We help customers with dependable services and clear prices."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "What we offer",
+              "level": "2"
+            }
+          },
+          {
+            "type": "list",
+            "attrs": {
+              "ordered": false,
+              "items": "Consulting for new projects\nSupport for existing customers\nTraining for your team"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Contact us to arrange a first meeting."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "أهلًا بكم",
+        "slug": "الرئيسية",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "نساعد عملاءنا بخدمات موثوقة وأسعار واضحة."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "ما نقدمه",
+              "level": "2"
+            }
+          },
+          {
+            "type": "list",
+            "attrs": {
+              "ordered": false,
+              "items": "استشارات للمشروعات الجديدة\nدعم للعملاء الحاليين\nتدريب لفريقك"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "تواصل معنا لترتيب لقاء أول."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:services",
+    "type": "page",
+    "menu_order": 1,
+    "translations": {
+      "en": {
+        "title": "Services",
+        "slug": "services",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Our services cover every stage of your project."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "خدماتنا",
+        "slug": "خدماتنا",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "تغطي خدماتنا كل مراحل مشروعك."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:consulting",
+    "type": "page",
+    "parent": {
+      "$ref": "page:services"
+    },
+    "menu_order": 1,
+    "translations": {
+      "en": {
+        "title": "Consulting",
+        "slug": "consulting",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "We study your needs and propose a plan with costs and dates."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "الاستشارات",
+        "slug": "الاستشارات",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "ندرس احتياجاتك ونقترح خطة بالتكاليف والمواعيد."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:support",
+    "type": "page",
+    "parent": {
+      "$ref": "page:services"
+    },
+    "menu_order": 2,
+    "translations": {
+      "en": {
+        "title": "Support",
+        "slug": "support",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Our support team answers on working days by phone and email."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "الدعم",
+        "slug": "الدعم",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "يرد فريق الدعم في أيام العمل عبر الهاتف والبريد الإلكتروني."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:about",
+    "type": "page",
+    "menu_order": 2,
+    "translations": {
+      "en": {
+        "title": "About us",
+        "slug": "about",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "We are a local company founded to serve businesses in our region."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "Our values",
+              "level": "2"
+            }
+          },
+          {
+            "type": "list",
+            "attrs": {
+              "ordered": false,
+              "items": "Honest advice\nClear prices\nWork delivered on time"
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "من نحن",
+        "slug": "من-نحن",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "نحن شركة محلية تأسست لخدمة الأعمال في منطقتنا."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "قيمنا",
+              "level": "2"
+            }
+          },
+          {
+            "type": "list",
+            "attrs": {
+              "ordered": false,
+              "items": "نصيحة صادقة\nأسعار واضحة\nتسليم في الموعد"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:contact",
+    "type": "page",
+    "menu_order": 3,
+    "translations": {
+      "en": {
+        "title": "Contact",
+        "slug": "contact",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Call us, write to us or visit our office during working hours."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "اتصل بنا",
+        "slug": "اتصل-بنا",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "اتصل بنا أو راسلنا أو زر مكتبنا في ساعات العمل."
+            }
+          }
+        ]
+      }
+    }
+  }
+]

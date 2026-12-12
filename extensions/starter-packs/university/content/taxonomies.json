@@ -1,0 +1,17 @@
+[
+  {
+    "key": "faculty",
+    "name": {
+      "en": "Faculties",
+      "ar": "الكليات"
+    },
+    "url_base": {
+      "en": "faculty",
+      "ar": "كلية"
+    },
+    "types": [
+      "program"
+    ],
+    "hierarchical": true
+  }
+]

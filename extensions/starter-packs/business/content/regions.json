@@ -1,0 +1,34 @@
+{
+  "sidebar": {
+    "en": [
+      {
+        "type": "heading",
+        "attrs": {
+          "text": "Opening hours",
+          "level": "2"
+        }
+      },
+      {
+        "type": "paragraph",
+        "attrs": {
+          "text": "Sunday to Thursday, 9:00 to 17:00."
+        }
+      }
+    ],
+    "ar": [
+      {
+        "type": "heading",
+        "attrs": {
+          "text": "ساعات العمل",
+          "level": "2"
+        }
+      },
+      {
+        "type": "paragraph",
+        "attrs": {
+          "text": "من الأحد إلى الخميس، من 9:00 إلى 17:00."
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+[
+  {
+    "key": "program_details",
+    "name": {
+      "en": "Programme details",
+      "ar": "تفاصيل البرنامج"
+    },
+    "types": [
+      "program"
+    ],
+    "position": "sidebar",
+    "fields": [
+      {
+        "key": "degree",
+        "type": "text",
+        "label": {
+          "en": "Degree",
+          "ar": "الدرجة العلمية"
+        },
+        "config": {
+          "max_length": 100
+        }
+      },
+      {
+        "key": "duration",
+        "type": "text",
+        "label": {
+          "en": "Duration",
+          "ar": "المدة"
+        },
+        "config": {
+          "max_length": 100
+        }
+      },
+      {
+        "key": "study_language",
+        "type": "text",
+        "label": {
+          "en": "Language of study",
+          "ar": "لغة الدراسة"
+        },
+        "config": {
+          "max_length": 100
+        }
+      },
+      {
+        "key": "credits",
+        "type": "number",
+        "label": {
+          "en": "Credit hours",
+          "ar": "الساعات المعتمدة"
+        },
+        "translatable": false
+      }
+    ]
+  }
+]

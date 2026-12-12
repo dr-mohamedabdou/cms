@@ -1,0 +1,245 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cms\Tests\Integration\StarterPack;
+
+use Cms\Console\ConsoleKernel;
+use Cms\Content\ContentService;
+use Cms\Content\Item\ContentItemRepository;
+use Cms\Content\Taxonomy\TaxonomyRepository;
+use Cms\Contracts\Auth\AuthorizationException;
+use Cms\Contracts\Validation\ValidationException;
+use Cms\Extension\ExtensionException;
+use Cms\Extension\ExtensionRepository;
+use Cms\I18n\LanguageRepository;
+use Cms\Routing\ReadingSettingsService;
+use Cms\Settings\SettingsService;
+use Cms\StarterPack\PackLoader;
+use Cms\StarterPack\StarterPackService;
+use Cms\Tests\Support\MediaFixtures;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\Console\Tester\CommandTester;
+
+final class StarterPackEngineTest extends StarterPackTestCase
+{
+    public function testItemsGetTheirFieldsTermsTranslationsAndSettings(): void
+    {
+        $this->shipped('government-portal');
+
+        $this->packs()->apply('government-portal', true);
+
+        $languages = $this->service(LanguageRepository::class);
+        $languages->forget();
+        self::assertSame('en', $languages->default()?->code, 'The site default is kept when the pack has content in it.');
+        self::assertTrue($languages->find('ar')?->isEnabled);
+        $items = $this->service(ContentItemRepository::class);
+        $services = [];
+        foreach ($items->uuidsWithSourceTag('starter-pack:government-portal:sample') as $uuid) {
+            $item = $items->findByUuid($uuid);
+            if ($item !== null && $item->typeKey === 'service') {
+                $services[$item->language . ':' . $item->slug] = $item;
+            }
+        }
+        self::assertArrayHasKey('ar:تجديد-الهوية', $services);
+        self::assertArrayHasKey('en:renew-identity-card', $services);
+        $arabic = $services['ar:تجديد-الهوية'];
+        $english = $services['en:renew-identity-card'];
+        self::assertSame($arabic->translationGroup, $english->translationGroup);
+        $content = $this->service(ContentService::class);
+        self::assertSame('مجانًا', $content->currentRevision($arabic)?->fields['fee'] ?? null);
+        self::assertSame('Free', $content->currentRevision($english)?->fields['fee'] ?? null);
+
+        $taxonomies = $this->service(TaxonomyRepository::class);
+        $terms = $taxonomies->termIdsFor($arabic->id);
+        self::assertCount(1, $terms);
+
+        $front = $this->service(ReadingSettingsService::class)->current()['front_page'];
+        $home = null;
+        foreach ($items->uuidsWithSourceTag('starter-pack:government-portal') as $uuid) {
+            $item = $items->findByUuid($uuid);
+            if ($item !== null && $item->slug === 'home') {
+                $home = $item;
+            }
+        }
+        self::assertNotNull($home);
+        self::assertSame($home->translationGroup, $front);
+    }
+
+    public function testAFailureLeavesNothingBehind(): void
+    {
+        $this->writePack('broken', [
+            'pack.json' => self::manifest('broken', ['media' => 'media.json', 'content' => ['content.json']]),
+            'media.json' => [['key' => 'media:logo', 'file' => 'images/logo.png', 'alt' => ['en' => 'Logo']]],
+            'images/logo.png' => MediaFixtures::png(),
+            'content.json' => [
+                ['key' => 'page:one', 'type' => 'page', 'translations' => ['en' => ['title' => 'One']]],
+                ['key' => 'page:two', 'type' => 'page', 'translations' => ['en' => ['title' => 'Two', 'blocks' => [['type' => 'no_such_block']]]]],
+            ],
+        ]);
+
+        try {
+            $this->packs()->apply('broken', false);
+            self::fail('The second page is invalid.');
+        } catch (ValidationException) {
+        }
+
+        self::assertSame(0, $this->service(ContentItemRepository::class)->countUntrashed());
+        self::assertSame([], $this->db->table('media')->get());
+        self::assertNull($this->service(ExtensionRepository::class)->find('starter_pack', 'broken'));
+        self::assertSame([], $this->service(ContentItemRepository::class)->uuidsWithSourceTag('starter-pack:broken'));
+    }
+
+    public function testMediaAreUploadedAndReferenced(): void
+    {
+        $this->writePack('logo', [
+            'pack.json' => self::manifest('logo', ['media' => 'media.json', 'content' => ['content.json']]),
+            'media.json' => [['key' => 'media:logo', 'file' => 'images/logo.png', 'alt' => ['en' => 'The logo', 'ar' => 'الشعار']]],
+            'images/logo.png' => MediaFixtures::png(),
+            'content.json' => [['key' => 'page:one', 'type' => 'page', 'translations' => ['en' => ['title' => 'One', 'excerpt' => 'Logo']]]],
+        ]);
+
+        $report = $this->packs()->apply('logo', false);
+
+        self::assertSame(1, $report->created['media']);
+        $rows = $this->db->table('media')->get();
+        self::assertCount(1, $rows);
+        // Alternative text is kept for the languages the site had when the request started.
+        $alt = $this->db->table('media_translations')->where('language_code', 'en')->first();
+        self::assertSame('The logo', $alt['alt_text'] ?? null);
+    }
+
+    public function testMissingThemesAndPluginsAreReported(): void
+    {
+        $this->writePack('needs', [
+            'pack.json' => self::manifest('needs', [
+                'theme' => ['slug' => 'no-such-theme', 'fallback' => 'default'],
+                'plugins' => ['recommended' => ['cms-forms']],
+            ]),
+        ]);
+
+        $report = $this->packs()->apply('needs', false);
+
+        self::assertSame(['packs.note.plugin_missing', 'packs.note.theme_missing'], array_column($report->notes, 'key'));
+    }
+
+    public function testARequiredPluginOrThemeStopsThePack(): void
+    {
+        $this->writePack('plugin', ['pack.json' => self::manifest('plugin', ['plugins' => ['required' => ['cms-forms']]])]);
+        $this->writePack('theme', ['pack.json' => self::manifest('theme', ['theme' => ['slug' => 'no-such-theme', 'required' => true]])]);
+
+        foreach (['plugin' => 'packs.error.plugin_required', 'theme' => 'packs.error.theme_required'] as $slug => $key) {
+            try {
+                $this->packs()->apply($slug, false);
+                self::fail($slug);
+            } catch (ExtensionException $e) {
+                self::assertSame($key, $e->key);
+            }
+        }
+    }
+
+    public function testExistingSchemaIsKeptAndReported(): void
+    {
+        $this->writePack('again', [
+            'pack.json' => self::manifest('again', ['content_types' => 'types.json']),
+            'types.json' => [['key' => 'page', 'name' => ['en' => 'Page'], 'name_plural' => ['en' => 'Pages'], 'workflow' => 'direct']],
+        ]);
+
+        $report = $this->packs()->apply('again', false);
+
+        self::assertSame(0, $report->created['types']);
+        self::assertSame([['key' => 'packs.note.type_exists', 'params' => ['type' => 'page']]], $report->notes);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, string}>
+     */
+    public static function unsafePacks(): iterable
+    {
+        yield 'path outside the pack' => [['pack.json' => self::manifest('bad', ['content' => ['../escape.json']])], 'packs.error.file'];
+        yield 'absolute path' => [['pack.json' => self::manifest('bad', ['content' => ['/etc/passwd']])], 'packs.error.file'];
+        yield 'missing file' => [['pack.json' => self::manifest('bad', ['menus' => 'menus.json'])], 'packs.error.file'];
+        yield 'PHP as media' => [['pack.json' => self::manifest('bad', ['media' => 'media.json']), 'media.json' => [['key' => 'media:x', 'file' => 'x.php']], 'x.php' => '<?php echo 1;'], 'packs.error.file'];
+        yield 'unknown property' => [['pack.json' => self::manifest('bad', ['settings' => ['core.site.name' => 'x']])], 'packs.error.unknown_key'];
+        yield 'wrong slug' => [['pack.json' => self::manifest('other')], 'packs.error.field'];
+        yield 'newer core' => [['pack.json' => self::manifest('bad', ['requires' => ['cms' => '>=99.0']])], 'packs.error.requires'];
+        yield 'language not in the pack' => [['pack.json' => self::manifest('bad', ['content' => ['c.json']]), 'c.json' => [['key' => 'page:a', 'type' => 'page', 'translations' => ['fr' => ['title' => 'A']]]]], 'packs.error.language'];
+        yield 'forward reference' => [['pack.json' => self::manifest('bad', ['content' => ['c.json']]), 'c.json' => [
+            ['key' => 'page:a', 'type' => 'page', 'parent' => ['$ref' => 'page:b'], 'translations' => ['en' => ['title' => 'A']]],
+            ['key' => 'page:b', 'type' => 'page', 'translations' => ['en' => ['title' => 'B']]],
+        ]], 'packs.error.ref'];
+        yield 'duplicate key' => [['pack.json' => self::manifest('bad', ['content' => ['c.json']]), 'c.json' => [
+            ['key' => 'page:a', 'type' => 'page', 'translations' => ['en' => ['title' => 'A']]],
+            ['key' => 'page:a', 'type' => 'page', 'translations' => ['en' => ['title' => 'B']]],
+        ]], 'packs.error.key'];
+        yield 'reference of the wrong kind' => [['pack.json' => self::manifest('bad', ['content' => ['c.json']]), 'c.json' => [
+            ['key' => 'page:a', 'type' => 'page', 'translations' => ['en' => ['title' => 'A']]],
+            ['key' => 'post:b', 'type' => 'post', 'terms' => ['category' => [['$ref' => 'page:a']]], 'translations' => ['en' => ['title' => 'B']]],
+        ]], 'packs.error.ref'];
+        yield 'unknown reference in blocks' => [['pack.json' => self::manifest('bad', ['content' => ['c.json']]), 'c.json' => [
+            ['key' => 'page:a', 'type' => 'page', 'translations' => ['en' => ['title' => 'A', 'fields' => ['x' => ['$ref' => 'nothing']]]]],
+        ]], 'packs.error.ref'];
+        yield 'not JSON' => [['pack.json' => '{"slug": '], 'packs.error.manifest'];
+    }
+
+    /**
+     * @param array<string, mixed> $files
+     */
+    #[DataProvider('unsafePacks')]
+    public function testUnsafeOrInvalidPacksAreRefused(array $files, string $error): void
+    {
+        $directory = $this->writePack('bad', $files);
+        file_put_contents(dirname($directory) . '/escape.json', '[]');
+
+        try {
+            $this->service(PackLoader::class)->load('bad');
+            self::fail('The pack should be refused.');
+        } catch (ExtensionException $e) {
+            self::assertSame($error, $e->key, $e->getMessage());
+        }
+    }
+
+    public function testASymlinkedFileIsRefused(): void
+    {
+        $directory = $this->writePack('linked', ['pack.json' => self::manifest('linked', ['menus' => 'menus.json'])]);
+        $outside = dirname($directory) . '/outside.json';
+        file_put_contents($outside, '[]');
+        symlink($outside, $directory . '/menus.json');
+
+        $this->expectExceptionObject(new ExtensionException('packs.error.file', ['file' => 'menus.json']));
+        $this->service(PackLoader::class)->load('linked');
+    }
+
+    public function testOnlyExtensionManagersMayApplyPacks(): void
+    {
+        $this->shipped('blog');
+        $this->actAs($this->createUser('admin@example.com', ['administrator']));
+
+        $this->expectException(AuthorizationException::class);
+        $this->packs()->apply('blog', false);
+    }
+
+    public function testThePackChosenAtInstallationIsAppliedByTheConsole(): void
+    {
+        $this->shipped('business');
+        $this->service(SettingsService::class)->set(StarterPackService::NAMESPACE, 'pending', ['slug' => 'business', 'sample' => true]);
+        self::assertSame(['slug' => 'business', 'sample' => true], $this->packs()->pending());
+
+        $tester = new CommandTester($this->service(ConsoleKernel::class)->console()->find('pack:apply'));
+        $tester->execute(['--pending' => true]);
+
+        $tester->assertCommandIsSuccessful();
+        self::assertStringContainsString('Starter pack business applied.', $tester->getDisplay());
+        self::assertNull($this->packs()->pending());
+        self::assertNotSame([], $this->service(ContentItemRepository::class)->uuidsWithSourceTag('starter-pack:business:sample'));
+
+        $list = new CommandTester($this->service(ConsoleKernel::class)->console()->find('pack:list'));
+        $list->execute([]);
+        self::assertStringContainsString('applied', $list->getDisplay());
+
+        $remove = new CommandTester($this->service(ConsoleKernel::class)->console()->find('pack:remove-samples'));
+        $remove->execute(['slug' => 'business']);
+        $remove->assertCommandIsSuccessful();
+        self::assertStringContainsString('4 sample item(s) moved to the trash.', $remove->getDisplay());
+    }
+}

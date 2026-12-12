@@ -196,37 +196,84 @@ The `cms/testing` package (R2 SDK; an internal version exists in R1) provides `P
 
 ## 9. Starter packs
 
+**Implemented (Phase 10, ADR-029).** Five packs ship in `extensions/starter-packs/`: `blog`, `business`, `corporate`, `government-portal` and `university`.
+
 ```text
 extensions/starter-packs/government-portal/
 ├── pack.json
-├── content/            ← pages.json, menus.json, terms.json (per language)
-└── media/              ← images referenced by content
+├── content/            ← types.json, terms.json, pages.json, menus.json …
+└── media/              ← images referenced by the pack (optional)
 ```
 
 ```json
 {
   "slug": "government-portal",
-  "name": { "en": "Government Portal", "ar": "بوابة حكومية" },
+  "name": { "en": "Government Portal (lite)", "ar": "بوابة حكومية (مبسطة)" },
+  "description": { "en": "…", "ar": "…" },
   "version": "1.0.0",
-  "requires": { "cms": "^1.0" },
-  "theme": { "slug": "cms-government", "required": false, "fallback": "cms-default" },
-  "plugins": {
-    "recommended": ["cms-gov-portal", "cms-documents", "cms-forms"],
-    "required": []
-  },
+  "requires": { "cms": ">=0.1" },
+  "theme": { "slug": "default", "required": false, "fallback": "default" },
+  "plugins": { "recommended": [], "required": [] },
   "languages": { "enabled": ["ar", "en"], "default": "ar" },
-  "settings": { "core.reading.front_page": "page:home", "core.site.date_calendar": "islamic-umalqura" },
   "content_types": "content/types.json",
   "taxonomies": "content/taxonomies.json",
-  "content": ["content/pages.json", "content/services.json"],
+  "field_groups": "content/fields.json",
+  "terms": "content/terms.json",
+  "media": "content/media.json",
+  "content": ["content/pages.json"],
+  "sample_content": ["content/sample-services.json"],
   "menus": "content/menus.json",
   "regions": "content/regions.json",
-  "sample_content": ["content/sample-news.json"]
+  "reading": { "front_page": { "$ref": "page:home" }, "per_page": 12 }
 }
 ```
 
-Rules:
-- Packs **never** contain PHP, and every item is created through the public services, so validation, permissions and audit logging apply.
-- Missing recommended plugins or themes are reported. The pack degrades gracefully (sections that need an absent module are skipped and listed).
-- After applying a pack, nothing references it at runtime. Sample content carries `source_tag` so it can be removed in one action.
-- A pack can be applied during installation or later from *System → Starter packs* (with a warning when the site already has content).
+### 9.1 Sections
+
+| Property | File content |
+|---|---|
+| `content_types` | A list of content-type definitions, as for *Settings → Content types* (`key`, `name`, `name_plural`, `url_base`, `supports`, `hierarchical`, `workflow`, `routable`, `has_archive`). Types that already exist are kept. |
+| `taxonomies` | A list of taxonomies (`key`, `name`, `url_base`, `types`, `hierarchical`). |
+| `field_groups` | A list of field groups (`key`, `name`, `types`, `position`, `fields`), as for the field-group editor. |
+| `terms` | `{"taxonomy_key": [{"key": "term:news", "parent": {"$ref": "…"}, "translations": {"en": {"name": "News", "slug": "news"}}}]}` |
+| `media` | `[{"key": "media:logo", "file": "media/logo.png", "alt": {"en": "…"}}]`: PNG, JPEG, WebP or GIF, at most 5 MiB each. |
+| `content`, `sample_content` | Lists of files, each a list of items (below). Sample content can later be moved to the trash in one step. |
+| `menus` | `[{"key": "main", "location": "primary", "name": {"en": "Main"}, "items": [...]}]`. Item types: `content` and `term` (`target` is a reference), `archive` (`target` is a content-type key), `url` and `label` (`url` and `label` as text or per language). Items nest with `children`, up to three levels. |
+| `regions` | `{"sidebar": {"en": [blocks], "ar": [blocks]}}` for the regions of the active theme. |
+| `reading` | `front_page` (a reference; without it the front page lists the latest posts) and `per_page`. |
+
+A content item:
+
+```json
+{
+  "key": "service:id-renewal",
+  "type": "service",
+  "status": "published",
+  "parent": { "$ref": "page:services" },
+  "menu_order": 1,
+  "terms": { "audience": [{ "$ref": "term:residents" }] },
+  "translations": {
+    "ar": { "title": "تجديد بطاقة الهوية", "slug": "تجديد-الهوية", "excerpt": "…", "blocks": [], "fields": { "fee": "مجانًا" } },
+    "en": { "title": "Renew an identity card", "slug": "renew-identity-card", "blocks": [], "fields": { "fee": "Free" } }
+  }
+}
+```
+
+Blocks use the stored block format: `{"type": "paragraph", "attrs": {"text": "…"}}`. `status` is `published` (the default) or `draft`.
+
+### 9.2 Rules
+
+- **Data only.** A pack contains JSON and images. Every file it names must be a regular file inside the pack: absolute paths, `..` and symbolic links are refused. Unknown properties are refused, and nothing in a pack runs as code.
+- **References.** `{"$ref": "key"}` objects point to an entry defined *earlier* in the pack: a term, media item or content item. They are replaced by that entry's UUID in the same language, so a pack never contains IDs or absolute URLs. A menu link to an item that has no translation in a language is left out of that language's menu.
+- **Public services.** Everything is created through the same services as the admin screens, so validation, permissions and audit logging apply. If anything fails, nothing is kept.
+- **Existing things are kept.** Content types, taxonomies, field groups and menus with the same key are left as they are, and the report lists them.
+- **Languages.** The pack's languages are enabled next to those already enabled. The site's default language is kept when the pack has content in it.
+- **Missing modules.** Missing recommended plugins or themes, and menu locations or regions the theme lacks, are reported and skipped. A missing *required* plugin or theme stops the pack before anything changes.
+- **Once, and no runtime dependency.** A pack is applied once; an `extensions` row records it. Every item carries `source_tag = starter-pack:{slug}` (sample content `starter-pack:{slug}:sample`), and nothing reads the pack afterwards.
+
+### 9.3 Applying a pack
+
+- **Installer:** choose a pack in the web installer, or add `"starter_pack": {"slug": "…", "sample_content": true}` to the CLI file. The choice is recorded. The CLI then prints `php bin/cms pack:apply --pending`, and after a web install *System → Starter packs* and the dashboard offer the pack.
+- **Console:** `bin/cms pack:list`, `bin/cms pack:apply {slug} [--sample]`, `bin/cms pack:apply --pending` and `bin/cms pack:remove-samples {slug}`.
+- **Admin:** *System → Starter packs* (Super Administrators, a recent password). It warns when the site already has content.
+

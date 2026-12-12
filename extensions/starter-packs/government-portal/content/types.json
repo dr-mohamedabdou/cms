@@ -1,0 +1,28 @@
+[
+  {
+    "key": "service",
+    "name": {
+      "en": "Service",
+      "ar": "خدمة"
+    },
+    "name_plural": {
+      "en": "Services",
+      "ar": "الخدمات"
+    },
+    "url_base": {
+      "en": "services",
+      "ar": "الخدمات"
+    },
+    "supports": [
+      "title",
+      "excerpt",
+      "blocks",
+      "revisions",
+      "taxonomies"
+    ],
+    "hierarchical": false,
+    "workflow": "editorial",
+    "routable": true,
+    "has_archive": true
+  }
+]

@@ -11,7 +11,7 @@ final readonly class InstallResult
     /**
      * @param list<string> $migrations applied core migrations
      */
-    public function __construct(public InstallationIdentity $identity, public array $migrations, public string $adminEmail = '', public string $adminUuid = '') {}
+    public function __construct(public InstallationIdentity $identity, public array $migrations, public string $adminEmail = '', public string $adminUuid = '', public string $starterPack = '') {}
 
     /**
      * @return array<string, mixed>
@@ -27,6 +27,7 @@ final readonly class InstallResult
             'environment' => $this->identity->environment,
             'installed_at' => $this->identity->installedAt->format(DATE_ATOM),
             'administrator' => ['email' => $this->adminEmail, 'uuid' => $this->adminUuid],
+            'starter_pack' => $this->starterPack === '' ? null : $this->starterPack,
         ];
     }
 }

@@ -1,0 +1,43 @@
+{
+  "faculty": [
+    {
+      "key": "term:engineering",
+      "translations": {
+        "en": {
+          "name": "Engineering",
+          "slug": "engineering"
+        },
+        "ar": {
+          "name": "الهندسة",
+          "slug": "الهندسة"
+        }
+      }
+    },
+    {
+      "key": "term:business",
+      "translations": {
+        "en": {
+          "name": "Business",
+          "slug": "business"
+        },
+        "ar": {
+          "name": "إدارة الأعمال",
+          "slug": "إدارة-الأعمال"
+        }
+      }
+    },
+    {
+      "key": "term:arts",
+      "translations": {
+        "en": {
+          "name": "Arts and Humanities",
+          "slug": "arts"
+        },
+        "ar": {
+          "name": "الآداب والعلوم الإنسانية",
+          "slug": "الآداب"
+        }
+      }
+    }
+  ]
+}

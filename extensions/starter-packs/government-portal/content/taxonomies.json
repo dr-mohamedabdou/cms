@@ -1,0 +1,17 @@
+[
+  {
+    "key": "audience",
+    "name": {
+      "en": "Audiences",
+      "ar": "الفئات المستفيدة"
+    },
+    "url_base": {
+      "en": "audience",
+      "ar": "الفئة"
+    },
+    "types": [
+      "service"
+    ],
+    "hierarchical": false
+  }
+]

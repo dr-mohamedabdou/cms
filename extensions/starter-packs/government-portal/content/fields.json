@@ -1,0 +1,56 @@
+[
+  {
+    "key": "service_details",
+    "name": {
+      "en": "Service details",
+      "ar": "تفاصيل الخدمة"
+    },
+    "types": [
+      "service"
+    ],
+    "position": "main",
+    "fields": [
+      {
+        "key": "fee",
+        "type": "text",
+        "label": {
+          "en": "Fee",
+          "ar": "الرسوم"
+        },
+        "config": {
+          "max_length": 100
+        }
+      },
+      {
+        "key": "duration",
+        "type": "text",
+        "label": {
+          "en": "Processing time",
+          "ar": "مدة الإنجاز"
+        },
+        "config": {
+          "max_length": 100
+        }
+      },
+      {
+        "key": "requirements",
+        "type": "textarea",
+        "label": {
+          "en": "Requirements",
+          "ar": "المتطلبات"
+        }
+      },
+      {
+        "key": "channels",
+        "type": "text",
+        "label": {
+          "en": "Where to apply",
+          "ar": "قنوات التقديم"
+        },
+        "config": {
+          "max_length": 255
+        }
+      }
+    ]
+  }
+]

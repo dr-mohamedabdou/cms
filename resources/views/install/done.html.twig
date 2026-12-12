@@ -29,6 +29,7 @@
             <li>{{ i18n.t('install.done.secure_config') }}</li>
             <li>{{ i18n.t('install.done.admin_ready', {email: admin_email}) }}</li>
             <li>{{ i18n.t('install.done.two_factor') }}</li>
+            {% if result.starter_pack %}<li>{{ i18n.t('install.done.starter_pack', {pack: result.starter_pack}) }}</li>{% endif %}
         </ul>
     </div>
 </section>

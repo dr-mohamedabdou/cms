@@ -1,0 +1,45 @@
+{
+  "name": {
+    "en": "General Business",
+    "ar": "أعمال عامة"
+  },
+  "description": {
+    "en": "A small-business site: home, services with sub-pages, about and contact pages, and sample news.",
+    "ar": "موقع لنشاط تجاري صغير: صفحة رئيسة وخدمات بصفحات فرعية وصفحتا من نحن واتصل بنا وأخبار تجريبية."
+  },
+  "version": "1.0.0",
+  "requires": {
+    "cms": ">=0.1"
+  },
+  "theme": {
+    "slug": "default",
+    "required": false,
+    "fallback": "default"
+  },
+  "plugins": {
+    "required": [],
+    "recommended": []
+  },
+  "languages": {
+    "enabled": [
+      "en",
+      "ar"
+    ],
+    "default": "en"
+  },
+  "content": [
+    "content/pages.json"
+  ],
+  "sample_content": [
+    "content/sample-news.json"
+  ],
+  "menus": "content/menus.json",
+  "regions": "content/regions.json",
+  "reading": {
+    "front_page": {
+      "$ref": "page:home"
+    },
+    "per_page": 10
+  },
+  "slug": "business"
+}

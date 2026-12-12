@@ -1,0 +1,134 @@
+[
+  {
+    "key": "page:about",
+    "type": "page",
+    "translations": {
+      "en": {
+        "title": "About this blog",
+        "slug": "about",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "This blog shares news, practical guides and opinion pieces."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "Who writes here",
+              "level": "2"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Our editors and guest authors write about the topics our readers ask about."
+            }
+          }
+        ],
+        "excerpt": "Who we are and what we write about."
+      },
+      "ar": {
+        "title": "عن المدونة",
+        "slug": "عن-المدونة",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "تنشر هذه المدونة الأخبار والأدلة العملية ومقالات الرأي."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "من يكتب هنا",
+              "level": "2"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "يكتب محررونا وكتّاب ضيوف عن الموضوعات التي يسأل عنها قراؤنا."
+            }
+          }
+        ],
+        "excerpt": "من نحن وما الذي نكتب عنه."
+      }
+    }
+  },
+  {
+    "key": "page:write-for-us",
+    "type": "page",
+    "translations": {
+      "en": {
+        "title": "Write for us",
+        "slug": "write-for-us",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "We welcome articles from guest authors."
+            }
+          },
+          {
+            "type": "list",
+            "attrs": {
+              "ordered": true,
+              "items": "Send a short summary of your idea.\nOur editors reply within two weeks.\nAccepted articles are edited with you before publication."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "اكتب معنا",
+        "slug": "اكتب-معنا",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "نرحب بمقالات الكتّاب الضيوف."
+            }
+          },
+          {
+            "type": "list",
+            "attrs": {
+              "ordered": true,
+              "items": "أرسل ملخصًا قصيرًا لفكرتك.\nيرد محررونا خلال أسبوعين.\nنحرر المقالات المقبولة معك قبل نشرها."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:contact",
+    "type": "page",
+    "translations": {
+      "en": {
+        "title": "Contact",
+        "slug": "contact",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Write to the editors with questions, corrections or story ideas."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "اتصل بنا",
+        "slug": "اتصل-بنا",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "راسل المحررين بأسئلتك أو تصحيحاتك أو أفكار القصص."
+            }
+          }
+        ]
+      }
+    }
+  }
+]

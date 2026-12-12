@@ -441,6 +441,36 @@ Format: context → decision → consequences. The status is one of **Proposed**
     - Cookies are ignored on `/api/*`, so no CSRF applies there.
     - Writes need `If-Match` with the revision ETag.
     - `Idempotency-Key` is deferred to Phase 12; until then it is ignored and documented as such.
+- **Implementation notes (starter packs, 2026-12-12):**
+  - **Format:** PLUGIN_DEVELOPMENT.md §9 now documents the format as built.
+    - `pack.json` names section files: `content_types`, `taxonomies`, `field_groups`, `terms`, `media`, `content`, `sample_content`, `menus` and `regions`.
+    - Unknown properties are refused.
+    - The free-form `settings` map of the first draft was dropped. Only `reading` (front page and items per page) is supported, so a pack cannot change security or mail settings.
+  - **Checks before any change (`PackLoader`):**
+    - Every file is a regular file inside the pack. Paths with `..`, absolute paths and symbolic links are refused.
+    - Size limits apply: 64 KiB for `pack.json`, 1 MiB for each data file and 5 MiB for each image.
+    - Images must be PNG, JPEG, WebP or GIF; the media pipeline then checks them as for any upload.
+    - Keys are unique, and every `{"$ref": "key"}` points to an entry of the right kind defined before it. Forward references are refused, so packs apply in one pass.
+  - **Applying (`PackApplier`):**
+    - Media are uploaded first. Everything else runs in one transaction, and a failure removes the uploads again, so a failed pack leaves nothing behind.
+    - Content types, taxonomies, field groups and menus that already exist are kept and reported, never replaced.
+    - Missing recommended plugins and themes are reported. A missing menu location or region skips that part and is reported.
+    - A required plugin or theme that is missing stops the pack before anything changes.
+  - **Languages:** a pack enables its languages next to those already enabled. The site's default language, for example the one chosen in the installer, is kept when the pack has content in it. Media alternative texts are stored for the languages the site had when the request started.
+  - **Content:**
+    - Items are created in the pack's default language first, translated into the others, then published with the `publish` transition.
+    - Every item gets `source_tag = starter-pack:{slug}`, and sample content `starter-pack:{slug}:sample`.
+    - *Remove sample content* moves the sample items to the trash, so they can still be restored.
+  - **Applied once:** an `extensions` row (type `starter_pack`, status `applied`) records who applied the pack and when; applying it again is refused. Packs ship with the code, contain no executable files, and are not uploaded, so the install policy does not apply to them.
+  - **Installer:** the installer builds its services by hand on its own connection, so it does not apply the pack itself.
+    - It records the choice (`core.starter_packs.pending`) after checking that the pack can be read.
+    - The CLI installer prints the next step, `bin/cms pack:apply --pending`, on stderr and keeps stdout valid JSON.
+    - After a web installation, *System → Starter packs* and a dashboard widget offer the pack until it is applied or dismissed.
+    - Applying the pack inside the installer would have meant booting the installed application from the Install module, which the layer rules forbid.
+  - **Shipped packs:** `blog`, `business`, `corporate`, `government-portal` and `university`, all in Arabic and English and all on the default theme.
+    - The Government Portal defaults to Arabic and adds a `service` type with fee, processing-time, requirements and channel fields and an `audience` taxonomy.
+    - The University pack adds a `program` type with degree, duration, language and credit fields and a `faculty` taxonomy.
+    - `ShippedPacksTest` applies every pack, with and without samples, and removes its samples. This is the apply-then-delete exit criterion.
 - **Consequences:**
   - Third-party code can extend the CMS through one documented API, and failures stay contained.
   - The engine is honest about its limits: capabilities are a contract, not a sandbox (SECURITY.md §8.1).

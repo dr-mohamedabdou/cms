@@ -14,6 +14,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
+use Symfony\Component\Console\Output\ConsoleOutputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
@@ -23,9 +24,6 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'install', description: 'Install the CMS from a JSON configuration file')]
 final class InstallCommand extends Command
 {
-    /** Sections a later phase will support; rejected instead of silently ignored (ADR-022). */
-    private const array NOT_YET_SUPPORTED = ['starter_pack' => 'Phase 10'];
-
     public function __construct(private readonly Installer $installer, private readonly PasswordPolicy $passwords)
     {
         parent::__construct();
@@ -62,6 +60,11 @@ final class InstallCommand extends Command
         }
 
         $output->writeln(json_encode($result->toArray(), Responses::JSON_FLAGS | JSON_PRETTY_PRINT));
+        if ($result->starterPack !== '') {
+            // stdout stays valid JSON; the next step goes to stderr.
+            $errors = $output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output;
+            $errors->writeln(sprintf('The starter pack %s was recorded. Apply it now with: php bin/cms pack:apply --pending', $result->starterPack));
+        }
 
         return Command::SUCCESS;
     }
@@ -77,10 +80,9 @@ final class InstallCommand extends Command
         if (!is_array($data)) {
             throw new \InvalidArgumentException('The configuration file is not valid JSON.');
         }
-        foreach (self::NOT_YET_SUPPORTED as $section => $phase) {
-            if (array_key_exists($section, $data)) {
-                throw new \InvalidArgumentException(sprintf('"%s" is not supported yet (planned for %s). Remove it from the file.', $section, $phase));
-            }
+        $pack = $data['starter_pack'] ?? null;
+        if ($pack !== null && (!is_array($pack) || !is_string($pack['slug'] ?? null) || !is_bool($pack['sample_content'] ?? false))) {
+            throw new \InvalidArgumentException('"starter_pack" must be an object: {"slug": "...", "sample_content": false}.');
         }
         $db = is_array($data['database'] ?? null) ? $data['database'] : [];
         $site = is_array($data['site'] ?? null) ? $data['site'] : [];
@@ -115,6 +117,8 @@ final class InstallCommand extends Command
             'admin_email' => $admin['email'] ?? null,
             'admin_name' => $admin['name'] ?? null,
             'admin_password' => $adminPassword,
+            'starter_pack' => is_array($pack) ? $pack['slug'] : '',
+            'starter_pack_sample' => is_array($pack) && ($pack['sample_content'] ?? false) === true,
         ];
     }
 

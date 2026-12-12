@@ -1,0 +1,43 @@
+{
+  "name": {
+    "en": "Blog & Publishing",
+    "ar": "مدونة ونشر"
+  },
+  "description": {
+    "en": "A blog with categories, an about page, a contributor page and sample posts. The front page lists the latest posts.",
+    "ar": "مدونة بتصنيفات وصفحة تعريفية وصفحة للكتّاب وتدوينات تجريبية. تعرض الصفحة الرئيسة أحدث التدوينات."
+  },
+  "version": "1.0.0",
+  "requires": {
+    "cms": ">=0.1"
+  },
+  "theme": {
+    "slug": "default",
+    "required": false,
+    "fallback": "default"
+  },
+  "plugins": {
+    "required": [],
+    "recommended": []
+  },
+  "languages": {
+    "enabled": [
+      "en",
+      "ar"
+    ],
+    "default": "en"
+  },
+  "terms": "content/terms.json",
+  "content": [
+    "content/pages.json"
+  ],
+  "sample_content": [
+    "content/sample-posts.json"
+  ],
+  "menus": "content/menus.json",
+  "regions": "content/regions.json",
+  "reading": {
+    "per_page": 10
+  },
+  "slug": "blog"
+}

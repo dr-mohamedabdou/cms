@@ -1,0 +1,86 @@
+[
+  {
+    "key": "main",
+    "location": "primary",
+    "name": {
+      "en": "Main",
+      "ar": "الرئيسية"
+    },
+    "items": [
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:about"
+        },
+        "children": [
+          {
+            "type": "content",
+            "target": {
+              "$ref": "page:leadership"
+            }
+          },
+          {
+            "type": "content",
+            "target": {
+              "$ref": "page:history"
+            }
+          }
+        ]
+      },
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:investors"
+        }
+      },
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:sustainability"
+        }
+      },
+      {
+        "type": "archive",
+        "target": "post",
+        "label": {
+          "en": "Newsroom",
+          "ar": "المركز الإعلامي"
+        }
+      },
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:careers"
+        }
+      },
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:contact"
+        }
+      }
+    ]
+  },
+  {
+    "key": "footer",
+    "location": "footer",
+    "name": {
+      "en": "Footer",
+      "ar": "التذييل"
+    },
+    "items": [
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:careers"
+        }
+      },
+      {
+        "type": "content",
+        "target": {
+          "$ref": "page:contact"
+        }
+      }
+    ]
+  }
+]

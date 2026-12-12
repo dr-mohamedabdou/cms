@@ -1,0 +1,44 @@
+{
+  "name": {
+    "en": "Corporate",
+    "ar": "شركات"
+  },
+  "description": {
+    "en": "A corporate site for a group of companies: about, leadership and history, investors, sustainability, careers and a newsroom.",
+    "ar": "موقع مؤسسي لمجموعة شركات: عن المجموعة والقيادة والتاريخ والمستثمرون والاستدامة والوظائف والمركز الإعلامي."
+  },
+  "version": "1.0.0",
+  "requires": {
+    "cms": ">=0.1"
+  },
+  "theme": {
+    "slug": "default",
+    "required": false,
+    "fallback": "default"
+  },
+  "plugins": {
+    "required": [],
+    "recommended": []
+  },
+  "languages": {
+    "enabled": [
+      "en",
+      "ar"
+    ],
+    "default": "en"
+  },
+  "content": [
+    "content/pages.json"
+  ],
+  "sample_content": [
+    "content/sample-news.json"
+  ],
+  "menus": "content/menus.json",
+  "reading": {
+    "front_page": {
+      "$ref": "page:home"
+    },
+    "per_page": 12
+  },
+  "slug": "corporate"
+}

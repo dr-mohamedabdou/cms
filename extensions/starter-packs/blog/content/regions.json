@@ -1,0 +1,34 @@
+{
+  "sidebar": {
+    "en": [
+      {
+        "type": "heading",
+        "attrs": {
+          "text": "About",
+          "level": "2"
+        }
+      },
+      {
+        "type": "paragraph",
+        "attrs": {
+          "text": "News, guides and opinion, in Arabic and English."
+        }
+      }
+    ],
+    "ar": [
+      {
+        "type": "heading",
+        "attrs": {
+          "text": "عن المدونة",
+          "level": "2"
+        }
+      },
+      {
+        "type": "paragraph",
+        "attrs": {
+          "text": "أخبار وأدلة ومقالات رأي بالعربية والإنجليزية."
+        }
+      }
+    ]
+  }
+}

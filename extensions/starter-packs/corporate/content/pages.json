@@ -1,0 +1,361 @@
+[
+  {
+    "key": "page:home",
+    "type": "page",
+    "translations": {
+      "en": {
+        "title": "Building lasting value",
+        "slug": "home",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "We are a group of companies working in industry, logistics and services."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "Our businesses",
+              "level": "2"
+            }
+          },
+          {
+            "type": "list",
+            "attrs": {
+              "ordered": false,
+              "items": "Industrial manufacturing\nLogistics and distribution\nFacility services"
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "Our commitments",
+              "level": "2"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "We report openly on our results, our people and our impact on the communities we serve."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "نبني قيمة مستدامة",
+        "slug": "الرئيسية",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "نحن مجموعة شركات تعمل في الصناعة والخدمات اللوجستية والخدمات."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "أعمالنا",
+              "level": "2"
+            }
+          },
+          {
+            "type": "list",
+            "attrs": {
+              "ordered": false,
+              "items": "التصنيع الصناعي\nالخدمات اللوجستية والتوزيع\nخدمات المرافق"
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "التزاماتنا",
+              "level": "2"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "نفصح بشفافية عن نتائجنا وموظفينا وأثرنا في المجتمعات التي نخدمها."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:about",
+    "type": "page",
+    "menu_order": 1,
+    "translations": {
+      "en": {
+        "title": "About the group",
+        "slug": "about",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Founded over thirty years ago, the group employs people in several countries."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "عن المجموعة",
+        "slug": "عن-المجموعة",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "تأسست المجموعة قبل أكثر من ثلاثين عامًا، ويعمل فيها موظفون في عدة دول."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:leadership",
+    "type": "page",
+    "parent": {
+      "$ref": "page:about"
+    },
+    "menu_order": 1,
+    "translations": {
+      "en": {
+        "title": "Leadership",
+        "slug": "leadership",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "The board of directors and the executive committee lead the group's strategy."
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Add your leaders' names and roles here."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "القيادة",
+        "slug": "القيادة",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "يقود مجلس الإدارة واللجنة التنفيذية استراتيجية المجموعة."
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "أضف هنا أسماء القادة ومناصبهم."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:history",
+    "type": "page",
+    "parent": {
+      "$ref": "page:about"
+    },
+    "menu_order": 2,
+    "translations": {
+      "en": {
+        "title": "Our history",
+        "slug": "history",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "From a single workshop to a regional group: the milestones of our journey."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "تاريخنا",
+        "slug": "تاريخنا",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "من ورشة واحدة إلى مجموعة إقليمية: محطات مسيرتنا."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:investors",
+    "type": "page",
+    "menu_order": 2,
+    "translations": {
+      "en": {
+        "title": "Investors",
+        "slug": "investors",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Annual reports, financial results and shareholder information."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "Reports",
+              "level": "2"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Publish your reports in the media library and link to them here."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "المستثمرون",
+        "slug": "المستثمرون",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "التقارير السنوية والنتائج المالية ومعلومات المساهمين."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "التقارير",
+              "level": "2"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "انشر تقاريرك في مكتبة الوسائط واربطها هنا."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:sustainability",
+    "type": "page",
+    "menu_order": 3,
+    "translations": {
+      "en": {
+        "title": "Sustainability",
+        "slug": "sustainability",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Our targets for energy, waste and safety, and how we measure them."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "الاستدامة",
+        "slug": "الاستدامة",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "أهدافنا في الطاقة والنفايات والسلامة، وكيف نقيسها."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:careers",
+    "type": "page",
+    "menu_order": 4,
+    "translations": {
+      "en": {
+        "title": "Careers",
+        "slug": "careers",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Join a team that values skill, safety and fairness."
+            }
+          },
+          {
+            "type": "list",
+            "attrs": {
+              "ordered": false,
+              "items": "Graduate programme\nExperienced hires\nInternships"
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "الوظائف",
+        "slug": "الوظائف",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "انضم إلى فريق يقدّر المهارة والسلامة والعدالة."
+            }
+          },
+          {
+            "type": "list",
+            "attrs": {
+              "ordered": false,
+              "items": "برنامج الخريجين\nأصحاب الخبرة\nالتدريب الصيفي"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:contact",
+    "type": "page",
+    "menu_order": 5,
+    "translations": {
+      "en": {
+        "title": "Contact",
+        "slug": "contact",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Head office, media enquiries and supplier contacts."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "اتصل بنا",
+        "slug": "اتصل-بنا",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "المكتب الرئيس واستفسارات الإعلام وجهات اتصال الموردين."
+            }
+          }
+        ]
+      }
+    }
+  }
+]

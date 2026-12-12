@@ -56,6 +56,7 @@ const SCREENS = [
     '/admin/redirects/new',
     '/admin/redirects?q=old',
     '/admin/extensions',
+    '/admin/starter-packs',
     '/admin/settings/api',
     '/account/tokens',
 ];

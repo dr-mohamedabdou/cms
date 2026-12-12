@@ -1,0 +1,260 @@
+[
+  {
+    "key": "page:home",
+    "type": "page",
+    "translations": {
+      "en": {
+        "title": "Government services portal",
+        "slug": "home",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Find services, news and contact details of the authority in one place."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "Most requested",
+              "level": "2"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Browse services by audience, or search for a service by name."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "بوابة الخدمات الحكومية",
+        "slug": "الرئيسية",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "اعثر على خدمات الجهة وأخبارها وبيانات التواصل معها في مكان واحد."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "الأكثر طلبًا",
+              "level": "2"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "تصفح الخدمات حسب الفئة المستفيدة، أو ابحث عن الخدمة باسمها."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:about",
+    "type": "page",
+    "menu_order": 1,
+    "translations": {
+      "en": {
+        "title": "About the authority",
+        "slug": "about",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "The authority serves residents, businesses and visitors."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "Vision",
+              "level": "2"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Simple, fair and accessible public services."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "Mission",
+              "level": "2"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "To deliver services that are easy to find, easy to use and open to everyone."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "عن الجهة",
+        "slug": "عن-الجهة",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "تخدم الجهة المواطنين والمقيمين وقطاع الأعمال والزوار."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "الرؤية",
+              "level": "2"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "خدمات عامة بسيطة وعادلة ومتاحة للجميع."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "الرسالة",
+              "level": "2"
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "تقديم خدمات يسهل العثور عليها واستخدامها ومتاحة لكل الناس."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:open-data",
+    "type": "page",
+    "menu_order": 2,
+    "translations": {
+      "en": {
+        "title": "Open data",
+        "slug": "open-data",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Datasets published by the authority, free to reuse under the open data licence."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "البيانات المفتوحة",
+        "slug": "البيانات-المفتوحة",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "مجموعات البيانات التي تنشرها الجهة، متاحة لإعادة الاستخدام وفق رخصة البيانات المفتوحة."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:accessibility",
+    "type": "page",
+    "menu_order": 3,
+    "translations": {
+      "en": {
+        "title": "Accessibility statement",
+        "slug": "accessibility",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "We aim to meet WCAG 2.2 at level AA on every page of this portal."
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "If something does not work for you, tell us and we will help."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "بيان إمكانية الوصول",
+        "slug": "إمكانية-الوصول",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "نسعى إلى استيفاء معايير WCAG 2.2 بالمستوى AA في كل صفحات هذه البوابة."
+            }
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "إذا واجهت صعوبة في استخدام أي جزء، أخبرنا وسنساعدك."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:contact",
+    "type": "page",
+    "menu_order": 4,
+    "translations": {
+      "en": {
+        "title": "Contact us",
+        "slug": "contact",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Call centre, office addresses and working hours."
+            }
+          },
+          {
+            "type": "list",
+            "attrs": {
+              "ordered": false,
+              "items": "Call centre: open 24 hours\nOffices: Sunday to Thursday, 7:30 to 14:30"
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "تواصل معنا",
+        "slug": "تواصل-معنا",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "مركز الاتصال وعناوين المكاتب وساعات العمل."
+            }
+          },
+          {
+            "type": "list",
+            "attrs": {
+              "ordered": false,
+              "items": "مركز الاتصال: على مدار الساعة\nالمكاتب: من الأحد إلى الخميس، من 7:30 إلى 14:30"
+            }
+          }
+        ]
+      }
+    }
+  }
+]
