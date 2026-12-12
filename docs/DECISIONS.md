@@ -282,6 +282,74 @@ Format: context → decision → consequences. The status is one of **Proposed**
 
 ---
 
+### ADR-028: Phase 9 SEO: scope and implementation choices
+- **Status:** Accepted (the owner approved Phase 8 and starting Phase 9 on 2026-12-12).
+- **Context:** Phase 9 makes the public site discoverable (DEVELOPMENT_ROADMAP.md). Its scope is per-language SEO meta, sitemaps with `hreflang`, robots.txt, a redirects manager, automatic redirects on slug change, and JSON-LD for Organization, WebSite, BreadcrumbList and Article. The exit criteria are that sitemaps and `hreflang` are validated by tests, and that redirect loops are prevented. The tables were sketched in DATABASE_SCHEMA.md §5.7; ARCHITECTURE.md §6.12 describes the feature.
+- **Decision:**
+  - **Module:** `Cms\Seo` holds SEO meta, sitemaps, robots.txt, JSON-LD and the redirects manager, in its own deptrac layer. It may use Content, Media and Routing. It never uses Theme or Frontend. The frontend asks it for a page's meta and structured data and puts them on `RenderContext`. `seo_head()` prints them, so the Theme layer does not depend on Seo.
+  - **Per-item meta (`seo_meta`):** per item, so per language, because every translation is its own row. Fields:
+    - SEO title (up to 70 characters, replacing the page title in `<title>`).
+    - Meta description (up to 300 characters, replacing the excerpt).
+    - `noindex` and `nofollow` flags.
+    - A social image: a public image from the media library.
+
+    The meta is edited in a "Search engines" panel of the content editor and saved through `ContentService` with the item (input key `seo`), under the same `content` permission and audit entry. Like the slug and template, the meta belongs to the item, not to revisions, so a change takes effect at once. It is not copied when an item is translated. The `canonical_url` and `schema` columns of the original sketch are **not built**:
+    - The canonical URL is always the item's own address.
+    - A free-form JSON-LD override would accept unvalidated markup.
+
+    Both are left to an advanced SEO module.
+  - **Site SEO settings** (`core.seo`, on the new `/admin/settings/seo` screen, `system.settings.manage`):
+    - Organization name, type (Organization, Corporation, GovernmentOrganization, NGO or EducationalOrganization), logo (a public image) and profile links (`sameAs`, up to 10 https URLs).
+    - A default social image.
+    - "Discourage search engines" (robots.txt `Disallow: /`, `noindex` on every page and no sitemap). Useful for staging sites.
+    - Extra robots.txt lines.
+  - **Head output:**
+    - `seo_head()` adds Open Graph (`og:title`, `og:description`, `og:url`, `og:type`, `og:site_name`, `og:locale` with alternates, and `og:image` with its size and alt text) and a Twitter card.
+    - It adds `robots` with `noindex` and/or `nofollow`.
+    - It adds JSON-LD in one `<script type="application/ld+json">` with the page's CSP nonce. The JSON is encoded with `<`, `>` and `&` escaped, so content cannot close the script element.
+  - **JSON-LD:**
+    - Organization and WebSite (with a SearchAction to the language's search page) on the home page of every language.
+    - BreadcrumbList on items with ancestors or an archive, and on term pages.
+    - Article (headline, description, dates, language, image and the Organization as publisher) on items of non-hierarchical routable types (posts and custom types). Hierarchical types (pages) get no Article.
+    - No author names are published.
+  - **Sitemaps:**
+    - `/sitemap.xml` is a sitemap index listing `/sitemaps/{language}-{n}.xml`, with up to 1,000 URLs per file.
+    - A language's sitemap lists its home page, the archives of routable types with archives, and live, public, indexable items of routable types with their `lastmod`. Each URL carries `xhtml:link rel="alternate"` for every translation listed in a sitemap, plus `x-default` (the default language), when there are at least two.
+    - Items are read in chunks with their canonical `url_paths` row and `seo_meta` joined, so 50,000 items need no per-item queries.
+    - Responses go through the page cache and are flushed by the same events.
+    - An item marked `noindex`, or not visible to everyone, is never listed.
+  - **robots.txt** is generated at `/robots.txt`:
+    - `User-agent: *`.
+    - `Disallow` for the administration and the private file routes, with the installation's base path.
+    - The extra lines from settings.
+    - A `Sitemap:` line with the absolute sitemap URL.
+
+    A physical `public/robots.txt` would be served by the web server first; that is documented and not shipped.
+  - **Redirects manager (`redirects`):**
+    - Each redirect has a source path and a target, which is a site path or an http(s) URL. Its status code is 301, 302, 307 or 308, or 410 (gone, no target).
+    - Sources are decoded paths with their language prefix and without the base path or query string, matched exactly after removing a trailing slash.
+    - The request's query string is passed on when the target has none.
+    - Hits and the last hit time are counted.
+    - Sources may not be `/`, or start with a system route or public directory (they would never reach the frontend).
+    - **Manual redirects are checked before content**, so an editor can move a live page away. The admin list warns when a source is still a live address.
+    - Permission `redirects.manage` (administrator, editor).
+    - The screen is `/admin/redirects`, in the Settings section.
+    - Create, edit and delete are audited.
+    - No CSV import or export yet.
+  - **Automatic redirects on slug change** are the Phase 8 `url_paths` 301s, which are kept. Phase 9 adds tests for chains: a slug changed twice redirects from both old paths in one hop.
+  - **Loop protection:**
+    - On save, the target chain is followed through manual redirects and old `url_paths` up to 10 hops. A redirect is refused (`validation.redirect.loop`) when the chain returns to its source or does not end.
+    - A target equal to its source is refused.
+    - At request time, a manual redirect whose chain would come back to the requested path (a loop made later by content changes) is ignored and logged, so the page is served and the browser never loops.
+  - **Page cache:** sitemap and robots.txt responses are cached like pages. Redirect responses are not cached.
+- **Consequences:**
+  - Every public page has complete, language-aware meta without any theme work: themes only call `seo_head()`.
+  - Sitemaps scale to large sites on shared hosting without a background job. The Phase 11 scheduler may pre-build them later.
+  - Editors can manage redirects safely, and loops are prevented when a redirect is saved and ignored when one appears later.
+  - Canonical overrides, JSON-LD overrides, SEO analysis and redirect import are left to modules or later phases.
+
+---
+
 ## Approval record
 
 | Date | Reviewer | Decision | Notes |
@@ -293,3 +361,4 @@ Format: context → decision → consequences. The status is one of **Proposed**
 | 2026-12-06 | Project owner | Approved Phase 5 ("reviewed and OK, can we proceed with Phase 6?") | Phase 5 accepted with no manual screen-reader test and no native review of the Arabic texts. Phase 6 started (ADR-025). Rich text: "forms first, editor later". |
 | 2026-12-07 | Project owner | Approved Phase 6 ("reviewed and OK, can we proceed with Phase 7?") | Phase 6 accepted. Phase 7 started (ADR-026). |
 | 2026-12-07 | Project owner | Approved Phase 7 ("reviewed and OK, can we proceed with Phase 8?") | Phase 7 accepted, with SVG refused, no malware scanning, no native review of the Arabic texts and no manual screen-reader test. Phase 8 started (ADR-027). |
+| 2026-12-12 | Project owner | Approved Phase 8 ("reviewed and OK, can we proceed with Phase 9?") | Phase 8 accepted with the manual accessibility checklist not done and no native review of the Arabic texts. Phase 9 started (ADR-028). |
