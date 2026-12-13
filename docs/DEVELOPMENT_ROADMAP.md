@@ -21,6 +21,8 @@ Every phase must deliver, for each module: functional implementation, input vali
 
 ## Release 2: Advanced CMS
 
+Release 2 has no fixed order. The owner picks each phase's theme; its scope and exit criteria are then recorded as an ADR. Phase 13 is the advanced editor ([ADR-032](DECISIONS.md#adr-032-phase-13-advanced-editor-scope-and-implementation-choices)).
+
 | Theme | Deliverables |
 |---|---|
 | Advanced editor | Rich block editor (inline editing, drag-and-drop, patterns), still storing the same block JSON |
