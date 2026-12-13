@@ -1,13 +1,6 @@
 # Installation
 
-Status:
-- **Implemented in Phase 3:** the web installer (§3) and the non-interactive installer (§4), apart from the administrator and starter-pack steps.
-- **Implemented in Phase 4:** the administrator step and the audit-log entry for the installation.
-- **Implemented in Phase 10:** the starter-pack step (ADR-029). The installer records the chosen pack; it is applied afterwards through the normal services.
-- **Implemented in Phase 11:** the scheduler and pseudo-cron (§5, ADR-030).
-- **Still planned:** upgrades (§7).
-
-See ADR-022.
+This guide covers server requirements, installation, cron, backups, mail and upgrades. Running the site day to day is in [ADMIN_GUIDE.md](ADMIN_GUIDE.md). The design behind the installer is ADR-022.
 
 ## 1. Server requirements
 
@@ -48,17 +41,17 @@ Never upload the whole project into `public_html`. The installer detects this an
 
 ## 3. Web installer
 
-Open the site in a browser; every page redirects to `/install` until the CMS is installed. The installer is a single form that needs no JavaScript, available in Arabic and English. It needs cookies, because its CSRF token is held in the session. **Implemented:** the requirements check, the database, site, administrator, starter-pack and finalize steps, and the audit-log entry. If any step after the database check fails, the installer drops the tables it created, removes the files it wrote and reports the failure.
+Open the site in a browser; every page redirects to `/install` until the CMS is installed. The installer is a single form that needs no JavaScript, available in Arabic and English. It needs cookies, because its CSRF token is held in the session. If any step after the database check fails, the installer drops the tables it created, removes the files it wrote and reports the failure.
 
-Planned steps (design):
+The form has these parts:
 
 1. **Language:** Arabic or English for the installer UI.
-   **Install token (Phase 12):** the first visit to `/install` creates `storage/install-token.txt`. Open it with your host's file manager and paste its contents into the *Install token* field. This proves you control the server's files, so a visitor who finds the site before you cannot install it. The file is removed when installation succeeds.
+   **Install token:** the first visit to `/install` creates `storage/install-token.txt`. Open it with your host's file manager and paste its contents into the *Install token* field. This proves you control the server's files, so a visitor who finds the site before you cannot install it. The file is removed when installation succeeds.
 2. **Requirements check:** PHP version, extensions, writable `config/` and `storage/`, rewrite working, **web-root exposure probe**.
 3. **Database:** host, port, name, user, password and table prefix. The installer tests the connection, checks the version, charset support and privileges, and refuses a non-empty database that has the same prefix.
 4. **Site:** site name, default language, enabled languages (Arabic and English at installation; more can be added afterwards under *Languages*), timezone, base URL (detected, confirmable) and environment (production/staging/development).
-5. **Administrator:** name, email and password (at least 12 characters, not a common password and not containing the name or email). The account becomes the Super Administrator. **Implemented:** two-factor authentication is required for that role, so the first sign-in asks the administrator to enrol an authenticator app before anything else.
-6. **Starter pack (optional):** Blog & Publishing, General Business, Corporate, Government Portal (lite), University (lite) or *Blank site*, with optional sample content. **Implemented:** the choice is checked and recorded. After the first sign-in, *System → Starter packs* and a dashboard widget offer to apply it. Missing recommended themes and plugins are reported when it is applied (PLUGIN_DEVELOPMENT.md §9).
+5. **Administrator:** name, email and password (at least 12 characters, not a common password and not containing the name or email). The account becomes the Super Administrator. Two-factor authentication is required for that role, so the first sign-in asks the administrator to enrol an authenticator app before anything else.
+6. **Starter pack (optional):** Blog & Publishing, General Business, Corporate, Government Portal (lite), University (lite) or *Blank site*, with optional sample content. The choice is checked and recorded. After the first sign-in, *System → Starter packs* and a dashboard widget offer to apply it. Missing recommended themes and plugins are reported when it is applied (PLUGIN_DEVELOPMENT.md §9).
 7. **Finalize:**
    - Generate the app key, installation UUID and Ed25519 key pair.
    - Write `config/app.php` (chmod 600).
@@ -69,7 +62,7 @@ Planned steps (design):
 
 ## 4. Non-interactive installation
 
-Implemented. The `admin` section is required. `starter_pack` is optional; when given it must be an object with `slug` and `sample_content`. Plaintext `database.password` and `admin.password` are rejected: put each password in an environment variable and name it in `password_env`. `--force` replaces an existing `config/app.php`.
+The `admin` section is required. `starter_pack` is optional; when given it must be an object with `slug` and `sample_content`. Plaintext `database.password` and `admin.password` are rejected: put each password in an environment variable and name it in `password_env`. `--force` replaces an existing `config/app.php`.
 
 Used for automation, CI and, in Release 3, central provisioning:
 ```bash
@@ -120,14 +113,14 @@ A central management platform can monitor the site (health, versions, backups, l
 
 ## 6. Post-installation checklist
 
-- [ ] HTTPS enabled, and HSTS enabled in *Settings → Security*
+- [ ] HTTPS enabled for the whole domain, then HSTS turned on in `config/security.php`: `'headers' => ['hsts_max_age' => 31536000]` (off by default, because a mistake locks visitors out until it expires)
 - [ ] Cron configured (*System → Health* shows the scheduler run by cron; `bin/cms health` exits with 0)
 - [ ] 2FA enabled for all administrators
 - [ ] Backup schedule configured, with a test restore performed
 - [ ] `config/security.php` → `extensions.install_mode` reviewed (default `filesystem_only`)
 - [ ] SMTP configured and a test email sent
 
-### Mail configuration (implemented in Phase 4)
+### Mail configuration
 
 Password resets, invitations and lockout notices are sent by email. Configure the transport in `config/mail.php` (outside the web root; keep it chmod 600 when it holds an SMTP password):
 
@@ -166,7 +159,7 @@ php bin/cms update:status --log
 
 The last successful update can be undone (*Go back to …* in *System → Updates*, or `php bin/cms update:rollback --force`) until the next update; changes made since are lost. **If the site cannot start after an update**, so the admin is unreachable, add a one-off cron job running `php /home/account/cms/bin/cms update:rollback --force`, wait for it to run, then remove it. Plugin and theme updates are unchanged: replace the files, then choose *Upgrade* in *Extensions*.
 
-## 8. Development setup (available now)
+## 8. Development setup
 
 This section is for contributors. It is not a production install.
 

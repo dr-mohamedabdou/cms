@@ -99,3 +99,14 @@ $regions->save('default', 'sidebar', 'ar', [$heading('ساعات العمل'), $
 $redirects = $app->make(RedirectService::class);
 $redirects->create(['source' => '/old-about', 'target' => '/about', 'status' => '301']);
 $redirects->create(['source' => '/old-notices', 'status' => '410']);
+
+// Links that normally arrive by e-mail, for the accessibility checks of the
+// pages they open (public.spec.js): an invitation and a password reset. They
+// are written next to the specs and never committed (.gitignore).
+$invited = $app->make(Cms\Auth\InvitationService::class)->invite('waiting@example.test', 'Waiting Person', [Cms\Auth\Rbac\SystemRoles::AUTHOR]);
+$member = $app->make(Cms\Auth\User\UserService::class)->create('member@example.test', 'Member Person', 'violet harbour meadow 17', [Cms\Auth\Rbac\SystemRoles::AUTHOR]);
+$reset = $app->make(Cms\Auth\Token\UserTokens::class)->issue($member->id, Cms\Auth\Token\TokenType::PasswordReset);
+file_put_contents($root . '/tests/e2e/.tokens.json', json_encode([
+    'invite' => (string) parse_url($invited['url'], PHP_URL_PATH),
+    'reset' => '/password/reset/' . $reset,
+], JSON_THROW_ON_ERROR));

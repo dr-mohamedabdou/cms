@@ -3,7 +3,7 @@
 {% block content %}
 <p class="text-body-secondary">{{ i18n.t('redirects.intro') }}</p>
 <div class="d-flex flex-wrap gap-2 align-items-end mb-3">
-    <form method="get" action="{{ base_path }}/admin/redirects" class="d-flex gap-2 align-items-end" role="search">
+    <form method="get" action="{{ base_path }}/admin/redirects" class="d-flex flex-wrap gap-2 align-items-end" role="search" aria-label="{{ i18n.t('redirects.search') }}">
         <div>
             <label class="form-label" for="redirects-q">{{ i18n.t('redirects.search') }}</label>
             <input class="form-control" type="search" id="redirects-q" name="q" value="{{ search }}" maxlength="200" dir="auto">

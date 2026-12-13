@@ -43,7 +43,7 @@
     <div class="container py-4 py-lg-5">
         {% set with_sidebar = (sidebar ?? true) and region_has_blocks('sidebar') %}
         {% if with_sidebar %}
-        <div class="row g-5">
+        <div class="row gx-4 gx-lg-5 gy-5">
             <div class="col-lg-8">{% block content %}{% endblock %}</div>
             <aside class="col-lg-4 region region-sidebar" aria-label="{{ t('theme.sidebar') }}">{{ region('sidebar') }}</aside>
         </div>

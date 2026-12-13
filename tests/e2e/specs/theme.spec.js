@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectAccessible, seriousViolations, tabTo } from './helpers.js';
+import { expectAccessible, reflowProblem, seriousViolations, tabTo } from './helpers.js';
 
 /*
  * The default theme (ADR-027, Phase 8 exit criteria): every public page type
@@ -40,6 +40,20 @@ for (const [lang, { dir, paths }] of Object.entries(PAGES)) {
             await expect(page.locator('h1')).toHaveCount(1);
             await expect(page.locator('main#main')).toHaveCount(1);
             problems.push(...(await seriousViolations(page, `${lang} ${path}`)));
+        }
+        expect(problems, problems.join('\n')).toEqual([]);
+    });
+
+    test(`every public page type reflows at 320 px in ${lang}`, async ({ page }) => {
+        await page.setViewportSize({ width: 320, height: 640 });
+        const problems = [];
+        for (const path of paths) {
+            await page.goto(path);
+            await page.evaluate(() => document.fonts.ready);
+            const problem = await reflowProblem(page, `${lang} ${path}`);
+            if (problem !== null) {
+                problems.push(problem);
+            }
         }
         expect(problems, problems.join('\n')).toEqual([]);
     });

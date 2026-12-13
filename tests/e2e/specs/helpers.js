@@ -35,6 +35,33 @@ export async function seriousViolations(page, label, include = null) {
 }
 
 /**
+ * WCAG 1.4.10 (reflow): at 320 CSS px the page itself does not scroll
+ * sideways. Data tables may scroll inside their own container, which the
+ * criterion allows. Returns a description of the problem, or null.
+ */
+export async function reflowProblem(page, label) {
+    const found = await page.evaluate(() => {
+        const client = document.documentElement.clientWidth;
+        const scroll = document.documentElement.scrollWidth;
+        if (scroll <= client + 1) {
+            return null;
+        }
+        // Name the outermost element that sticks out, to say where to look.
+        const name = (el) => el.tagName.toLowerCase() + (el.id ? `#${el.id}` : '') + (typeof el.className === 'string' && el.className.trim() !== '' ? `.${el.className.trim().split(/\s+/).join('.')}` : '');
+        const culprit = [...document.body.querySelectorAll('*')].find((el) => {
+            const box = el.getBoundingClientRect();
+            if (box.width === 0 || (box.right <= client + 1 && box.left >= -1) || el.closest('.visually-hidden-focusable, .offcanvas-lg:not(.show)')) {
+                return false;
+            }
+            // Inside a scrolling table only an absolutely placed element can widen the page.
+            return !el.parentElement?.closest('.table-responsive') || ['absolute', 'fixed'].includes(getComputedStyle(el).position);
+        });
+        return { scroll, client, culprit: culprit ? name(culprit) : 'unknown' };
+    });
+    return found === null ? null : `${label}: the page is ${found.scroll} px wide at ${found.client} px (${found.culprit})`;
+}
+
+/**
  * Presses Tab (or Shift+Tab) until the element matching the locator has
  * focus, as a keyboard user would. Fails if it is not reachable.
  */

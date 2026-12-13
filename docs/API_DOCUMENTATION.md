@@ -1,6 +1,6 @@
 # API Documentation
 
-Status: §2 (content REST API v1) is **implemented in Phase 10, not yet released**; §2.3 lists where the implementation differs from or adds to this design. §3 is implemented (Phase 3). §4 and §5 are design only. Endpoints are marked **R1** (Release 1) or **R3**.
+Status: not yet released. §2 (content REST API v1) is implemented (Phase 10, with `Idempotency-Key` added in Phase 12); §2.3 lists where the implementation differs from or adds to this design. §3 is implemented (Phase 3). §4 is implemented for Release 1, that is pairing and the read-only endpoints (Phase 11); its write operations are design only. §5 is design only (Release 3). Endpoints are marked **R1** (Release 1) or **R3**.
 
 1. [Conventions](#1-conventions)
 2. [Content REST API v1](#2-content-rest-api-v1)

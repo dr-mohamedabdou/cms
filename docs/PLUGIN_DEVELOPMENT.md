@@ -1,6 +1,6 @@
 # Plugin Development
 
-Status: **Implemented in Phase 10 (in progress, awaiting owner review).** This is the Release 1 plugin contract, the package format and the starter-pack format (ADR-029). Read [SECURITY.md §8](SECURITY.md#8-extensions-plugin-trust-model-r1) first. The example plugin `examples/plugins/sample-notes` uses most of what is described here, and `PluginContractTest` checks it against this contract.
+Status: **Implemented in Phase 10** (approved by the owner on 2026-12-13; not yet released). This is the Release 1 plugin contract, the package format and the starter-pack format (ADR-029). Read [SECURITY.md §8](SECURITY.md#8-extensions-plugin-trust-model-r1) first. The example plugin `examples/plugins/sample-notes` uses most of what is described here, and `PluginContractTest` checks it against this contract.
 
 ## 1. Concepts
 

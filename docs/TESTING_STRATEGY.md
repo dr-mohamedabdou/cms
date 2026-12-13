@@ -22,7 +22,7 @@
 | **Migration / upgrade** | CI job | Fresh-install schema equals upgraded schema (from previous release fixtures). Down migrations where declared. | Every PR touching `database/` and every release |
 | **Compatibility** | CI matrix | PHP 8.3 and 8.4 × MySQL 8.0/8.4 × MariaDB 10.6/10.11 | Nightly |
 | **Core-only** | CI job | Full suite with `extensions/plugins` empty | Every PR |
-| **Performance smoke** | PHPBench plus a scripted load (k6) against a seeded 50k-item DB | Budgets: cached page < 50 ms, uncached < 250 ms, admin list < 500 ms | Nightly |
+| **Performance smoke** | PHPUnit `performance` group against a seeded 50k-item DB, plus query-count tests (§8). Planned and not done: a concurrent load test (k6) | Budgets: cached page < 50 ms, uncached < 250 ms, sitemap file < 1 s, admin list < 500 ms; lists run a fixed number of queries | Every PR, in each database job |
 | **Extension contract** | Sample plugin and theme fixtures | Extension API stability: a fixture plugin built against 1.0 must work on every 1.x | Every PR |
 
 ## 3. Key test suites (mandatory)
@@ -83,3 +83,38 @@ Automated tools find only part of the WCAG failures. Record the date, the browse
 | 11 | The password form and the search form: labels, errors and instructions are read out | ☐ | ☐ |
 | 12 | Images placed in content have the alt text of the page's language; decorative images are skipped | ☐ | ☐ |
 | 13 | A native Arabic speaker has reviewed the theme's and the frontend's Arabic texts | — | ☐ |
+
+## 8. Performance results (Phase 12)
+
+Measured on 2026-12-13 in the development container (PHP 8.3, MariaDB, no opcode cache tuning), requests made in-process, best of three. These are single requests, not a load test: they show the budgets hold for one visitor, not how many visitors a host can serve.
+
+**Query counts** (`tests/Integration/Performance/QueryCountTest.php`). Each screen is requested with 2 and then 14 published posts; the count may not grow, and no screen may exceed 20. Public pages are measured with the page cache emptied.
+
+| Screen | Queries (2 items / 14 items) |
+|---|---|
+| Front page | 4 / 4 |
+| Post archive | 6 / 6 |
+| Search | 6 / 6 |
+| Sitemap file | 4 / 4 |
+| Content API list | 11 / 11 |
+| Admin content list | 6 / 6 |
+| Admin users list | 11 / 11 |
+
+Before the Phase 12 fixes, the uncached front page ran 36 queries with 14 posts and the API list 106: public listings, search and the API list loaded each item, revision, SEO record, term list and translation group separately, and settings that are not autoloaded were read from the database on every use.
+
+**50,000 items** (`tests/Integration/Performance/PublicPerformanceTest.php`, 45,000 posts and 5,000 pages, half Arabic). Times in ms, uncached / cached:
+
+| Page | Uncached | Cached |
+|---|---|---|
+| Front page | 77 | 0.1 |
+| Post archive, page 1 | 77 | 0.1 |
+| Post archive, page 500 | 79 | 0.1 |
+| A post | 2 | 0.1 |
+| A page | 2 | 0.1 |
+| Search | 84 | (not cached) |
+| Sitemap index | 62 | 0.1 |
+| Sitemap file (1,000 URLs) | 211 | 0.2 |
+| Content API list (50 items) | 124 | (not cached) |
+
+The admin content list with 50,000 items is covered by `ContentPerformanceTest` (budget 500 ms). The slowest parts are the counts and the `ORDER BY` on publication date over every live item of a language, which grow with the number of items; they are well inside the budgets at 50,000 items.
+

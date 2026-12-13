@@ -10,6 +10,10 @@ RUN apt-get update \
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
+# The project is bind-mounted and owned by the host user; without this, git
+# refuses it ("dubious ownership") and the release tooling cannot list files.
+RUN git config --system --add safe.directory /var/www/cms
+
 # Serve only public/ (ADR-017: code and config stay outside the web root).
 ENV APACHE_DOCUMENT_ROOT=/var/www/cms/public
 RUN sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \

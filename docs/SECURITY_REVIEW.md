@@ -23,6 +23,7 @@ An internal review of the whole code base before 1.0 (ADR-031), measured against
 | SR-06 | Low | Idempotency records store response bodies (content items, media metadata) for 24 hours in `api_idempotency_keys`. | **Accepted:** only the token's own successful responses, pruned daily, never backed up; deleting the token deletes them (cascade). |
 | SR-07 | Info | `SecurityHeadersMiddleware`'s comment still said the admin CSP "arrives in Phase 5". | **Fixed** (comment). |
 | SR-08 | Info | ClamAV scanning and an SVG sanitizer are absent. | **Deferred to Release 2** (ADR-031): SVG stays refused, and uploads are checked by magic bytes and never executed (`MaliciousUploadTest`, `apache-check.sh`). |
+| SR-09 | Low | The check that the project's private folders cannot be reached from the web (`WebRootExposureCheck`) runs only in the installer. A site moved or reconfigured later, with `public/` no longer the document root, is not re-checked; the `.htaccess` deny rules still protect it on Apache, but not on servers that ignore them. | **Open, not a release blocker.** Suggested for 1.1: run the same probe from *System → Health* (a scheduled health check). ADMIN_GUIDE.md §11 tells operators to check it by hand after a move. |
 
 No critical or high findings were open at the end of the review.
 

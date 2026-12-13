@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectAccessible, seriousViolations, signInWithKeyboard, tabTo, totp } from './helpers.js';
+import { expectAccessible, reflowProblem, seriousViolations, signInWithKeyboard, tabTo, totp } from './helpers.js';
 
 /*
  * The super administrator's journey, keyboard only: sign in, enrol in
@@ -43,6 +43,7 @@ const SCREENS = [
     '/admin/schema/field-groups',
     '/admin/schema/field-groups/new',
     '/admin/schema/taxonomies',
+    '/admin/schema/taxonomies/new',
     '/admin/schema/taxonomies/tag',
     '/admin/media',
     '/admin/media/upload',
@@ -64,6 +65,7 @@ const SCREENS = [
     '/admin/starter-packs',
     '/admin/settings/api',
     '/account/tokens',
+    '/sudo',
 ];
 
 // A 4 × 3 PNG.
@@ -97,9 +99,27 @@ test('signs in and enrols in two-step verification with the keyboard', async () 
     await expect(page.locator('h1')).toHaveText('Your recovery codes');
     await expect(page.locator('ul[dir="ltr"] li')).toHaveCount(10);
     await expectAccessible(page, 'en recovery codes');
+    const recoveryCode = ((await page.locator('ul[dir="ltr"] li').first().textContent()) ?? '').trim();
     await tabTo(page, page.getByRole('link', { name: 'I have stored my codes' }));
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/admin$/);
+
+    // Signing in again, elsewhere, asks for a code: the challenge page, with
+    // and without an error, then a recovery code instead of the app's code.
+    const other = await page.context().browser().newContext({ baseURL: new URL(page.url()).origin });
+    const second = await other.newPage();
+    await signInWithKeyboard(second, 'root@example.test');
+    await expect(second).toHaveURL(/\/login\/2fa/);
+    await expect(second.locator('#code')).toBeFocused();
+    await expectAccessible(second, 'en /login/2fa');
+    await second.keyboard.type('000000');
+    await second.keyboard.press('Enter');
+    await expect(second.locator('#code')).toHaveAttribute('aria-invalid', 'true');
+    await expectAccessible(second, 'en /login/2fa with errors');
+    await second.locator('#code').fill(recoveryCode);
+    await second.keyboard.press('Enter');
+    await expect(second).toHaveURL(/\/admin$/);
+    await other.close();
 });
 
 test('the skip link is the first stop and moves focus to the main content', async () => {
@@ -304,6 +324,21 @@ test('on a small screen the menu opens and closes from the keyboard', async () =
     await expect(toggle).toBeFocused();
     await expectAccessible(page, 'en mobile /admin/users');
     await page.setViewportSize({ width: 1280, height: 720 });
+});
+
+test('every admin screen reflows at 320 px (no sideways page scrolling)', async () => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 320, height: 640 });
+    const problems = [];
+    for (const path of SCREENS) {
+        await page.goto(path);
+        const problem = await reflowProblem(page, `en ${path}`);
+        if (problem !== null) {
+            problems.push(problem);
+        }
+    }
+    await page.setViewportSize({ width: 1280, height: 720 });
+    expect(problems, problems.join('\n')).toEqual([]);
 });
 
 test('switching to Arabic from the header and every screen in RTL', async () => {

@@ -1,6 +1,6 @@
 # Theme Development
 
-Status: **Implemented in Phase 8 (in progress, awaiting owner review)**, except where §0 says otherwise. This defines the Release 1 theme contract; the decisions are in ADR-027.
+Status: **Implemented in Phase 8** (approved by the owner on 2026-12-12; not yet released), except where §0 says otherwise. This defines the Release 1 theme contract; the decisions are in ADR-027.
 
 ## 0. What Phase 8 implements
 

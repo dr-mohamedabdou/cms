@@ -1,0 +1,98 @@
+# Administrator guide
+
+This guide is for the people who run a site: administrators, editors and whoever looks after the server. Installation, cron, mail and upgrades are in [INSTALLATION.md](INSTALLATION.md); this guide refers to it rather than repeating it.
+
+The administration is at `/admin` on your site. Every screen works in English and Arabic: choose the language in the header, or set your own in *Account*. Screen names below are the English menu labels.
+
+## 1. Signing in and your account
+
+- **Sign in** at `/login` with your e-mail address and password. After five failed attempts in a row the account is locked for two minutes, and for longer after each further failure (up to an hour). The owner of the account is told by e-mail, and the people who manage users get a notification.
+- **Two-step verification.** Super Administrators must turn it on before they can use the admin; anyone can turn it on in *Account → Two-step verification* with an authenticator app. Keep the ten recovery codes somewhere safe: each works once, in place of an app code.
+- **Forgotten password:** *Forgot your password?* on the sign-in page sends a link that works for an hour.
+- **Sessions** end after two hours without activity, and after twelve hours in any case.
+- **Recent password.** Dangerous actions (managing users and roles, extensions, backups, updates, central management) ask for your password again if you have not entered it in the last fifteen minutes.
+- **Personal access tokens** for the content API are in *Account → Access tokens* (§8).
+
+## 2. People
+
+*People → Users* lists every account. *Invite* sends an e-mail with a link that works for seven days; the person chooses their own password. You can change a user's roles, suspend or unlock them, or resend an invitation.
+
+*People → Roles* shows what each role may do. The built-in roles are:
+
+| Role | Can |
+|---|---|
+| Super Administrator | Everything, including roles, extensions, starter packs, backups, updates, health and central management |
+| Administrator | Run the site: users and their roles, settings, languages, the audit log, themes, menus, SEO and all content, including the content model and emptying the trash |
+| Editor | Write, edit, review and publish anyone's content; manage media (including private files), menus, categories and redirects |
+| Author | Write and publish their own content; upload media |
+| Contributor | Write their own content and submit it for review; cannot publish |
+| Viewer | Read the admin without changing anything |
+
+Super Administrators can create further roles with any set of permissions, and change what each role may do. The *Audit log* (*System*) records every change, who made it and from where; *Verify* checks that no entry has been altered.
+
+## 3. Content
+
+*Content* has a list for each content type (*Pages*, *Posts* and any types you add), with filters by language, status and text.
+
+- **Editing.** The editor is built from blocks (paragraphs, headings, images, lists, quotes, tables and more), plus the fields of the type. Every save keeps a revision; *Revisions* shows them and can restore one.
+- **Workflow.** Pages and posts use *Editorial review*: a draft is submitted for review, then approved (published) or sent back with a comment. Types can instead use *Direct publishing*. Archived items are kept but not shown.
+- **Scheduling.** Set *Publish at* or *Unpublish at* and the item changes at that time (this needs cron, INSTALLATION.md §5).
+- **Visibility.** An item can be public, private (signed-in users only), limited to some roles, or protected by a password.
+- **Translations.** Each language version is its own item, linked to the others. *Translate* creates the version in another language; the public site links them and the language switcher moves between them.
+- **Trash.** Deleted items go to the trash, where they can be restored.
+- **Categories and tags** are under *Content → Categories and tags*. *Content model* (Administrators) adds content types, field groups and taxonomies.
+- **Reusable blocks** can be placed on many pages and edited in one place.
+
+## 4. Media
+
+*Media* holds uploaded files. Accepted by default: JPEG, PNG, GIF, WebP, PDF, Office and OpenDocument files, text, CSV, MP3 and MP4, up to 20 MB (change both in `config/media.php`; PHP's own upload limits must also allow the size). SVG is refused. Every file is checked by its content, not only its name. Images get smaller copies for fast pages.
+
+Describe every image (*Alternative text*) in each language you use, unless it is purely decorative. Files can be private: they are then stored outside the web root and served only to signed-in users with permission. Folders organise the library.
+
+## 5. Appearance
+
+- *Themes*: choose the site's theme and set its options (colours, logo and so on, as the theme offers).
+- *Menus*: build a menu for each language and assign it to a location of the theme (for example the header or the footer). Items can point to content, a category or tag, a type's archive or any address, or be a plain label that opens a submenu.
+- *Widgets*: blocks in the theme's regions, such as a sidebar, per language.
+- *Reading*: the front page (latest posts or a chosen page), how many items a list shows per page, and whether addresses in the default language also start with its prefix (for example `/en/about` rather than `/about`).
+
+The public site is cached: pages are stored after the first visit and served from the cache until something changes in the admin, which empties it.
+
+## 6. Search engines
+
+- *SEO*: the organisation's name, type and logo, its social media profiles, the default image for sharing, whether to ask search engines not to index the site, and extra lines for `robots.txt`. Each item also has its own search title, description, sharing image and *no index* and *no follow* options.
+- *Redirects*: send old addresses to new ones (301 or 302) or mark them gone (410). Loops are refused. You do not need one when you change an item's address: its old address keeps working and sends visitors to the new one.
+- The sitemap is at `/sitemap.xml` and `robots.txt` is generated; both follow these settings.
+
+## 7. Settings and languages
+
+- *General settings*: the site's name, its address and its time zone.
+- *Languages*: turn languages on and choose the default. Each language has its URL prefix (for example `ar` for `/ar/…`), text direction, date format, digits (Western or Arabic-Indic) and calendar (Gregorian or Umm al-Qura).
+
+## 8. Content API
+
+The REST API under `/api/v1` lets other systems read (and, if allowed, write) content: see [API_DOCUMENTATION.md](API_DOCUMENTATION.md). In *Settings → Content API* choose whether anonymous reading is allowed (on by default), whether writing is allowed (off by default) and the rate limit. Each user creates their own tokens in *Account → Access tokens*: a token is shown once, can be limited to some scopes and IP addresses, and can expire. A token never does more than its user may do.
+
+## 9. Extensions and starter packs
+
+*System → Extensions* (Super Administrators) lists plugins and themes. Plugins run with the full rights of the site's code: install only plugins you trust, from their authors. Disabling a plugin stops it, but its files stay on the server; *Uninstall* and then deleting the folder removes it. Whether packages can be uploaded from the admin is set in `config/security.php` (`extensions.install_mode`, default: only files placed on the server by hand). If a plugin breaks the site, turn on safe mode, which loads no plugins: create an empty file named `safe-mode` in the `storage/` folder with your host's file manager (or run `php bin/cms safe-mode on`), fix or remove the plugin, then delete the file (`php bin/cms safe-mode off`).
+
+*System → Starter packs* applies a ready-made structure (content types, menus, pages and sample content) for a blog, a business, a corporate site, a government portal or a university. A pack is applied once; its sample content can be removed later.
+
+## 10. Keeping the site healthy
+
+- **Health** (*System → Health*): PHP and its extensions, the database and pending migrations, writable storage folders, cron, disk space, recent errors in the log, the installation identity, backups, updates and the integrity of the core files, with what to do about each warning. `php bin/cms health` gives the same answer from a shell.
+- **Backups** (*System → Backups*): see INSTALLATION.md §5a. Download backups and keep copies away from the server; test a restore now and then.
+- **Updates** (*System → Updates*): see INSTALLATION.md §7. Only packages signed by the publisher are accepted, and the last update can be undone.
+- **Maintenance mode**: `php bin/cms down --allow=YOUR.IP` shows visitors a "back soon" page (HTTP 503); `php bin/cms up` ends it. Updates and restores do this by themselves.
+- **Central management** (*System → Central management*): optional pairing with a monitoring platform, INSTALLATION.md §5b.
+
+## 11. Security checklist
+
+Go through the post-installation checklist in INSTALLATION.md §6, then:
+
+- Give each person their own account and the smallest role they need; remove accounts that are no longer used.
+- Make every administrator use two-step verification.
+- Review the *Audit log* from time to time, and run *Verify*.
+- Keep the site updated, and remove plugins and themes you do not use.
+- Never put the project's folders other than `public/` inside the web root (INSTALLATION.md §2). The installer refuses to continue when they can be reached from the web; if you move the site later, check that `/config/app.php` and `/storage/` are not served.

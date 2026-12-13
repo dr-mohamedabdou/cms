@@ -126,3 +126,10 @@ th[data-depth] { margin-inline-start: 0; }
 .media-picker-dialog::backdrop {
     background: rgb(0 0 0 / 50%);
 }
+
+/* Absolutely placed content in a table (such as a visually hidden column
+   label) stays inside the table's scroll box instead of widening the page at
+   small widths (WCAG 1.4.10, docs/ACCESSIBILITY_AUDIT.md A11Y-05). */
+.table-responsive {
+    position: relative;
+}
