@@ -132,6 +132,8 @@ All notable changes to this project are documented here. The format follows [Kee
   - Signed manual core updates: Ed25519-signed zip packages with per-file hashes, checked against trusted and revoked release keys; a pre-update database backup, maintenance mode, folder swaps with the previous code kept, and a finish step in a new process (migrations and health checks) that rolls the code and database back on failure. *System → Updates* (`system.updates`, sudo) and `bin/cms update:apply|finish|rollback|status`; an `updates` health check; `update_history` table.
   - Management API v1 (`/api/manage/v1`): pairing with a one-time code and fingerprint confirmation, Ed25519-signed requests (RFC 9421 profile) with nonce, clock and digest checks, signed responses, and read-only `identity`, `health`, `versions`, `backups` and `license` endpoints plus unpairing. *System → Central management* (`system.management`, sudo), `bin/cms management:peers|revoke`, a `management` audit actor, daily pruning; tables `management_peers`, `management_nonces`, `management_pairing_codes`.
 
+- Phase 11 approved. ADR-031 records the Phase 12 (hardening and release) scope and choices.
+
 - Phase 10 extensions and content API (in progress, not released):
   - Plugin engine: manifests, capabilities, the lifecycle (install, activate, deactivate, upgrade, uninstall with or without data), per-plugin migrations with a table-name linter, failure isolation and safe mode. Console commands `extension:*`, `plugin:*`, `safe-mode`, `integrity:check` and `integrity:generate`.
   - Install policy, package checksums, Ed25519 signatures against `resources/security/trusted-keys.json`, and a core integrity check.

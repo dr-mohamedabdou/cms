@@ -5,9 +5,9 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-13_
 
 ## Current phase
-**Phase 11: Operations. In progress: ready for owner review.**
-- Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, and Phase 10 on 2026-12-13 (see the [approval record](DECISIONS.md#approval-record)).
-- Phase 11 scope and choices: [ADR-030](DECISIONS.md#adr-030-phase-11-operations-scope-and-implementation-choices).
+**Phase 12: Hardening & release. In progress.**
+- Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, and Phases 10 and 11 on 2026-12-13 (see the [approval record](DECISIONS.md#approval-record)).
+- Phase 12 scope and choices: [ADR-031](DECISIONS.md#adr-031-phase-12-hardening-and-release-scope-and-implementation-choices).
 - Open question Q1 remains: the original specification is not in the repository.
 
 ## Phase status
@@ -24,8 +24,29 @@ _Last updated: 2026-12-13_
 | 8. Themes, frontend, menus & routing | **In progress** (owner-approved) | Automated exit criteria pass and CI is green. Approved 2026-12-12. Not marked Complete: the manual accessibility checklist is not done and the Arabic texts are not natively reviewed. |
 | 9. SEO | **In progress** (owner-approved) | Automated exit criteria pass and CI is green. Approved 2026-12-12. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the new screens. |
 | 10. Extensions & starter packs | **In progress** (owner-approved) | All exit criteria pass and CI is green. Approved 2026-12-13. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the new screens. |
-| 11. Operations (scheduler, backup, updates, management API) | **In progress** (ready for owner review) | All three exit criteria pass and CI is green. Not marked Complete: not yet reviewed by the owner, the Arabic texts are not natively reviewed, there is no manual screen-reader test of the new screens, no vendor release key exists yet (Phase 12), updates are untested on real shared hosting, and no real central platform exists to pair with |
-| 12. Hardening & release | Not started | Candidate: optional install token (ADR-022 known risk) |
+| 11. Operations (scheduler, backup, updates, management API) | **In progress** (owner-approved) | All three exit criteria pass and CI is green. Approved 2026-12-13. Not marked Complete: the Arabic texts are not natively reviewed, there is no manual screen-reader test of the new screens, no vendor release key exists yet (Phase 12), updates are untested on real shared hosting, and no real central platform exists to pair with |
+| 12. Hardening & release | **In progress** | See the Phase 12 checklist |
+
+## Phase 12 checklist
+
+| Item | Status | Evidence / notes |
+|---|---|---|
+| ADR-031: scope, decisions, owner-held blockers, deferrals | Done | Owner asked to start Phase 12 on 2026-12-13 |
+| Web installer token (ADR-022 risk) | Not started | |
+| `Idempotency-Key` for content API writes | Not started | |
+| Release tooling: key generation, install and update packages, signed checksums | Not started | |
+| Upgrade test from a release candidate | Not started | |
+| Apache serving, web-root probe, real SMTP, Docker build (CI) | Not started | |
+| Security review (`docs/SECURITY_REVIEW.md`), `composer audit` in CI | Not started | |
+| Performance budgets and query-count tests | Not started | |
+| Accessibility audit record (`docs/ACCESSIBILITY_AUDIT.md`) | Not started | |
+| Documentation: administrator guide, release process, review of all docs | Not started | |
+| External penetration test | Blocked: owner to commission | |
+| Production release key | Blocked: owner to generate (`tools/release/keygen.php`) | |
+| Native Arabic review, screen-reader test, real shared hosting trial | Blocked: need people and hosting | |
+| Exit criterion: all quality gates met | Not started | |
+| Exit criterion: no open critical or high issues | Not started | |
+| Exit criterion: CHANGELOG and docs complete | Not started | |
 
 ## Phase 11 checklist
 
