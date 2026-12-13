@@ -36,7 +36,7 @@ _Last updated: 2026-12-13_
 | `Idempotency-Key` for content API writes | Done | `Cms\Api\Idempotency`; `IdempotencyKeyTest` (replay without a second write, mismatch 422, per-token keys, refusals release the key, malformed key 400, in-flight 409 and stale takeover, 24-hour expiry and pruning, media upload replay) |
 | Release tooling: key generation, install and update packages, signed checksums | Done | `tools/release/` (`keygen.php`, `build.php`, `verify.php`), docs/RELEASING.md; `ReleaseBuilderTest` (key file 0600 and never overwritten, install package contents and exclusions, version stamp, executable `bin/cms`, the update package passes `PackageVerifier`, tampering and untrusted keys detected). The production key is the owner's to generate. |
 | Upgrade test from a release candidate | Done (CI pending) | `tools/release/ci-upgrade.sh` and `upgrade-test.sh`, CI job *Release packages and upgrade from a release candidate*. Passed locally on MariaDB 10.11: RC installed from its zip, updated to 1.0.0 with a new migration, `.htaccess` kept, health checks run, front page 200, installer 404. Locally Composer had to install from source because GitHub archives were blocked, so a wrapper pruned test fixtures; CI installs dist archives. |
-| Apache serving, web-root probe, real SMTP, Docker build (CI) | Not started | |
+| Apache serving, web-root probe, real SMTP, Docker build (CI) | Done locally; CI jobs added (results pending) | `tools/ci/apache-check.sh`: an install package on Apache 2.4 with mod_php 8.3 in three layouts. With `public/` as the document root, the installer's web-root check passes and the site works. With the whole project served, 15 private paths are refused with 403 and the installer warns. With `.htaccess` ignored, the HTTP probe finds `storage/` served and offers no form. PHP files in media never run, and `nosniff` is set. `tools/ci/smtp-check.sh`: Arabic and English invitations sent through Mailpit and read back. Both passed locally on 2026-12-13. The Docker job builds the image, serves `public/` only and runs `composer test`; it cannot run here (no Docker daemon). |
 | Security review (`docs/SECURITY_REVIEW.md`), `composer audit` in CI | Not started | |
 | Performance budgets and query-count tests | Not started | |
 | Accessibility audit record (`docs/ACCESSIBILITY_AUDIT.md`) | Not started | |
@@ -207,7 +207,7 @@ Known limitations:
 | Sessions bound to the password (change signs out other sessions) | Done | Flow test |
 | RBAC: registry, `rbac:sync` (also run by `migrate` and the installer), system roles, `RbacAuthorizer`, `UserPolicy` | Done | `UserManagementTest`, `ConsoleTest` |
 | User service and `user:create`, `user:invite`, `user:list`, `user:update` (authorized and audited) | Done | `UserManagementTest` |
-| Mail contract (SMTP, native, null, log) | **Partial** | Unit-tested with the null and in-memory transports. No message has been sent through a real SMTP server. |
+| Mail contract (SMTP, native, null, log) | Done | Unit-tested with the null and in-memory transports. Phase 12: invitations sent through a real SMTP server (Mailpit) and read back, including Arabic subjects and sender names (`tools/ci/smtp-check.sh`, CI job *Install package on Apache with mod_php, and real SMTP*). |
 | Audit log with hash chain, `audit:verify` | Done | `AuditLogTest` (modification, removal, redaction, action names) and the manual run |
 | Installer administrator step (web and CLI) and audit entry | Done | `InstallationTest`, `InstallerHttpTest`, manual run |
 | Key rotation re-encrypts 2FA secrets (re-encryptor registry) | Done | `UserManagementTest` |
@@ -236,7 +236,7 @@ Known limitations:
 | Actor-based authorization (system/anonymous) on mutating services | Done | Unit and integration tests. Replaced by RBAC in Phase 4. |
 | Platform contracts: license (offline signed file), update (manual), backup (null), management client (null) | Done (by design: backup and update are placeholders until Phase 11) | `LicenseTest` covers valid, expired, tampered, foreign key and wrong domain |
 | Requirements check | Done | Unit test |
-| Web-root exposure check | **Partial** | Filesystem check unit-tested. The HTTP probe has **no automated test** and has not been run against a real web server. |
+| Web-root exposure check | Done | Filesystem check unit-tested. Phase 12: the HTTP probe was run against real Apache, both with `.htaccess` honoured (warning) and ignored (refused) (`tools/ci/apache-check.sh`). |
 | Web installer (en/ar, RTL, accessible form, CSRF, inline errors) | Done | HTTP tests, integration test and a manual smoke test with the PHP built-in server |
 | `bin/cms install --config` (secrets from environment, unsupported sections rejected) | Done | Integration tests |
 | Rollback of a failed installation | Done | Integration test |
@@ -263,7 +263,7 @@ Known limitations:
 | DB connection, query builder, schema builder | Done | Unit tests; integration tests on MariaDB 10.11 locally |
 | Migration runner (per source, checksums, rollback) | Done | Integration tests on MariaDB 10.11 locally |
 | Console kernel `bin/cms` | Done | Integration tests, smoke test |
-| Front controller, `.htaccess` hardening | Done | Architecture tests; manual smoke test with the PHP built-in server. Apache not yet tested. |
+| Front controller, `.htaccess` hardening | Done | Architecture tests. Phase 12: served by Apache with mod_php from an install package, and every private path refused when the whole project is exposed (`tools/ci/apache-check.sh`). |
 | Architecture tests (permissions, strict types, vendor allow-list, no static state, web-root contents) | Done | |
 | PHPStan max, PHP-CS-Fixer, deptrac | Done | Passing locally, no baseline or ignores |
 | CI workflow (PHP 8.3/8.4 × MySQL 8.0/8.4, MariaDB 10.6/10.11) | Done | Green on commit 5d182bb: all 8 matrix jobs plus the quality job |

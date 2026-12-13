@@ -40,7 +40,7 @@ A modular, commercial PHP 8.3+ CMS (corporate, government and general websites),
 | `composer cs` / `composer cs:fix` | PER-CS 2.0 check / fix |
 | `composer deptrac` | Module layer rules (`deptrac.yaml`) |
 | `php bin/cms list` | Console commands, including `install`, `install:lock`, `identity:show`, `key:rotate`, `down`, `up`, `migrate*`, `route:list`, `cache:clear`, `user:create`, `user:invite`, `user:list`, `user:update`, `rbac:sync`, `audit:verify`, `content:publish-scheduled`, `content:reindex`, `schedule:run`, `schedule:list`, `health`, `backup:*` (`create`, `list`, `verify`, `restore`, `delete`, `import`), `update:*` (`apply`, `finish`, `rollback`, `status`) and `management:*` (`peers`, `revoke`) |
-| `php tools/release/build.php …` | Release packages (docs/RELEASING.md): `keygen.php`, `build.php`, `verify.php`; `tools/release/ci-upgrade.sh` is the upgrade-from-RC test. Never commit or create a production release key |
+| `php tools/release/build.php …` | Release packages (docs/RELEASING.md): `keygen.php`, `build.php`, `verify.php`; `tools/release/ci-upgrade.sh` is the upgrade-from-RC test, and `tools/ci/` holds the Apache and SMTP checks. Never commit or create a production release key |
 
 Integration tests need MySQL 8+ or MariaDB 10.6+. Set `CMS_TEST_DB_HOST`, `CMS_TEST_DB_PORT`, `CMS_TEST_DB_DATABASE`, `CMS_TEST_DB_USERNAME` and `CMS_TEST_DB_PASSWORD`. Each test uses a random table prefix and drops its tables afterwards.
 

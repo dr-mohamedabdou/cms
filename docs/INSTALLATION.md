@@ -235,16 +235,26 @@ cd tests/e2e && npx playwright test --trace off
 
 A run fails on any serious or critical axe-core violation on an admin or sign-in screen, in Arabic or English.
 
-### Docker (unverified)
+### Docker
 
 `docker-compose.yml` defines:
 - PHP 8.3 with Apache. The document root is `public/` and the app is served on port 8080.
 - MariaDB 10.11 on host port 3307, with the `CMS_TEST_DB_*` variables preset for the app container.
 
-These files have not been built or run yet. Report any problems.
+A CI job builds and starts the environment, checks that only `public/` is served and runs the test suite in it (Phase 12).
 
 ```bash
 docker compose up -d --build
+```
+
+```bash
+docker compose exec app composer install
+```
+
+The checkout is mounted into the container, so let Apache write the site's folders:
+
+```bash
+docker compose exec app chown -R www-data:www-data storage config public/media
 ```
 
 ```bash

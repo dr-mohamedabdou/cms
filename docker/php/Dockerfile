@@ -2,8 +2,9 @@
 FROM php:8.3-apache
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libicu-dev libzip-dev unzip git \
-    && docker-php-ext-install intl pdo_mysql zip \
+    && apt-get install -y --no-install-recommends libicu-dev libzip-dev libpng-dev libjpeg62-turbo-dev libwebp-dev libfreetype6-dev unzip git \
+    && docker-php-ext-configure gd --with-jpeg --with-webp --with-freetype \
+    && docker-php-ext-install intl pdo_mysql zip gd \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 

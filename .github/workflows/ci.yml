@@ -214,3 +214,83 @@ jobs:
           exit 1
       # Builds 1.0.0-rc.1 and 1.0.0 with a throwaway key (never the release key), installs the RC and updates it.
       - run: tools/release/ci-upgrade.sh
+
+  apache-smtp:
+    name: Install package on Apache with mod_php, and real SMTP
+    runs-on: ubuntu-latest
+    services:
+      database:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: cms_test
+          MYSQL_USER: cms
+          MYSQL_PASSWORD: cms
+        ports:
+          - 3306:3306
+      mailpit:
+        image: axllent/mailpit:latest
+        ports:
+          - 1025:1025
+          - 8025:8025
+    env:
+      CMS_TEST_DB_HOST: 127.0.0.1
+      CMS_TEST_DB_PORT: '3306'
+      CMS_TEST_DB_DATABASE: cms_test
+      CMS_TEST_DB_USERNAME: cms
+      CMS_TEST_DB_PASSWORD: cms
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, mbstring, pdo_mysql, sodium, zip, gd, fileinfo
+          coverage: none
+          tools: composer:v2
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Apache with mod_php 8.3
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q apache2 libapache2-mod-php8.3 php8.3-intl php8.3-mysql php8.3-mbstring php8.3-zip php8.3-gd
+      - name: Build an install package (throwaway key)
+        run: |
+          php tools/release/keygen.php --out="$RUNNER_TEMP/throwaway.key" --key-id=ci-throwaway > /dev/null
+          php tools/release/build.php --version=0.0.1-ci --key-file="$RUNNER_TEMP/throwaway.key" --out="$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP" && unzip -q release/cms-0.0.1-ci.zip
+      - name: Wait for the database
+        run: |
+          for i in $(seq 1 60); do
+            php -r 'try { new PDO("mysql:host=127.0.0.1;port=3306;dbname=cms_test", "cms", "cms"); exit(0); } catch (Throwable) { exit(1); }' && exit 0
+            sleep 2
+          done
+          echo "Database did not become ready" >&2
+          exit 1
+      - run: sudo -E tools/ci/apache-check.sh "$RUNNER_TEMP/cms-0.0.1-ci"
+      - run: sudo -E tools/ci/smtp-check.sh /srv/cms-apache-check/good 127.0.0.1:1025 http://127.0.0.1:8025
+
+  docker:
+    name: Docker development environment
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build
+      - name: Dependencies and writable folders
+        run: |
+          docker compose exec -T app composer install --no-interaction --no-progress --prefer-dist
+          docker compose exec -T app chown -R www-data:www-data storage config public/media
+      - name: Wait for the database
+        run: |
+          for i in $(seq 1 60); do
+            docker compose exec -T app php -r 'try { new PDO("mysql:host=db;port=3306;dbname=cms_test", "cms", "cms"); exit(0); } catch (Throwable) { exit(1); }' && exit 0
+            sleep 2
+          done
+          echo "Database did not become ready" >&2
+          exit 1
+      - name: The app container serves public/ only
+        run: |
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/)" = 302
+          curl -sf http://localhost:8080/install | grep -q 'Application files are outside the public web root.'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/composer.json)" != 200
+      - run: docker compose exec -T app composer test
+      - if: failure()
+        run: docker compose logs --no-color | tail -n 100

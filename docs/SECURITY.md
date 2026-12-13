@@ -18,7 +18,7 @@ Status: **Proposed. Awaiting approval.** Release 1 implementation targets are ma
 
 - **Only `public/` is web-exposed.** Source, config, storage, extensions, vendor and logs live outside the document root (see [ARCHITECTURE.md §5](ARCHITECTURE.md#5-proposed-directory-structure)).
 - Every private directory has a deny-all `.htaccess` as defence in depth. The installer blocks completion while the site or code root is inside the document root (**R1, implemented in Phase 3**):
-  - When the document root is known, the check is a filesystem comparison. If the project is inside it, the installer also plants a random probe file in `storage/tmp` and requests it over HTTP. If the file is served, installation fails; if `.htaccess` blocks it, the installer shows a warning. The HTTP probe has not yet been tested against a real Apache server (see PROGRESS.md).
+  - When the document root is known, the check is a filesystem comparison. If the project is inside it, the installer also plants a random probe file in `storage/tmp` and requests it over HTTP. If the file is served, installation fails; if `.htaccess` blocks it, the installer shows a warning. Phase 12 checks the HTTP probe on Apache 2.4 with mod_php, with `.htaccess` honoured and with it ignored (`tools/ci/apache-check.sh`, run in CI).
 - `public/media/.htaccess` disables PHP, CGI, SSI and handler mappings and forces `X-Content-Type-Options: nosniff`.
 - The installer is reachable only while `storage/installed.lock` is absent **and** `system_identity` has no row (**R1, implemented**):
   - Once installed, `/install` answers 404.
