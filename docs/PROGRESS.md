@@ -37,9 +37,9 @@ _Last updated: 2026-12-13_
 | Rich-text inline editing (toolbar, links, shortcuts, text switch) | Done | `public/assets/core/admin/rich-text.js` and `markup.js` (port of `InlineMarkup`, round-trip-checked serializer); shared corpus `tests/Fixtures/markup/inline-markup-corpus.json` checked by `InlineMarkupTest` and `specs/markup.spec.js`; keyboard and axe E2E in en (`admin.spec.js`) and ar (`editor.spec.js`) |
 | Drag and drop (`move:{path}:{index}`) | Done | `EditorOperation` `move` op (same list only), `public/assets/core/admin/block-drag.js` (pointer handle; Move up/down remain the keyboard path); `EditorOperationTest`, E2E `admin.spec.js` drag test |
 | Patterns (reusable-block copies, theme patterns, plugin registrar) | Done | `src/Content/Pattern/` (`PatternLibrary` validates as on save, filters by place and `content.html_raw`; `ReusablePatterns`), `Theme\ThemePatterns` (`theme.json` `patterns`, `patterns/{key}[.{lang}].json`, child overrides), `PluginRegistrar::pattern()`, editor op `pattern:{path}` (`Admin\Content\PatternInsertion`); the default theme ships two patterns; `PatternTest`, `PluginPatternTest`, E2E in en and ar |
-| E2E (keyboard, drag, patterns, ar and en), axe | Not started | |
-| Documentation | Not started | |
-| Exit criteria 1 to 5 (ADR-032) | Not started | |
+| E2E (keyboard, drag, patterns, ar and en), axe | Done | `admin.spec.js` (en): formatting, adding, editing and removing a link, dragging, Move up/down, inserting a pattern, saving, axe on the editor and the link dialog; `editor.spec.js` (ar, RTL): formatting, a link with its text, inserting a pattern, moving it with the keyboard, saving, axe; and the editor without JavaScript (add, insert a pattern, move, save). `markup.spec.js` checks the shared round-trip corpus in the browser's engine. Full suite passes locally |
+| Documentation | Done | ADMIN_GUIDE (formatting text, HTML blocks, moving blocks, patterns), THEME_DEVELOPMENT §6.1, PLUGIN_DEVELOPMENT (`pattern()`, capabilities), SECURITY.md §0 and §6, ARCHITECTURE, API_DOCUMENTATION (`content:html`), ACCESSIBILITY_AUDIT, CHANGELOG, CLAUDE.md |
+| Exit criteria 1 to 5 (ADR-032) | In progress | Criteria 1 to 4 pass locally (`composer check` with MariaDB, full E2E). Criterion 5 waits on CI: the runs after 30646a7 did not start because GitHub Actions refused them for the account's billing (failed payment or spending limit), which only the owner can fix. Not verified by a person: Arabic texts (native review) and a screen-reader pass over the editor |
 
 ## Phase 12 checklist
 

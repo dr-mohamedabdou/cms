@@ -88,4 +88,45 @@ test('an editor formats Arabic text with the keyboard in a right-to-left editor 
     await expect(page.locator('#f-blocks-1-children-0-children-0-attrs-text')).toHaveValue('رسالتنا');
     await expect(page.locator('#f-blocks-0-attrs-text')).toHaveValue('نعمل **كل يوم** ما عدا الجمعة[(اتصل بنا)](/ar/contact)');
     await expectAccessible(page, 'ar editor after inserting a pattern');
+
+    // The pattern is moved above the paragraph with the keyboard, and the page saved.
+    await tabTo(page, page.getByRole('button', { name: 'نقل كتلة أعمدة رقم 2 لأعلى', exact: true }));
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#block-0')).toBeFocused();
+    await expect(page.locator('#f-blocks-0-children-0-children-0-attrs-text')).toHaveValue('رسالتنا');
+    await tabTo(page, page.getByRole('button', { name: 'حفظ المسودة', exact: true }).last());
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status').filter({ hasText: 'أُنشئ «ساعات العمل»' })).toBeVisible();
+    await expect(page.locator('#f-blocks-0-children-0-children-0-attrs-text')).toHaveValue('رسالتنا');
+    await expect(page.locator('#f-blocks-1-attrs-text')).toHaveValue('نعمل **كل يوم** ما عدا الجمعة[(اتصل بنا)](/ar/contact)');
+});
+
+test('without JavaScript the editor adds, moves and inserts blocks and saves (ADR-032)', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    // Playwright's click waits for animation frames, which a page without script does not run: press the buttons instead.
+    const press = async (button) => {
+        await button.focus();
+        await page.keyboard.press('Enter');
+        await page.waitForLoadState();
+    };
+    await signInWithKeyboard(page, 'editor@example.test', '/admin/content/page/new?language=ar');
+    await page.locator('#f-title').fill('بلا جافاسكربت');
+    // The plain textarea is the field: no formatting toolbar, no drag handles.
+    await page.locator('#add-type-root').selectOption('paragraph');
+    await press(page.locator('button[name="op"][value="add:root"]'));
+    await expect(page.getByRole('toolbar')).toHaveCount(0);
+    await expect(page.locator('.block-drag-handle')).toHaveCount(0);
+    await page.locator('#f-blocks-0-attrs-text').fill('نعمل **كل يوم**');
+    await page.locator('#add-pattern-root').selectOption({ label: 'عمودان من النص' });
+    await press(page.locator('button[name="op"][value="pattern:root"]'));
+    await expect(page.locator('#f-blocks-1-children-0-children-0-attrs-text')).toHaveValue('رسالتنا');
+    await press(page.getByRole('button', { name: 'نقل كتلة أعمدة رقم 2 لأعلى', exact: true }));
+    await expect(page.locator('#f-blocks-1-attrs-text')).toHaveValue('نعمل **كل يوم**');
+    await press(page.getByRole('button', { name: 'حفظ المسودة', exact: true }).last());
+    await expect(page.getByRole('status').filter({ hasText: 'أُنشئ «بلا جافاسكربت»' })).toBeVisible();
+    await expect(page.locator('#f-blocks-0-children-0-children-0-attrs-text')).toHaveValue('رسالتنا');
+    await expect(page.locator('#f-blocks-1-attrs-text')).toHaveValue('نعمل **كل يوم**');
+    // axe-core needs script; the same server-rendered editor is checked with it in the tests above.
+    await context.close();
 });

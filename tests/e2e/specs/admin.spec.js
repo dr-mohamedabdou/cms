@@ -267,6 +267,38 @@ test('text is formatted and linked in the rich-text editor with the keyboard (AD
     await expect(page.locator('#f-blocks-0-attrs-text')).toHaveValue('Visit **our office** or [the map](/map)\n2 \\* 3 and \\*stars\\* *done*');
     await expect(page.locator('#f-blocks-0-attrs-text-editor strong')).toHaveText('our office');
     await expect(page.locator('#f-blocks-0-attrs-text-editor a[href="/map"]')).toHaveText('the map');
+
+    // An existing link is edited, then removed, from the dialog opened inside it.
+    const saved = page.locator('#f-blocks-0-attrs-text-editor');
+    const caretInLink = () => saved.evaluate((el) => {
+        const range = document.createRange();
+        range.setStart(el.querySelector('a').firstChild, 2);
+        range.collapse(true);
+        el.focus();
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+    });
+    await caretInLink();
+    await page.keyboard.press('ControlOrMeta+k');
+    const linkDialog = page.getByRole('dialog', { name: 'Link' });
+    await expect(linkDialog.getByLabel('Address')).toHaveValue('/map');
+    await expect(linkDialog.getByLabel('Link text')).toHaveCount(0);
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('/contact');
+    await page.keyboard.press('Enter');
+    await expect(saved).toBeFocused();
+    const stored = page.locator('#f-blocks-0-attrs-text');
+    await expect(stored).toHaveValue('Visit **our office** or [the map](/contact)\n2 \\* 3 and \\*stars\\* *done*');
+    await caretInLink();
+    await page.keyboard.press('ControlOrMeta+k');
+    await tabTo(page, linkDialog.getByRole('button', { name: 'Remove link' }));
+    await page.keyboard.press('Enter');
+    await expect(linkDialog).toHaveCount(0);
+    await expect(stored).toHaveValue('Visit **our office** or the map\n2 \\* 3 and \\*stars\\* *done*');
+    await tabTo(page, page.getByRole('button', { name: 'Save', exact: true }).last());
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#f-blocks-0-attrs-text')).toHaveValue('Visit **our office** or the map\n2 \\* 3 and \\*stars\\* *done*');
+    await expect(page.locator('#f-blocks-0-attrs-text-editor a')).toHaveCount(0);
 });
 
 test('blocks are reordered by dragging, and the buttons do the same from the keyboard (ADR-032)', async () => {
