@@ -41,8 +41,9 @@ final class PackageArchive
      *
      * @throws ExtensionException
      */
-    public static function extract(string $archive, string $target): string
+    public static function extract(string $archive, string $target, ?ArchiveLimits $limits = null): string
     {
+        $limits ??= new ArchiveLimits();
         if (!class_exists(\ZipArchive::class)) {
             throw new ExtensionException('extensions.error.zip_unavailable');
         }
@@ -50,16 +51,16 @@ final class PackageArchive
         if ($size === false || $size === 0) {
             throw new ExtensionException('extensions.error.archive_invalid');
         }
-        if ($size > self::MAX_ARCHIVE_BYTES) {
-            throw new ExtensionException('extensions.error.archive_too_large', ['limit' => (string) (self::MAX_ARCHIVE_BYTES / 1024 / 1024)]);
+        if ($size > $limits->archiveBytes) {
+            throw new ExtensionException('extensions.error.archive_too_large', ['limit' => (string) intdiv($limits->archiveBytes, 1024 * 1024)]);
         }
         $zip = new \ZipArchive();
         if ($zip->open($archive, \ZipArchive::RDONLY | \ZipArchive::CHECKCONS) !== true) {
             throw new ExtensionException('extensions.error.archive_invalid');
         }
         try {
-            [$root, $directories, $files] = self::inspect($zip);
-            self::write($zip, $target, $directories, $files);
+            [$root, $directories, $files] = self::inspect($zip, $limits);
+            self::write($zip, $target, $directories, $files, $limits);
         } finally {
             $zip->close();
         }
@@ -94,7 +95,7 @@ final class PackageArchive
      *
      * @throws ExtensionException
      */
-    private static function inspect(\ZipArchive $zip): array
+    private static function inspect(\ZipArchive $zip, ArchiveLimits $limits): array
     {
         $root = null;
         $directories = [];
@@ -113,7 +114,7 @@ final class PackageArchive
             $isDirectory = str_ends_with($name, '/');
             $path = $isDirectory ? substr($name, 0, -1) : $name;
             $segments = explode('/', $path);
-            if (strlen($path) > self::MAX_PATH || count($segments) > self::MAX_DEPTH) {
+            if (strlen($path) > self::MAX_PATH || count($segments) > $limits->depth) {
                 throw new ExtensionException('extensions.error.archive_path', ['path' => self::printable($name)]);
             }
             foreach ($segments as $segment) {
@@ -145,12 +146,12 @@ final class PackageArchive
             if (count($segments) < 2) {
                 throw new ExtensionException('extensions.error.archive_root');
             }
-            if (count($files) >= self::MAX_FILES) {
-                throw new ExtensionException('extensions.error.archive_too_many', ['limit' => (string) self::MAX_FILES]);
+            if (count($files) >= $limits->files) {
+                throw new ExtensionException('extensions.error.archive_too_many', ['limit' => (string) $limits->files]);
             }
             $declared += $stat['size'];
-            if ($stat['size'] > self::MAX_FILE_BYTES || $declared > self::MAX_TOTAL_BYTES) {
-                throw new ExtensionException('extensions.error.archive_too_big', ['limit' => (string) (self::MAX_TOTAL_BYTES / 1024 / 1024)]);
+            if ($stat['size'] > $limits->fileBytes || $declared > $limits->totalBytes) {
+                throw new ExtensionException('extensions.error.archive_too_big', ['limit' => (string) intdiv($limits->totalBytes, 1024 * 1024)]);
             }
             $files[$index] = $path;
         }
@@ -174,7 +175,7 @@ final class PackageArchive
      *
      * @throws ExtensionException
      */
-    private static function write(\ZipArchive $zip, string $target, array $directories, array $files): void
+    private static function write(\ZipArchive $zip, string $target, array $directories, array $files, ArchiveLimits $limits): void
     {
         $base = rtrim($target, '/');
         foreach ($directories as $path) {
@@ -202,8 +203,8 @@ final class PackageArchive
                     }
                     $written += strlen($chunk);
                     $total += strlen($chunk);
-                    if ($written > self::MAX_FILE_BYTES || $total > self::MAX_TOTAL_BYTES) {
-                        throw new ExtensionException('extensions.error.archive_too_big', ['limit' => (string) (self::MAX_TOTAL_BYTES / 1024 / 1024)]);
+                    if ($written > $limits->fileBytes || $total > $limits->totalBytes) {
+                        throw new ExtensionException('extensions.error.archive_too_big', ['limit' => (string) intdiv($limits->totalBytes, 1024 * 1024)]);
                     }
                     if (fwrite($output, $chunk) !== strlen($chunk)) {
                         throw new ExtensionException('extensions.error.archive_write');

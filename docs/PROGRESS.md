@@ -36,9 +36,9 @@ _Last updated: 2026-12-13_
 | Health checks (`HealthService`, `bin/cms health`, *System → Health*) | Done | `HealthTest` (every check, snapshot and notification, command exit codes, screen permission), `HealthReportTest`; screen in `AdminScreensTest` and the E2E sweep |
 | Log and data retention (daily prune) | Done | `SchedulerTest::testHousekeeping…` and `testAuthAndNotificationRetention`. Backup retention: `BackupRestoreTest::testRetention…` and `BackupOperationsTest`. |
 | Local backup and restore, encrypted option | Done | `BackupFormatTest` (format, encryption, tampering), `BackupRestoreTest`, `BackupOperationsTest` (schedule, retention, health check, settings, config restore, console), `BackupAdminTest` (screen, sudo, passphrase, import, permissions); screens in `AdminScreensTest` and the E2E sweep |
-| Signed manual updates with rollback | Not started | |
+| Signed manual updates with rollback | Done | `PackageVerifierTest` (signature, keys, revocation, hashes, extra and missing files, versions, PHP, directories, paths), `UpdateTest` (apply and finish, failed migration rolled back, unfinished update rolled back, manual rollback, refusals leave nothing changed), `UpdateAdminTest` (screen, sudo, permission); screen in `AdminScreensTest` and the E2E sweep. Vendor release keys arrive in Phase 12 |
 | Management API v1: pairing and read-only endpoints | Not started | |
-| Exit criterion: update-with-rollback E2E passes | Not started | |
+| Exit criterion: update-with-rollback E2E passes | Done | `tests/e2e/specs/update.spec.js` against a separate copy of the code (`server/prepare-update.php`): a signed 0.1.1 package is applied from the admin, its migration runs in a new process and the site leaves maintenance mode; a signed 0.1.2 package with a failing migration is rolled back to 0.1.1 (code and database), with the log shown. Passes locally |
 | Exit criterion: backup → restore round-trip test passes | Done | `BackupRestoreTest`: database and encrypted full round trips (binary columns, media, private files, extensions), wrong or missing passphrase, tampered file, newer version, foreign app key, failed restore rolled back |
 | Exit criterion: signed-request verification tests pass | Not started | |
 | Docs, E2E sweep, CI | Not started | |

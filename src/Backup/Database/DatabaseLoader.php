@@ -75,6 +75,15 @@ final class DatabaseLoader
         $this->restored[] = $table;
     }
 
+    /** Drops a table of this site that the restored backup does not have (call between begin() and finish()). */
+    public function dropTable(string $table): void
+    {
+        if (preg_match('/^[A-Za-z0-9_]{1,56}$/D', $table) !== 1 || in_array($table, DatabaseDumper::EXCLUDED, true)) {
+            throw new \UnexpectedValueException('Invalid table name.');
+        }
+        $this->db->statement('DROP TABLE IF EXISTS ' . $this->db->quoteTable($table));
+    }
+
     /** Loads a ROWS record (JSON lines) into the table created last. */
     public function insertRows(string $chunk): void
     {

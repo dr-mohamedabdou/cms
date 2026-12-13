@@ -101,6 +101,38 @@ final readonly class RestoreService
     }
 
     /**
+     * Puts the database back exactly as in $backup, after a failed update
+     * (ADR-030): no pre-restore backup, no migrations, and tables created
+     * since the backup are dropped. The caller handles maintenance mode.
+     *
+     * @throws BackupException
+     */
+    public function rollbackTo(Backup $backup): void
+    {
+        $this->authorizer->authorize(BackupPermissions::MANAGE);
+        $this->backups->verify($backup);
+        @set_time_limit(0);
+        try {
+            [$loader] = $this->load($this->backups->path($backup), null, false, false);
+            $leftover = array_values(array_diff($this->dumper->tables(), $loader->restoredTables()));
+            $loader->begin();
+            try {
+                foreach ($leftover as $table) {
+                    $loader->dropTable($table);
+                }
+            } finally {
+                $loader->finish();
+            }
+        } catch (BackupException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            throw new BackupException('backups.error.restore_failed', 'Restoring the database failed: ' . $e->getMessage(), [], $e);
+        }
+        $this->clearCaches();
+        $this->audit->record('backup.restored', 'backup', $backup->uuid, ['type' => $backup->type, 'rollback' => true, 'dropped' => $leftover]);
+    }
+
+    /**
      * @param array<string, mixed> $manifest
      *
      * @throws BackupException
@@ -210,7 +242,7 @@ final readonly class RestoreService
         return is_array($data) ? $data : throw new \UnexpectedValueException('The backup contains an invalid record.');
     }
 
-    private function clearCaches(): void
+    public function clearCaches(): void
     {
         $cache = $this->paths->cache();
         foreach (is_dir($cache) ? scandir($cache) ?: [] : [] as $name) {

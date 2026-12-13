@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const port = process.env.E2E_PORT ?? '8099';
 const baseURL = `http://127.0.0.1:${port}`;
+const updatePort = process.env.E2E_UPDATE_PORT ?? '8098';
 
 export default defineConfig({
     testDir: './specs',
@@ -26,7 +27,7 @@ export default defineConfig({
             launchOptions: { args: ['--font-render-hinting=none', '--disable-font-subpixel-positioning', '--disable-lcd-text', '--force-color-profile=srgb'] },
         },
     }],
-    webServer: {
+    webServer: [{
         command: 'sh server/serve.sh',
         url: `${baseURL}/login`,
         env: { E2E_PORT: port, E2E_BASE_URL: baseURL },
@@ -34,5 +35,14 @@ export default defineConfig({
         timeout: 120_000,
         stdout: 'ignore',
         stderr: 'pipe',
-    },
+    }, {
+        // A separate copy of the code for specs/update.spec.js, which replaces its files.
+        command: 'sh server/serve-update.sh',
+        url: `http://127.0.0.1:${updatePort}/login`,
+        env: { E2E_UPDATE_PORT: updatePort, E2E_UPDATE_BASE_URL: `http://127.0.0.1:${updatePort}` },
+        reuseExistingServer: false,
+        timeout: 120_000,
+        stdout: 'ignore',
+        stderr: 'pipe',
+    }],
 });

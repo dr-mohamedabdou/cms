@@ -136,7 +136,9 @@ final class BackupRestoreTest extends MediaTestCase
             $this->restore()->restore($this->backups()->require($backup->uuid));
             self::fail('A tampered backup must be refused.');
         } catch (BackupException $e) {
-            self::assertContains($e->key, ['backups.error.corrupt', 'backups.error.tampered']);
+            // Where the flipped bit lands depends on the dump's size: in a record's
+            // length it makes the reader run past the end, which is also a refusal.
+            self::assertContains($e->key, ['backups.error.corrupt', 'backups.error.tampered', 'backups.error.truncated']);
         }
         self::assertSame('After', $this->content()->require($page->uuid)->title);
     }

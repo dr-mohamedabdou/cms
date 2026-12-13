@@ -16,4 +16,9 @@ return [
         // disabled | filesystem_only | signed_only | any  (SECURITY.md §8.2)
         'install_mode' => 'filesystem_only',
     ],
+    'updates' => [
+        // Extra Ed25519 public keys (key id => base64) trusted to sign core
+        // update packages, beside resources/security/release-keys.json.
+        'trusted_keys' => [],
+    ],
 ];

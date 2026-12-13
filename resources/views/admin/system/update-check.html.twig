@@ -1,0 +1,20 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+<p><a href="{{ base_path }}/admin/system/updates">{{ i18n.t('updates.back') }}</a></p>
+<div class="alert alert-success" role="status">{{ i18n.t('updates.check.valid') }}</div>
+<dl class="row">
+    <dt class="col-sm-3">{{ i18n.t('updates.field.package') }}</dt><dd class="col-sm-9"><span dir="ltr">{{ package }}</span></dd>
+    <dt class="col-sm-3">{{ i18n.t('updates.field.versions') }}</dt><dd class="col-sm-9"><span dir="ltr">{{ version }} → {{ manifest.version }}</span></dd>
+    <dt class="col-sm-3">{{ i18n.t('updates.field.replaces') }}</dt><dd class="col-sm-9">{% for directory in manifest.directories %}<code dir="ltr" class="me-2">{{ directory }}</code>{% endfor %}</dd>
+    <dt class="col-sm-3">{{ i18n.t('updates.field.files') }}</dt><dd class="col-sm-9">{{ fmt.number(manifest.files|length) }}</dd>
+</dl>
+<div class="alert alert-warning">{{ i18n.t('updates.check.what_happens') }}</div>
+<form method="post" action="{{ base_path }}/admin/system/updates/apply" novalidate>
+    {{ f.csrf(csrf_field, csrf_token) }}
+    <input type="hidden" name="package" value="{{ package }}">
+    <input type="hidden" name="confirm" value="0">
+    {{ f.checkbox(i18n, values, 'confirm', 'updates.check.confirm') }}
+    <button type="submit" class="btn btn-primary">{{ i18n.t('updates.check.apply', {version: manifest.version}) }}</button>
+</form>
+{% endblock %}

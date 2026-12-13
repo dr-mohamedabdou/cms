@@ -143,7 +143,21 @@ return [
 Without `from_address`, mail is sent from `no-reply@` the site's host. A failed send is logged and never blocks the request that triggered it.
 
 ## 7. Upgrading
-See [SECURITY.md §10](SECURITY.md#10-updates-r1-manual-r3-remote). Upload the signed package in *System → Updates*, or run `php bin/cms update:apply /path/to/cms-1.1.0.zip`.
+Core updates are signed zip packages (see [SECURITY.md §10](SECURITY.md#10-updates-r1-manual-r3-remote)); the PHP `zip` extension is needed. Download a backup first and keep it off the server.
+
+1. Put the package (for example `cms-1.1.0.zip`) in `storage/updates/` with your host's file manager.
+2. In *System → Updates*, choose *Check* beside it. The screen shows the version, the signing key and what will be replaced, or why the package is refused.
+3. Tick the confirmation and choose *Update to 1.1.0*. The site goes into maintenance mode (you can still reach the admin from the same IP address), the database is backed up and the code is replaced. The update is then finished in a new process: migrations run and the site is checked. If anything fails, the database and the code are put back and the screen shows the log.
+
+If the host does not allow starting a PHP process, the screen shows *Finish the update* instead; choose it to finish. With a shell, the same steps are:
+
+```bash
+php bin/cms update:apply storage/updates/cms-1.1.0.zip --check
+php bin/cms update:apply storage/updates/cms-1.1.0.zip
+php bin/cms update:status --log
+```
+
+The last successful update can be undone (*Go back to …* in *System → Updates*, or `php bin/cms update:rollback --force`) until the next update; changes made since are lost. **If the site cannot start after an update**, so the admin is unreachable, add a one-off cron job running `php /home/account/cms/bin/cms update:rollback --force`, wait for it to run, then remove it. Plugin and theme updates are unchanged: replace the files, then choose *Upgrade* in *Extensions*.
 
 ## 8. Development setup (available now)
 

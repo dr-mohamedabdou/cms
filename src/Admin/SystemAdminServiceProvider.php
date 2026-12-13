@@ -6,6 +6,7 @@ namespace Cms\Admin;
 
 use Cms\Admin\Http\System\BackupController;
 use Cms\Admin\Http\System\HealthController;
+use Cms\Admin\Http\System\UpdateController;
 use Cms\Backup\BackupPermissions;
 use Cms\Contracts\Admin\AdminMenuItem;
 use Cms\Contracts\Admin\AdminMenuProviderInterface;
@@ -13,6 +14,7 @@ use Cms\Foundation\Container\ServiceProviderInterface;
 use Cms\Health\HealthPermissions;
 use Cms\Http\Routing\RouteCollector;
 use Cms\Http\Routing\RouteProviderInterface;
+use Cms\Update\UpdatePermissions;
 
 /**
  * Operations screens (Phase 11, ADR-030) under System.
@@ -27,6 +29,11 @@ final class SystemAdminServiceProvider implements ServiceProviderInterface, Rout
     public function routes(RouteCollector $routes): void
     {
         $routes->get('/admin/system/health', HealthController::class, permission: HealthPermissions::VIEW, name: 'admin.system.health');
+        $routes->get('/admin/system/updates', [UpdateController::class, 'index'], permission: UpdatePermissions::MANAGE, name: 'admin.system.updates');
+        $routes->get('/admin/system/updates/check', [UpdateController::class, 'check'], permission: UpdatePermissions::MANAGE, name: 'admin.system.updates.check');
+        $routes->post('/admin/system/updates/apply', [UpdateController::class, 'apply'], permission: UpdatePermissions::MANAGE, name: 'admin.system.updates.apply');
+        $routes->post('/admin/system/updates/finish', [UpdateController::class, 'finish'], permission: UpdatePermissions::MANAGE, name: 'admin.system.updates.finish');
+        $routes->post('/admin/system/updates/rollback', [UpdateController::class, 'rollback'], permission: UpdatePermissions::MANAGE, name: 'admin.system.updates.rollback');
         $routes->get('/admin/system/backups', [BackupController::class, 'index'], permission: BackupPermissions::MANAGE, name: 'admin.system.backups');
         $routes->post('/admin/system/backups', [BackupController::class, 'create'], permission: BackupPermissions::MANAGE, name: 'admin.system.backups.create');
         $routes->post('/admin/system/backups/settings', [BackupController::class, 'settings'], permission: BackupPermissions::MANAGE, name: 'admin.system.backups.settings');
@@ -40,6 +47,7 @@ final class SystemAdminServiceProvider implements ServiceProviderInterface, Rout
     public function adminMenu(): array
     {
         return [
+            new AdminMenuItem('core.updates', 'admin.menu.updates', '/admin/system/updates', UpdatePermissions::MANAGE, AdminMenuItem::SECTION_SYSTEM, 27),
             new AdminMenuItem('core.backups', 'admin.menu.backups', '/admin/system/backups', BackupPermissions::MANAGE, AdminMenuItem::SECTION_SYSTEM, 25),
             new AdminMenuItem('core.health', 'admin.menu.health', '/admin/system/health', HealthPermissions::VIEW, AdminMenuItem::SECTION_SYSTEM, 20),
         ];

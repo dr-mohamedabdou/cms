@@ -1,0 +1,77 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+{% set state = {staged: 'info', succeeded: 'success', rolled_back: 'warning', failed: 'danger'} %}
+<p>{{ i18n.t('updates.intro') }}</p>
+<p class="fs-5">{{ i18n.t('updates.current') }} <span class="badge text-bg-secondary" dir="ltr">{{ version }}</span></p>
+
+{% if result %}
+<div class="alert alert-{{ state[result.status] }}" role="status">{{ i18n.t('updates.result.' ~ result.status, {from: result.fromVersion, to: result.toVersion}) }}</div>
+{% endif %}
+
+{% if staged %}
+<section class="card card-body mb-4 border-warning" aria-labelledby="updates-staged">
+    <h2 class="h5" id="updates-staged">{{ i18n.t('updates.staged.title') }}</h2>
+    <p>{{ i18n.t('updates.staged.text', {from: staged.from, to: staged.to}) }}</p>
+    <form method="post" action="{{ base_path }}/admin/system/updates/finish">
+        {{ f.csrf(csrf_field, csrf_token) }}
+        <button type="submit" class="btn btn-primary">{{ i18n.t('updates.staged.finish') }}</button>
+    </form>
+</section>
+{% endif %}
+
+<section class="mb-4" aria-labelledby="updates-packages">
+    <h2 class="h5" id="updates-packages">{{ i18n.t('updates.packages') }}</h2>
+    <p>{{ i18n.t('updates.packages_intro') }} <code dir="ltr">storage/updates/</code></p>
+    {% if packages is empty %}
+    <p class="form-text">{{ i18n.t('updates.packages_none') }}</p>
+    {% else %}
+    <ul class="list-unstyled">
+        {% for name in packages %}
+        <li class="mb-2"><span dir="ltr" class="me-2">{{ name }}</span> <a class="btn btn-outline-primary btn-sm" href="{{ base_path }}/admin/system/updates/check?package={{ name|url_encode }}">{{ i18n.t('updates.check') }}</a></li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</section>
+
+{% if last and not staged %}
+<section class="card card-body mb-4" aria-labelledby="updates-rollback">
+    <h2 class="h5" id="updates-rollback">{{ i18n.t('updates.rollback.title') }}</h2>
+    <p>{{ i18n.t('updates.rollback.text', {from: last.from, to: last.to}) }}</p>
+    <form method="post" action="{{ base_path }}/admin/system/updates/rollback" novalidate>
+        {{ f.csrf(csrf_field, csrf_token) }}
+        <input type="hidden" name="confirm" value="0">
+        {{ f.checkbox(i18n, {}, 'confirm', 'updates.rollback.confirm') }}
+        <button type="submit" class="btn btn-outline-danger">{{ i18n.t('updates.rollback.button', {from: last.from}) }}</button>
+    </form>
+</section>
+{% endif %}
+
+<section aria-labelledby="updates-history">
+    <h2 class="h5" id="updates-history">{{ i18n.t('updates.history') }}</h2>
+    {% if history is empty %}
+    <p>{{ i18n.t('updates.history_none') }}</p>
+    {% else %}
+    <div class="table-responsive">
+        <table class="table align-top bg-body">
+            <thead><tr>
+                <th scope="col">{{ i18n.t('updates.field.started') }}</th>
+                <th scope="col">{{ i18n.t('updates.field.versions') }}</th>
+                <th scope="col">{{ i18n.t('updates.field.status') }}</th>
+                <th scope="col">{{ i18n.t('updates.field.log') }}</th>
+            </tr></thead>
+            <tbody>
+            {% for record in history %}
+                <tr>
+                    <td><time datetime="{{ fmt.iso(record.startedAt) }}">{{ fmt.dateTime(record.startedAt) }}</time></td>
+                    <td><span dir="ltr">{{ record.fromVersion }} → {{ record.toVersion }}</span><div class="small text-body-secondary">{{ i18n.t('updates.signed_by') }} <code dir="ltr">{{ record.keyId }}</code></div></td>
+                    <td><span class="badge text-bg-{{ state[record.status] }}">{{ i18n.t('updates.status.' ~ record.status) }}</span></td>
+                    <td>{% if record.log %}<details><summary>{{ i18n.t('updates.show_log') }}</summary><pre class="small mb-0" dir="ltr">{{ record.log }}</pre></details>{% endif %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
