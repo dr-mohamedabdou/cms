@@ -1,0 +1,48 @@
+{
+    "blocks": [
+        {
+            "type": "columns",
+            "attrs": {},
+            "children": [
+                {
+                    "type": "column",
+                    "attrs": {},
+                    "children": [
+                        {
+                            "type": "heading",
+                            "attrs": {
+                                "level": "3",
+                                "text": "رسالتنا"
+                            }
+                        },
+                        {
+                            "type": "paragraph",
+                            "attrs": {
+                                "text": "ما نقوم به ولماذا."
+                            }
+                        }
+                    ]
+                },
+                {
+                    "type": "column",
+                    "attrs": {},
+                    "children": [
+                        {
+                            "type": "heading",
+                            "attrs": {
+                                "level": "3",
+                                "text": "خدماتنا"
+                            }
+                        },
+                        {
+                            "type": "paragraph",
+                            "attrs": {
+                                "text": "ما نقدمه ولمن."
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

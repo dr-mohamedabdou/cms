@@ -1,0 +1,27 @@
+{
+    "blocks": [
+        {
+            "type": "heading",
+            "attrs": {
+                "level": "2",
+                "text": "Get in touch"
+            }
+        },
+        {
+            "type": "paragraph",
+            "attrs": {
+                "text": "Tell us what you need and we will reply within two working days."
+            }
+        },
+        {
+            "type": "button",
+            "attrs": {
+                "text": "Contact us",
+                "url": {
+                    "url": "/contact"
+                },
+                "style": "primary"
+            }
+        }
+    ]
+}

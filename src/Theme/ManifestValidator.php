@@ -20,7 +20,7 @@ final class ManifestValidator
     public const string KEY = '/^[a-z][a-z0-9_]{0,63}$/D';
     public const int MAX_MANIFEST_BYTES = 262_144;
 
-    private const array TOP_LEVEL = ['$schema', 'slug', 'name', 'description', 'version', 'requires', 'parent', 'license', 'author', 'supports', 'menu_locations', 'regions', 'templates', 'image_sizes', 'settings', 'assets', 'recommended_plugins'];
+    private const array TOP_LEVEL = ['$schema', 'slug', 'name', 'description', 'version', 'requires', 'parent', 'license', 'author', 'supports', 'menu_locations', 'regions', 'templates', 'image_sizes', 'settings', 'assets', 'recommended_plugins', 'patterns'];
     private const string TEMPLATE_KEY = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/D';
     private const string ASSET_PATH = '/^assets\/(?:[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\/)*[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.(css|js|mjs)$/D';
     private const string CODE_FILE = '/\.(php\d?|phtml|phar|pht|phps|cgi|pl|py|sh|htaccess|htpasswd|user\.ini)$|^\.ht|^\.user\.ini$/Di';
@@ -112,6 +112,13 @@ final class ManifestValidator
 
         $menuLocations = self::labelMap($data['menu_locations'] ?? [], 'menu_locations', $errors);
         $regions = self::labelMap($data['regions'] ?? [], 'regions', $errors);
+        // Block patterns (ADR-032): key => titles, with patterns/{key}.json or patterns/{key}.{language}.json.
+        $patterns = self::labelMap($data['patterns'] ?? [], 'patterns', $errors);
+        foreach (array_keys($patterns) as $key) {
+            if (!is_file($directory . '/patterns/' . $key . '.json') && glob($directory . '/patterns/' . $key . '.*.json') === []) {
+                self::fail($errors, 'themes.error.pattern_missing', ['key' => $key]);
+            }
+        }
 
         $templates = [];
         $rawTemplates = $data['templates'] ?? [];
@@ -230,6 +237,7 @@ final class ManifestValidator
             is_string($license) ? $license : '',
             is_string($authorName) ? $authorName : '',
             is_file($directory . '/screenshot.webp'),
+            $patterns,
         ), 'errors' => []];
     }
 

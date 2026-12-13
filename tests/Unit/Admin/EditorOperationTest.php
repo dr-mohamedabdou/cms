@@ -47,6 +47,40 @@ final class EditorOperationTest extends TestCase
         self::assertCount(2, $operations->apply('remove:../0', $blocks, [], [])['blocks']);
     }
 
+    /**
+     * ADR-032: drag and drop submits move:{path}:{index}, within one list only.
+     */
+    public function testABlockIsDroppedElsewhereInItsList(): void
+    {
+        $operations = new EditorOperation(ContentFixtures::blocks());
+        $p = static fn(string $text): array => ['type' => 'paragraph', 'attrs' => ['text' => $text], 'children' => []];
+        $blocks = [$p('A'), $p('B'), $p('C')];
+
+        $result = $operations->apply('move:0:2', $blocks, [], []);
+        self::assertSame([$p('B'), $p('C'), $p('A')], $result['blocks']);
+        self::assertSame('block-2', $result['focus']);
+        $result = $operations->apply('move:2:0', $blocks, [], []);
+        self::assertSame([$p('C'), $p('A'), $p('B')], $result['blocks']);
+        // A target past the end lands last.
+        self::assertSame([$p('B'), $p('C'), $p('A')], $operations->apply('move:0:99', $blocks, [], [])['blocks']);
+
+        // Inside columns: the children of the first column.
+        $columns = ['type' => 'columns', 'attrs' => [], 'children' => [
+            ['type' => 'column', 'attrs' => [], 'children' => [$p('X'), $p('Y')]],
+            ['type' => 'column', 'attrs' => [], 'children' => [$p('Z')]],
+        ]];
+        $result = $operations->apply('move:0.0.1:0', [$columns], [], []);
+        $columns['children'][0]['children'] = [$p('Y'), $p('X')];
+        self::assertSame([$columns], $result['blocks']);
+        self::assertSame('block-0-0-0', $result['focus']);
+
+        // Malformed moves change nothing.
+        foreach (['move:0', 'move:0:', 'move:0:-1', 'move:0:x', 'move:5:0', 'move:root:0', 'move:../0:1', 'move:0:1:2'] as $op) {
+            self::assertSame($blocks, $operations->apply($op, $blocks, [], [])['blocks'], $op);
+        }
+        self::assertTrue(EditorOperation::isEditorOp('move:0:1'));
+    }
+
     public function testRepeaterRows(): void
     {
         $operations = new EditorOperation(ContentFixtures::blocks());

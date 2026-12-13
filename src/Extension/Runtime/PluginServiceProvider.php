@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Cms\Extension\Runtime;
 
 use Cms\Auth\Rbac\PermissionSourceProviderInterface;
+use Cms\Content\Pattern\BlockPattern;
+use Cms\Content\Pattern\PatternProviderInterface;
 use Cms\Contracts\Admin\AdminMenuProviderInterface;
 use Cms\Contracts\Auth\PermissionProviderInterface;
 use Cms\Contracts\Content\BlockTypeProviderInterface;
@@ -43,7 +45,8 @@ final class PluginServiceProvider implements
     TwigPathProviderInterface,
     ThemeHookProviderInterface,
     PermissionSourceProviderInterface,
-    TaskProviderInterface
+    TaskProviderInterface,
+    PatternProviderInterface
 {
     private ?Application $app = null;
 
@@ -172,6 +175,23 @@ final class PluginServiceProvider implements
 
         /** @var list<class-string<\Cms\Contracts\Content\BlockTypeInterface>> $types */
         return $types;
+    }
+
+    public function patterns(Application $app, string $language): array
+    {
+        $patterns = [];
+        foreach ($this->plugins as $slug => $plugin) {
+            foreach ($plugin->registration->patterns as $key => $pattern) {
+                $blocks = array_is_list($pattern['blocks']) ? $pattern['blocks'] : ($pattern['blocks'][$language] ?? null);
+                if (!is_array($blocks) || !array_is_list($blocks)) {
+                    continue;
+                }
+                $title = $pattern['title'][$language] ?? $pattern['title']['en'] ?? reset($pattern['title']);
+                $patterns[] = new BlockPattern(BlockPattern::SOURCE_PLUGIN . ':' . $slug . '.' . $key, (string) $title, BlockPattern::SOURCE_PLUGIN, array_values(array_filter($blocks, 'is_array')));
+            }
+        }
+
+        return $patterns;
     }
 
     public function fieldTypes(): array

@@ -12,6 +12,8 @@ use Cms\Content\Field\FieldTypeRegistry;
 use Cms\Content\Field\Type\RelationField;
 use Cms\Content\Item\ContentItemRepository;
 use Cms\Content\Json;
+use Cms\Content\Pattern\BlockPattern;
+use Cms\Content\Pattern\PatternLibrary;
 use Cms\Content\Type\ContentTypeRepository;
 use Cms\Contracts\Auth\AuthorizerInterface;
 use Cms\Contracts\Content\BlockTypeInterface;
@@ -45,7 +47,11 @@ final class EditorView
         private readonly MediaRepository $media,
         private readonly MediaPresenter $presenter,
         private readonly AuthorizerInterface $authorizer,
+        private readonly PatternLibrary $patterns,
     ) {}
+
+    /** Content language whose patterns are offered while blocks() runs; null: none (regions). */
+    private ?string $patternLanguage = null;
 
     /**
      * @param list<FieldDefinition> $fields
@@ -68,14 +74,22 @@ final class EditorView
      * @param array<mixed> $blocks form-shaped blocks
      * @param array<string, string> $errors
      *
-     * @return array{blocks: list<array<string, mixed>>, add_types: list<array{value: string, label: string}>}
+     * @param string|null $language the content's language, to offer its block patterns (ADR-032)
+     *
+     * @return array{blocks: list<array<string, mixed>>, add_types: list<array{value: string, label: string}>, add_patterns: list<array{label: string, options: list<array{value: string, label: string}>}>}
      */
-    public function blocks(array $blocks, array $errors, string $locale): array
+    public function blocks(array $blocks, array $errors, string $locale, ?string $language = null): array
     {
-        return [
-            'blocks' => $this->blockList(array_values($blocks), null, [], $errors, $locale),
-            'add_types' => $this->addTypes(null, $locale),
-        ];
+        $this->patternLanguage = $language;
+        try {
+            return [
+                'blocks' => $this->blockList(array_values($blocks), null, [], $errors, $locale),
+                'add_types' => $this->addTypes(null, $locale),
+                'add_patterns' => $this->addPatterns(null, $locale),
+            ];
+        } finally {
+            $this->patternLanguage = null;
+        }
     }
 
     /**
@@ -174,6 +188,7 @@ final class EditorView
                 'attrs' => $widgets,
                 'children' => $children,
                 'add_types' => $type->children() === null ? [] : $this->addTypes($type, $locale),
+                'add_patterns' => $type->children() === null ? [] : $this->addPatterns($type->name(), $locale),
                 'fixed_children' => $type->children() !== null && count($type->children()) === 1,
                 'can_move' => true,
             ];
@@ -197,6 +212,30 @@ final class EditorView
         }
 
         return $types;
+    }
+
+    /**
+     * Patterns that may go into this list, grouped by where they come from.
+     *
+     * @return list<array{label: string, options: list<array{value: string, label: string}>}>
+     */
+    private function addPatterns(?string $parent, string $locale): array
+    {
+        if ($this->patternLanguage === null) {
+            return [];
+        }
+        $groups = [];
+        foreach ($this->patterns->available($this->patternLanguage, $parent) as $pattern) {
+            $groups[$pattern->source][] = ['value' => $pattern->id, 'label' => $pattern->title];
+        }
+        $result = [];
+        foreach ([BlockPattern::SOURCE_REUSABLE, BlockPattern::SOURCE_THEME, BlockPattern::SOURCE_PLUGIN] as $source) {
+            if (isset($groups[$source])) {
+                $result[] = ['label' => $this->translator->translate('content.pattern.source.' . $source, [], $locale), 'options' => $groups[$source]];
+            }
+        }
+
+        return $result;
     }
 
     /**

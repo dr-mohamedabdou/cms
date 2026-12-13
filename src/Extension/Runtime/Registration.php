@@ -47,6 +47,9 @@ final class Registration implements PluginRegistrar
     /** @var list<class-string> */
     public array $fields = [];
 
+    /** @var array<string, array{title: array<string, string>, blocks: array<mixed>}> key => pattern */
+    public array $patterns = [];
+
     /** @var array<string, list<array{0: class-string, 1: string}>> */
     public array $listeners = [];
 
@@ -142,6 +145,26 @@ final class Registration implements PluginRegistrar
     {
         $this->require(Capability::BLOCKS);
         $this->blocks[] = $this->ownClass($class);
+    }
+
+    public function pattern(string $key, array $title, array $blocks): void
+    {
+        $this->require(Capability::BLOCKS);
+        if (preg_match(self::LOCAL_NAME, $key) !== 1 || isset($this->patterns[$key])) {
+            throw new \InvalidArgumentException(sprintf('Invalid or repeated pattern key "%s".', $key));
+        }
+        $titles = [];
+        foreach ($title as $locale => $text) {
+            if (!is_string($locale) || !is_string($text) || trim($text) === '' || mb_strlen($text) > 200) {
+                throw new \InvalidArgumentException(sprintf('Invalid title for pattern "%s".', $key));
+            }
+            $titles[$locale] = trim($text);
+        }
+        $json = json_encode($blocks);
+        if ($titles === [] || $blocks === [] || $json === false || strlen($json) > 262_144) {
+            throw new \InvalidArgumentException(sprintf('Pattern "%s" needs a title and at most 256 KiB of blocks.', $key));
+        }
+        $this->patterns[$key] = ['title' => $titles, 'blocks' => $blocks];
     }
 
     public function field(string $class): void

@@ -38,6 +38,7 @@ extensions/themes/acme-corporate/
 │   ├── partials/
 │   ├── blocks/               ← per-block overrides: blocks/core/image.html.twig
 │   └── templates/            ← selectable templates: full-width.html.twig, landing.html.twig
+├── patterns/                 ← block patterns: hero.json, or hero.en.json and hero.ar.json (ADR-032)
 ├── assets/                   ← css/, js/, fonts/, img/  (published to public/assets/ext/theme-acme-corporate/)
 └── lang/{ar,en}.json         ← theme UI strings (ICU MessageFormat)
 ```
@@ -137,6 +138,23 @@ Available in every template:
 
 - The core renders each block with `@core/blocks/{type}.html.twig`. A theme overrides a block by providing `templates/blocks/{namespace}/{name}.html.twig`.
 - Block style variations (`supports.block_styles`) add a class such as `is-style-outline`. Their CSS is the theme's responsibility.
+
+### 6.1 Block patterns (Phase 13, ADR-032)
+
+A pattern is a set of blocks that editors insert into a page as a copy and then change. Declare each one in `theme.json` with its title in each language, and give its blocks in `patterns/`:
+
+```json
+"patterns": {
+  "call_to_action": {"en": "Call to action", "ar": "دعوة إلى إجراء"}
+}
+```
+
+- The key follows the manifest key rule (`a-z`, digits and `_`). The blocks are in `patterns/{key}.{language}.json` (preferred, for example `call_to_action.ar.json`) or `patterns/{key}.json` for every language, as `{"blocks": [...]}`; each block is `{"type", "attrs", "children"}`, as the content API returns it. A declared pattern with no file makes the manifest invalid.
+- The blocks are checked as a save would check them, in the content's language. A pattern that fails (an unknown block type, a missing required attribute, a link target that is not allowed) is not offered. A file larger than 256 KiB is ignored. HTML in an `html` block is sanitized, and a pattern with an `html` block is only offered to users with `content.html_raw`.
+- A pattern is offered where all its top-level blocks may go: at the top level, or inside a block that takes children (a column, for example).
+- A child theme's pattern replaces its parent's pattern of the same key; the others are inherited.
+- Inserting copies the blocks. Later changes to the pattern file do not reach pages that used it.
+- The default theme ships `call_to_action` and `two_columns` in Arabic and English (`extensions/themes/default/patterns/`).
 
 ## 7. RTL / LTR guidelines
 

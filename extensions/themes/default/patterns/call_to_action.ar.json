@@ -1,0 +1,27 @@
+{
+    "blocks": [
+        {
+            "type": "heading",
+            "attrs": {
+                "level": "2",
+                "text": "تواصل معنا"
+            }
+        },
+        {
+            "type": "paragraph",
+            "attrs": {
+                "text": "أخبرنا بما تحتاج إليه وسنرد عليك خلال يومي عمل."
+            }
+        },
+        {
+            "type": "button",
+            "attrs": {
+                "text": "اتصل بنا",
+                "url": {
+                    "url": "/ar/contact"
+                },
+                "style": "primary"
+            }
+        }
+    ]
+}

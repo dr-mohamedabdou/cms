@@ -1,0 +1,8 @@
+{
+    "slug": "patterned",
+    "name": {"en": "Patterned"},
+    "version": "1.0.0",
+    "autoload": {"psr-4": {"Fixture\\Patterned\\": "src/"}},
+    "entry": "Fixture\\Patterned\\Plugin",
+    "permissions": ["blocks"]
+}

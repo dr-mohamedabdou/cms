@@ -9,7 +9,8 @@ use Cms\Content\Block\BlockTypeRegistry;
 /**
  * Applies a block-editor or repeater button (`op`) to submitted values
  * without saving (ADR-025): add, move and remove blocks, add, move and remove
- * repeater rows. Paths are dot-separated: block paths are indexes
+ * repeater rows, and drop a block at another place in its list
+ * (`move:{path}:{index}`, ADR-032). Paths are dot-separated: block paths are indexes
  * (`2.0` = first child of the third block), field paths are keys and row
  * indexes (`speakers.1`). Returns the id of the element to focus next.
  *
@@ -24,7 +25,7 @@ final readonly class EditorOperation
 
     public static function isEditorOp(string $op): bool
     {
-        return preg_match('/^(add|up|down|remove|row-add|row-up|row-down|row-remove):/', $op) === 1;
+        return preg_match('/^(add|up|down|remove|move|pattern|row-add|row-up|row-down|row-remove):/', $op) === 1;
     }
 
     /**
@@ -38,6 +39,13 @@ final readonly class EditorOperation
     {
         $blocks = self::reindex($blocks);
         [$action, $path] = array_pad(explode(':', $op, 2), 2, '');
+        $to = null;
+        if ($action === 'move') {
+            [$path, $to] = array_pad(explode(':', $path, 2), 2, '');
+            if (preg_match('/^\d{1,4}$/D', $to) !== 1) {
+                return ['blocks' => $blocks, 'fields' => $fields, 'focus' => ''];
+            }
+        }
         $segments = $path === self::ROOT || $path === '' ? [] : explode('.', $path);
         if (count($segments) > self::MAX_OPS_DEPTH || preg_match('/^[a-z0-9_.]*$/D', $path === self::ROOT ? '' : $path) !== 1) {
             return ['blocks' => $blocks, 'fields' => $fields, 'focus' => ''];
@@ -54,6 +62,21 @@ final readonly class EditorOperation
                         $focus = 'block-' . implode('-', [...$segments, (string) (count($list) - 1)]);
                     }
                 }
+                break;
+            case 'move':
+                if ($segments === []) {
+                    break;
+                }
+                $index = (int) array_pop($segments);
+                $list = $segments === [] ? $blocks : self::childList($blocks, $segments);
+                if ($list === null || !array_key_exists($index, $list)) {
+                    break;
+                }
+                $target = min((int) $to, count($list) - 1);
+                $moved = array_splice($list, $index, 1);
+                array_splice($list, $target, 0, $moved);
+                $blocks = $segments === [] ? $list : self::setChildList($blocks, $segments, $list);
+                $focus = 'block-' . implode('-', [...$segments, (string) $target]);
                 break;
             case 'up':
             case 'down':
@@ -110,6 +133,55 @@ final readonly class EditorOperation
         }
 
         return ['blocks' => $blocks, 'fields' => $fields, 'focus' => $focus];
+    }
+
+    /**
+     * The type of the block whose children $path names ("root": null), or
+     * false when the path names no block that takes children.
+     *
+     * @param array<mixed> $blocks
+     */
+    public function parentAt(array $blocks, string $path): string|false|null
+    {
+        if ($path === self::ROOT) {
+            return null;
+        }
+        if (preg_match('/^\d{1,4}(?:\.\d{1,4}){0,7}$/D', $path) !== 1) {
+            return false;
+        }
+        $segments = explode('.', $path);
+        $index = (int) array_pop($segments);
+        $list = $segments === [] ? self::reindex($blocks) : self::childList(self::reindex($blocks), $segments);
+        $block = $list[$index] ?? null;
+        $type = is_array($block) && is_string($block['type'] ?? null) && $this->blocks->has($block['type']) ? $this->blocks->get($block['type']) : null;
+
+        return $type !== null && $type->children() !== null ? $type->name() : false;
+    }
+
+    /**
+     * Appends blocks to the list $path names ("root" or a block taking children),
+     * for inserting a pattern (ADR-032); focus moves to the first new block.
+     *
+     * @param array<mixed> $blocks
+     * @param list<array<mixed>> $new form-shaped blocks
+     *
+     * @return array{blocks: list<mixed>, focus: string}|null null when the path names no list
+     */
+    public function append(array $blocks, string $path, array $new): ?array
+    {
+        $blocks = self::reindex($blocks);
+        $segments = $path === self::ROOT ? [] : explode('.', $path);
+        $list = $segments === [] ? $blocks : self::childList($blocks, $segments);
+        if ($list === null || $this->parentAt($blocks, $path) === false) {
+            return null;
+        }
+        $first = count($list);
+        array_push($list, ...$new);
+
+        return [
+            'blocks' => $segments === [] ? $list : self::setChildList($blocks, $segments, $list),
+            'focus' => 'block-' . implode('-', [...$segments, (string) $first]),
+        ];
     }
 
     /**

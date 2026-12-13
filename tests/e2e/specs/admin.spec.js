@@ -269,6 +269,70 @@ test('text is formatted and linked in the rich-text editor with the keyboard (AD
     await expect(page.locator('#f-blocks-0-attrs-text-editor a[href="/map"]')).toHaveText('the map');
 });
 
+test('blocks are reordered by dragging, and the buttons do the same from the keyboard (ADR-032)', async () => {
+    await page.goto('/admin/content/page/new?language=en');
+    await page.locator('#f-title').fill('Order of blocks');
+    for (const text of ['First', 'Second', 'Third']) {
+        await page.locator('#add-type-root').selectOption('paragraph');
+        await page.getByRole('button', { name: 'Add block', exact: true }).click();
+        const index = ['First', 'Second', 'Third'].indexOf(text);
+        await page.locator(`#f-blocks-${index}-attrs-text-editor`).fill(text);
+    }
+    const texts = () => page.locator('textarea[name$="[attrs][text]"]').evaluateAll((list) => list.map((t) => t.value));
+    await expect.poll(texts).toEqual(['First', 'Second', 'Third']);
+
+    // The handle is for pointers only: hidden from assistive technology and not a tab stop.
+    await expect(page.locator('#block-0 .block-drag-handle')).toHaveAttribute('aria-hidden', 'true');
+    // Playwright drags only inside the window: the edge between the two (adjacent) blocks is centred first.
+    const drag = async (from, to, where) => {
+        await page.locator(`#block-${Math.max(from, to)}`).evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - window.innerHeight / 2));
+        const box = await page.locator(`#block-${to}`).boundingBox();
+        const reloaded = page.waitForEvent('framenavigated');
+        await page.locator(`#block-${from} .block-drag-handle`).dragTo(page.locator(`#block-${to}`), { targetPosition: { x: 40, y: box.height / 2 + (where === 'after' ? 20 : -20) } });
+        await reloaded;
+        await page.waitForLoadState();
+    };
+    // Dropped on the lower half of a block, the dragged one goes after it.
+    await drag(0, 1, 'after');
+    await expect.poll(texts).toEqual(['Second', 'First', 'Third']);
+    await expect(page.locator('#block-1')).toBeFocused();
+    await expect(page.getByRole('status').filter({ hasText: 'not saved' })).toBeVisible();
+    // On the upper half, before it.
+    await drag(2, 1, 'before');
+    await expect.poll(texts).toEqual(['Second', 'Third', 'First']);
+    await expect(page.locator('#block-1')).toBeFocused();
+
+    await tabTo(page, page.getByRole('button', { name: 'Move Paragraph block 3 up' }));
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#block-1')).toBeFocused();
+    await expect.poll(texts).toEqual(['Second', 'First', 'Third']);
+});
+
+test('a theme pattern is inserted as a copy with the keyboard (ADR-032)', async () => {
+    await page.goto('/admin/content/page/new?language=en');
+    await tabTo(page, page.locator('#f-title'));
+    await page.keyboard.type('Contact page');
+    const select = page.locator('#add-pattern-root');
+    await expect(select).toHaveAccessibleName('Pattern');
+    await expect(select).toHaveAccessibleDescription(/copy of the pattern/);
+    await tabTo(page, select);
+    await select.selectOption({ label: 'Call to action' });
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Insert pattern', exact: true })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#block-0')).toBeFocused();
+    await expect(page.locator('#block-0 legend')).toContainText('Heading');
+    await expect(page.locator('#f-blocks-0-attrs-text')).toHaveValue('Get in touch');
+    await expect(page.locator('#f-blocks-2-attrs-text')).toHaveValue('Contact us');
+    await expectAccessible(page, 'en editor after inserting a pattern');
+    // The copy is edited like any block.
+    await page.locator('#f-blocks-0-attrs-text').fill('Write to us');
+    await tabTo(page, page.getByRole('button', { name: 'Save draft' }).last());
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status').filter({ hasText: 'was created' })).toBeVisible();
+    await expect(page.locator('#f-blocks-0-attrs-text')).toHaveValue('Write to us');
+});
+
 test('an image is uploaded, described and placed on a page with the keyboard', async () => {
     await page.goto('/admin/media/upload');
     await page.locator('#files').setInputFiles({ name: 'harbour.png', mimeType: 'image/png', buffer: PNG });

@@ -72,6 +72,23 @@ final readonly class ThemeChain
     }
 
     /**
+     * Block patterns (ADR-032): a child theme's pattern replaces its parent's of the same key.
+     *
+     * @return array<string, array{titles: array<string, string>, path: string}> key => titles and the theme directory
+     */
+    public function patterns(): array
+    {
+        $patterns = [];
+        foreach (array_reverse($this->themes) as $theme) {
+            foreach ($theme->patterns as $key => $titles) {
+                $patterns[$key] = ['titles' => $titles, 'path' => $theme->path];
+            }
+        }
+
+        return $patterns;
+    }
+
+    /**
      * Selectable templates for a content type: its own and those for every type.
      *
      * @return array<string, array<string, string>> template => labels

@@ -4,7 +4,7 @@ Status: approved design (Phase 1 deliverable, accepted on 2026-12-06; not yet re
 
 **Where 1.0 differs from this design** (checked against the code in the Phase 12 review; the later phase ADRs give the reasons):
 
-- **Blocks (§ Content):** built are paragraph, heading, list, quote, image, gallery, file, embed (YouTube and Vimeo only), table, button, columns and the reusable-block reference. 1.0 has no raw-HTML block and no HTML sanitizer; both are built in Phase 13 (ADR-032, SECURITY.md §6). The sanitizer is `Cms\Content\Html\HtmlSanitizer`, not under `Security/`.
+- **Blocks (§ Content):** built are paragraph, heading, list, quote, image, gallery, file, embed (YouTube and Vimeo only), table, button, columns and the reusable-block reference. 1.0 has no raw-HTML block and no HTML sanitizer; both are built in Phase 13 (ADR-032, SECURITY.md §6). The sanitizer is `Cms\Content\Html\HtmlSanitizer`, not under `Security/`. Block patterns (Phase 13) are `Cms\Content\Pattern\PatternLibrary`, fed by `PatternProviderInterface` providers (reusable blocks, the active theme's `patterns/`, plugins); a pattern is inserted as a copy, never as a live reference.
 - **Uploads:** SVG is refused, with no setting to allow it.
 - **Caching:** there is no PSR-16 object cache and no APCu use. Caches are files: the anonymous full-page cache and, in production, the compiled Twig templates, container and route table. Settings are cached per request.
 - **Email** is sent during the request through `symfony/mailer`, not queued through jobs.

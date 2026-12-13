@@ -22,6 +22,7 @@ final readonly class ThemeManifest
      * @param list<string> $cssRtl
      * @param list<array{src: string, module: bool}> $js
      * @param array{rtl: bool, ltr: bool, dark_mode: bool, block_styles: list<string>} $supports
+     * @param array<string, array<string, string>> $patterns block pattern key => titles (ADR-032)
      */
     public function __construct(
         public string $slug,
@@ -42,6 +43,7 @@ final readonly class ThemeManifest
         public string $license,
         public string $author,
         public bool $hasScreenshot,
+        public array $patterns = [],
     ) {}
 
     public function name(string $language): string

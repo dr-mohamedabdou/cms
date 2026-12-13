@@ -24,6 +24,10 @@
         "show_search": {"type": "boolean", "default": true, "label": {"en": "Show the search box in the header", "ar": "إظهار مربع البحث في الرأس"}},
         "footer_text": {"type": "text", "max_length": 300, "label": {"en": "Footer text", "ar": "نص التذييل"}, "help": {"en": "Shown above the copyright line, for example an address.", "ar": "يظهر فوق سطر حقوق النشر، مثل العنوان."}}
     },
+    "patterns": {
+        "call_to_action": {"en": "Call to action", "ar": "دعوة إلى إجراء"},
+        "two_columns": {"en": "Two columns of text", "ar": "عمودان من النص"}
+    },
     "assets": {
         "css": ["assets/css/fonts.css", "assets/css/theme.css"]
     }

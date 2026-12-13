@@ -156,3 +156,22 @@ th[data-depth] { margin-inline-start: 0; }
 .rich-text-dialog::backdrop {
     background: rgb(0 0 0 / 50%);
 }
+
+/* Block drag and drop (ADR-032). */
+.block-drag-handle {
+    cursor: grab;
+    user-select: none;
+    color: var(--bs-secondary-color);
+}
+
+.block-dragging {
+    opacity: 0.5;
+}
+
+.block-drop-before {
+    box-shadow: 0 -0.25rem 0 0 var(--bs-primary);
+}
+
+.block-drop-after {
+    box-shadow: 0 0.25rem 0 0 var(--bs-primary);
+}

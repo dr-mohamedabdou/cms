@@ -7,6 +7,7 @@ namespace Cms\Admin\Http\Content;
 use Cms\Admin\Content\EditorOperation;
 use Cms\Admin\Content\EditorView;
 use Cms\Admin\Content\FormValues;
+use Cms\Admin\Content\PatternInsertion;
 use Cms\Admin\Http\AdminPage;
 use Cms\Content\Block\BlockRenderer;
 use Cms\Content\ContentAccess;
@@ -66,6 +67,7 @@ final readonly class ContentController
         private LanguageRepository $languages,
         private EditorView $editor,
         private EditorOperation $operations,
+        private PatternInsertion $patterns,
         private FormValues $formValues,
         private BlockRenderer $renderer,
         private TranslatorInterface $translator,
@@ -360,6 +362,13 @@ final readonly class ContentController
     private function applyOperation(ServerRequestInterface $request, ContentType $type, ?ContentItem $item, string $language, array $values, string $op): ResponseInterface
     {
         $body = $request->getParsedBody();
+        if (PatternInsertion::isPatternOp($op)) {
+            $addPatterns = is_array($body) && is_array($body['add_pattern'] ?? null) ? $body['add_pattern'] : [];
+            $result = $this->patterns->apply($op, is_array($values['blocks'] ?? null) ? $values['blocks'] : [], $addPatterns, $language, $this->timezone($request));
+            $values['blocks'] = $result['blocks'];
+
+            return $this->editorPage($request, $type, $item, $language, $values, [], $result['refused'] ? 422 : 200, $result['focus'], true, $result['refused'] ? 'content.pattern.refused' : null);
+        }
         $addTypes = is_array($body) && is_array($body['add_type'] ?? null) ? $body['add_type'] : [];
         $result = $this->operations->apply(
             $op,
@@ -377,7 +386,7 @@ final readonly class ContentController
      * @param array<string, mixed> $values form-shaped values
      * @param array<string, string> $errors
      */
-    private function editorPage(ServerRequestInterface $request, ContentType $type, ?ContentItem $item, string $language, array $values, array $errors = [], int $status = 200, string $focus = '', bool $unsaved = false): ResponseInterface
+    private function editorPage(ServerRequestInterface $request, ContentType $type, ?ContentItem $item, string $language, array $values, array $errors = [], int $status = 200, string $focus = '', bool $unsaved = false, ?string $notice = null): ResponseInterface
     {
         $locale = $this->page->locale($request);
         $fields = $this->fieldGroups->fieldsFor($type->key);
@@ -389,7 +398,7 @@ final readonly class ContentController
             array_push($fieldWidgets, ...$widgets);
         }
         unset($fields);
-        $blocks = $type->supports('blocks') ? $this->editor->blocks(is_array($values['blocks'] ?? null) ? $values['blocks'] : [], $errors, $locale) : ['blocks' => [], 'add_types' => []];
+        $blocks = $type->supports('blocks') ? $this->editor->blocks(is_array($values['blocks'] ?? null) ? $values['blocks'] : [], $errors, $locale, $language) : ['blocks' => [], 'add_types' => [], 'add_patterns' => []];
 
         $taxonomies = [];
         if ($type->supports('taxonomies')) {
@@ -478,6 +487,7 @@ final readonly class ContentController
             'translations' => $translations,
             'focus' => $focus,
             'unsaved' => $unsaved,
+            'notice' => $notice,
             'can_publish' => $item === null ? $this->access->canCreate($type) : $this->access->canPublish($type, $item),
             'can_delete' => $item !== null && $this->access->canDelete($type, $item),
             'can_translate' => $item !== null && $this->access->canCreate($type),

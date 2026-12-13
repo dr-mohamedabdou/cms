@@ -11,9 +11,12 @@ use Cms\Content\Block\Type;
 use Cms\Content\Field\FieldTypeRegistry;
 use Cms\Content\Field\Type as FieldType;
 use Cms\Content\Item\DatabaseReusableBlocks;
+use Cms\Content\Pattern\PatternProviderInterface;
+use Cms\Content\Pattern\ReusablePatterns;
 use Cms\Contracts\Auth\PermissionProviderInterface;
 use Cms\Contracts\Content\BlockTypeProviderInterface;
 use Cms\Contracts\Content\FieldTypeProviderInterface;
+use Cms\Foundation\Application;
 use Cms\Foundation\Container\ServiceProviderInterface;
 use Cms\Scheduler\Frequency;
 use Cms\Scheduler\ScheduledTask;
@@ -26,7 +29,7 @@ use function DI\get;
 /**
  * The content engine (Phase 6, ADR-025).
  */
-final class ContentServiceProvider implements ServiceProviderInterface, PermissionProviderInterface, CommandProviderInterface, FieldTypeProviderInterface, BlockTypeProviderInterface, TwigExtensionProviderInterface, TaskProviderInterface
+final class ContentServiceProvider implements ServiceProviderInterface, PermissionProviderInterface, CommandProviderInterface, FieldTypeProviderInterface, BlockTypeProviderInterface, TwigExtensionProviderInterface, TaskProviderInterface, PatternProviderInterface
 {
     public function definitions(): array
     {
@@ -95,5 +98,10 @@ final class ContentServiceProvider implements ServiceProviderInterface, Permissi
     public function twigExtensions(): array
     {
         return [ContentTwigExtension::class];
+    }
+
+    public function patterns(Application $app, string $language): array
+    {
+        return $app->make(ReusablePatterns::class)->patterns($language);
     }
 }

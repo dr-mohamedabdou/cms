@@ -14,6 +14,7 @@
     </ul>
 </div>
 {% endif %}
+{% if notice %}<div class="alert alert-danger" role="alert">{{ i18n.t(notice) }}</div>{% endif %}
 {% if unsaved %}<div class="alert alert-warning" role="status">{{ i18n.t('content.unsaved') }}</div>{% endif %}
 {% if item and item.hasPendingChanges() %}<div class="alert alert-info" role="status">{{ i18n.t('content.pending_changes') }}</div>{% endif %}
 
@@ -59,7 +60,7 @@
                     {% include 'admin/content/_blocks.html.twig' with {blocks: blocks.blocks, i18n: i18n} only %}
                     </div>
                     {% if blocks.blocks is empty %}<p class="text-body-secondary">{{ i18n.t('content.blocks.none') }}</p>{% endif %}
-                    {% include 'admin/content/_add_block.html.twig' with {path: 'root', types: blocks.add_types, label: '', position: 0, i18n: i18n} only %}
+                    {% include 'admin/content/_add_block.html.twig' with {path: 'root', types: blocks.add_types, patterns: blocks.add_patterns ?? [], label: '', position: 0, i18n: i18n} only %}
                 </div>
             </section>
             {% endif %}

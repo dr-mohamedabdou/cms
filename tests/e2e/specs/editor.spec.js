@@ -76,4 +76,16 @@ test('an editor formats Arabic text with the keyboard in a right-to-left editor 
     await expect(dialog).toHaveCount(0);
     await expect(region).toBeFocused();
     await expect(markup).toHaveValue('نعمل **كل يوم** ما عدا الجمعة[(اتصل بنا)](/ar/contact)');
+
+    // A theme pattern, in Arabic, inserted after the paragraph with the keyboard.
+    const patterns = page.locator('#add-pattern-root');
+    await tabTo(page, patterns);
+    await patterns.selectOption({ label: 'عمودان من النص' });
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'إدراج النمط', exact: true })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#block-1')).toBeFocused();
+    await expect(page.locator('#f-blocks-1-children-0-children-0-attrs-text')).toHaveValue('رسالتنا');
+    await expect(page.locator('#f-blocks-0-attrs-text')).toHaveValue('نعمل **كل يوم** ما عدا الجمعة[(اتصل بنا)](/ar/contact)');
+    await expectAccessible(page, 'ar editor after inserting a pattern');
 });

@@ -1,6 +1,7 @@
 // Admin shell enhancements (ADR-024). Every action also works without this script.
 import './media-picker.js';
 import './rich-text.js';
+import './block-drag.js';
 
 document.documentElement.classList.remove('no-js');
 

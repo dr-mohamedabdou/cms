@@ -1,4 +1,4 @@
-{#- path: block path or 'root'; types: list of {value, label}. -#}
+{#- path: block path or 'root'; types: list of {value, label}; patterns: optional groups of {label, options} (ADR-032). -#}
 {% set key = path|replace({'.': '-'}) %}
 {% if types is not empty %}
 <div class="d-flex flex-wrap gap-2 align-items-end mb-3">
@@ -9,5 +9,17 @@
         </select>
     </div>
     <button type="submit" name="op" value="add:{{ path }}" class="btn btn-outline-primary btn-sm">{% if path == 'root' %}{{ i18n.t('content.block.add') }}{% else %}{{ i18n.t('content.block.add_in', {label: label, position: position}) }}{% endif %}</button>
+</div>
+{% endif %}
+{% if patterns ?? [] is not empty %}
+<div class="d-flex flex-wrap gap-2 align-items-end mb-3">
+    <div>
+        <label class="form-label small" for="add-pattern-{{ key }}">{% if path == 'root' %}{{ i18n.t('content.pattern.label') }}{% else %}{{ i18n.t('content.pattern.label_in', {label: label, position: position}) }}{% endif %}</label>
+        <select class="form-select form-select-sm" id="add-pattern-{{ key }}" name="add_pattern[{{ path }}]" aria-describedby="add-pattern-{{ key }}-hint">
+            {% for group in patterns %}<optgroup label="{{ group.label }}">{% for p in group.options %}<option value="{{ p.value }}" dir="auto">{{ p.label }}</option>{% endfor %}</optgroup>{% endfor %}
+        </select>
+    </div>
+    <button type="submit" name="op" value="pattern:{{ path }}" class="btn btn-outline-primary btn-sm">{% if path == 'root' %}{{ i18n.t('content.pattern.insert') }}{% else %}{{ i18n.t('content.pattern.insert_in', {label: label, position: position}) }}{% endif %}</button>
+    <div class="form-text w-100 mt-0" id="add-pattern-{{ key }}-hint">{{ i18n.t('content.pattern.hint') }}</div>
 </div>
 {% endif %}

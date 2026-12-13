@@ -1,0 +1,48 @@
+{
+    "blocks": [
+        {
+            "type": "columns",
+            "attrs": {},
+            "children": [
+                {
+                    "type": "column",
+                    "attrs": {},
+                    "children": [
+                        {
+                            "type": "heading",
+                            "attrs": {
+                                "level": "3",
+                                "text": "Our mission"
+                            }
+                        },
+                        {
+                            "type": "paragraph",
+                            "attrs": {
+                                "text": "What we do and why."
+                            }
+                        }
+                    ]
+                },
+                {
+                    "type": "column",
+                    "attrs": {},
+                    "children": [
+                        {
+                            "type": "heading",
+                            "attrs": {
+                                "level": "3",
+                                "text": "Our services"
+                            }
+                        },
+                        {
+                            "type": "paragraph",
+                            "attrs": {
+                                "text": "What we offer and to whom."
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

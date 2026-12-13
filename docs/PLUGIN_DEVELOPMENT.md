@@ -62,7 +62,7 @@ The plugin folder is outside the web root, so its PHP files cannot be requested 
 | `database` | Own tables through `$context->database()` and migrations (§7) |
 | `content.types` | `$context->contentModel()`: own content types and taxonomies |
 | `content.read` / `content.write` | `$context->content()`: items in the REST API representation, still subject to the acting user's permissions |
-| `blocks` / `fields` | `$registrar->block()` and `$registrar->field()` (§6) |
+| `blocks` / `fields` | `$registrar->block()`, `$registrar->pattern()` and `$registrar->field()` (§6) |
 | `routes.public` / `routes.api` | Public routes under `/{slug}…`, REST routes under `/api/v1/ext/{slug}…` |
 | `admin.pages` | Admin pages under `/admin/ext/{slug}…` and admin menu entries |
 | `settings` | Own settings namespace `plugin.{slug}` (always granted) |
@@ -190,6 +190,18 @@ A plugin with the `blocks` capability registers classes implementing `Cms\Contra
 - `children()`, `childLimits()` and `parents()`: nesting rules.
 - `validate(array $attrs)`: extra checks, returning attribute key → translation key.
 - `template()`: the Twig template in the plugin's `views/`, rendered as `@{slug}/…` with auto-escaping.
+
+The `blocks` capability also lets a plugin offer block patterns (Phase 13, ADR-032), which editors insert as a copy:
+
+```php
+$plugin->pattern('callout', ['en' => 'Callout', 'ar' => 'تنبيه'], [
+    ['type' => 'quote', 'attrs' => ['text' => 'Remember to **book ahead**.']],
+]);
+// Or one list of blocks per language:
+$plugin->pattern('greeting', ['en' => 'Greeting'], ['en' => [/* blocks */], 'ar' => [/* blocks */]]);
+```
+
+The key is a local name (`a-z`, digits, `_`; offered as `plugin:{slug}.{key}`). The title needs at least one language (others fall back to English) and at most 200 characters, and the blocks at most 256 KiB as JSON. The blocks are checked as a save would check them; a pattern that fails is not offered, and one holding an `html` block is offered only to users with `content.html_raw`. When the plugin is deactivated, its patterns are no longer offered; content they were inserted into keeps its copy.
 
 With the `fields` capability, classes implementing `FieldTypeInterface` are named `"{slug}-…"` and provide `normalize()`, `isEmpty()`, `indexValues()`, `validateConfig()` and `template()`. When the plugin is deactivated, its blocks stay in the content and are skipped when pages render (a warning is logged).
 

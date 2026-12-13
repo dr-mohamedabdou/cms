@@ -82,6 +82,18 @@ interface PluginRegistrar
     public function block(string $class): void;
 
     /**
+     * A block pattern (capability blocks, ADR-032): blocks an editor can
+     * insert as a copy, offered as "{slug}.{key}". The blocks are stored-shape
+     * block arrays ({"type", "attrs", "children"}), either one list for every
+     * language or a map of language code => list. They are checked as a save
+     * would check them; a pattern that fails is not offered.
+     *
+     * @param array<string, string> $title locale => title
+     * @param list<array<mixed>>|array<string, list<array<mixed>>> $blocks
+     */
+    public function pattern(string $key, array $title, array $blocks): void;
+
+    /**
      * A field type named "{slug}-…" (capability fields). The class needs a
      * constructor without required arguments.
      *
