@@ -134,6 +134,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Phase 11 approved. ADR-031 records the Phase 12 (hardening and release) scope and choices.
 - Phase 12: the web installer asks for a one-time token from `storage/install-token.txt` (0600, outside the web root) before reading the form, closing the ADR-022 risk; either installer removes the file on success.
+- Phase 12: `Idempotency-Key` on token-authenticated content API `POST`s. A successful first response is kept for 24 hours and replayed with `Idempotent-Replayed: true`; a reused key with a different request gets 422, one still running 409. New table `api_idempotency_keys` (pruned daily, not backed up).
 
 - Phase 10 extensions and content API (in progress, not released):
   - Plugin engine: manifests, capabilities, the lifecycle (install, activate, deactivate, upgrade, uninstall with or without data), per-plugin migrations with a table-name linter, failure isolation and safe mode. Console commands `extension:*`, `plugin:*`, `safe-mode`, `integrity:check` and `integrity:generate`.

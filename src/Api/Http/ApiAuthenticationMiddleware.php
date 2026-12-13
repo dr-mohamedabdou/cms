@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Cms\Api\Http;
 
 use Cms\Api\ApiSettings;
+use Cms\Api\Idempotency\IdempotencyOutcome;
+use Cms\Api\Idempotency\IdempotencyStore;
+use Cms\Api\Idempotency\RequestFingerprint;
 use Cms\Api\Token\ApiTokenService;
 use Cms\Api\Token\Scopes;
 use Cms\Auth\RateLimit\RateLimiter;
@@ -26,10 +29,19 @@ use Psr\Http\Server\RequestHandlerInterface;
  * Every request counts against a per-token or per-address rate limit and
  * carries RateLimit-* headers. Writes to the core endpoints are refused
  * while the API's write switch is off.
+ *
+ * A token-authenticated POST may carry `Idempotency-Key` (ADR-031): the first
+ * response is kept for 24 hours and a repeat of the same request gets it
+ * back with `Idempotent-Replayed: true`, without running again. A repeat
+ * with a different request gets 422, one while the first still runs 409.
+ * Only successful (2xx) responses are kept: a refusal or an error releases
+ * the key, so the corrected or retried request runs.
  */
 final readonly class ApiAuthenticationMiddleware implements MiddlewareInterface
 {
     public const string PREFIX = '/api/v1/';
+
+    public const string IDEMPOTENCY_HEADER = 'Idempotency-Key';
 
     private const int WINDOW = 60;
 
@@ -40,6 +52,7 @@ final readonly class ApiAuthenticationMiddleware implements MiddlewareInterface
         private ActorContext $actors,
         private RequestContext $context,
         private Responses $responses,
+        private IdempotencyStore $idempotency,
     ) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
@@ -98,7 +111,9 @@ final readonly class ApiAuthenticationMiddleware implements MiddlewareInterface
             } else {
                 $this->actors->set(Actor::anonymous());
             }
-            $response = $handler->handle($request);
+            $response = $session !== null && $request->getMethod() === 'POST' && $request->hasHeader(self::IDEMPOTENCY_HEADER)
+                ? $this->idempotent($request, $handler, $session['token']->id)
+                : $handler->handle($request);
         } finally {
             $this->actors->set(Actor::anonymous());
         }
@@ -108,6 +123,48 @@ final readonly class ApiAuthenticationMiddleware implements MiddlewareInterface
             ->withHeader('RateLimit-Remaining', (string) max(0, $limit - $hits))
             ->withHeader('RateLimit-Reset', (string) max(0, $this->limiter->availableIn($key)))
             ->withHeader('Cache-Control', 'no-store');
+    }
+
+    private function idempotent(ServerRequestInterface $request, RequestHandlerInterface $handler, int $tokenId): ResponseInterface
+    {
+        $key = $request->getHeaderLine(self::IDEMPOTENCY_HEADER);
+        if (preg_match('/^[\x21-\x7E]{1,255}$/D', $key) !== 1) {
+            return $this->responses->problem(400, 'Bad Request', 'Idempotency-Key must be 1 to 255 visible ASCII characters.', 'about:blank', ['code' => 'api.error.idempotency_key_invalid']);
+        }
+        $record = $this->idempotency->begin($tokenId, $key, RequestFingerprint::of($request));
+
+        switch ($record->outcome) {
+            case IdempotencyOutcome::Mismatch:
+                return $this->responses->problem(422, 'Unprocessable Content', 'This Idempotency-Key was already used for a different request.', 'about:blank', ['code' => 'api.error.idempotency_key_reused']);
+            case IdempotencyOutcome::InFlight:
+                return $this->responses->problem(409, 'Conflict', 'A request with this Idempotency-Key is still being processed.', 'about:blank', ['code' => 'api.error.idempotency_in_flight'])
+                    ->withHeader('Retry-After', '1');
+            case IdempotencyOutcome::Replay:
+                $replay = $this->responses->text($record->body, $record->status)->withoutHeader('Content-Type');
+                foreach ($record->headers as $name => $value) {
+                    $replay = $replay->withHeader($name, $value);
+                }
+
+                return $replay->withHeader('Idempotent-Replayed', 'true');
+            case IdempotencyOutcome::Started:
+                break;
+        }
+
+        try {
+            $response = $handler->handle($request);
+        } catch (\Throwable $e) {
+            $this->idempotency->forget($record->id);
+
+            throw $e;
+        }
+        // Only a success changed anything; after a refusal or an error the request may be sent again.
+        if ($response->getStatusCode() >= 200 && $response->getStatusCode() < 300) {
+            $this->idempotency->complete($record->id, $response);
+        } else {
+            $this->idempotency->forget($record->id);
+        }
+
+        return $response;
     }
 
     private function unauthorized(string $code): ResponseInterface

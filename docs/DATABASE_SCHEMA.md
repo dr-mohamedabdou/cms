@@ -73,7 +73,7 @@ The same ERD with columns lives in [§5 Table definitions](#5-table-definitions)
 | Group | Tables | Release |
 |---|---|---|
 | System and identity | `system_identity`, `settings`, `migrations`, `extensions`, `jobs`, `scheduled_tasks`, `notifications` | R1 |
-| Users and access | `users`, `roles`, `permissions`, `role_permissions`, `user_roles`, `user_tokens`, `api_tokens`, `sessions`, `rate_limits`, `user_identities` (empty until R3) | R1 |
+| Users and access | `users`, `roles`, `permissions`, `role_permissions`, `user_roles`, `user_tokens`, `api_tokens`, `api_idempotency_keys`, `sessions`, `rate_limits`, `user_identities` (empty until R3) | R1 |
 | Languages | `languages` | R1 |
 | Content | `content_types`, `field_groups`, `field_definitions`, `content_items`, `content_revisions`, `content_field_index`, `content_relations`, `content_visibility_roles`, `taxonomies`, `terms`, `content_terms`, `workflows`, `workflow_events` | R1 |
 | Media | `media`, `media_translations`, `media_variants`, `media_folders`, `media_usage` | R1 |
@@ -152,6 +152,8 @@ Abbreviations: `PK` primary key, `UQ` unique, `IX` index, `FK` foreign key, `ULI
 **role_permissions**: PK(`role_id`,`permission_id`). **user_roles**: PK(`user_id`,`role_id`).
 **user_tokens**: `id`, `user_id` FK, `type` ENUM(`password_reset`,`invite`,`email_verify`), `token_hash` CHAR(64) UQ, `expires_at`, `used_at`, `created_at`.
 **api_tokens**: `id`, `uuid`, `user_id` FK, `name`, `token_prefix` CHAR(8) (for display), `token_hash` CHAR(64) UQ, `scopes` JSON, `allowed_ips` JSON NULL, `last_used_at`, `expires_at`, `revoked_at`, `created_at`.
+
+**api_idempotency_keys** *(Phase 12, ADR-031)*: `id`, `token_id` (FK api_tokens, CASCADE), `key_hash` CHAR(64) (SHA-256 of the key; UQ with `token_id`), `request_hash` CHAR(64), `response_status` SMALLINT NULL (NULL while the first request runs), `response_headers` JSON NULL, `response_body` MEDIUMTEXT NULL, `created_at`, `expires_at` (IX, 24 hours later). Pruned daily (`api.idempotency_prune`); not backed up.
 **sessions**: `id` VARCHAR(128) PK, `user_id` FK NULL, `ip` VARBINARY(16), `user_agent` VARCHAR(255), `payload` MEDIUMBLOB, `last_activity` INT. This table is used when the DB session driver is selected; the default driver is files.
 **rate_limits**: `key` VARCHAR(191) PK, `hits` INT, `reset_at` DATETIME(6).
 **user_identities** (R3): `id`, `user_id` FK, `provider` VARCHAR(64), `subject` VARCHAR(191), `data` JSON, `linked_at`. UQ(provider, subject).

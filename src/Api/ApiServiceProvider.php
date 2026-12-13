@@ -22,6 +22,9 @@ use Cms\Http\Routing\Route;
 use Cms\Http\Routing\RouteCollector;
 use Cms\Http\Routing\RouteProviderInterface;
 use Cms\Media\MediaPermissions;
+use Cms\Scheduler\Frequency;
+use Cms\Scheduler\ScheduledTask;
+use Cms\Scheduler\TaskProviderInterface;
 use Cms\Settings\SettingsProviderInterface;
 
 use function DI\autowire;
@@ -38,7 +41,8 @@ final class ApiServiceProvider implements
     SettingsProviderInterface,
     RouteProviderInterface,
     MiddlewareProviderInterface,
-    CommandProviderInterface
+    CommandProviderInterface,
+    TaskProviderInterface
 {
     /**
      * After routing (100), so unknown paths answer 404 without touching the
@@ -72,6 +76,13 @@ final class ApiServiceProvider implements
     public function commands(): array
     {
         return [Command\TokenCreateCommand::class];
+    }
+
+    public function scheduledTasks(): array
+    {
+        return [
+            new ScheduledTask('api.idempotency_prune', Frequency::Daily, [Idempotency\IdempotencyRetentionTask::class, '__invoke'], 200, 'Removes Idempotency-Key records older than 24 hours.'),
+        ];
     }
 
     public function routes(RouteCollector $routes): void

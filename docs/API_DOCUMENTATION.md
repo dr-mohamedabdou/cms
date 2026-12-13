@@ -23,7 +23,7 @@ Status: §2 (content REST API v1) is **implemented in Phase 10, not yet released
 | Pagination | Cursor-based: `?limit=20&cursor=...` → `{"data":[], "meta":{"next_cursor":...}}` |
 | Filtering / sorting | `?filter[status]=published&filter[field.city]=Cairo&sort=-published_at` (only indexed fields) |
 | Rate limits | `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` headers. `429` with `Retry-After`. |
-| Idempotency | `Idempotency-Key` header supported on POST |
+| Idempotency | `Idempotency-Key` header on token-authenticated POST (§2.3a) |
 
 Error example:
 ```json
@@ -119,7 +119,8 @@ Plugins can register REST routes under `/api/v1/ext/{plugin-slug}/...` through t
 - **Writes.** Bodies are JSON objects (`Content-Type: application/json`, at most 1 MiB). Accepted properties: `title`, `slug`, `excerpt`, `fields`, `blocks`, `parent`, `menu_order`, `template`, `terms`, `visibility`, `seo`, and `language` on create; anything else is a `400`. Responses carry `ETag: "<revision>"`. `PATCH` without `If-Match` is `428`; a stale `If-Match` is `412` with the current `ETag`. Content routes for writes declare `authenticated`; the content services then check the per-type permissions, so a refusal is `403`. Validation errors are `422` with `errors` keyed by field.
 - **Pagination.** `limit` is 1 to 50 (default 20). `cursor` is opaque; `meta` also gives `total`. Lists are newest first.
 - **Filters.** Holders of `content.view` may pass `filter[status]` (any status, including `trash`) and `q` on content lists. Other filters and `sort` in §1 are not implemented yet.
-- **Not implemented yet:** `?render=html`, `Idempotency-Key` (Phase 12), `Deprecation`/`Sunset` headers (no deprecations yet), and `request_id` is the existing `X-Request-Id` header.
+- **Idempotency-Key** *(Phase 12, ADR-031)*. A token-authenticated `POST` to `/api/v1` may send `Idempotency-Key` (1 to 255 visible ASCII characters; otherwise `400`, code `api.error.idempotency_key_invalid`). A successful (2xx) first response is kept for 24 hours per token and key, with a hash of the method, path, query, body and uploaded files. A repeat of the same request gets that response again (status, body, `Content-Type`, `Location`, `ETag`) with `Idempotent-Replayed: true`, and nothing runs twice. The same key with a different request is `422` (`api.error.idempotency_key_reused`); a repeat while the first is still running is `409` (`api.error.idempotency_in_flight`, `Retry-After: 1`), and a claim left by a request that died is taken over after 5 minutes. A refusal or an error is not kept, so the corrected or retried request runs under the same key. Keys are per token: another token's identical key is another request. Anonymous requests and other methods ignore the header (`PATCH` already has `If-Match`).
+- **Not implemented yet:** `?render=html`, `Deprecation`/`Sunset` headers (no deprecations yet), and `request_id` is the existing `X-Request-Id` header.
 - **Menus** return the menu at a location of the active theme as an anonymous visitor sees it (labels, site-relative URLs, `new_tab`, children); `404` when no theme is active or the location is unknown.
 - **Media uploads** take one multipart field `file` and an optional `disk` (`public` or `private`; `private` needs `media.private`). They go through the same validation as the admin library.
 
