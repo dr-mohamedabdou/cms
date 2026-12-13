@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Cms\Admin\Content;
 
 use Cms\Content\Block\BlockTypeRegistry;
+use Cms\Content\Block\Type\HtmlBlock;
+use Cms\Content\ContentPermissions;
 use Cms\Content\Field\FieldDefinitions;
 use Cms\Content\Field\FieldTypeRegistry;
 use Cms\Content\Field\Type\RelationField;
 use Cms\Content\Item\ContentItemRepository;
 use Cms\Content\Json;
 use Cms\Content\Type\ContentTypeRepository;
+use Cms\Contracts\Auth\AuthorizerInterface;
 use Cms\Contracts\Content\BlockTypeInterface;
 use Cms\Contracts\Content\FieldDefinition;
 use Cms\Contracts\I18n\TranslatorInterface;
@@ -41,6 +44,7 @@ final class EditorView
         private readonly TranslatorInterface $translator,
         private readonly MediaRepository $media,
         private readonly MediaPresenter $presenter,
+        private readonly AuthorizerInterface $authorizer,
     ) {}
 
     /**
@@ -144,8 +148,10 @@ final class EditorView
             $errorBase = 'blocks.' . implode('.children.', $blockPath);
             $attrs = is_array($block['attrs'] ?? null) ? $block['attrs'] : [];
             $widgets = [];
+            // Without content.html_raw an html block is kept as it is: shown, movable and removable, not editable (ADR-032).
+            $readonly = $type->name() === HtmlBlock::NAME && !$this->authorizer->isAllowed(ContentPermissions::HTML_RAW);
             foreach ($type->attributes() as $field) {
-                $widgets[] = $this->widget($field, $attrs[$field->key] ?? null, $name . '[attrs][' . $field->key . ']', $errorBase . '.attrs.' . $field->key, '', $errors, $locale, $type->name());
+                $widgets[] = ['readonly' => $readonly] + $this->widget($field, $attrs[$field->key] ?? null, $name . '[attrs][' . $field->key . ']', $errorBase . '.attrs.' . $field->key, '', $errors, $locale, $type->name());
             }
             $children = $type->children() === null ? null : $this->blockList(
                 array_values(is_array($block['children'] ?? null) ? $block['children'] : []),
@@ -182,7 +188,11 @@ final class EditorView
     private function addTypes(?BlockTypeInterface $parent, string $locale): array
     {
         $types = [];
+        $html = $this->authorizer->isAllowed(ContentPermissions::HTML_RAW);
         foreach ($this->blockTypes->allowedIn($parent?->name()) as $name) {
+            if ($name === HtmlBlock::NAME && !$html) {
+                continue;
+            }
             $types[] = ['value' => $name, 'label' => $this->translator->translate($this->blockTypes->get($name)->label(), [], $locale)];
         }
 

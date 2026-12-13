@@ -44,7 +44,7 @@ Error example:
 
 ### 2.1 Authentication
 - **Anonymous:** read-only access to published, public content (can be disabled in settings).
-- **Personal access tokens:** `Authorization: Bearer cms_pat_<token>`, with scopes `content:read`, `content:write`, `content:publish`, `media:read`, `media:write`, `taxonomy:write`, `menus:read` and `users:read`. A token's effective permission is the **intersection** of its scopes and its user's RBAC permissions.
+- **Personal access tokens:** `Authorization: Bearer cms_pat_<token>`, with scopes `content:read`, `content:write`, `content:publish`, `media:read`, `media:write`, `taxonomy:write`, `menus:read`, `users:read` and `content:html`. A token's effective permission is the **intersection** of its scopes and its user's RBAC permissions.
 - Cookies are never accepted on `/api/*`, which prevents CSRF.
 
 ### 2.2 Endpoints (R1)
@@ -112,6 +112,7 @@ Plugins can register REST routes under `/api/v1/ext/{plugin-slug}/...` through t
   | `taxonomy:write` | `taxonomies.manage` |
   | `menus:read` | none beyond public reading |
   | `users:read` | `users.view` (for plugins; there is no core users endpoint) |
+  | `content:html` | `content.html_raw` (adding or changing HTML blocks; with `content:write`) |
 
   No scope lets through settings, users, roles, extensions or `api.tokens`, so a token can never manage the site or mint tokens.
 - **Visibility.** Without `content.view` (anonymous, or a token without a content scope), only live, public items of routable types are returned, with their published revision. With it, any item is returned with its working revision, plus `publish_at`, `unpublish_at`, `created_at` and the `transitions` the actor may apply.

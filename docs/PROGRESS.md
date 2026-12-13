@@ -33,7 +33,7 @@ _Last updated: 2026-12-13_
 | Item | Status | Evidence / notes |
 |---|---|---|
 | ADR-032: scope, decisions, exit criteria | Done | Owner approved Phase 12 and chose the advanced editor on 2026-12-13 |
-| HTML sanitizer, `html` block, `content.html_raw` | Not started | |
+| HTML sanitizer, `html` block, `content.html_raw` | Done | `HtmlSanitizer`, `HtmlBlock`, `HtmlBlockGuard` (services and regions), `content:html` API scope; `HtmlSanitizerTest` (XSS corpus), `HtmlBlockTest`, `ContentApiWriteTest`, `ContentAdminTest` |
 | Rich-text inline editing (toolbar, links, shortcuts, text switch) | Not started | |
 | Drag and drop (`move:{path}:{index}`) | Not started | |
 | Patterns (reusable-block copies, theme patterns, plugin registrar) | Not started | |

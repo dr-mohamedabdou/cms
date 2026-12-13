@@ -6,6 +6,7 @@ namespace Cms\Menus;
 
 use Cms\Content\Block\BlockTreeNormalizer;
 use Cms\Content\ContentAccess;
+use Cms\Content\Html\HtmlBlockGuard;
 use Cms\Content\Json;
 use Cms\Contracts\Audit\AuditLoggerInterface;
 use Cms\Contracts\Auth\AuthorizerInterface;
@@ -40,6 +41,7 @@ final readonly class RegionService
         private AuditLoggerInterface $audit,
         private ClockInterface $clock,
         private EventDispatcherInterface $events,
+        private HtmlBlockGuard $htmlGuard,
     ) {}
 
     /**
@@ -108,6 +110,7 @@ final readonly class RegionService
         if (count($normalized) > self::MAX_BLOCKS) {
             throw ValidationException::single('blocks', 'validation.widgets.too_many');
         }
+        $this->htmlGuard->assertAllowed(array_column($this->blocks($theme, $region, $language), 'block'), $normalized);
         $audiences = is_array($audiences) ? array_values($audiences) : [];
         $now = $this->clock->now();
         $this->db->transaction(function () use ($theme, $region, $language, $normalized, $audiences, $now): void {

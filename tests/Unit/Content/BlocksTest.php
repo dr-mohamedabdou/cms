@@ -8,6 +8,7 @@ use Cms\Content\Block\BlockRenderer;
 use Cms\Content\Block\ReusableBlockSource;
 use Cms\Content\Block\Type\EmbedBlock;
 use Cms\Content\ContentTwigExtension;
+use Cms\Content\Html\HtmlSanitizer;
 use Cms\Content\Markup\InlineMarkup;
 use Cms\Contracts\Validation\ValidationException;
 use PHPUnit\Framework\TestCase;
@@ -102,7 +103,7 @@ final class BlocksTest extends TestCase
             }
         };
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__, 3) . '/resources/views'), ['autoescape' => 'html', 'strict_variables' => true]);
-        $twig->addExtension(new ContentTwigExtension(new InlineMarkup()));
+        $twig->addExtension(new ContentTwigExtension(new InlineMarkup(), new HtmlSanitizer()));
         $renderer = new BlockRenderer(ContentFixtures::blocks(), $twig, $reusable, new NullLogger());
 
         $html = $renderer->render(self::normalize([
@@ -131,7 +132,7 @@ final class BlocksTest extends TestCase
     public function testUnknownStoredBlocksAreSkipped(): void
     {
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__, 3) . '/resources/views'), ['autoescape' => 'html', 'strict_variables' => true]);
-        $twig->addExtension(new ContentTwigExtension(new InlineMarkup()));
+        $twig->addExtension(new ContentTwigExtension(new InlineMarkup(), new HtmlSanitizer()));
         $reusable = new class implements ReusableBlockSource {
             public function blocks(string $uuid, bool $preview): ?array
             {

@@ -17,7 +17,7 @@ use Cms\Contracts\Content\FieldDefinition;
 abstract class AbstractBlockType implements BlockTypeInterface
 {
     /** Block types that may appear in a column. */
-    public const array CONTENT_BLOCKS = ['paragraph', 'heading', 'list', 'quote', 'table', 'button', 'separator', 'embed', 'reusable_block', 'image', 'gallery', 'file'];
+    public const array CONTENT_BLOCKS = ['paragraph', 'heading', 'list', 'quote', 'table', 'button', 'separator', 'embed', 'reusable_block', 'image', 'gallery', 'file', 'html'];
 
     public function label(): string
     {

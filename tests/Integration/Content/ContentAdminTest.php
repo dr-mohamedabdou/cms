@@ -230,6 +230,27 @@ final class ContentAdminTest extends ContentTestCase
     }
 
     /**
+     * ADR-032: the HTML block is offered only to holders of content.html_raw,
+     * and shown read-only to everyone else.
+     */
+    public function testTheHtmlBlockIsOfferedOnlyWithItsPermission(): void
+    {
+        [$admin] = $this->signedIn(SystemRoles::ADMINISTRATOR);
+        self::assertStringContainsString('<option value="html">HTML</option>', $this->ok($admin->get('/admin/content/page/new?language=en')));
+        $saved = $admin->post('/admin/content/page', ['language' => 'en', 'title' => 'Hours', 'slug' => 'hours', 'op' => 'save',
+            'blocks' => [['type' => 'html', 'attrs' => ['html' => '<p onclick="x()">Open daily</p>']]]]);
+        self::assertSame(303, $saved->getStatusCode(), substr((string) $saved->getBody(), 0, 2000));
+        $page = $this->bySlug('hours');
+        self::assertNotNull($page);
+
+        [$editor] = $this->signedIn(SystemRoles::EDITOR);
+        self::assertStringNotContainsString('<option value="html">', $this->ok($editor->get('/admin/content/page/new?language=en')));
+        $form = $this->ok($editor->get('/admin/content/page/' . $page->uuid));
+        self::assertMatchesRegularExpression('/<textarea[^>]*name="blocks\[0\]\[attrs\]\[html\]"[^>]* readonly[^>]*>&lt;p&gt;Open daily&lt;\/p&gt;<\/textarea>/', $form);
+        self::assertStringContainsString('Only users allowed to edit HTML blocks can change this.', $form);
+    }
+
+    /**
      * @return array{0: TestClient, 1: User}
      */
     private function signedIn(string $role, ?string $email = null): array

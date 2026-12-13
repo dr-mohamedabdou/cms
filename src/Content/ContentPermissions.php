@@ -21,6 +21,8 @@ final class ContentPermissions
     public const string PURGE = 'content.purge';
     public const string TAXONOMIES_MANAGE = 'taxonomies.manage';
     public const string TYPES_MANAGE = 'content_types.manage';
+    /** Add or change html blocks (ADR-032). */
+    public const string HTML_RAW = 'content.html_raw';
 
     public const string CREATE = 'create';
     public const string EDIT_ANY = 'edit_any';
@@ -30,7 +32,7 @@ final class ContentPermissions
     public const string DELETE_ANY = 'delete_any';
 
     /** Type keys that would clash with the global content.* keys. */
-    public const array RESERVED_TYPE_KEYS = ['view', 'purge'];
+    public const array RESERVED_TYPE_KEYS = ['view', 'purge', 'html_raw'];
 
     /** @var list<string> */
     public const array CORE_TYPES = ['page', 'post', 'reusable_block'];
@@ -53,6 +55,7 @@ final class ContentPermissions
             new PermissionDefinition(self::PURGE, ['en' => 'Permanently delete content from the trash', 'ar' => 'حذف المحتوى من سلة المهملات نهائيًا'], true, [SystemRoles::ADMINISTRATOR]),
             new PermissionDefinition(self::TAXONOMIES_MANAGE, ['en' => 'Manage categories, tags and other terms', 'ar' => 'إدارة التصنيفات والوسوم والمصطلحات الأخرى'], false, [SystemRoles::ADMINISTRATOR, SystemRoles::EDITOR]),
             new PermissionDefinition(self::TYPES_MANAGE, ['en' => 'Manage content types and field groups', 'ar' => 'إدارة أنواع المحتوى ومجموعات الحقول'], true, [SystemRoles::ADMINISTRATOR]),
+            new PermissionDefinition(self::HTML_RAW, ['en' => 'Add and change HTML blocks (the HTML is sanitized)', 'ar' => 'إضافة كتل HTML وتعديلها (تُنقّى الشيفرة)'], true, [SystemRoles::ADMINISTRATOR]),
         ];
         $names = [
             'page' => ['en' => 'pages', 'ar' => 'الصفحات'],

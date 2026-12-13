@@ -87,8 +87,16 @@ final readonly class BlockTreeNormalizer
                 }
             }
             if (count($attrs) === count($type->attributes())) {
-                foreach ($type->validate($attrs) as $key => $error) {
+                $invalid = $type->validate($attrs);
+                foreach ($invalid as $key => $error) {
                     $errors[$path . '.attrs.' . $key] = $error;
+                }
+                if ($invalid === [] && $type instanceof AttributeNormalizerInterface) {
+                    $normalized = $type->normalizeAttributes($attrs);
+                    $attrs = $normalized['attrs'];
+                    foreach ($normalized['errors'] as $key => $error) {
+                        $errors[$path . '.attrs.' . $key] = $error;
+                    }
                 }
             }
             $block = ['type' => $name, 'v' => $type->version(), 'attrs' => $attrs];

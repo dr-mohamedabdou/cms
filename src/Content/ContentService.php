@@ -8,6 +8,7 @@ use Cms\Auth\Password\PasswordHasher;
 use Cms\Content\Block\BlockTreeNormalizer;
 use Cms\Content\Field\FieldGroupRepository;
 use Cms\Content\Field\FieldNormalizer;
+use Cms\Content\Html\HtmlBlockGuard;
 use Cms\Content\Item\ContentIndexer;
 use Cms\Content\Item\ContentItem;
 use Cms\Content\Item\ContentItemRepository;
@@ -70,6 +71,7 @@ final readonly class ContentService
         private PasswordHasher $hasher,
         private ItemSeoRepository $seo,
         private EventDispatcherInterface $events,
+        private HtmlBlockGuard $htmlGuard,
     ) {}
 
     /**
@@ -97,8 +99,16 @@ final readonly class ContentService
      */
     public function save(string $uuid, array $input, ?\DateTimeZone $timezone = null): ContentItem
     {
-        $timezone ??= $this->timezone();
-        $item = $this->db->transaction(function () use ($uuid, $input, $timezone): ContentItem {
+        return $this->update($uuid, $input, $timezone ?? $this->timezone(), []);
+    }
+
+    /**
+     * @param array<string, mixed> $input
+     * @param list<array<mixed>> $htmlBaseline blocks whose html blocks may be kept besides the current ones (ADR-032)
+     */
+    private function update(string $uuid, array $input, \DateTimeZone $timezone, array $htmlBaseline): ContentItem
+    {
+        $item = $this->db->transaction(function () use ($uuid, $input, $timezone, $htmlBaseline): ContentItem {
             $item = $this->items->findByUuid($uuid, true) ?? throw ValidationException::single('item', 'validation.content.item');
             $type = $this->typeOf($item);
             $this->access->assertEdit($type, $item);
@@ -110,7 +120,7 @@ final readonly class ContentService
                 throw ValidationException::single('revision', 'validation.content.conflict');
             }
             $current = $this->currentRevision($item);
-            [$itemValues, $revision, $termIds, $roleIds, $seo] = $this->normalize($type, $item->language, $input, $item, $current, $timezone);
+            [$itemValues, $revision, $termIds, $roleIds, $seo] = $this->normalize($type, $item->language, $input, $item, $current, $timezone, [...($current->blocks ?? []), ...$htmlBaseline]);
             $unchanged = $current !== null && $current->title === $revision['title'] && $current->excerpt === $revision['excerpt']
                 && Json::same($current->fields, $revision['fields']) && Json::same($current->blocks, $revision['blocks']);
             if ($unchanged) {
@@ -192,14 +202,15 @@ final readonly class ContentService
         $item = $this->require($uuid);
         $revision = $this->revisions->findByUuid($item->id, $revisionUuid) ?? throw ValidationException::single('revision', 'validation.content.revision');
 
-        $restored = $this->save($uuid, [
+        // The older revision's html blocks were stored before: restoring them is not adding HTML (ADR-032).
+        $restored = $this->update($uuid, [
             'revision' => $item->revisionCount,
             'title' => $revision->title,
             'excerpt' => $revision->excerpt,
             'fields' => $revision->fields,
             'blocks' => $revision->blocks,
             'note' => 'restored:' . $revision->number,
-        ], new \DateTimeZone('UTC'));
+        ], new \DateTimeZone('UTC'), $revision->blocks);
         $this->audit->record('content.revision_restored', 'content', $item->uuid, ['revision' => $revision->number]);
 
         return $restored;
@@ -236,8 +247,10 @@ final readonly class ContentService
      */
     private function insert(ContentType $type, string $language, string $group, array $input, \DateTimeZone $timezone, string $action, ?ContentItem $source = null): ContentItem
     {
-        $item = $this->db->transaction(function () use ($type, $language, $group, $input, $timezone): ContentItem {
-            [$itemValues, $revision, $termIds, $roleIds, $seo] = $this->normalize($type, $language, $input, null, null, $timezone);
+        // A translation copies its source's html blocks, which are not new HTML (ADR-032).
+        $htmlBaseline = $source === null ? [] : ($this->currentRevision($source)->blocks ?? []);
+        $item = $this->db->transaction(function () use ($type, $language, $group, $input, $timezone, $htmlBaseline): ContentItem {
+            [$itemValues, $revision, $termIds, $roleIds, $seo] = $this->normalize($type, $language, $input, null, null, $timezone, $htmlBaseline);
             $now = $this->clock->now();
             $user = $this->access->currentUserId();
             $id = $this->items->insert($itemValues + [
@@ -352,12 +365,13 @@ final readonly class ContentService
 
     /**
      * @param array<string, mixed> $input
+     * @param list<array<mixed>> $htmlBaseline blocks whose html blocks may appear in the new tree (HtmlBlockGuard)
      *
      * @return array{0: array<string, mixed>, 1: array{title: string, excerpt: string, fields: array<string, mixed>, blocks: list<array<string, mixed>>, note: ?string}, 2: list<int>|null, 3: list<int>|null, 4: ItemSeo|null}
      *
      * @throws ValidationException
      */
-    private function normalize(ContentType $type, string $language, array $input, ?ContentItem $item, ?Revision $current, \DateTimeZone $timezone): array
+    private function normalize(ContentType $type, string $language, array $input, ?ContentItem $item, ?Revision $current, \DateTimeZone $timezone, array $htmlBaseline = []): array
     {
         $errors = [];
         $has = static fn(string $key): bool => array_key_exists($key, $input);
@@ -398,6 +412,7 @@ final readonly class ContentService
             if ($has('blocks') || $item === null) {
                 try {
                     $blocks = $this->blocks->normalize($input['blocks'] ?? [], $language, $timezone);
+                    $this->htmlGuard->assertAllowed($htmlBaseline, $blocks);
                 } catch (ValidationException $e) {
                     foreach ($e->errors as $path => $error) {
                         $errors[$path === '' ? 'blocks' : 'blocks.' . $path] = $error;

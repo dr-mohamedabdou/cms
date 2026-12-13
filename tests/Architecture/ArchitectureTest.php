@@ -27,6 +27,7 @@ final class ArchitectureTest extends TestCase
         'FastRoute\\',
         'Monolog\\',
         'Symfony\\Component\\Console\\',
+        'Symfony\\Component\\HtmlSanitizer\\',
         'Symfony\\Component\\Mailer\\',
         'Symfony\\Component\\Mime\\',
         'Symfony\\Component\\Uid\\',

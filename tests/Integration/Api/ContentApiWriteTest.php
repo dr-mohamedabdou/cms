@@ -198,4 +198,27 @@ final class ContentApiWriteTest extends ApiTestCase
         self::assertSame(422, $this->api('POST', '/api/v1/media', $token)->getStatusCode(), 'A file is required.');
         self::assertSame(403, $this->api('POST', '/api/v1/media', $this->token($author, ['media:read']))->getStatusCode());
     }
+
+    /**
+     * The html block needs content.html_raw through the API too (ADR-032).
+     */
+    public function testHtmlBlocksNeedTheirPermissionThroughTheApi(): void
+    {
+        $this->setting('write_enabled', true);
+        $html = ['type' => 'html', 'attrs' => ['html' => '<p onclick="x()">Hi</p>']];
+
+        $editor = $this->createUser('editor@example.com', [SystemRoles::EDITOR]);
+        $refused = $this->api('POST', '/api/v1/content/page', $this->token($editor, ['content:write']), ['title' => 'Raw', 'blocks' => [$html]]);
+        self::assertSame(403, $refused->getStatusCode());
+        self::assertSame(0, $this->db->table('content_items')->where('title', 'Raw')->count());
+
+        $admin = $this->createUser('admin@example.com', [SystemRoles::ADMINISTRATOR]);
+        $writeOnly = $this->api('POST', '/api/v1/content/page', $this->token($admin, ['content:write']), ['title' => 'Raw', 'blocks' => [$html]]);
+        self::assertSame(403, $writeOnly->getStatusCode(), 'content:write alone does not reach HTML, even for an administrator');
+        $editorWithScope = $this->api('POST', '/api/v1/content/page', $this->token($editor, ['content:write', 'content:html']), ['title' => 'Raw', 'blocks' => [$html]]);
+        self::assertSame(403, $editorWithScope->getStatusCode(), 'A scope never adds a permission');
+        $created = $this->api('POST', '/api/v1/content/page', $this->token($admin, ['content:write', 'content:html']), ['title' => 'Raw', 'blocks' => [$html]]);
+        self::assertSame(201, $created->getStatusCode());
+        self::assertSame([['type' => 'html', 'v' => 1, 'attrs' => ['html' => '<p>Hi</p>']]], self::data($created)['blocks'] ?? null, 'Stored sanitized');
+    }
 }

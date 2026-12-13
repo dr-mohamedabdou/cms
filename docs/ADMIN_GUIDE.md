@@ -42,6 +42,7 @@ Super Administrators can create further roles with any set of permissions, and c
 - **Trash.** Deleted items go to the trash, where they can be restored.
 - **Categories and tags** are under *Content → Categories and tags*. *Content model* (Administrators) adds content types, field groups and taxonomies.
 - **Reusable blocks** can be placed on many pages and edited in one place.
+- **HTML blocks** hold HTML you paste in. Only roles with *Add and change HTML blocks* (Administrators by default) can add or change one; others see it read-only but can move or remove it. The HTML is always cleaned: scripts, styles, embedded frames, forms and event handlers are removed, on saving and again on display.
 
 ## 4. Media
 

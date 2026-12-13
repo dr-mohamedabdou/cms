@@ -66,8 +66,11 @@ All notable changes to this project are documented here. The format follows [Kee
   - Admin screens: content overview and lists (filter, search, sort, trash), a block and field editor that works without JavaScript, revisions, preview, translations, categories and tags, and the content model (content types, field groups, taxonomies).
   - Console: `content:publish-scheduled` and `content:reindex`.
   - Tests: content admin over HTTP, a 50,000-item performance test of the admin lists, the content routes in the authorization matrix, and the content screens in the screen and accessibility sweeps.
+- Phase 12 approved. ADR-032 records the Phase 13 (advanced editor) scope and choices.
+- Phase 13: an `html` block whose HTML is sanitized with `symfony/html-sanitizer` (explicit allow-list) on save and again on render, and the permission `content.html_raw` (Administrators, dangerous). Without it a user can keep, move or remove HTML blocks but not add or change them; the content and region services enforce this. New API scope `content:html`.
 
 ### Fixed
+- The editor's formatting hint said `_italic_` and that a blank line starts a paragraph; it now matches the markup (`*italic*`, line breaks kept).
 - Security (review SR-01): before installation, the installer's web-root probe fetched from whatever host the visitor's request named. Anyone could make an uninstalled site send requests to another server, or answer the probe themselves to weaken its verdict. The probe now connects only to the server's own address (`SERVER_ADDR` and `SERVER_PORT`) and sends the site's host only as the `Host` header.
 - A core update removed the deny-all `.htaccess` from each folder it replaced (`src/`, `bin/`, `bootstrap/`, `database/`, `resources/`), because update packages carry no dotfiles. The swap now keeps the live folder's `.htaccess`. Sites updated by an older updater should check that these files are present.
 - On MySQL, saving content that had not changed wrote a new revision, because MySQL's JSON type returns object keys in a different order. Stored and new values are now compared without key order but with strict types.

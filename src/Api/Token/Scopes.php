@@ -14,6 +14,8 @@ final class Scopes
     public const string CONTENT_READ = 'content:read';
     public const string CONTENT_WRITE = 'content:write';
     public const string CONTENT_PUBLISH = 'content:publish';
+    /** Add and change html blocks; with content:write (ADR-032). */
+    public const string CONTENT_HTML = 'content:html';
     public const string MEDIA_READ = 'media:read';
     public const string MEDIA_WRITE = 'media:write';
     public const string TAXONOMY_WRITE = 'taxonomy:write';
@@ -25,6 +27,7 @@ final class Scopes
         self::CONTENT_READ,
         self::CONTENT_WRITE,
         self::CONTENT_PUBLISH,
+        self::CONTENT_HTML,
         self::MEDIA_READ,
         self::MEDIA_WRITE,
         self::TAXONOMY_WRITE,
@@ -37,6 +40,7 @@ final class Scopes
         self::CONTENT_READ => ['/^content\.view$/D'],
         self::CONTENT_WRITE => ['/^content\.view$/D', '/^content\.[a-z0-9_]+\.(create|edit_any|delete_own|delete_any)$/D'],
         self::CONTENT_PUBLISH => ['/^content\.view$/D', '/^content\.[a-z0-9_]+\.(publish_own|publish_any)$/D'],
+        self::CONTENT_HTML => ['/^content\.html_raw$/D'],
         self::MEDIA_READ => ['/^media\.(view|private)$/D'],
         self::MEDIA_WRITE => ['/^media\.(view|upload|edit_any|delete)$/D'],
         self::TAXONOMY_WRITE => ['/^taxonomies\.manage$/D'],

@@ -88,6 +88,7 @@ final class ContentServiceProvider implements ServiceProviderInterface, Permissi
             Type\ColumnBlock::class,
             Type\EmbedBlock::class,
             Type\ReusableBlockReference::class,
+            Type\HtmlBlock::class,
         ];
     }
 
