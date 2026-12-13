@@ -1,7 +1,28 @@
 {% import 'admin/content/_field.html.twig' as f %}
-<div class="mb-3">
+{#- With JavaScript, rich-text.js turns the textarea into a formatting editor (ADR-032); the textarea stays the submitted value. -#}
+{%- set editor = {
+    toolbar: i18n.t('content.rich.toolbar'),
+    bold: i18n.t('content.rich.bold'),
+    italic: i18n.t('content.rich.italic'),
+    link: i18n.t('content.rich.link'),
+    unlink: i18n.t('content.rich.unlink'),
+    text: i18n.t('content.rich.as_text'),
+    dialog: i18n.t('content.rich.link_title'),
+    target: i18n.t('content.rich.link_target'),
+    target_hint: i18n.t('content.rich.link_target_hint'),
+    label: i18n.t('content.rich.link_text'),
+    invalid: i18n.t('validation.content.link_target'),
+    label_missing: i18n.t('content.rich.link_text_missing'),
+    apply: i18n.t('content.rich.apply'),
+    remove: i18n.t('content.rich.unlink'),
+    cancel: i18n.t('content.rich.cancel'),
+    refused: i18n.t('content.rich.refused'),
+    no_link: i18n.t('content.rich.no_link'),
+    simplified: i18n.t('content.rich.simplified'),
+} -%}
+<div class="mb-3"{% if not w.readonly %} data-rich-text="{{ editor|json_encode }}"{% endif %}>
     {{ f.label(i18n, w) }}
-    <textarea class="form-control{% if w.error %} is-invalid{% endif %}" id="{{ w.id }}" name="{{ w.name }}" rows="{{ w.config.rows ?? 4 }}" dir="auto" aria-describedby="{{ w.id }}-markup{% if w.help %} {{ w.id }}-help{% endif %}{% if w.error %} {{ w.id }}-error{% endif %}"{% if w.error %} aria-invalid="true"{% endif %}{% if w.required %} aria-required="true"{% endif %}>{{ w.value }}</textarea>
+    <textarea class="form-control{% if w.error %} is-invalid{% endif %}" id="{{ w.id }}" name="{{ w.name }}" rows="{{ w.config.rows ?? 4 }}" dir="auto" aria-describedby="{{ w.id }}-markup{% if w.help %} {{ w.id }}-help{% endif %}{% if w.error %} {{ w.id }}-error{% endif %}"{% if w.error %} aria-invalid="true"{% endif %}{% if w.required %} aria-required="true"{% endif %}{% if w.readonly %} readonly{% endif %}>{{ w.value }}</textarea>
     <div class="form-text" id="{{ w.id }}-markup">{{ i18n.t('content.markup_hint') }}</div>
     {{ f.feedback(i18n, w) }}
 </div>

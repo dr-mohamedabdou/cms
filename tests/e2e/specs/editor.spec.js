@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectAccessible, signInWithKeyboard } from './helpers.js';
+import { expectAccessible, signInWithKeyboard, tabTo } from './helpers.js';
 
 test('an editor sees an Arabic admin limited to their permissions', async ({ page }) => {
     await signInWithKeyboard(page, 'editor@example.test');
@@ -25,4 +25,55 @@ test('an editor sees an Arabic admin limited to their permissions', async ({ pag
         await page.goto(path);
         await expectAccessible(page, `ar editor ${path}`);
     }
+});
+
+test('an editor formats Arabic text with the keyboard in a right-to-left editor (ADR-032)', async ({ page }) => {
+    await signInWithKeyboard(page, 'editor@example.test', '/admin/content/page/new?language=ar');
+    await page.locator('#f-title').fill('ساعات العمل');
+    await page.locator('#add-type-root').selectOption('paragraph');
+    await page.locator('#add-type-root').focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#block-0')).toBeFocused();
+
+    const region = page.locator('#f-blocks-0-attrs-text-editor');
+    const markup = page.locator('#f-blocks-0-attrs-text');
+    const toolbar = page.getByRole('toolbar', { name: /التنسيق/ });
+    await tabTo(page, toolbar.getByRole('button', { name: 'غامق' }));
+    // In right-to-left, the next button is to the left.
+    await page.keyboard.press('ArrowLeft');
+    await expect(toolbar.getByRole('button', { name: 'مائل' })).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(toolbar.getByRole('button', { name: 'غامق' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(region).toBeFocused();
+
+    await page.keyboard.type('نعمل ');
+    await page.keyboard.press('ControlOrMeta+b');
+    await page.keyboard.type('كل يوم');
+    await page.keyboard.press('ControlOrMeta+b');
+    await page.keyboard.type(' ما عدا الجمعة');
+    await page.keyboard.press('Shift+End');
+    await page.keyboard.press('ControlOrMeta+k');
+    const dialog = page.getByRole('dialog', { name: 'رابط' });
+    await expect(dialog.getByLabel('العنوان')).toBeFocused();
+    // Nothing selected: the dialog also asks for the link's text.
+    await page.keyboard.type('/ar/contact');
+    await page.keyboard.press('Tab');
+    await expect(dialog.getByLabel('نص الرابط')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByLabel('نص الرابط')).toHaveAttribute('aria-invalid', 'true');
+    await page.keyboard.type(' (اتصل بنا)');
+    await expectAccessible(page, 'ar link dialog', '.rich-text-dialog');
+    await page.keyboard.press('Enter');
+    await expect(region).toBeFocused();
+    await expect(markup).toHaveValue('نعمل **كل يوم** ما عدا الجمعة[(اتصل بنا)](/ar/contact)');
+    await expectAccessible(page, 'ar rich-text editor');
+    // Escape closes the dialog without a change.
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(region).toBeFocused();
+    await expect(markup).toHaveValue('نعمل **كل يوم** ما عدا الجمعة[(اتصل بنا)](/ar/contact)');
 });

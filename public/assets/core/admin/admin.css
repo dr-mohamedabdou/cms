@@ -133,3 +133,26 @@ th[data-depth] { margin-inline-start: 0; }
 .table-responsive {
     position: relative;
 }
+
+/* Rich-text editor (ADR-032). Line breaks are <br>; spaces are kept as typed. */
+.rich-text-area {
+    min-block-size: 6.5rem;
+    max-block-size: 60vh;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.rich-text-area a {
+    cursor: text;
+}
+
+.rich-text-dialog {
+    inline-size: min(32rem, calc(100vw - 2rem));
+    color: var(--bs-body-color);
+    background: var(--bs-body-bg);
+}
+
+.rich-text-dialog::backdrop {
+    background: rgb(0 0 0 / 50%);
+}

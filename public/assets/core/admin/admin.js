@@ -1,5 +1,6 @@
 // Admin shell enhancements (ADR-024). Every action also works without this script.
 import './media-picker.js';
+import './rich-text.js';
 
 document.documentElement.classList.remove('no-js');
 
@@ -18,7 +19,11 @@ if (summary) {
     // Links in the summary move focus to the field they name, not just scroll to it.
     summary.addEventListener('click', (event) => {
         const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
-        const field = link ? document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1))) : null;
+        let field = link ? document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1))) : null;
+        // A rich-text field's textarea is hidden behind its editor (rich-text.js).
+        if (field?.hidden && field.dataset.richEditor) {
+            field = document.getElementById(field.dataset.richEditor) ?? field;
+        }
         if (field) {
             event.preventDefault();
             if (!field.matches('input, select, textarea, button, [tabindex]')) {

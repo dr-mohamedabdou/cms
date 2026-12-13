@@ -40,6 +40,7 @@ final class InlineMarkup
 
         $html = $this->emphasis($html);
         $html = (string) preg_replace_callback('/\x{E000}(\d+)\x{E001}/u', static fn(array $m): string => $links[(int) $m[1]] ?? '', $html);
+        $html = self::balance($html);
         $html = str_replace("\n", "<br>\n", $html);
 
         return strtr($html, $escapes);
@@ -96,6 +97,41 @@ final class InlineMarkup
         }
 
         return preg_match('/^tel:\+?[0-9().\- ]{3,32}$/iD', $target) === 1;
+    }
+
+    /**
+     * Nests `strong` and `em` properly: `***both***` matches bold around
+     * `*both`, then italic across its end, which would give
+     * `<strong><em>both</strong></em>`. A tag closed out of order closes the
+     * tags opened inside it and opens them again after it.
+     */
+    private static function balance(string $html): string
+    {
+        $open = [];
+        $html = (string) preg_replace_callback('#<(/?)(strong|em)>#', static function (array $m) use (&$open): string {
+            if ($m[1] === '') {
+                $open[] = $m[2];
+
+                return $m[0];
+            }
+            $reopen = [];
+            $out = '';
+            while ($open !== [] && end($open) !== $m[2]) {
+                $tag = (string) array_pop($open);
+                $out .= '</' . $tag . '>';
+                $reopen[] = $tag;
+            }
+            array_pop($open);
+            $out .= $m[0];
+            foreach (array_reverse($reopen) as $tag) {
+                $out .= '<' . $tag . '>';
+                $open[] = $tag;
+            }
+
+            return $out;
+        }, $html);
+
+        return (string) preg_replace('#<(strong|em)></\1>#', '', $html);
     }
 
     private function emphasis(string $html): string

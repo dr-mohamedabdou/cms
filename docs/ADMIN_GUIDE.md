@@ -42,6 +42,7 @@ Super Administrators can create further roles with any set of permissions, and c
 - **Trash.** Deleted items go to the trash, where they can be restored.
 - **Categories and tags** are under *Content → Categories and tags*. *Content model* (Administrators) adds content types, field groups and taxonomies.
 - **Reusable blocks** can be placed on many pages and edited in one place.
+- **Formatting text.** Paragraphs, quotes, lists and table cells have a formatting toolbar: *Bold* (Ctrl+B, ⌘B on a Mac), *Italic* (Ctrl+I), *Link* (Ctrl+K) and *Remove link*. In the toolbar, the arrow keys move between buttons. A link can point to a web address (`https://…`), a page of this site (`/about`), a section (`#top`), an e-mail address (`mailto:`) or a phone number (`tel:`). Pasted text arrives without its formatting. *Edit as text* shows the text with its formatting marks (`**bold**`, `*italic*`, `[text](address)`), which is also what you see without JavaScript. Formatting the site cannot store, such as italic inside a word, is refused with a message.
 - **HTML blocks** hold HTML you paste in. Only roles with *Add and change HTML blocks* (Administrators by default) can add or change one; others see it read-only but can move or remove it. The HTML is always cleaned: scripts, styles, embedded frames, forms and event handlers are removed, on saving and again on display.
 
 ## 4. Media

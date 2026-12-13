@@ -11,12 +11,34 @@ use PHPUnit\Framework\TestCase;
 final class InlineMarkupTest extends TestCase
 {
     /**
+     * The corpus shared with the editor's JavaScript port (markup.js, ADR-032):
+     * both must turn each text into the same HTML. The E2E suite checks the
+     * JavaScript side (specs/markup.spec.js).
+     */
+    public function testTheSharedCorpusMatchesTheServer(): void
+    {
+        $json = file_get_contents(dirname(__DIR__, 2) . '/Fixtures/markup/inline-markup-corpus.json');
+        self::assertIsString($json);
+        $corpus = json_decode($json, true, 8, JSON_THROW_ON_ERROR);
+        self::assertIsArray($corpus);
+        self::assertGreaterThan(30, count($corpus));
+        $markup = new InlineMarkup();
+        foreach ($corpus as $case) {
+            self::assertIsArray($case);
+            self::assertIsString($case['markup']);
+            self::assertSame($case['html'], $markup->toHtml($case['markup']), $case['markup']);
+        }
+    }
+
+    /**
      * @return iterable<string, array{string, string}>
      */
     public static function conversions(): iterable
     {
         yield 'plain text is escaped' => ['<script>alert("x")</script> & co', '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; co'];
         yield 'bold and italic' => ['**bold** and *it*', '<strong>bold</strong> and <em>it</em>'];
+        // Regression (ADR-032): this gave <strong><em>both</strong></em>.
+        yield 'bold and italic on the same words nest properly' => ['***both*** and **a *b***', '<strong><em>both</em></strong> and <strong>a <em>b</em></strong>'];
         yield 'arithmetic is not italic' => ['2*3*4 = 24', '2*3*4 = 24'];
         yield 'https link' => ['[site](https://example.com/a?b=1&c=2)', '<a href="https://example.com/a?b=1&amp;c=2">site</a>'];
         yield 'relative link inside bold' => ['**[About](/about)**', '<strong><a href="/about">About</a></strong>'];

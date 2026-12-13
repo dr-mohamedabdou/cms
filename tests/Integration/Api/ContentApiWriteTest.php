@@ -219,6 +219,7 @@ final class ContentApiWriteTest extends ApiTestCase
         self::assertSame(403, $editorWithScope->getStatusCode(), 'A scope never adds a permission');
         $created = $this->api('POST', '/api/v1/content/page', $this->token($admin, ['content:write', 'content:html']), ['title' => 'Raw', 'blocks' => [$html]]);
         self::assertSame(201, $created->getStatusCode());
-        self::assertSame([['type' => 'html', 'v' => 1, 'attrs' => ['html' => '<p>Hi</p>']]], self::data($created)['blocks'] ?? null, 'Stored sanitized');
+        // assertEquals: MySQL's JSON type returns object keys in its own order.
+        self::assertEquals([['type' => 'html', 'v' => 1, 'attrs' => ['html' => '<p>Hi</p>']]], self::data($created)['blocks'] ?? null, 'Stored sanitized');
     }
 }

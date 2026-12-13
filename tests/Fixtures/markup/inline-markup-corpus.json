@@ -1,0 +1,202 @@
+[
+    {
+        "markup": "Plain text",
+        "html": "Plain text",
+        "canonical": true
+    },
+    {
+        "markup": "",
+        "html": "",
+        "canonical": true
+    },
+    {
+        "markup": "Line one\nLine two",
+        "html": "Line one<br>\nLine two",
+        "canonical": true
+    },
+    {
+        "markup": "Windows\r\nbreak",
+        "html": "Windows<br>\nbreak",
+        "canonical": false
+    },
+    {
+        "markup": "**bold**",
+        "html": "<strong>bold</strong>",
+        "canonical": true
+    },
+    {
+        "markup": "*italic*",
+        "html": "<em>italic</em>",
+        "canonical": true
+    },
+    {
+        "markup": "Some **bold** and *italic* words.",
+        "html": "Some <strong>bold</strong> and <em>italic</em> words.",
+        "canonical": true
+    },
+    {
+        "markup": "**bold with *italic* inside**",
+        "html": "<strong>bold with <em>italic</em> inside</strong>",
+        "canonical": true
+    },
+    {
+        "markup": "*italic with **bold** inside*",
+        "html": "<em>italic with <strong>bold</strong> inside</em>",
+        "canonical": true
+    },
+    {
+        "markup": "***both***",
+        "html": "<strong><em>both</em></strong>",
+        "canonical": true
+    },
+    {
+        "markup": "**a *b***",
+        "html": "<strong>a <em>b</em></strong>",
+        "canonical": true
+    },
+    {
+        "markup": "[link](https://example.com)",
+        "html": "<a href=\"https://example.com\">link</a>",
+        "canonical": true
+    },
+    {
+        "markup": "[**strong link**](/about)",
+        "html": "<a href=\"/about\"><strong>strong link</strong></a>",
+        "canonical": true
+    },
+    {
+        "markup": "**[link](#top) in bold**",
+        "html": "<strong><a href=\"#top\">link</a> in bold</strong>",
+        "canonical": true
+    },
+    {
+        "markup": "[mail](mailto:info@example.com) and [call](tel:+20 2 1234)",
+        "html": "<a href=\"mailto:info@example.com\">mail</a> and [call](tel:+20 2 1234)",
+        "canonical": true
+    },
+    {
+        "markup": "[bad](javascript:alert(1))",
+        "html": "[bad](javascript:alert(1))",
+        "canonical": true
+    },
+    {
+        "markup": "[bad](//evil.example)",
+        "html": "[bad](//evil.example)",
+        "canonical": true
+    },
+    {
+        "markup": "[x](data:text/html,hi)",
+        "html": "[x](data:text/html,hi)",
+        "canonical": true
+    },
+    {
+        "markup": "2 \\* 3 = 6",
+        "html": "2 * 3 = 6",
+        "canonical": false
+    },
+    {
+        "markup": "a*b*c",
+        "html": "a*b*c",
+        "canonical": true
+    },
+    {
+        "markup": "snake_case_name",
+        "html": "snake_case_name",
+        "canonical": true
+    },
+    {
+        "markup": "\\\\ backslash",
+        "html": "\\ backslash",
+        "canonical": false
+    },
+    {
+        "markup": "C:\\path",
+        "html": "C:\\path",
+        "canonical": true
+    },
+    {
+        "markup": "\\[not a link\\](https://example.com)",
+        "html": "[not a link](https://example.com)",
+        "canonical": true
+    },
+    {
+        "markup": "Unclosed **bold",
+        "html": "Unclosed **bold",
+        "canonical": true
+    },
+    {
+        "markup": "* not italic *",
+        "html": "* not italic *",
+        "canonical": true
+    },
+    {
+        "markup": "<script>alert(1)</script> & \"quotes\" 'single'",
+        "html": "&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;quotes&quot; &apos;single&apos;",
+        "canonical": true
+    },
+    {
+        "markup": "&lt;already escaped&gt;",
+        "html": "&amp;lt;already escaped&amp;gt;",
+        "canonical": true
+    },
+    {
+        "markup": "مرحبا **بالعالم** و*مائل*",
+        "html": "مرحبا <strong>بالعالم</strong> و*مائل*",
+        "canonical": true
+    },
+    {
+        "markup": "نص*عربي*متصل",
+        "html": "نص*عربي*متصل",
+        "canonical": true
+    },
+    {
+        "markup": "[رابط](https://مثال.مصر/صفحة)",
+        "html": "<a href=\"https://مثال.مصر/صفحة\">رابط</a>",
+        "canonical": true
+    },
+    {
+        "markup": "Private 0 use",
+        "html": "Private 0 use",
+        "canonical": false
+    },
+    {
+        "markup": "Tab\tand  spaces",
+        "html": "Tab\tand  spaces",
+        "canonical": true
+    },
+    {
+        "markup": "**bold**\n*next line*",
+        "html": "<strong>bold</strong><br>\n<em>next line</em>",
+        "canonical": true
+    },
+    {
+        "markup": "**multi\nline**",
+        "html": "**multi<br>\nline**",
+        "canonical": true
+    },
+    {
+        "markup": "[a](https://example.com/a_(b))",
+        "html": "[a](https://example.com/a_(b))",
+        "canonical": true
+    },
+    {
+        "markup": "[a\\]b](https://example.com)",
+        "html": "<a href=\"https://example.com\">a]b</a>",
+        "canonical": true
+    },
+    {
+        "markup": "link [one](/a) and [two](/b)",
+        "html": "link <a href=\"/a\">one</a> and <a href=\"/b\">two</a>",
+        "canonical": true
+    },
+    {
+        "markup": "** spaced **",
+        "html": "** spaced **",
+        "canonical": true
+    },
+    {
+        "markup": "https://example.com/plain",
+        "html": "https://example.com/plain",
+        "canonical": true
+    }
+]

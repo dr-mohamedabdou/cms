@@ -163,8 +163,10 @@ test('a page is written in the block editor with the keyboard alone', async () =
     await expectAccessible(page, 'en editor with errors');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
-    await expect(page.locator('#f-blocks-1-attrs-text')).toBeFocused();
+    // The paragraph's textarea is behind the rich-text editor, which takes focus instead.
+    await expect(page.locator('#f-blocks-1-attrs-text-editor')).toBeFocused();
     await page.keyboard.type('We serve the public.');
+    await expect(page.locator('#f-blocks-1-attrs-text')).toHaveValue('We serve the public.');
     await tabTo(page, page.getByRole('button', { name: 'Save draft' }).last());
     await page.keyboard.press('Enter');
     await expect(page.getByRole('status').filter({ hasText: 'was created' })).toBeVisible();
@@ -172,6 +174,99 @@ test('a page is written in the block editor with the keyboard alone', async () =
     await page.keyboard.press('Enter');
     await expect(page.getByRole('status').filter({ hasText: 'is published' })).toBeVisible();
     await expectAccessible(page, 'en editor of a published page');
+});
+
+test('text is formatted and linked in the rich-text editor with the keyboard (ADR-032)', async () => {
+    await page.goto('/admin/content/page/new?language=en');
+    await tabTo(page, page.locator('#f-title'));
+    await page.keyboard.type('Visiting us');
+    await page.locator('#add-type-root').selectOption('paragraph');
+    await tabTo(page, page.getByRole('button', { name: 'Add block', exact: true }));
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#block-0')).toBeFocused();
+
+    const region = page.locator('#f-blocks-0-attrs-text-editor');
+    const markup = page.locator('#f-blocks-0-attrs-text');
+    await expect(markup).toBeHidden();
+    await expect(region).toHaveAttribute('role', 'textbox');
+    await expect(region).toHaveAccessibleName(/Text/);
+    // The toolbar is one tab stop; then the text.
+    const toolbar = page.getByRole('toolbar', { name: /Formatting/ });
+    await tabTo(page, toolbar.getByRole('button', { name: 'Bold' }));
+    await page.keyboard.press('ArrowRight');
+    await expect(toolbar.getByRole('button', { name: 'Italic' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(region).toBeFocused();
+
+    await page.keyboard.type('Visit ');
+    await page.keyboard.press('ControlOrMeta+b');
+    await page.keyboard.type('our office');
+    await page.keyboard.press('ControlOrMeta+b');
+    await page.keyboard.type(' or the map');
+    for (let i = 0; i < 7; i++) {
+        await page.keyboard.press('Shift+ArrowLeft');
+    }
+    // A link: a target that is not allowed is refused in the dialog.
+    await page.keyboard.press('ControlOrMeta+k');
+    const dialog = page.getByRole('dialog', { name: 'Link' });
+    await expect(dialog.getByLabel('Address')).toBeFocused();
+    await page.keyboard.type('javascript:alert(1)');
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByLabel('Address')).toHaveAttribute('aria-invalid', 'true');
+    await expectAccessible(page, 'en link dialog with an error', '.rich-text-dialog');
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('/map');
+    await page.keyboard.press('Enter');
+    await expect(dialog).toHaveCount(0);
+    await expect(region).toBeFocused();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('2 * 3 and *stars*');
+    await expect(markup).toHaveValue('Visit **our office** or [the map](/map)\n2 \\* 3 and \\*stars\\*');
+
+    // Italic on the bold words: stored as ***…***.
+    const select = (from, to) => region.evaluate((el, [a, b]) => {
+        const text = el.querySelector('b, strong').firstChild;
+        const range = document.createRange();
+        range.setStart(text, a);
+        range.setEnd(text, b);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+    }, [from, to]);
+    await select(0, 10);
+    await page.keyboard.press('ControlOrMeta+i');
+    await expect(markup).toHaveValue('Visit ***our office*** or [the map](/map)\n2 \\* 3 and \\*stars\\*');
+    await page.keyboard.press('ControlOrMeta+i');
+    await expect(markup).toHaveValue('Visit **our office** or [the map](/map)\n2 \\* 3 and \\*stars\\*');
+    // Italic inside a word cannot be written in the markup: refused and announced.
+    await select(5, 7);
+    await page.keyboard.press('ControlOrMeta+i');
+    await expect(page.getByRole('status').filter({ hasText: 'cannot be applied' })).toBeAttached();
+    await expect(markup).toHaveValue('Visit **our office** or [the map](/map)\n2 \\* 3 and \\*stars\\*');
+    await expect(region.locator('em, i')).toHaveCount(0);
+    await expectAccessible(page, 'en rich-text editor');
+
+    // "Edit as text" shows the markup itself; switching back shows it formatted again.
+    // The toolbar remembers the button last focused in it (Italic).
+    await tabTo(page, toolbar.getByRole('button', { name: 'Italic' }), { backwards: true });
+    await page.keyboard.press('End');
+    await expect(toolbar.getByRole('button', { name: 'Edit as text' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(markup).toBeVisible();
+    await expect(markup).toBeFocused();
+    await page.keyboard.press('ControlOrMeta+End');
+    await page.keyboard.type(' *done*');
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Enter');
+    await expect(markup).toBeHidden();
+    await expect(region.locator('em, i')).toHaveText('done');
+
+    await tabTo(page, page.getByRole('button', { name: 'Save draft' }).last());
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status').filter({ hasText: 'was created' })).toBeVisible();
+    await expect(page.locator('#f-blocks-0-attrs-text')).toHaveValue('Visit **our office** or [the map](/map)\n2 \\* 3 and \\*stars\\* *done*');
+    await expect(page.locator('#f-blocks-0-attrs-text-editor strong')).toHaveText('our office');
+    await expect(page.locator('#f-blocks-0-attrs-text-editor a[href="/map"]')).toHaveText('the map');
 });
 
 test('an image is uploaded, described and placed on a page with the keyboard', async () => {

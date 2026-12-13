@@ -34,7 +34,7 @@ _Last updated: 2026-12-13_
 |---|---|---|
 | ADR-032: scope, decisions, exit criteria | Done | Owner approved Phase 12 and chose the advanced editor on 2026-12-13 |
 | HTML sanitizer, `html` block, `content.html_raw` | Done | `HtmlSanitizer`, `HtmlBlock`, `HtmlBlockGuard` (services and regions), `content:html` API scope; `HtmlSanitizerTest` (XSS corpus), `HtmlBlockTest`, `ContentApiWriteTest`, `ContentAdminTest` |
-| Rich-text inline editing (toolbar, links, shortcuts, text switch) | Not started | |
+| Rich-text inline editing (toolbar, links, shortcuts, text switch) | Done | `public/assets/core/admin/rich-text.js` and `markup.js` (port of `InlineMarkup`, round-trip-checked serializer); shared corpus `tests/Fixtures/markup/inline-markup-corpus.json` checked by `InlineMarkupTest` and `specs/markup.spec.js`; keyboard and axe E2E in en (`admin.spec.js`) and ar (`editor.spec.js`) |
 | Drag and drop (`move:{path}:{index}`) | Not started | |
 | Patterns (reusable-block copies, theme patterns, plugin registrar) | Not started | |
 | E2E (keyboard, drag, patterns, ar and en), axe | Not started | |
