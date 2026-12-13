@@ -14,12 +14,22 @@ use Cms\Foundation\Paths;
  * 2. HTTP (when 1 is true and a URL is known): plant a random probe file in
  *    storage/tmp and try to fetch it. Fail if it is served; warn if the deny-all
  *    .htaccess blocked it (still unsafe if the server ignores .htaccess).
+ *
+ * The probe connects only to this server's own address ($probeOrigin, from
+ * SERVER_ADDR and SERVER_PORT); the request's host is sent as the Host header
+ * alone. It never connects to a host a visitor names, so the installer cannot
+ * be used to send requests elsewhere or be fooled by another server (security
+ * review SR-01).
  */
 final readonly class WebRootExposureCheck
 {
     public function __construct(private Paths $paths) {}
 
-    public function check(?string $documentRoot, ?string $publicUrl): RequirementResult
+    /**
+     * @param string|null $publicUrl the URL visitors use, for the Host header
+     * @param string|null $probeOrigin scheme://address:port of this server; null: no HTTP probe
+     */
+    public function check(?string $documentRoot, ?string $publicUrl, ?string $probeOrigin = null): RequirementResult
     {
         $docRoot = $documentRoot !== null && $documentRoot !== '' ? realpath($documentRoot) : false;
         if ($docRoot === false) {
@@ -38,7 +48,7 @@ final readonly class WebRootExposureCheck
             return new RequirementResult('webroot', RequirementStatus::Pass, 'req.webroot', 'req.webroot.ok');
         }
 
-        $probed = $publicUrl !== null ? $this->probe($exposedRoot, $docRoot, $publicUrl) : null;
+        $probed = $publicUrl !== null && $probeOrigin !== null ? $this->probe($docRoot, $publicUrl, $probeOrigin) : null;
 
         return match ($probed) {
             'served' => new RequirementResult('webroot', RequirementStatus::Fail, 'req.webroot', 'req.webroot.served'),
@@ -50,11 +60,14 @@ final readonly class WebRootExposureCheck
     /**
      * @return 'served'|'blocked'|null null when the probe could not be performed
      */
-    private function probe(string $exposedRoot, string $docRoot, string $publicUrl): ?string
+    private function probe(string $docRoot, string $publicUrl, string $probeOrigin): ?string
     {
         $storage = realpath($this->paths->storage());
         $parts = parse_url($publicUrl);
-        if ($storage === false || !self::isInside($storage, $docRoot) || $parts === false || !isset($parts['scheme'], $parts['host'])) {
+        $origin = parse_url($probeOrigin);
+        if ($storage === false || !self::isInside($storage, $docRoot) || $parts === false || !isset($parts['host'])
+            || $origin === false || !isset($origin['scheme'], $origin['host'], $origin['port']) || !in_array($origin['scheme'], ['http', 'https'], true)
+            || filter_var(trim($origin['host'], '[]'), FILTER_VALIDATE_IP) === false || preg_match('/^[A-Za-z0-9.\-\[\]:]{1,255}$/D', $parts['host']) !== 1) {
             return null;
         }
         $dir = $storage . '/tmp';
@@ -68,9 +81,13 @@ final readonly class WebRootExposureCheck
         }
 
         try {
-            $port = isset($parts['port']) ? ':' . $parts['port'] : '';
-            $url = $parts['scheme'] . '://' . $parts['host'] . $port . '/' . ltrim(substr($file, strlen($docRoot)), '/');
-            $context = stream_context_create(['http' => ['timeout' => 3, 'ignore_errors' => true, 'follow_location' => 0]]);
+            $host = $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '');
+            $url = $origin['scheme'] . '://' . $origin['host'] . ':' . $origin['port'] . '/' . ltrim(substr($file, strlen($docRoot)), '/');
+            $context = stream_context_create([
+                'http' => ['timeout' => 3, 'ignore_errors' => true, 'follow_location' => 0, 'header' => 'Host: ' . $host],
+                // This server's own address: its certificate names the site, not the address.
+                'ssl' => ['verify_peer' => false, 'verify_peer_name' => false, 'peer_name' => $parts['host']],
+            ]);
             $body = @file_get_contents($url, false, $context);
             if ($body === false) {
                 return null;

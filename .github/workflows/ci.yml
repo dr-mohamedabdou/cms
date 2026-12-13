@@ -217,7 +217,8 @@ jobs:
 
   apache-smtp:
     name: Install package on Apache with mod_php, and real SMTP
-    runs-on: ubuntu-latest
+    # Pinned: newer runner images no longer carry PHP 8.3 packages for mod_php.
+    runs-on: ubuntu-24.04
     services:
       database:
         image: mysql:8.4

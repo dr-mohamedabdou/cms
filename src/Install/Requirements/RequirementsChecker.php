@@ -19,10 +19,11 @@ final readonly class RequirementsChecker
     /**
      * @param string|null $documentRoot the web server document root, when known
      * @param string|null $baseUrl URL of the public directory, used for the HTTP exposure probe
+     * @param string|null $probeOrigin scheme://address:port of this server, which the probe connects to
      *
      * @return list<RequirementResult>
      */
-    public function check(?string $documentRoot = null, ?string $baseUrl = null): array
+    public function check(?string $documentRoot = null, ?string $baseUrl = null, ?string $probeOrigin = null): array
     {
         $results = [];
         $results[] = version_compare(PHP_VERSION, Version::MIN_PHP, '>=')
@@ -40,7 +41,7 @@ final readonly class RequirementsChecker
             $results[] = $this->writable($dir);
         }
 
-        $results[] = $this->exposure->check($documentRoot, $baseUrl);
+        $results[] = $this->exposure->check($documentRoot, $baseUrl, $probeOrigin);
 
         return $results;
     }

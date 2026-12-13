@@ -109,7 +109,39 @@ final class InstallInputTest extends TestCase
         self::assertSame(RequirementStatus::Warning, $check->check(null, null)->status, 'Unknown document root');
     }
 
-    public function testRequirementsPassOnThisServer(): void
+    /**
+     * Regression (security review SR-01): the probe used to fetch from the host a
+     * visitor sent, so anyone could make an uninstalled site request another
+     * server, or answer the probe from their own server.
+     */
+    public function testTheWebRootProbeOnlyConnectsToThisServer(): void
+    {
+        $site = TestApplication::temporarySiteRoot();
+        $paths = Paths::detect($site, $site . '/public', $site);
+        $check = new WebRootExposureCheck($paths);
+        $port = self::freePort();
+        $server = proc_open([PHP_BINARY, '-S', '127.0.0.1:' . $port, '-t', $site], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
+        self::assertIsResource($server);
+        try {
+            for ($i = 0; $i < 50 && @fsockopen('127.0.0.1', $port) === false; ++$i) {
+                usleep(100000);
+            }
+            // The whole project is served and the built-in server ignores .htaccess: storage/ is downloadable.
+            $result = $check->check($site, 'http://attacker.invalid:9', 'http://127.0.0.1:' . $port);
+            self::assertSame(RequirementStatus::Fail, $result->status);
+            self::assertSame('req.webroot.served', $result->message, 'The probe reached this server, not the host the visitor sent');
+
+            $unprobed = $check->check($site, 'http://127.0.0.1:' . $port, null);
+            self::assertSame('req.webroot.inside', $unprobed->message, 'Without this server\'s own address there is no HTTP probe at all');
+            self::assertSame('req.webroot.inside', $check->check($site, 'http://127.0.0.1:' . $port, 'http://example.com:80')->message, 'Only an IP address is accepted as the origin');
+        } finally {
+            proc_terminate($server);
+            proc_close($server);
+        }
+        self::assertSame([], glob($site . '/storage/tmp/exposure-probe-*') ?: [], 'The probe file is removed');
+    }
+
+        public function testRequirementsPassOnThisServer(): void
     {
         $site = TestApplication::temporarySiteRoot();
         $checker = new RequirementsChecker($paths = Paths::detect(dirname(__DIR__, 3), $site . '/public', $site), new WebRootExposureCheck($paths));
@@ -117,5 +149,15 @@ final class InstallInputTest extends TestCase
 
         self::assertTrue(RequirementsChecker::passes($results), implode("\n", array_map(static fn($r): string => $r->id . ': ' . $r->status->value, $results)));
         self::assertContains('writable:config', array_map(static fn($r): string => $r->id, $results));
+    }
+
+    private static function freePort(): int
+    {
+        $socket = stream_socket_server('tcp://127.0.0.1:0');
+        self::assertIsResource($socket);
+        $name = (string) stream_socket_get_name($socket, false);
+        fclose($socket);
+
+        return (int) substr($name, strrpos($name, ':') + 1);
     }
 }

@@ -68,6 +68,7 @@ All notable changes to this project are documented here. The format follows [Kee
   - Tests: content admin over HTTP, a 50,000-item performance test of the admin lists, the content routes in the authorization matrix, and the content screens in the screen and accessibility sweeps.
 
 ### Fixed
+- Security (review SR-01): before installation, the installer's web-root probe fetched from whatever host the visitor's request named. Anyone could make an uninstalled site send requests to another server, or answer the probe themselves to weaken its verdict. The probe now connects only to the server's own address (`SERVER_ADDR` and `SERVER_PORT`) and sends the site's host only as the `Host` header.
 - A core update removed the deny-all `.htaccess` from each folder it replaced (`src/`, `bin/`, `bootstrap/`, `database/`, `resources/`), because update packages carry no dotfiles. The swap now keeps the live folder's `.htaccess`. Sites updated by an older updater should check that these files are present.
 - On MySQL, saving content that had not changed wrote a new revision, because MySQL's JSON type returns object keys in a different order. Stored and new values are now compared without key order but with strict types.
 - Anchored validation regexes accepted a value with a trailing newline (PCRE `$`), for example a redirect target of `/admin\n`. All such patterns now use the `D` modifier.
