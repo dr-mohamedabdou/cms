@@ -175,3 +175,42 @@ jobs:
           name: e2e-results
           path: tests/e2e/test-results/
           retention-days: 7
+
+  upgrade:
+    name: Release packages and upgrade from a release candidate
+    runs-on: ubuntu-latest
+    services:
+      database:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: cms_test
+          MYSQL_USER: cms
+          MYSQL_PASSWORD: cms
+        ports:
+          - 3306:3306
+    env:
+      CMS_TEST_DB_HOST: 127.0.0.1
+      CMS_TEST_DB_PORT: '3306'
+      CMS_TEST_DB_DATABASE: cms_test
+      CMS_TEST_DB_USERNAME: cms
+      CMS_TEST_DB_PASSWORD: cms
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, mbstring, pdo_mysql, sodium, zip, gd, fileinfo
+          coverage: none
+          tools: composer:v2
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Wait for the database
+        run: |
+          for i in $(seq 1 60); do
+            php -r 'try { new PDO("mysql:host=127.0.0.1;port=3306;dbname=cms_test", "cms", "cms"); exit(0); } catch (Throwable) { exit(1); }' && exit 0
+            sleep 2
+          done
+          echo "Database did not become ready" >&2
+          exit 1
+      # Builds 1.0.0-rc.1 and 1.0.0 with a throwaway key (never the release key), installs the RC and updates it.
+      - run: tools/release/ci-upgrade.sh

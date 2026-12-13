@@ -68,6 +68,7 @@ All notable changes to this project are documented here. The format follows [Kee
   - Tests: content admin over HTTP, a 50,000-item performance test of the admin lists, the content routes in the authorization matrix, and the content screens in the screen and accessibility sweeps.
 
 ### Fixed
+- A core update removed the deny-all `.htaccess` from each folder it replaced (`src/`, `bin/`, `bootstrap/`, `database/`, `resources/`), because update packages carry no dotfiles. The swap now keeps the live folder's `.htaccess`. Sites updated by an older updater should check that these files are present.
 - On MySQL, saving content that had not changed wrote a new revision, because MySQL's JSON type returns object keys in a different order. Stored and new values are now compared without key order but with strict types.
 - Anchored validation regexes accepted a value with a trailing newline (PCRE `$`), for example a redirect target of `/admin\n`. All such patterns now use the `D` modifier.
 - The page cache dropped the `X-Robots-Tag` header on a cache hit; it is now stored and replayed.
@@ -135,6 +136,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Phase 11 approved. ADR-031 records the Phase 12 (hardening and release) scope and choices.
 - Phase 12: the web installer asks for a one-time token from `storage/install-token.txt` (0600, outside the web root) before reading the form, closing the ADR-022 risk; either installer removes the file on success.
 - Phase 12: `Idempotency-Key` on token-authenticated content API `POST`s. A successful first response is kept for 24 hours and replayed with `Idempotent-Replayed: true`; a reused key with a different request gets 422, one still running 409. New table `api_idempotency_keys` (pruned daily, not backed up).
+- Phase 12: release tooling in `tools/release/`: `keygen.php` (Ed25519 release key, file mode 0600), `build.php` (install package, signed update package, signed `SHA256SUMS`) and `verify.php`, with docs/RELEASING.md. A CI job builds a release candidate and a final release with a throwaway key, installs the candidate and updates it.
 
 - Phase 10 extensions and content API (in progress, not released):
   - Plugin engine: manifests, capabilities, the lifecycle (install, activate, deactivate, upgrade, uninstall with or without data), per-plugin migrations with a table-name linter, failure isolation and safe mode. Console commands `extension:*`, `plugin:*`, `safe-mode`, `integrity:check` and `integrity:generate`.

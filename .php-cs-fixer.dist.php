@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 $finder = (new PhpCsFixer\Finder())
-    ->in([__DIR__ . '/src', __DIR__ . '/tests', __DIR__ . '/bootstrap', __DIR__ . '/config', __DIR__ . '/public'])
+    ->in([__DIR__ . '/src', __DIR__ . '/tests', __DIR__ . '/bootstrap', __DIR__ . '/config', __DIR__ . '/public', __DIR__ . '/tools'])
     ->append([__DIR__ . '/bin/cms', __FILE__]);
 
 return (new PhpCsFixer\Config())

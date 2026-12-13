@@ -34,8 +34,8 @@ _Last updated: 2026-12-13_
 | ADR-031: scope, decisions, owner-held blockers, deferrals | Done | Owner asked to start Phase 12 on 2026-12-13 |
 | Web installer token (ADR-022 risk) | Done | `InstallToken`; `InstallerHttpTest` (file 0600, never shown, 403 before validation for missing/wrong/array token), `InstallationTest` (web install with token, removed after web and CLI installs) |
 | `Idempotency-Key` for content API writes | Done | `Cms\Api\Idempotency`; `IdempotencyKeyTest` (replay without a second write, mismatch 422, per-token keys, refusals release the key, malformed key 400, in-flight 409 and stale takeover, 24-hour expiry and pruning, media upload replay) |
-| Release tooling: key generation, install and update packages, signed checksums | Not started | |
-| Upgrade test from a release candidate | Not started | |
+| Release tooling: key generation, install and update packages, signed checksums | Done | `tools/release/` (`keygen.php`, `build.php`, `verify.php`), docs/RELEASING.md; `ReleaseBuilderTest` (key file 0600 and never overwritten, install package contents and exclusions, version stamp, executable `bin/cms`, the update package passes `PackageVerifier`, tampering and untrusted keys detected). The production key is the owner's to generate. |
+| Upgrade test from a release candidate | Done (CI pending) | `tools/release/ci-upgrade.sh` and `upgrade-test.sh`, CI job *Release packages and upgrade from a release candidate*. Passed locally on MariaDB 10.11: RC installed from its zip, updated to 1.0.0 with a new migration, `.htaccess` kept, health checks run, front page 200, installer 404. Locally Composer had to install from source because GitHub archives were blocked, so a wrapper pruned test fixtures; CI installs dist archives. |
 | Apache serving, web-root probe, real SMTP, Docker build (CI) | Not started | |
 | Security review (`docs/SECURITY_REVIEW.md`), `composer audit` in CI | Not started | |
 | Performance budgets and query-count tests | Not started | |

@@ -4,6 +4,7 @@ parameters:
         - src
         - tests
         - bootstrap
+        - tools
         - public/index.php
     tmpDir: .phpunit.cache/phpstan
     treatPhpDocTypesAsCertain: false

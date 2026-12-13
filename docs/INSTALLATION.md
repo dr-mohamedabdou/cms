@@ -44,6 +44,8 @@ Composer is **not** required on the server, because release packages include `ve
 
 Never upload the whole project into `public_html`. The installer detects this and stops.
 
+**Release files.** A release has an install package `cms-X.zip` (its contents are in one folder `cms-X/`: upload that folder's contents as `cms/` above), an update package `cms-update-X.zip` for existing sites (§7), and `SHA256SUMS` with its signature `SHA256SUMS.sig`. Before uploading, compare the zip's SHA-256 with the one in `SHA256SUMS` (RELEASING.md §3 shows how to check the signature).
+
 ## 3. Web installer
 
 Open the site in a browser; every page redirects to `/install` until the CMS is installed. The installer is a single form that needs no JavaScript, available in Arabic and English. It needs cookies, because its CSRF token is held in the session. **Implemented:** the requirements check, the database, site, administrator, starter-pack and finalize steps, and the audit-log entry. If any step after the database check fails, the installer drops the tables it created, removes the files it wrote and reports the failure.

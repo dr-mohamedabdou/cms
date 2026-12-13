@@ -58,6 +58,10 @@ final readonly class DirectorySwapper
                     // bootstrap/paths.php is the operator's to edit: keep theirs.
                     @copy($target . '/paths.php', $staged . '/paths.php');
                 }
+                if (is_file($target . '/.htaccess') && !is_file($staged . '/.htaccess') && !@copy($target . '/.htaccess', $staged . '/.htaccess')) {
+                    // Packages carry no dotfiles: the folder keeps its deny rules (SECURITY.md §2).
+                    throw new \RuntimeException(sprintf('The access rules of "%s" cannot be kept.', $directory));
+                }
                 PackageArchive::remove($previous);
                 if (!is_dir(dirname($previous)) && !@mkdir(dirname($previous), 0o755, true) && !is_dir(dirname($previous))) {
                     throw new \RuntimeException('The folder for previous versions cannot be created.');

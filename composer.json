@@ -48,7 +48,8 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Cms\\Tests\\": "tests/"
+            "Cms\\Tests\\": "tests/",
+            "Cms\\Tools\\Release\\": "tools/release/lib/"
         }
     },
     "config": {

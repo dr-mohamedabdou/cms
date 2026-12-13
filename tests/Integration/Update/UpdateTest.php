@@ -47,10 +47,14 @@ final class UpdateTest extends UpdateTestCase
     public function testAnUpdateIsAppliedThenFinishedInTheNextProcess(): void
     {
         $page = $this->page('Before the update');
+        file_put_contents($this->code . '/src/.htaccess', "Require all denied\n");
         $outcome = $this->updater()->apply($this->package('0.1.1', sprintf(self::MIGRATION, '')));
 
         self::assertSame(UpdateRecord::STAGED, $outcome->status);
         self::assertSame('new 0.1.1', $this->marker(), 'The new directories are in place.');
+        // Regression: packages carry no dotfiles, so a swapped folder used to lose its deny rules.
+        self::assertSame("Require all denied\n", file_get_contents($this->code . '/src/.htaccess'), 'The folder keeps its .htaccess');
+        self::assertFileDoesNotExist($this->code . '/database/.htaccess', 'None is invented where there was none');
         self::assertTrue($this->app->make(MaintenanceMode::class)->isActive(), 'The site waits in maintenance mode.');
         self::assertSame('unfinished', $this->app->make(UpdateHealthCheck::class)->check()->message);
         self::assertFileExists($this->code . '/.cms-update/previous/0.1.0-dev/src/marker.txt');
