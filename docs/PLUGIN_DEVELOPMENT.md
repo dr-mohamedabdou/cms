@@ -53,7 +53,7 @@ The plugin folder is outside the web root, so its PHP files cannot be requested 
 - **Allowed keys:** `$schema`, `slug`, `name`, `description`, `version`, `type` (`plugin` or `module`), `requires`, `suggests`, `autoload`, `entry`, `permissions`, `provides` (informational), `license`, `author` and `homepage` (`https://` only). Unknown keys are refused.
 - **Slug:** 3 to 40 lowercase letters, digits and hyphens. It must equal the folder name and must not be reserved (`admin`, `api`, `core`, `theme` and others).
 - **Requirements:** `requires.cms` and `requires.php` are version constraints. `requires.plugins` must be installed (and active, to activate). `requires.extensions` lists PHP extensions. A failed requirement stops installation with a message.
-- **`permissions`** lists the capabilities below. Unknown capabilities are refused. Capabilities that need features this version lacks (`http.outbound`, `scheduler`, `audit.read`) are refused with "not available in this version".
+- **`permissions`** lists the capabilities below. Unknown capabilities are refused. Capabilities that need features this version lacks (`http.outbound`, `audit.read`) are refused with "not available in this version".
 
 ### Capabilities
 
@@ -71,6 +71,7 @@ The plugin folder is outside the web root, so its PHP files cannot be requested 
 | `filesystem.private` | `$context->files()`: `storage/private/plugins/{slug}` |
 | `audit.write` | `$context->audit()`: entries named `{slug_with_underscores}.{action}` |
 | `twig.extensions` | `$registrar->twigFunction()`: functions for themes |
+| `scheduler` | `$registrar->task()`: scheduled tasks named `plugin.{slug}.{name}` (since Phase 11) |
 
 Administrators review the requested capabilities at activation and grant them as a whole. A method that needs a capability the plugin does not hold throws `CapabilityNotGrantedException`. **These are API boundaries, not a sandbox** (SECURITY.md §8.1).
 
@@ -102,6 +103,7 @@ final class Plugin implements PluginInterface, InstallablePluginInterface
         $plugin->filter(Filters::SITEMAP_ENTRIES, [Listeners::class, 'sitemap']);
         $plugin->hook(Filters::HOOK_HEAD, [Listeners::class, 'head']);
         $plugin->twigFunction('upcoming', [Listeners::class, 'upcoming']); // acme_events_upcoming() in themes
+        $plugin->task('reminders', 'hourly', [Listeners::class, 'reminders']); // capability scheduler
     }
 
     /** Runs after every plugin has registered, on every request. */
@@ -122,8 +124,11 @@ final class Plugin implements PluginInterface, InstallablePluginInterface
 | Filter | `method(mixed $value, PluginContext $context, mixed ...$args): mixed` |
 | Theme hook | `method(array $vars, PluginContext $context): string` (HTML, printed as is) |
 | Twig function | `method(PluginContext $context, mixed ...$args): mixed` (output escaped) |
+| Scheduled task | `method(PluginContext $context): ?string` (a short summary; throw to report a failure) |
 
 **`PluginContext`** gives `slug()`, `version()`, `path()`, `site()` (`SiteContext`), `clock()`, `logger()` (channel `plugin.{slug}`), `translate()`, `settings()` and `http()` to every plugin, and the capability-guarded services in §3. `http()` renders the plugin's templates (`admin()` inside the admin layout, `render()`), builds `json()`, `html()` and `redirect()` responses, and reads `input()`, `parameter()` and `flash()` messages. Admin forms must include the CSRF field that the admin layout provides; POST requests without it get 419.
+
+**Scheduled tasks** run as the system actor from `bin/cms schedule:run` (cron) or the pseudo-cron, at most as often as their frequency: `every_minute`, `every_five_minutes`, `hourly`, `daily` or `weekly` (UTC). A task name is 1–48 characters of `a-z`, `0-9`, `_` and `-`. All tasks of one run share a budget of under a minute, so keep each run short and continue next time. A task that throws is recorded as failed on *System → Health* and retried at its next time; it does not disable the plugin. Tasks of inactive plugins do not run.
 
 **Routes** each declare a permission; admin pages cannot be `public`. A path is empty or made of `/segment` and `/{placeholder}` parts, and it is placed under the plugin's prefix, so a plugin cannot take over a core URL. Only `GET` and `POST` are allowed outside the API.
 

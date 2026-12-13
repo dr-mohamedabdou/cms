@@ -18,6 +18,7 @@ use Cms\Contracts\Content\FieldTypeInterface;
  *  - filters:         method(mixed $value, PluginContext $context, mixed ...$args): mixed
  *  - hooks:           method(array $vars, PluginContext $context): string (trusted HTML)
  *  - Twig functions:  method(PluginContext $context, mixed ...$args): mixed (output is escaped)
+ *  - tasks:           method(PluginContext $context): ?string (a short summary; throw on failure)
  *
  * @api
  */
@@ -115,4 +116,15 @@ interface PluginRegistrar
      * @param array{0: class-string, 1: string} $handler
      */
     public function twigFunction(string $name, array $handler): void;
+
+    /**
+     * A scheduled task named "{slug}.{name}" (capability scheduler). It runs
+     * as the system actor, from cron or the pseudo-cron, at most as often as
+     * the frequency says: "every_minute", "every_five_minutes", "hourly",
+     * "daily" or "weekly" (UTC). Keep each run short: a run of all tasks has
+     * under a minute.
+     *
+     * @param array{0: class-string, 1: string} $handler
+     */
+    public function task(string $name, string $frequency, array $handler): void;
 }

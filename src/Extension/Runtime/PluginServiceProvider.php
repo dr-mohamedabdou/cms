@@ -17,6 +17,8 @@ use Cms\Foundation\Container\SignedProviderInterface;
 use Cms\Http\Routing\RouteCollector;
 use Cms\Http\Routing\RouteProviderInterface;
 use Cms\I18n\TranslationCatalogProviderInterface;
+use Cms\Scheduler\ScheduledTask;
+use Cms\Scheduler\TaskProviderInterface;
 use Cms\Settings\SettingsProviderInterface;
 use Cms\Theme\ThemeHookProviderInterface;
 use Cms\View\TwigPathProviderInterface;
@@ -40,7 +42,8 @@ final class PluginServiceProvider implements
     TranslationCatalogProviderInterface,
     TwigPathProviderInterface,
     ThemeHookProviderInterface,
-    PermissionSourceProviderInterface
+    PermissionSourceProviderInterface,
+    TaskProviderInterface
 {
     private ?Application $app = null;
 
@@ -225,6 +228,18 @@ final class PluginServiceProvider implements
         }
 
         return $paths;
+    }
+
+    public function scheduledTasks(): array
+    {
+        $tasks = [];
+        foreach ($this->plugins as $slug => $plugin) {
+            foreach ($plugin->registration->tasks as $name => $task) {
+                $tasks[] = new ScheduledTask('plugin.' . $name, $task['frequency'], [PluginRuntime::class, 'runTask'], description: 'Plugin ' . $slug, arguments: [$slug, $name]);
+            }
+        }
+
+        return $tasks;
     }
 
     public function renderHook(string $name, array $vars): string

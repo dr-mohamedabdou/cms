@@ -12,6 +12,7 @@ use Cms\Extension\Api\Event\Events;
 use Cms\Extension\Api\Event\Filters;
 use Cms\Extension\Api\PluginRegistrar;
 use Cms\Extension\Plugin\PluginManifest;
+use Cms\Scheduler\Frequency;
 use Cms\Settings\SettingDefinition;
 use Cms\Settings\SettingType;
 
@@ -57,6 +58,9 @@ final class Registration implements PluginRegistrar
 
     /** @var array<string, array{0: class-string, 1: string}> full function name => handler */
     public array $twigFunctions = [];
+
+    /** @var array<string, array{frequency: Frequency, handler: array{0: class-string, 1: string}}> full task name => task */
+    public array $tasks = [];
 
     /**
      * @param list<string> $capabilities granted capabilities
@@ -181,6 +185,20 @@ final class Registration implements PluginRegistrar
             throw new \InvalidArgumentException(sprintf('Twig function "%s" is already registered.', $full));
         }
         $this->twigFunctions[$full] = $this->handler($handler);
+    }
+
+    public function task(string $name, string $frequency, array $handler): void
+    {
+        $this->require(Capability::SCHEDULER);
+        if (preg_match('/^[a-z0-9][a-z0-9_-]{0,47}$/D', $name) !== 1) {
+            throw new \InvalidArgumentException(sprintf('Invalid task name "%s".', $name));
+        }
+        $parsed = Frequency::tryFrom($frequency) ?? throw new \InvalidArgumentException(sprintf('Invalid task frequency "%s".', $frequency));
+        $full = $this->slug . '.' . $name;
+        if (isset($this->tasks[$full])) {
+            throw new \InvalidArgumentException(sprintf('Task "%s" is already registered.', $full));
+        }
+        $this->tasks[$full] = ['frequency' => $parsed, 'handler' => $this->handler($handler)];
     }
 
     public static function settingsNamespace(string $slug): string

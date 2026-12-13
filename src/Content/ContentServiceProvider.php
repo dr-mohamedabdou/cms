@@ -15,6 +15,9 @@ use Cms\Contracts\Auth\PermissionProviderInterface;
 use Cms\Contracts\Content\BlockTypeProviderInterface;
 use Cms\Contracts\Content\FieldTypeProviderInterface;
 use Cms\Foundation\Container\ServiceProviderInterface;
+use Cms\Scheduler\Frequency;
+use Cms\Scheduler\ScheduledTask;
+use Cms\Scheduler\TaskProviderInterface;
 use Cms\View\TwigExtensionProviderInterface;
 
 use function DI\factory;
@@ -23,7 +26,7 @@ use function DI\get;
 /**
  * The content engine (Phase 6, ADR-025).
  */
-final class ContentServiceProvider implements ServiceProviderInterface, PermissionProviderInterface, CommandProviderInterface, FieldTypeProviderInterface, BlockTypeProviderInterface, TwigExtensionProviderInterface
+final class ContentServiceProvider implements ServiceProviderInterface, PermissionProviderInterface, CommandProviderInterface, FieldTypeProviderInterface, BlockTypeProviderInterface, TwigExtensionProviderInterface, TaskProviderInterface
 {
     public function definitions(): array
     {
@@ -42,6 +45,13 @@ final class ContentServiceProvider implements ServiceProviderInterface, Permissi
     public function commands(): array
     {
         return [Command\PublishScheduledCommand::class, Command\ReindexCommand::class];
+    }
+
+    public function scheduledTasks(): array
+    {
+        return [
+            new ScheduledTask('content.publish-scheduled', Frequency::EveryMinute, [Task\PublishScheduledTask::class, '__invoke'], description: 'Publishes scheduled content and unpublishes expired content.'),
+        ];
     }
 
     public function fieldTypes(): array

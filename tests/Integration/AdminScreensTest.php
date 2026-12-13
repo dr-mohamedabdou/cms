@@ -35,7 +35,7 @@ use Psr\Http\Message\ResponseInterface;
 #[CoversClass(PageRenderer::class)]
 final class AdminScreensTest extends AuthTestCase
 {
-    private const string KEY_PATTERN = '/(?:>|(?<!value)=")\s*((?:a11y|account|admin|api|audit|auth|blocks|content|dashboard|extensions|fields|schema|terms|language|languages|login|media|notification|notifications|packs|password|roles|settings|sudo|two_factor|users|validation)\.[a-z0-9_.-]*[a-z0-9_])\s*(?:<|")/';
+    private const string KEY_PATTERN = '/(?:>|(?<!value)=")\s*((?:a11y|account|admin|api|audit|auth|blocks|content|dashboard|extensions|fields|health|schema|terms|language|languages|login|media|notification|notifications|packs|password|roles|settings|sudo|two_factor|users|validation)\.[a-z0-9_.-]*[a-z0-9_])\s*(?:<|")/';
 
     public function testEveryScreenRendersTranslatedInEnglishAndArabic(): void
     {
@@ -177,7 +177,7 @@ final class AdminScreensTest extends AuthTestCase
             '/admin', '/admin/users', '/admin/users/invite', '/admin/users/' . $other->uuid, '/admin/users/' . $admin->uuid,
             '/admin/roles', '/admin/roles/new', '/admin/roles/editor',
             '/admin/languages', '/admin/languages/new', '/admin/languages/ar',
-            '/admin/settings', '/admin/audit', '/admin/audit/verify',
+            '/admin/settings', '/admin/audit', '/admin/audit/verify', '/admin/system/health',
             '/account', '/account/notifications', '/account/2fa',
             '/admin/content', '/admin/content/page', '/admin/content/post?status=trash', '/admin/content/post/new',
             $base, $base . '/revisions', $base . '/preview',

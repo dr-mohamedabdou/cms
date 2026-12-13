@@ -1,0 +1,8 @@
+{
+    "slug": "ticker",
+    "name": {"en": "Ticker"},
+    "version": "1.0.0",
+    "autoload": {"psr-4": {"Fixture\\Ticker\\": "src/"}},
+    "entry": "Fixture\\Ticker\\Plugin",
+    "permissions": ["scheduler"]
+}

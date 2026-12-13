@@ -72,7 +72,7 @@ The same ERD with columns lives in [§5 Table definitions](#5-table-definitions)
 
 | Group | Tables | Release |
 |---|---|---|
-| System and identity | `system_identity`, `settings`, `migrations`, `extensions`, `jobs`, `scheduler_runs`, `notifications` | R1 |
+| System and identity | `system_identity`, `settings`, `migrations`, `extensions`, `jobs`, `scheduled_tasks`, `notifications` | R1 |
 | Users and access | `users`, `roles`, `permissions`, `role_permissions`, `user_roles`, `user_tokens`, `api_tokens`, `sessions`, `rate_limits`, `user_identities` (empty until R3) | R1 |
 | Languages | `languages` | R1 |
 | Content | `content_types`, `field_groups`, `field_definitions`, `content_items`, `content_revisions`, `content_field_index`, `content_relations`, `content_visibility_roles`, `taxonomies`, `terms`, `content_terms`, `workflows`, `workflow_events` | R1 |
@@ -117,9 +117,9 @@ Abbreviations: `PK` primary key, `UQ` unique, `IX` index, `FK` foreign key, `ULI
 
 **extensions**: `id` PK, `type` ENUM(`plugin`,`theme`,`starter_pack`), `slug` VARCHAR(96) UQ(type,slug), `version`, `status` ENUM(`installed`,`active`,`inactive`,`failed`,`quarantined`), `manifest` JSON, `manifest_hash` CHAR(64), `package_checksum` CHAR(64), `signature_status` ENUM(`verified`,`unsigned`,`invalid`), `permissions_requested` JSON, `permissions_granted` JSON, `installed_by` FK users, `installed_at`, `activated_at`, `last_error` TEXT.
 
-**jobs**: `id` PK, `queue` VARCHAR(32), `handler` VARCHAR(191), `payload` JSON, `attempts` SMALLINT, `available_at`, `reserved_at`, `failed_at`, `last_error` TEXT, `created_at`. IX(queue, available_at).
+**jobs** (as built in Phase 11, ADR-030): `id` PK, `uuid` BINARY(16) UNIQUE, `type` VARCHAR(120), `payload` JSON, `status` ENUM(`queued`,`running`,`succeeded`,`failed`), `attempts`, `max_attempts` (default 3), `available_at`, `reserved_at`, `finished_at`, `result` VARCHAR(255), `last_error` TEXT, `created_by` FK users ON DELETE SET NULL, `created_at`. IX(status, available_at), IX(type, status). Finished jobs are pruned after 30 days.
 
-**scheduler_runs**: `task` VARCHAR(96) PK, `last_started_at`, `last_finished_at`, `last_status`, `last_output` TEXT.
+**scheduled_tasks** (as built in Phase 11; replaces the planned `scheduler_runs`): `id` PK, `name` VARCHAR(120) UNIQUE, `next_run_at`, `last_started_at`, `last_finished_at`, `last_status` ENUM(`running`,`succeeded`,`failed`), `last_summary` VARCHAR(255), `last_error` TEXT, `run_count`, `failure_count`. Rows are created on a task's first run; the task definitions live in code.
 
 **notifications**: `id`, `uuid` BINARY(16) UQ, `user_id` FK users (cascade), `type` VARCHAR(96) (translation key suffix, e.g. `auth.account_locked`), `level` ENUM(`info`,`success`,`warning`,`danger`), `data` JSON (message parameters), `link` VARCHAR(512) NULL (site-relative path), `read_at` NULL, `created_at`. IX(`user_id`,`read_at`), IX(`created_at`). *(Implemented in Phase 5. One row per recipient: the planned `user_id NULL` broadcast row could not record who has read it, so a notification to every holder of a permission is written once per holder (ADR-024).)*
 

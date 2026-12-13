@@ -24,12 +24,15 @@ use Cms\Http\Middleware\MiddlewareStack;
 use Cms\Http\Routing\Route;
 use Cms\Http\Routing\RouteCollector;
 use Cms\Http\Routing\RouteProviderInterface;
+use Cms\Scheduler\Frequency;
+use Cms\Scheduler\ScheduledTask;
+use Cms\Scheduler\TaskProviderInterface;
 use Cms\Security\Crypto\ReencryptorProviderInterface;
 
 use function DI\factory;
 use function DI\get;
 
-final class AuthServiceProvider implements ServiceProviderInterface, RouteProviderInterface, MiddlewareProviderInterface, CommandProviderInterface, PermissionProviderInterface, ReencryptorProviderInterface
+final class AuthServiceProvider implements ServiceProviderInterface, RouteProviderInterface, MiddlewareProviderInterface, CommandProviderInterface, PermissionProviderInterface, ReencryptorProviderInterface, TaskProviderInterface
 {
     public function definitions(): array
     {
@@ -87,5 +90,12 @@ final class AuthServiceProvider implements ServiceProviderInterface, RouteProvid
     public function reencryptors(): array
     {
         return [TwoFactorReencryptor::class];
+    }
+
+    public function scheduledTasks(): array
+    {
+        return [
+            new ScheduledTask('auth.prune', Frequency::Daily, [Task\AuthRetentionTask::class, '__invoke'], 190, 'Removes expired rate limits and old one-time tokens.'),
+        ];
     }
 }

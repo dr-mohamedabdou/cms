@@ -12,6 +12,7 @@ use Cms\Extension\ExtensionPermissions;
 use Cms\Extension\ExtensionRecord;
 use Cms\Extension\ExtensionRepository;
 use Cms\Foundation\Application;
+use Cms\Scheduler\TaskRun;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 
@@ -125,6 +126,34 @@ final class PluginRuntime
     public function twigFunction(string $slug, array $handler, array $arguments): mixed
     {
         return $this->isolated($slug, $handler, fn(object $instance, string $method): mixed => $instance->{$method}($this->context($slug), ...$arguments), '');
+    }
+
+    /**
+     * Runs a plugin's scheduled task (called by the scheduler through
+     * PluginServiceProvider). Unlike hooks, a failure is not swallowed: the
+     * scheduler records it against the task.
+     */
+    public function runTask(TaskRun $run, string $slug, string $task): ?string
+    {
+        $plugin = $this->provider?->plugin($slug);
+        $definition = $plugin?->registration->tasks[$task] ?? null;
+        if ($definition === null) {
+            return 'skipped: the plugin is not active';
+        }
+        $handler = $definition['handler'];
+        $instance = $this->handler($handler);
+        if (!method_exists($instance, $handler[1])) {
+            throw new \LogicException(sprintf('"%s::%s" does not exist.', $handler[0], $handler[1]));
+        }
+        try {
+            $result = $instance->{$handler[1]}($this->context($slug));
+        } catch (\Throwable $e) {
+            $this->errors[$slug] = ($this->errors[$slug] ?? 0) + 1;
+
+            throw $e;
+        }
+
+        return is_string($result) ? mb_substr($result, 0, 255) : null;
     }
 
     /**

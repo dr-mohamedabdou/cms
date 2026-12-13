@@ -121,6 +121,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Phase 10 approved. ADR-030 records the Phase 11 (operations) scope and choices.
 
+- Phase 11 operations (in progress, not released):
+  - Scheduler: `bin/cms schedule:run` (cron, every minute) and `schedule:list`; task state in `scheduled_tasks`; one run at a time through a file lock; a heartbeat file; tasks run as the system actor within a time budget. Pseudo-cron after web responses when nothing has run for five minutes (`scheduler.pseudo_cron`), through a new after-response hook in the HTTP kernel.
+  - Background jobs (`jobs` table) with retries and backoff, and recovery of abandoned jobs.
+  - Scheduled publishing now runs as a scheduler task; the separate `content:publish-scheduled` cron line is no longer needed.
+  - Retention: old jobs, temporary files, old logs, expired rate limits and one-time tokens, and read notifications after 90 days.
+  - Health checks (database, writable folders, scheduler, migrations, disk space, recent errors, PHP, installation identity, file integrity) in *System → Health* (`system.health`), `bin/cms health` (exit code 1 on failure), an hourly snapshot with a notification when health fails, a weekly integrity task and a dashboard warning when cron does not run.
+  - Plugin capability `scheduler` (`PluginRegistrar::task()`).
+
 - Phase 10 extensions and content API (in progress, not released):
   - Plugin engine: manifests, capabilities, the lifecycle (install, activate, deactivate, upgrade, uninstall with or without data), per-plugin migrations with a table-name linter, failure isolation and safe mode. Console commands `extension:*`, `plugin:*`, `safe-mode`, `integrity:check` and `integrity:generate`.
   - Install policy, package checksums, Ed25519 signatures against `resources/security/trusted-keys.json`, and a core integrity check.

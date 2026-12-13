@@ -11,6 +11,10 @@ use Cms\Foundation\Application;
 use Cms\Foundation\Config\Config;
 use Cms\Foundation\Environment;
 use Cms\Foundation\Paths;
+use Cms\Health\HealthService;
+use Cms\Health\HealthStatus;
+use Cms\Scheduler\SchedulerLock;
+use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 /**
@@ -24,6 +28,9 @@ final readonly class HealthWidget implements DashboardWidgetInterface
         private Config $config,
         private Paths $paths,
         private SiteContext $site,
+        private SchedulerLock $scheduler,
+        private HealthService $health,
+        private ClockInterface $clock,
     ) {}
 
     public function id(): string
@@ -68,6 +75,13 @@ final readonly class HealthWidget implements DashboardWidgetInterface
         $configFile = $this->paths->config('app.php');
         if (is_file($configFile) && DIRECTORY_SEPARATOR === '/' && ((fileperms($configFile) ?: 0) & 0o004) !== 0) {
             $problems[] = ['level' => 'warning', 'key' => 'dashboard.health.config_permissions'];
+        }
+        $beat = $this->scheduler->heartbeat();
+        if ($beat === null || $beat['at']->getTimestamp() < $this->clock->now()->getTimestamp() - 900) {
+            $problems[] = ['level' => 'warning', 'key' => 'dashboard.health.cron'];
+        }
+        if ($this->health->snapshot()?->status() === HealthStatus::Fail) {
+            $problems[] = ['level' => 'danger', 'key' => 'dashboard.health.failing'];
         }
         if (!$production) {
             $problems[] = ['level' => 'info', 'key' => 'dashboard.health.environment', 'parameters' => ['environment' => $this->app->environment()->value]];

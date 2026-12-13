@@ -11,6 +11,10 @@ use Cms\Events\EventListenerProviderInterface;
 use Cms\Extension\Runtime\PluginTwigExtension;
 use Cms\Extension\Runtime\PublicEventBridge;
 use Cms\Foundation\Container\ServiceProviderInterface;
+use Cms\Health\HealthCheckProviderInterface;
+use Cms\Scheduler\Frequency;
+use Cms\Scheduler\ScheduledTask;
+use Cms\Scheduler\TaskProviderInterface;
 use Cms\Settings\SettingsChanged;
 use Cms\View\TwigExtensionProviderInterface;
 
@@ -23,7 +27,9 @@ final class ExtensionServiceProvider implements
     PermissionProviderInterface,
     EventListenerProviderInterface,
     TwigExtensionProviderInterface,
-    CommandProviderInterface
+    CommandProviderInterface,
+    TaskProviderInterface,
+    HealthCheckProviderInterface
 {
     public function definitions(): array
     {
@@ -63,5 +69,18 @@ final class ExtensionServiceProvider implements
             Command\IntegrityCheckCommand::class,
             Command\IntegrityGenerateCommand::class,
         ];
+    }
+
+    public function scheduledTasks(): array
+    {
+        return [
+            // Mondays at 03:30 UTC (the first run is as soon as the scheduler runs).
+            new ScheduledTask('extensions.integrity', Frequency::Weekly, [Integrity\IntegrityTask::class, '__invoke'], 210, 'Checks core and extension files against their recorded hashes.'),
+        ];
+    }
+
+    public function healthChecks(): array
+    {
+        return [Integrity\IntegrityHealthCheck::class];
     }
 }

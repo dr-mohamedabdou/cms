@@ -12,6 +12,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * PSR-15 HTTP kernel: runs the middleware stack (outermost first) and finally the
@@ -41,6 +42,52 @@ final class HttpKernel implements RequestHandlerInterface
         $request ??= ServerRequestFactory::fromGlobals();
         $response = $this->handle($request);
         (new ResponseEmitter())->emit($response, $request->getMethod() !== 'HEAD');
+        $this->afterResponse($request, $response);
+    }
+
+    /**
+     * Closes the connection when the server allows it, then runs the work
+     * that asked to run after this response (ADR-030).
+     */
+    private function afterResponse(ServerRequestInterface $request, ResponseInterface $response): void
+    {
+        try {
+            $pending = [];
+            foreach ($this->app->providersImplementing(AfterResponseProviderInterface::class) as $provider) {
+                foreach ($provider->afterResponse() as $class) {
+                    $handler = $this->container->get($class);
+                    if ($handler instanceof AfterResponseInterface && $handler->shouldRun($request, $response)) {
+                        $pending[] = $handler;
+                    }
+                }
+            }
+            if ($pending === []) {
+                return;
+            }
+            ignore_user_abort(true);
+            if (function_exists('fastcgi_finish_request')) {
+                fastcgi_finish_request();
+            } elseif (function_exists('litespeed_finish_request')) {
+                litespeed_finish_request();
+            } else {
+                while (ob_get_level() > 0) {
+                    ob_end_flush();
+                }
+                flush();
+            }
+            foreach ($pending as $handler) {
+                $handler->run($request, $response);
+            }
+        } catch (\Throwable $e) {
+            // The response is already sent: the failure can only be logged.
+            try {
+                $logger = $this->container->get(LoggerInterface::class);
+                if ($logger instanceof LoggerInterface) {
+                    $logger->error('After-response work failed: {message}', ['message' => $e->getMessage(), 'exception' => $e]);
+                }
+            } catch (\Throwable) {
+            }
+        }
     }
 
     /**

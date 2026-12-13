@@ -4,7 +4,8 @@ Status:
 - **Implemented in Phase 3:** the web installer (§3) and the non-interactive installer (§4), apart from the administrator and starter-pack steps.
 - **Implemented in Phase 4:** the administrator step and the audit-log entry for the installation.
 - **Implemented in Phase 10:** the starter-pack step (ADR-029). The installer records the chosen pack; it is applied afterwards through the normal services.
-- **Still planned:** cron and the scheduler (§5), and upgrades (§7).
+- **Implemented in Phase 11:** the scheduler and pseudo-cron (§5, ADR-030).
+- **Still planned:** upgrades (§7).
 
 See ADR-022.
 
@@ -91,12 +92,14 @@ php bin/cms pack:apply --pending
 ```bash
 * * * * * /usr/local/bin/php /home/account/cms/bin/cms schedule:run >> /dev/null 2>&1
 ```
-Without cron, a pseudo-cron fallback runs due tasks after page responses, and the dashboard shows a warning.
+Use the PHP binary and path your host shows (cPanel: *Cron Jobs*, "Once Per Minute"); *System → Health* prints the line with this site's path. Each run takes under a minute and runs the tasks that are due: scheduled publishing (every minute), background jobs, the hourly health snapshot, daily retention (old jobs, temporary files, logs past `logging.days`, expired tokens, read notifications after 90 days) and the weekly file-integrity check. `bin/cms schedule:list` shows each task's last and next run; `bin/cms schedule:run --task=NAME` runs one now.
+
+Without cron, a pseudo-cron fallback runs due tasks after a page response when nothing has run them for five minutes (turn it off with `'pseudo_cron' => false` in `config/scheduler.php`). Timing is then only as good as the site's traffic, so the dashboard shows a warning until cron runs. The separate `content:publish-scheduled` cron line of earlier versions is no longer needed (the command remains).
 
 ## 6. Post-installation checklist
 
 - [ ] HTTPS enabled, and HSTS enabled in *Settings → Security*
-- [ ] Cron configured (dashboard shows "Scheduler: OK")
+- [ ] Cron configured (*System → Health* shows the scheduler run by cron; `bin/cms health` exits with 0)
 - [ ] 2FA enabled for all administrators
 - [ ] Backup schedule configured, with a test restore performed
 - [ ] `config/security.php` → `extensions.install_mode` reviewed (default `filesystem_only`)

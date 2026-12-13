@@ -1,0 +1,102 @@
+{% extends 'admin/layout.html.twig' %}
+{% block content %}
+{% set badge = {ok: 'success', warn: 'warning', fail: 'danger'} %}
+<p role="status" class="fs-5">
+    {{ i18n.t('health.overall') }}
+    <span class="badge text-bg-{{ badge[report.status().value] }}">{{ i18n.t('health.status.' ~ report.status().value) }}</span>
+</p>
+<p class="text-body-secondary">{{ i18n.t('health.checked_at', {time: fmt.dateTime(report.checkedAt)}) }}{% if snapshot %} {{ i18n.t('health.snapshot', {time: fmt.dateTime(snapshot.checkedAt), status: i18n.t('health.status.' ~ snapshot.status().value)}) }}{% endif %}</p>
+
+<div class="table-responsive">
+<table class="table table-sm align-top bg-body">
+    <caption>{{ i18n.t('health.checks') }}</caption>
+    <thead>
+        <tr>
+            <th scope="col">{{ i18n.t('health.field.check') }}</th>
+            <th scope="col">{{ i18n.t('health.field.status') }}</th>
+            <th scope="col">{{ i18n.t('health.field.details') }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for check in report.checks %}
+        <tr>
+            <th scope="row">{{ i18n.t('health.check.' ~ check.name) }}</th>
+            <td><span class="badge text-bg-{{ badge[check.status.value] }}">{{ i18n.t('health.status.' ~ check.status.value) }}</span></td>
+            <td>{{ i18n.t(check.messageKey(), check.parameters) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+<h2 class="h4 mt-4">{{ i18n.t('health.scheduler.title') }}</h2>
+{% if heartbeat %}
+<p>{{ i18n.t('health.scheduler.last_run', {time: fmt.dateTime(heartbeat.at), trigger: i18n.t('health.scheduler.trigger.' ~ heartbeat.trigger)}) }}</p>
+{% else %}
+<p>{{ i18n.t('health.scheduler.never') }}</p>
+{% endif %}
+<p class="text-body-secondary">{{ i18n.t('health.scheduler.cron_hint') }}</p>
+<pre class="bg-body-tertiary p-2 border rounded" dir="ltr"><code>* * * * * php {{ cron_path }}/bin/cms schedule:run</code></pre>
+<div class="table-responsive">
+<table class="table table-sm align-top bg-body">
+    <caption>{{ i18n.t('health.scheduler.tasks') }}</caption>
+    <thead>
+        <tr>
+            <th scope="col">{{ i18n.t('health.field.task') }}</th>
+            <th scope="col">{{ i18n.t('health.field.frequency') }}</th>
+            <th scope="col">{{ i18n.t('health.field.last_run') }}</th>
+            <th scope="col">{{ i18n.t('health.field.result') }}</th>
+            <th scope="col">{{ i18n.t('health.field.next_run') }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in tasks %}
+        <tr>
+            <th scope="row"><code dir="ltr">{{ row.task.name }}</code>{% if row.task.description %}<div class="small text-body-secondary fw-normal" dir="ltr">{{ row.task.description }}</div>{% endif %}</th>
+            <td>{{ i18n.t('health.frequency.' ~ row.task.frequency.value) }}</td>
+            <td>{% if row.state and row.state.lastStartedAt %}<time datetime="{{ fmt.iso(row.state.lastStartedAt) }}">{{ fmt.dateTime(row.state.lastStartedAt) }}</time>{% else %}{{ i18n.t('health.never') }}{% endif %}</td>
+            <td>
+                {% if row.state and row.state.lastStatus %}
+                <span class="badge text-bg-{{ row.state.lastStatus == 'succeeded' ? 'success' : (row.state.lastStatus == 'failed' ? 'danger' : 'secondary') }}">{{ i18n.t('health.run.' ~ row.state.lastStatus) }}</span>
+                {% if row.state.lastError %}<div class="small text-danger" dir="ltr">{{ row.state.lastError }}</div>{% elseif row.state.lastSummary %}<div class="small" dir="ltr">{{ row.state.lastSummary }}</div>{% endif %}
+                {% endif %}
+            </td>
+            <td>{% if row.state and row.state.nextRunAt %}<time datetime="{{ fmt.iso(row.state.nextRunAt) }}">{{ fmt.dateTime(row.state.nextRunAt) }}</time>{% else %}{{ i18n.t('health.due') }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+<h2 class="h4 mt-4">{{ i18n.t('health.jobs.title') }}</h2>
+{% if jobs is empty %}
+<p>{{ i18n.t('health.jobs.empty') }}</p>
+{% else %}
+<div class="table-responsive">
+<table class="table table-sm align-top bg-body">
+    <caption class="visually-hidden">{{ i18n.t('health.jobs.title') }}</caption>
+    <thead>
+        <tr>
+            <th scope="col">{{ i18n.t('health.field.job') }}</th>
+            <th scope="col">{{ i18n.t('health.field.created') }}</th>
+            <th scope="col">{{ i18n.t('health.field.result') }}</th>
+            <th scope="col">{{ i18n.t('health.field.attempts') }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for job in jobs %}
+        <tr>
+            <th scope="row"><code dir="ltr">{{ job.type }}</code></th>
+            <td><time datetime="{{ fmt.iso(job.createdAt) }}">{{ fmt.dateTime(job.createdAt) }}</time></td>
+            <td>
+                <span class="badge text-bg-{{ job.status == 'succeeded' ? 'success' : (job.status == 'failed' ? 'danger' : 'secondary') }}">{{ i18n.t('health.job.' ~ job.status) }}</span>
+                {% if job.lastError %}<div class="small text-danger" dir="ltr">{{ job.lastError }}</div>{% elseif job.result %}<div class="small" dir="ltr">{{ job.result }}</div>{% endif %}
+            </td>
+            <td>{{ fmt.number(job.attempts) }} / {{ fmt.number(job.maxAttempts) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

@@ -71,6 +71,18 @@ final readonly class UserTokens
     }
 
     /**
+     * Deletes tokens that expired or were used before the cutoff (for the
+     * daily retention task, ADR-030).
+     */
+    public function prune(\DateTimeImmutable $before): int
+    {
+        $cutoff = $before->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s.u');
+        $expired = $this->db->table(self::TABLE)->where('expires_at', '<', $cutoff)->delete();
+
+        return $expired + $this->db->table(self::TABLE)->whereNotNull('used_at')->where('used_at', '<', $cutoff)->delete();
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     private function find(string $token, TokenType $type): ?array

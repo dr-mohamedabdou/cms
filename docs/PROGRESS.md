@@ -32,9 +32,9 @@ _Last updated: 2026-12-13_
 | Item | Status | Evidence / notes |
 |---|---|---|
 | ADR-030: scope, scheduler, backups, updates, management API, health, deferrals | Done | Owner approved starting Phase 11 on 2026-12-13 |
-| Scheduler (`schedule:run`, task state, lock), pseudo-cron, jobs | Not started | |
-| Health checks (`HealthService`, `bin/cms health`, *System → Health*) | Not started | |
-| Log and data retention (daily prune) | Not started | |
+| Scheduler (`schedule:run`, task state, lock), pseudo-cron, jobs | Done | `SchedulerTest` (due tasks, failures, lock, commands, jobs with retry/backoff/abandonment, pseudo-cron), `FrequencyTest`, `ScheduledPublishingTaskTest`, `PluginTaskTest` (plugin `scheduler` capability); pseudo-cron seen running in the E2E server |
+| Health checks (`HealthService`, `bin/cms health`, *System → Health*) | Done | `HealthTest` (every check, snapshot and notification, command exit codes, screen permission), `HealthReportTest`; screen in `AdminScreensTest` and the E2E sweep |
+| Log and data retention (daily prune) | Done | `SchedulerTest::testHousekeeping…` and `testAuthAndNotificationRetention`. Backup retention comes with backups. |
 | Local backup and restore, encrypted option | Not started | |
 | Signed manual updates with rollback | Not started | |
 | Management API v1: pairing and read-only endpoints | Not started | |
@@ -139,7 +139,7 @@ Known limitations:
 
 Known limitations:
 - No WYSIWYG editor: text uses a small inline-markup syntax (owner's choice, ADR-025). There are no image, gallery, file or raw-HTML blocks yet (Phase 7 and later).
-- Visibility and scheduling are enforced by services and tested, but visitors only meet them once routing arrives in Phase 8. `content:publish-scheduled` must be run by cron until the Phase 11 scheduler.
+- Visibility and scheduling are enforced by services and tested, but visitors only meet them once routing arrives in Phase 8. `content:publish-scheduled` must be run by cron until the Phase 11 scheduler (done: it is now a scheduler task).
 - Admin-defined content types are reached from "All content", not from their own menu entries.
 - Field options and nested fields are entered as JSON in the field-group form.
 - The Arabic texts have not been reviewed by a native speaker, and no manual screen-reader test has been done.
@@ -156,7 +156,7 @@ Known limitations:
 | Language management (`languages` table; add, edit, enable, disable, default; no delete), migration of the Phase 3 settings | Done | `AdminActionsTest`, installer and integration tests |
 | Locale formatting: Arabic-Indic or Latin digits, Gregorian or Hijri (Umm al-Qura), per-language date pattern, user or site timezone | Done | `LocaleFormatterTest`, `AdminScreensTest` |
 | Admin-language preference (profile and header switch; the user's preference wins) | Done | `AdminActionsTest`; E2E switches to Arabic with the keyboard |
-| Notifications (per recipient): account locked, invitation accepted, roles changed, two-factor reset; unread badge, mark read | Done | `AdminActionsTest`. Retention pruning waits for the Phase 11 scheduler. |
+| Notifications (per recipient): account locked, invitation accepted, roles changed, two-factor reset; unread badge, mark read | Done | `AdminActionsTest`. Retention pruning added in Phase 11 (`notifications.prune`). |
 | Screens: users, roles, languages, settings, audit log (filter, verify), account, notifications, two-factor setup with QR code | Done | `AdminScreensTest`, `AdminActionsTest`, `QrCodeSvgTest`, authorization matrix |
 | Sudo for dangerous actions; no privilege escalation through role editing | Done | `AdminActionsTest` (every sudo action, anti-escalation and the disabled-checkbox regression) |
 | Authorization matrix fills route placeholders with matching values (refusals must come from authorization, not a 404) | Done | `AuthorizationMatrixTest` |
@@ -168,7 +168,7 @@ Known limitations:
 - axe-core finds only part of WCAG failures. No manual screen-reader test (NVDA, VoiceOver) has been done.
 - The Arabic texts have not been reviewed by a native speaker.
 - An extension's own menu sections and labels cannot be translated until Phase 10 lets extensions ship catalogs.
-- Read notifications are kept until the Phase 11 scheduler adds pruning.
+- Read notifications are kept until the Phase 11 scheduler adds pruning (done: removed after 90 days).
 
 ## Phase 4 checklist
 
