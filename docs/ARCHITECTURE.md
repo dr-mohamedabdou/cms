@@ -1,6 +1,15 @@
 # Architecture
 
-Status: **Proposed. Awaiting approval** (Phase 1 deliverable). Decision rationale lives in [DECISIONS.md](DECISIONS.md) and is cited as `ADR-nnn`.
+Status: approved design (Phase 1 deliverable, accepted on 2026-12-06; not yet released). Decision rationale lives in [DECISIONS.md](DECISIONS.md) and is cited as `ADR-nnn`.
+
+**Where 1.0 differs from this design** (checked against the code in the Phase 12 review; the later phase ADRs give the reasons):
+
+- **Blocks (§ Content):** built are paragraph, heading, list, quote, image, gallery, file, embed (YouTube and Vimeo only), table, button, columns and the reusable-block reference. There is no raw-HTML block and no HTML sanitizer yet, because no content stores HTML (ADR-025, SECURITY.md §0).
+- **Uploads:** SVG is refused, with no setting to allow it.
+- **Caching:** there is no PSR-16 object cache and no APCu use. Caches are files: the anonymous full-page cache and, in production, the compiled Twig templates, container and route table. Settings are cached per request.
+- **Email** is sent during the request through `symfony/mailer`, not queued through jobs.
+- **Seams:** `LocalLicenseProvider` gives the community edition and checks offline signed license files, with no `licenses` table. Backups are `Cms\Backup\BackupService` (a `.cmsbak` stream, not an SQL dump and zip), and `BackupProviderInterface` is bound to `NullBackupProvider` until off-site targets exist. `ManualUpdateProvider` reads signed packages placed in `storage/updates/` or given to the console; they are not uploaded through the administration.
+- **Project tree:** `src/Security/` holds crypto and the actor context only. Rate limiting is in `src/Auth/`, the audit log in `src/Audit/`, and package integrity in `src/Extension/`.
 
 Contents:
 1. [Architectural principles](#1-architectural-principles)

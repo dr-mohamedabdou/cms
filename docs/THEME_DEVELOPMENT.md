@@ -2,13 +2,12 @@
 
 Status: **Implemented in Phase 8** (approved by the owner on 2026-12-12; not yet released), except where §0 says otherwise. This defines the Release 1 theme contract; the decisions are in ADR-027.
 
-## 0. What Phase 8 implements
+## 0. What is implemented
 
 - **Implemented:** the manifest and its validation (§3), the template hierarchy and selectable templates (§4), child themes (one level), asset publishing, theme settings with a generated admin form (types `color`, `boolean`, `text`, `select`, `media`), menu locations and regions, and the bundled `default` theme.
 - **Functions available today:** `t`, `url`, `url_path`, `home_url`, `search_url`, `asset`, `core_asset`, `render_blocks`, `field`, `query`, `media`, `media_list`, `menu`, `region`, `region_has_blocks`, `language_switcher`, `seo_head`, `format_date`, `format_datetime`, `iso_date`, `format_number`, `csp_nonce` and `hook` (`hook('head')` and `hook('body_end')` print what active plugins add; PLUGIN_DEVELOPMENT.md §5). Active plugins with the `twig.extensions` capability add functions named `{slug_with_underscores}_{name}`. `theme.settings` holds the theme's settings.
 - **Accepted by the validator but not applied yet:** `image_sizes`, `supports.block_styles` and `supports.dark_mode`.
-- **Deferred to Phase 10:** the Twig sandbox for third-party themes, theme upload, signatures and `checksums.json` (§9 and §10). In Phase 8, themes are copied onto the server by the operator and trusted like other code there.
-- **Phase 10 (in progress):** every theme now renders in the Twig sandbox (§9), and themes can be uploaded as zip files under the install policy (§10).
+- **Added in Phase 10:** every theme renders in the Twig sandbox (§9), and themes can be uploaded as zip files, optionally signed, under the install policy (§10). Themes carry no `checksums.json`: the CMS records a checksum of the theme folder when it is installed, and `bin/cms integrity:check` and the weekly integrity task (shown under System → Health) report a theme that has changed since.
 - **`seo_head()`** prints the title, the description, a `robots` meta (`noindex` and/or `nofollow` from the item's SEO panel, or both while "Discourage search engines" is on), the canonical URL, `hreflang` alternates (left out on `noindex` pages), Open Graph (`og:type`, `og:site_name`, `og:title`, `og:description`, `og:url`, `og:locale` with alternates, `og:image` with its size and alt text), a Twitter card, and the page's JSON-LD (Organization, WebSite, BreadcrumbList, Article) in one `<script type="application/ld+json">` carrying the CSP nonce. Themes must not print these tags themselves (Phase 9, ADR-028).
 - **Developing a theme:** assets are published once per version. After changing a file under `assets/`, raise the theme's `version` (or delete `public/assets/ext/theme-{slug}/`) to publish it again.
 

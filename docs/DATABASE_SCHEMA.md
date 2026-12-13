@@ -1,6 +1,6 @@
 # Database Schema
 
-Status: **Proposed. Awaiting approval.** It covers Release 1 tables, plus tables reserved now so Release 2 and 3 need no restructuring.
+Status: approved design (accepted with Phase 1 on 2026-12-06; not yet released). It covers Release 1 tables, plus tables reserved so Release 2 and 3 need no restructuring. Entries marked *Phase n* or *as built* describe the migrations. Checked during the Phase 12 review: every table a 1.0 install creates is described here, and three described tables are not created (`sessions`, deferred by ADR-023; `licenses`; `management_commands`).
 
 ## 1. Conventions
 
@@ -80,7 +80,7 @@ The same ERD with columns lives in [§5 Table definitions](#5-table-definitions)
 | Navigation and presentation | `menus`, `menu_items`, `menu_location_assignments`, `region_blocks` | R1 |
 | Routing and SEO | `url_paths`, `redirects`, `seo_meta` | R1 |
 | Security and audit | `audit_log` | R1 |
-| Platform | `backups`, `update_history`, `licenses`, `management_peers`, `management_nonces`, `management_commands` | R1 (tables), R3 (full use) |
+| Platform | `backups`, `update_history`, `licenses` (not in 1.0), `management_peers`, `management_nonces`, `management_pairing_codes`, `management_commands` (not in 1.0) | R1 (tables), R3 (full use) |
 
 ## 4. Key modelling decisions
 
@@ -268,11 +268,11 @@ Indexes: IX(occurred_at), IX(actor_type, actor_id), IX(subject_type, subject_id)
 
 **backups** *(Phase 11, migration `2026_12_14_100100`)*: `id`, `uuid` BINARY(16) UQ, `provider` VARCHAR(32) (`local`), `type` ENUM(`database`,`full`), `trigger` ENUM(`manual`,`scheduled`,`pre_restore`,`pre_update`,`imported`), `status` ENUM(`running`,`succeeded`,`failed`), `location` VARCHAR(255) (the file name in `storage/backups/`, never a path), `size` BIGINT, `checksum_sha256` CHAR(64) NULL, `encrypted` BOOL, `includes_config` BOOL, `core_version` VARCHAR(32), `note` VARCHAR(255) NULL, `started_at`, `finished_at` NULL, `error` TEXT NULL, `created_by` (FK users, SET NULL). Indexes: IX(status, started_at), IX(trigger, started_at). The table is not itself backed up or restored, so the list survives a restore. The R1 sketch's `files` type was not built: a full backup covers the files.
 **update_history** *(Phase 11, migration `2026_12_14_100200`)*: `id`, `uuid` BINARY(16) UQ, `component` VARCHAR(96) (`core`; `plugin:x` / `theme:x` later), `from_version` VARCHAR(32), `to_version` VARCHAR(32), `package_checksum` CHAR(64) (SHA-256 of the zip), `signature_key_id` VARCHAR(96), `status` ENUM(`staged`,`succeeded`,`rolled_back`,`failed`), `backup_uuid` BINARY(16) NULL (the `pre_update` backup), `log` MEDIUMTEXT, `started_at`, `finished_at` NULL, `created_by` (FK users, SET NULL). Index: IX(status, started_at). Like `backups`, the table is not backed up or restored, so a rollback keeps its own record.
-**licenses**: `id`, `provider`, `edition`, `license_id` VARCHAR(64), `payload` JSON, `signature` VARBINARY(64), `status` ENUM(`valid`,`grace`,`expired`,`invalid`,`community`), `valid_until`, `last_checked_at`, `installed_at`.
+**licenses** *(not created in 1.0: the only provider is `LocalLicenseProvider`, which needs no storage and calls no licensing server; the table arrives with the first paid edition)*: `id`, `provider`, `edition`, `license_id` VARCHAR(64), `payload` JSON, `signature` VARBINARY(64), `status` ENUM(`valid`,`grace`,`expired`,`invalid`,`community`), `valid_until`, `last_checked_at`, `installed_at`.
 **management_peers** *(Phase 11, migration `2026_12_14_100300`)*: `id`, `uuid` BINARY(16) UQ, `platform_id` VARCHAR(64), `name` VARCHAR(191), `base_url` VARCHAR(255) NULL, `public_key` BINARY(32), `key_id` VARCHAR(96) (`platform:{platform_id}`), `scopes` JSON, `mode` ENUM(`pull`,`push`,`both`), `status` ENUM(`pending`,`active`,`revoked`), `paired_by` (FK users, SET NULL; the administrator who created the code, then the one who confirmed), `created_at`, `paired_at` NULL, `last_seen_at` NULL, `revoked_at` NULL. Indexes: IX(key_id, status), IX(status).
 **management_nonces** *(Phase 11)*: `nonce` BINARY(16) PK, `peer_id` (FK management_peers, CASCADE), `expires_at` (IX). Pruned daily; not backed up.
 **management_pairing_codes** *(Phase 11)*: `id`, `code_hash` CHAR(64) UQ (SHA-256 of the code), `scopes` JSON, `mode`, `created_by` (FK users, SET NULL), `created_at`, `expires_at` (IX), `used_at` NULL. Pruned a day after expiry; not backed up.
-**management_commands** (R3 use): `id`, `uuid`, `peer_id`, `command`, `payload` JSON, `status`, `received_at`, `executed_at`, `result` JSON.
+**management_commands** (R3 use; *not created in 1.0, because management API v1 only reads*): `id`, `uuid`, `peer_id`, `command`, `payload` JSON, `status`, `received_at`, `executed_at`, `result` JSON.
 
 ## 6. Release 3 compatibility checklist
 

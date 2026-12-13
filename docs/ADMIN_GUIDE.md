@@ -96,3 +96,59 @@ Go through the post-installation checklist in INSTALLATION.md §6, then:
 - Review the *Audit log* from time to time, and run *Verify*.
 - Keep the site updated, and remove plugins and themes you do not use.
 - Never put the project's folders other than `public/` inside the web root (INSTALLATION.md §2). The installer refuses to continue when they can be reached from the web; if you move the site later, check that `/config/app.php` and `/storage/` are not served.
+
+## 12. Console commands
+
+Where the host gives you a shell (or a cron job, for one-off commands), `php bin/cms` does what the admin does and more. `php bin/cms list` shows these commands and `php bin/cms help COMMAND` their options. `integrity:generate` is for release builds only.
+
+| Command | Purpose |
+|---|---|
+| `about` | Show version, environment, paths and database status |
+| `down` | Put the site into maintenance mode (HTTP 503) |
+| `health` | Run the health checks (exit code 1 when one fails) |
+| `install` | Install the CMS from a JSON configuration file |
+| `migrate` | Apply pending database migrations |
+| `safe-mode` | Turn safe mode on or off, or show it (no plugins are loaded while it is on) |
+| `up` | End maintenance mode |
+| `audit:verify` | Verify the audit log hash chain |
+| `backup:create` | Back up the database, or the database and files (--full) |
+| `backup:delete` | Delete a backup and its file |
+| `backup:import` | Check a backup file made elsewhere and add it to the list |
+| `backup:list` | List the backups |
+| `backup:restore` | Restore a backup (a pre-restore backup is taken first) |
+| `backup:verify` | Read a whole backup and check that it is intact |
+| `cache:clear` | Delete compiled container, route and data caches |
+| `content:publish-scheduled` | Publish scheduled content and unpublish expired content |
+| `content:reindex` | Rebuild the content field index and relations |
+| `extension:list` | List the plugins on disk and their state |
+| `extension:sync` | Rebuild storage/extensions/plugins.json from the extensions table |
+| `identity:show` | Show the installation identity, clone status and license status (JSON) |
+| `install:lock` | Restore storage/installed.lock for an installed site |
+| `integrity:check` | Compare the core and the installed extensions with their recorded checksums |
+| `integrity:generate` | Write resources/integrity/core.json for a release build |
+| `key:rotate` | Generate a new application key and re-encrypt stored secrets |
+| `management:peers` | List the central platforms paired with this site |
+| `management:revoke` | Unpair a central platform at once |
+| `migrate:rollback` | Roll back the most recent migration batch(es) |
+| `migrate:status` | Show applied and pending migrations |
+| `pack:apply` | Apply a starter pack: content types, pages, menus and settings (once per pack) |
+| `pack:list` | List the starter packs in extensions/starter-packs |
+| `pack:remove-samples` | Move a starter pack's sample content to the trash |
+| `plugin:activate` | Activate an installed plugin and grant the capabilities it requests |
+| `plugin:deactivate` | Deactivate an active plugin |
+| `plugin:install` | Install a plugin found in extensions/plugins (migrations, install()) |
+| `plugin:uninstall` | Uninstall an inactive plugin (its data too, unless --keep-data) |
+| `plugin:upgrade` | Upgrade a plugin to the newer version on disk |
+| `rbac:sync` | Register permissions and system roles defined in code |
+| `route:list` | List HTTP routes with the permission each requires |
+| `schedule:list` | List the scheduled tasks and when they last and next run |
+| `schedule:run` | Run the scheduled tasks that are due (from cron, every minute) |
+| `token:create` | Create a personal access token for the content API (shown once) |
+| `update:apply` | Verify and apply a signed core update package (rolled back if it fails) |
+| `update:finish` | Finish a staged core update (migrations, health checks); rolls back on failure |
+| `update:rollback` | Undo the last core update: previous files and the database as it was before it |
+| `update:status` | Show the version, a staged update and the update history |
+| `user:create` | Create a user with a password (use user:invite to let them choose one) |
+| `user:invite` | Invite a user by email; they choose their own password |
+| `user:list` | List users, their roles and status |
+| `user:update` | Unlock, suspend or activate a user, reset their 2FA, or set their roles |

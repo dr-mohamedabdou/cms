@@ -53,8 +53,20 @@
 - [ ] Docs updated (relevant `docs/*.md`, CHANGELOG, PROGRESS)
 - [ ] CI green, including architecture and core-only jobs
 
-## 6. CI pipeline (GitHub Actions, planned)
-`lint → static → architecture → unit → integration (matrix) → http → e2e + a11y → package`. Nightly: compatibility matrix, visual regression, ZAP, performance.
+## 6. CI pipeline (GitHub Actions)
+The original plan was `lint → static → architecture → unit → integration (matrix) → http → e2e + a11y → package`, with a nightly run. As built, `.github/workflows/ci.yml` runs every job on every push and pull request, with no nightly schedule:
+
+| Job | What it runs |
+|---|---|
+| Style, static analysis, layers | `composer validate`, PHP-CS-Fixer, PHPStan (max), deptrac, `composer audit` |
+| PHP 8.3/8.4 × MySQL 8.0/8.4 and MariaDB 10.6/10.11 (8 jobs) | The whole PHPUnit suite with `--fail-on-skipped`, including the `performance` group and the query-count tests |
+| Core only | With every theme, plugin and starter pack removed: the unit, HTTP and architecture suites and the `core-only` integration group |
+| Accessibility and keyboard | The Playwright suite: axe-core, keyboard, reflow and the default theme's screenshot comparison |
+| Release packages and upgrade from a release candidate | Builds signed packages with a throwaway key and upgrades an installed release candidate |
+| Install package on Apache with mod_php, and real SMTP | `tools/ci/apache-check.sh` and `tools/ci/smtp-check.sh` |
+| Docker development environment | Builds the image and runs the suite in it |
+
+Not built: an automated ZAP scan (the external penetration test is owner-held, ADR-031) and a concurrent load test.
 
 ## 7. Default theme accessibility (Phase 8 exit criteria)
 
