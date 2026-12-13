@@ -141,7 +141,7 @@ final class InstallInputTest extends TestCase
         self::assertSame([], glob($site . '/storage/tmp/exposure-probe-*') ?: [], 'The probe file is removed');
     }
 
-        public function testRequirementsPassOnThisServer(): void
+    public function testRequirementsPassOnThisServer(): void
     {
         $site = TestApplication::temporarySiteRoot();
         $checker = new RequirementsChecker($paths = Paths::detect(dirname(__DIR__, 3), $site . '/public', $site), new WebRootExposureCheck($paths));
