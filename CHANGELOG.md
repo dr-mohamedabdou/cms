@@ -119,6 +119,8 @@ All notable changes to this project are documented here. The format follows [Kee
   - New setting type `Text` (may be empty, allows line breaks).
   - Tests: `SeoMetaTest`, `SitemapTest`, `RedirectTest`, the authorization matrix for the new routes, and E2E coverage of the new screens.
 
+- Phase 10 approved. ADR-030 records the Phase 11 (operations) scope and choices.
+
 - Phase 10 extensions and content API (in progress, not released):
   - Plugin engine: manifests, capabilities, the lifecycle (install, activate, deactivate, upgrade, uninstall with or without data), per-plugin migrations with a table-name linter, failure isolation and safe mode. Console commands `extension:*`, `plugin:*`, `safe-mode`, `integrity:check` and `integrity:generate`.
   - Install policy, package checksums, Ed25519 signatures against `resources/security/trusted-keys.json`, and a core integrity check.

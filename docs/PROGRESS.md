@@ -2,12 +2,12 @@
 
 This is the honest status of the project. **Never mark an unfinished feature as complete.** Status values: `Not started`, `In progress`, `Blocked`, `Complete` (Complete means implementation, validation, authorization, error handling, migrations, tests and docs are all done, and CI is green).
 
-_Last updated: 2026-12-12_
+_Last updated: 2026-12-13_
 
 ## Current phase
-**Phase 10: Extensions & starter packs. In progress.**
-- Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, and Phases 8 and 9 on 2026-12-12 (see the [approval record](DECISIONS.md#approval-record)).
-- Phase 10 scope and choices: [ADR-029](DECISIONS.md#adr-029-phase-10-extensions-starter-packs-and-content-api-scope-and-implementation-choices).
+**Phase 11: Operations. In progress.**
+- Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, and Phase 10 on 2026-12-13 (see the [approval record](DECISIONS.md#approval-record)).
+- Phase 11 scope and choices: [ADR-030](DECISIONS.md#adr-030-phase-11-operations-scope-and-implementation-choices).
 - Open question Q1 remains: the original specification is not in the repository.
 
 ## Phase status
@@ -23,9 +23,25 @@ _Last updated: 2026-12-12_
 | 7. Media library | **In progress** (owner-approved) | All exit criteria pass, locally and in CI. Approved 2026-12-07. Not marked Complete: SVG is refused, files are not scanned for malware, the Arabic texts are not natively reviewed and there is no manual screen-reader test. |
 | 8. Themes, frontend, menus & routing | **In progress** (owner-approved) | Automated exit criteria pass and CI is green. Approved 2026-12-12. Not marked Complete: the manual accessibility checklist is not done and the Arabic texts are not natively reviewed. |
 | 9. SEO | **In progress** (owner-approved) | Automated exit criteria pass and CI is green. Approved 2026-12-12. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the new screens. |
-| 10. Extensions & starter packs | **In progress** (ready for owner review) | All exit criteria pass and CI is green. Not marked Complete: awaiting owner review, the Arabic texts are not natively reviewed and there is no manual screen-reader test of the new screens. See the Phase 10 checklist |
-| 11. Operations (scheduler, backup, updates, management API) | Not started | Replaces the null backup and update providers from Phase 3 |
+| 10. Extensions & starter packs | **In progress** (owner-approved) | All exit criteria pass and CI is green. Approved 2026-12-13. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the new screens. |
+| 11. Operations (scheduler, backup, updates, management API) | **In progress** | See the Phase 11 checklist |
 | 12. Hardening & release | Not started | Candidate: optional install token (ADR-022 known risk) |
+
+## Phase 11 checklist
+
+| Item | Status | Evidence / notes |
+|---|---|---|
+| ADR-030: scope, scheduler, backups, updates, management API, health, deferrals | Done | Owner approved starting Phase 11 on 2026-12-13 |
+| Scheduler (`schedule:run`, task state, lock), pseudo-cron, jobs | Not started | |
+| Health checks (`HealthService`, `bin/cms health`, *System → Health*) | Not started | |
+| Log and data retention (daily prune) | Not started | |
+| Local backup and restore, encrypted option | Not started | |
+| Signed manual updates with rollback | Not started | |
+| Management API v1: pairing and read-only endpoints | Not started | |
+| Exit criterion: update-with-rollback E2E passes | Not started | |
+| Exit criterion: backup → restore round-trip test passes | Not started | |
+| Exit criterion: signed-request verification tests pass | Not started | |
+| Docs, E2E sweep, CI | Not started | |
 
 ## Phase 10 checklist
 
