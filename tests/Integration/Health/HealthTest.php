@@ -13,6 +13,8 @@ use Cms\Foundation\Paths;
 use Cms\Health\Command\HealthCommand;
 use Cms\Health\HealthService;
 use Cms\Health\HealthStatus;
+use Cms\Health\WebRoot\Exposure;
+use Cms\Health\WebRoot\WebRootMonitor;
 use Cms\Platform\Identity\IdentityService;
 use Cms\Scheduler\Scheduler;
 use Cms\Scheduler\TaskRun;
@@ -21,6 +23,7 @@ use Cms\Tests\Support\AuthTestCase;
 use Cms\Tests\Support\AuthTestProvider;
 use Cms\Tests\Support\HealthTestProvider;
 use Cms\Tests\Support\TestApplication;
+use Nyholm\Psr7\ServerRequest;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -42,6 +45,7 @@ final class HealthTest extends AuthTestCase
         self::assertSame('ok:ok', $statuses['php']);
         self::assertSame('fail:missing', $statuses['identity'], 'The test site has no installation identity.');
         self::assertSame('ok:not_checked', $statuses['integrity']);
+        self::assertSame('ok:not_checked', $statuses['webroot'], 'Only a web request can check the web root.');
         self::assertArrayHasKey('disk', $statuses);
         self::assertSame(HealthStatus::Fail, $report->status());
 
@@ -151,6 +155,51 @@ final class HealthTest extends AuthTestCase
         self::assertContains('database', array_column($data['checks'], 'name'));
     }
 
+    /**
+     * Regression for security review SR-09: the web-root check ran only in the
+     * installer, so a site moved later with its whole project served was never
+     * reported.
+     */
+    public function testTheWebRootIsCheckedAfterInstallation(): void
+    {
+        $paths = $this->app->make(Paths::class);
+        $monitor = $this->app->make(WebRootMonitor::class);
+        $request = static fn(?string $root): ServerRequest => new ServerRequest('GET', 'https://example.test/admin', [], null, '1.1', $root === null ? [] : ['DOCUMENT_ROOT' => $root]);
+
+        self::assertSame(Exposure::Outside, $monitor->observe($request($paths->public())));
+        self::assertSame('ok:ok', $this->webRootStatus());
+        $checkedAt = $monitor->last()['checked_at'] ?? null;
+
+        // The site is moved: the whole project is now the document root.
+        $this->clock()->advance('+1 hour');
+        self::assertSame(Exposure::Inside, $monitor->observe($request($paths->siteRoot)), 'A new document root is checked at once, without waiting a day');
+        self::assertSame('fail:inside', $this->webRootStatus(), 'No server address, so no HTTP probe: inside the web root fails');
+        self::assertSame(HealthStatus::Fail, $this->health()->run()->status());
+        self::assertNotEquals($checkedAt, $checkedAt = $monitor->last()['checked_at'] ?? null);
+
+        $this->clock()->advance('+1 hour');
+        $monitor->observe($request($paths->siteRoot));
+        self::assertEquals($checkedAt, $monitor->last()['checked_at'] ?? null, 'The same document root is not checked again within a day');
+        $this->clock()->advance('+1 day');
+        $monitor->observe($request($paths->siteRoot));
+        self::assertNotEquals($checkedAt, $monitor->last()['checked_at'] ?? null, 'A day later it is checked again');
+
+        self::assertSame(Exposure::Unknown, $monitor->observe($request(null), true));
+        self::assertSame('warn:unknown', $this->webRootStatus());
+
+        $tester = new CommandTester($this->app->make(HealthCommand::class));
+        $tester->execute([]);
+        self::assertStringContainsString('The web server did not report its document root', $tester->getDisplay(), 'The console reports the stored result');
+    }
+
+    private function webRootStatus(): string
+    {
+        $check = $this->health()->run()->check('webroot');
+        self::assertNotNull($check);
+
+        return $check->status->value . ':' . $check->message;
+    }
+
     public function testTheAdminScreenNeedsItsPermission(): void
     {
         $owner = $this->createUser('owner@example.test', [SystemRoles::SUPER_ADMIN], twoFactor: true);
@@ -171,6 +220,8 @@ final class HealthTest extends AuthTestCase
         self::assertStringContainsString('content.publish-scheduled', $html);
         self::assertStringContainsString('bin/cms schedule:run', $html);
         self::assertStringContainsString('The installation identity is missing.', $html);
+        self::assertStringContainsString('Web root', $html, 'Viewing the screen runs the web-root check');
+        self::assertNotNull($this->app->make(WebRootMonitor::class)->last());
     }
 
     private function summary(string $name): string

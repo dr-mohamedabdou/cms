@@ -81,7 +81,7 @@ The REST API under `/api/v1` lets other systems read (and, if allowed, write) co
 
 ## 10. Keeping the site healthy
 
-- **Health** (*System → Health*): PHP and its extensions, the database and pending migrations, writable storage folders, cron, disk space, recent errors in the log, the installation identity, backups, updates and the integrity of the core files, with what to do about each warning. `php bin/cms health` gives the same answer from a shell.
+- **Health** (*System → Health*): PHP and its extensions, the database and pending migrations, writable storage folders, cron, disk space, recent errors in the log, the installation identity, whether private folders can be reached from the web, backups, updates and the integrity of the core files, with what to do about each warning. `php bin/cms health` gives the same answer from a shell. Only a web request can see the web server's document root, so the web-root check runs when you open *System → Health*, and from the dashboard once a day or as soon as the document root changes; the shell, the hourly snapshot and the management API report its last result.
 - **Backups** (*System → Backups*): see INSTALLATION.md §5a. Download backups and keep copies away from the server; test a restore now and then.
 - **Updates** (*System → Updates*): see INSTALLATION.md §7. Only packages signed by the publisher are accepted, and the last update can be undone.
 - **Maintenance mode**: `php bin/cms down --allow=YOUR.IP` shows visitors a "back soon" page (HTTP 503); `php bin/cms up` ends it. Updates and restores do this by themselves.
@@ -95,7 +95,7 @@ Go through the post-installation checklist in INSTALLATION.md §6, then:
 - Make every administrator use two-step verification.
 - Review the *Audit log* from time to time, and run *Verify*.
 - Keep the site updated, and remove plugins and themes you do not use.
-- Never put the project's folders other than `public/` inside the web root (INSTALLATION.md §2). The installer refuses to continue when they can be reached from the web; if you move the site later, check that `/config/app.php` and `/storage/` are not served.
+- Never put the project's folders other than `public/` inside the web root (INSTALLATION.md §2). The installer refuses to continue when they can be reached from the web. After a move, the web-root health check reports the same problem the next time an administrator opens the dashboard or *System → Health*; you can also check by hand that `/config/app.php` and `/storage/` are not served.
 
 ## 12. Console commands
 

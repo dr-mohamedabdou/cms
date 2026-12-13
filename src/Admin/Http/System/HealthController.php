@@ -7,6 +7,7 @@ namespace Cms\Admin\Http\System;
 use Cms\Admin\Http\AdminPage;
 use Cms\Foundation\Paths;
 use Cms\Health\HealthService;
+use Cms\Health\WebRoot\WebRootMonitor;
 use Cms\Scheduler\Job\JobQueue;
 use Cms\Scheduler\SchedulerLock;
 use Cms\Scheduler\TaskRegistry;
@@ -16,7 +17,7 @@ use Psr\Http\Message\ServerRequestInterface;
 
 /**
  * System → Health: the live checks, the scheduled tasks and recent jobs
- * (ADR-030). Read-only.
+ * (ADR-030). It changes no data; viewing it re-runs the web-root check.
  */
 final readonly class HealthController
 {
@@ -28,10 +29,13 @@ final readonly class HealthController
         private SchedulerLock $lock,
         private JobQueue $jobs,
         private Paths $paths,
+        private WebRootMonitor $webRoot,
     ) {}
 
     public function __invoke(ServerRequestInterface $request): ResponseInterface
     {
+        // Only a web request knows the document root: check it before the report (SR-09).
+        $this->webRoot->observe($request, true);
         $states = $this->states->all();
         $tasks = [];
         foreach ($this->tasks->all() as $name => $task) {

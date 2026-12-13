@@ -49,6 +49,7 @@ final class HealthServiceProvider implements ServiceProviderInterface, Permissio
             Check\ErrorLogCheck::class,
             Check\PhpCheck::class,
             Check\IdentityCheck::class,
+            Check\WebRootCheck::class,
         ];
     }
 }

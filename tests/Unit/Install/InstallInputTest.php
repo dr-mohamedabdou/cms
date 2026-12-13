@@ -7,6 +7,7 @@ namespace Cms\Tests\Unit\Install;
 use Cms\Auth\Password\PasswordPolicy;
 use Cms\Contracts\Validation\ValidationException;
 use Cms\Foundation\Paths;
+use Cms\Health\WebRoot\WebRootExposure;
 use Cms\Install\InstallRequest;
 use Cms\Install\Requirements\RequirementsChecker;
 use Cms\Install\Requirements\RequirementStatus;
@@ -19,6 +20,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PasswordPolicy::class)]
 #[CoversClass(RequirementsChecker::class)]
 #[CoversClass(WebRootExposureCheck::class)]
+#[CoversClass(WebRootExposure::class)]
 final class InstallInputTest extends TestCase
 {
     /**
@@ -101,7 +103,7 @@ final class InstallInputTest extends TestCase
     {
         $site = TestApplication::temporarySiteRoot();
         $paths = Paths::detect($site, $site . '/public', $site);
-        $check = new WebRootExposureCheck($paths);
+        $check = new WebRootExposureCheck(new WebRootExposure($paths));
 
         self::assertSame(RequirementStatus::Pass, $check->check($site . '/public', null)->status, 'Document root = public/');
         self::assertSame(RequirementStatus::Fail, $check->check($site, null)->status, 'Whole project inside the document root');
@@ -118,7 +120,7 @@ final class InstallInputTest extends TestCase
     {
         $site = TestApplication::temporarySiteRoot();
         $paths = Paths::detect($site, $site . '/public', $site);
-        $check = new WebRootExposureCheck($paths);
+        $check = new WebRootExposureCheck(new WebRootExposure($paths));
         $port = self::freePort();
         $server = proc_open([PHP_BINARY, '-S', '127.0.0.1:' . $port, '-t', $site], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
         self::assertIsResource($server);
@@ -144,7 +146,7 @@ final class InstallInputTest extends TestCase
     public function testRequirementsPassOnThisServer(): void
     {
         $site = TestApplication::temporarySiteRoot();
-        $checker = new RequirementsChecker($paths = Paths::detect(dirname(__DIR__, 3), $site . '/public', $site), new WebRootExposureCheck($paths));
+        $checker = new RequirementsChecker($paths = Paths::detect(dirname(__DIR__, 3), $site . '/public', $site), new WebRootExposureCheck(new WebRootExposure($paths)));
         $results = $checker->check($site . '/public');
 
         self::assertTrue(RequirementsChecker::passes($results), implode("\n", array_map(static fn($r): string => $r->id . ': ' . $r->status->value, $results)));

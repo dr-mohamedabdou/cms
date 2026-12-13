@@ -136,7 +136,7 @@ deptrac:
     Site: [Foundation, Contracts, Http, Settings, Platform, I18n]
     Maintenance: [Foundation, Contracts, Http, Console]
     Console: [Foundation, Contracts, Http, Database, Logging, Security]
-    Install: [StarterPack, Extension, Foundation, Contracts, Http, Console, Database, Security, Settings, Platform, I18n, View, Session, Auth, Audit]
+    Install: [Health, StarterPack, Extension, Foundation, Contracts, Http, Console, Database, Security, Settings, Platform, I18n, View, Session, Auth, Audit]
     Session: [Foundation, Contracts, Http]
     Mail: [Foundation, Contracts]
     Audit: [Foundation, Contracts, Database, Logging, Security, Console]
