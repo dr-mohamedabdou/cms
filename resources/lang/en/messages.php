@@ -1703,4 +1703,8 @@ return [
     'validation.management.platform_public_key' => 'The platform key is not valid.',
     'validation.management.base_url' => 'The platform address is not valid.',
     'validation.management.body' => 'The request must be a JSON object.',
+    'install.token' => 'Installation token',
+    'install.token_intro' => 'To show that you control this server, open the file {path} in your site folder with your host’s file manager and paste its contents here. The file is deleted when installation finishes.',
+    'install.field.install_token' => 'Token',
+    'install.error.token' => 'The token does not match the one in the file.',
 ];

@@ -24,7 +24,7 @@ Status: **Proposed. Awaiting approval.** Release 1 implementation targets are ma
   - Once installed, `/install` answers 404.
   - If the lock file is deleted while the identity exists, the whole site answers 503 and the installer stays closed until the operator runs `bin/cms install:lock`.
   - If the database cannot be reached to check, the site also answers 503 rather than opening the installer.
-- **Known risk (ADR-022):** between uploading the files and completing the web installer, anyone who reaches the site can run the installer. Install immediately after upload, or use `bin/cms install`. An optional install token is planned for Phase 12.
+- **Install token (ADR-031, closes the ADR-022 risk; implemented in Phase 12):** the web installer works only with a one-time token. Its first request writes 32 random bytes, hex-encoded, to `storage/install-token.txt` (outside the web root, mode 0600). The form asks for it and checks it before any other field (a missing or wrong token gets 403); the page names the file but never shows the token. Only someone who can read the server's files can therefore install. The file is removed once either installer succeeds; `bin/cms install` does not ask for it.
 - The installer form uses the same session-bound CSRF token as every other form (**implemented in Phase 4**; it replaced the interim double-submit cookie of ADR-022).
 - Production mode never displays stack traces. `APP_DEBUG` is refused in production unless an IP allow-list is set.
 

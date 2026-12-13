@@ -51,6 +51,7 @@ Open the site in a browser; every page redirects to `/install` until the CMS is 
 Planned steps (design):
 
 1. **Language:** Arabic or English for the installer UI.
+   **Install token (Phase 12):** the first visit to `/install` creates `storage/install-token.txt`. Open it with your host's file manager and paste its contents into the *Install token* field. This proves you control the server's files, so a visitor who finds the site before you cannot install it. The file is removed when installation succeeds.
 2. **Requirements check:** PHP version, extensions, writable `config/` and `storage/`, rewrite working, **web-root exposure probe**.
 3. **Database:** host, port, name, user, password and table prefix. The installer tests the connection, checks the version, charset support and privileges, and refuses a non-empty database that has the same prefix.
 4. **Site:** site name, default language, enabled languages (Arabic and English at installation; more can be added afterwards under *Languages*), timezone, base URL (detected, confirmable) and environment (production/staging/development).

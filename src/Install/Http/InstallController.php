@@ -15,6 +15,7 @@ use Cms\I18n\LocalizedTranslator;
 use Cms\Install\InstallationFailedException;
 use Cms\Install\Installer;
 use Cms\Install\InstallRequest;
+use Cms\Install\InstallToken;
 use Cms\Install\Requirements\RequirementResult;
 use Cms\Install\Requirements\RequirementsChecker;
 use Cms\Session\CsrfMiddleware;
@@ -41,6 +42,7 @@ final readonly class InstallController
         private Installer $installer,
         private PasswordPolicy $passwords,
         private PackLoader $packs,
+        private InstallToken $token,
     ) {}
 
     public function show(ServerRequestInterface $request): ResponseInterface
@@ -59,7 +61,13 @@ final readonly class InstallController
         }
         $locale = $this->locale($request);
         $values = $input;
-        unset($values['db_password'], $values['admin_password'], $values['admin_password_confirmation'], $values[CsrfMiddleware::FIELD]);
+        unset($values['db_password'], $values['admin_password'], $values['admin_password_confirmation'], $values['install_token'], $values[CsrfMiddleware::FIELD]);
+
+        // The token comes first: without it, nothing else in the form is looked at.
+        $token = $input['install_token'] ?? '';
+        if (!is_string($token) || !$this->token->matches($token)) {
+            return $this->form($request, $locale, $values + $this->defaults($request, $locale), ['install_token' => 'install.error.token'], 403);
+        }
 
         try {
             $install = InstallRequest::fromArray($input, $this->passwords);
@@ -88,6 +96,7 @@ final readonly class InstallController
     private function form(ServerRequestInterface $request, string $locale, array $values, array $errors, int $status = 200): ResponseInterface
     {
         $results = $this->requirements->check($this->documentRoot($request), $this->publicUrl($request));
+        $this->token->ensure();
         $session = $request->getAttribute(RequestAttribute::SESSION);
         if (!$session instanceof Session) {
             throw new \LogicException('The installer needs the session middleware.');
@@ -107,6 +116,7 @@ final readonly class InstallController
             'timezones' => \DateTimeZone::listIdentifiers(),
             'environments' => ['production', 'staging', 'development'],
             'packs' => $this->packs($locale),
+            'token_path' => $this->token->displayPath(),
         ]);
 
         return $this->responses->html($html, $status)->withHeader('Cache-Control', 'no-store');

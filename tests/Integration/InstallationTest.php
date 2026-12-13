@@ -56,9 +56,12 @@ final class InstallationTest extends DatabaseTestCase
     {
         $client = new TestClient($this->app());
         self::assertSame(200, $client->get('http://portal.test/install')->getStatusCode());
-        $response = $client->post('http://portal.test/install', $this->input());
+        $tokenFile = $this->siteRoot . '/storage/install-token.txt';
+        self::assertFileExists($tokenFile);
+        $response = $client->post('http://portal.test/install', ['install_token' => $this->installToken()] + $this->input());
 
         self::assertSame(200, $response->getStatusCode(), (string) $response->getBody());
+        self::assertFileDoesNotExist($tokenFile, 'The one-time token is removed after installing');
         self::assertStringContainsString('SHA256:', (string) $response->getBody());
         self::assertFileExists($this->siteRoot . '/config/app.php');
         self::assertSame('600', substr(sprintf('%o', fileperms($this->siteRoot . '/config/app.php')), -3));
@@ -88,6 +91,7 @@ final class InstallationTest extends DatabaseTestCase
             'site' => ['name' => 'Ministry Portal', 'base_url' => 'https://portal.example.gov', 'default_language' => 'en', 'languages' => ['en', 'ar'], 'timezone' => 'UTC', 'environment' => 'production'],
             'admin' => ['email' => 'ops@example.gov', 'name' => 'Operations', 'password_env' => 'CMS_TEST_ADMIN_PASSWORD'],
         ], JSON_THROW_ON_ERROR));
+        file_put_contents($this->siteRoot . '/storage/install-token.txt', str_repeat('ab', 32) . "\n"); // Left by an earlier visit to the web installer.
 
         $tester = new CommandTester($this->app()->make(ConsoleKernel::class)->command(InstallCommand::class));
         self::assertSame(0, $tester->execute(['--config' => $file]), $tester->getDisplay());
@@ -97,6 +101,7 @@ final class InstallationTest extends DatabaseTestCase
         self::assertIsString($result['public_key_fingerprint'] ?? null);
         self::assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-/', $result['installation_uuid'], 'UUIDv7');
         self::assertStringStartsWith('SHA256:', $result['public_key_fingerprint']);
+        self::assertFileDoesNotExist($this->siteRoot . '/storage/install-token.txt', 'The CLI also removes a leftover web token');
         self::assertSame(['email' => 'ops@example.gov'], array_intersect_key(is_array($result['administrator'] ?? null) ? $result['administrator'] : [], ['email' => true]));
 
         // Running it again is refused.
@@ -115,7 +120,7 @@ final class InstallationTest extends DatabaseTestCase
         $form = (string) $client->get('http://portal.test/install')->getBody();
         self::assertStringContainsString('General Business', $form);
 
-        $response = $client->post('http://portal.test/install', ['starter_pack' => 'business', 'starter_pack_sample' => '1'] + $this->input());
+        $response = $client->post('http://portal.test/install', ['install_token' => $this->installToken(), 'starter_pack' => 'business', 'starter_pack_sample' => '1'] + $this->input());
         self::assertSame(200, $response->getStatusCode(), (string) $response->getBody());
         self::assertStringContainsString('business', (string) $response->getBody());
 
@@ -135,7 +140,7 @@ final class InstallationTest extends DatabaseTestCase
         $client = new TestClient($this->app());
         $client->get('http://portal.test/install');
 
-        $response = $client->post('http://portal.test/install', ['starter_pack' => 'no-such-pack'] + $this->input());
+        $response = $client->post('http://portal.test/install', ['install_token' => $this->installToken(), 'starter_pack' => 'no-such-pack'] + $this->input());
 
         self::assertSame(422, $response->getStatusCode());
         self::assertStringContainsString('This starter pack cannot be used.', (string) $response->getBody());
@@ -278,5 +283,10 @@ final class InstallationTest extends DatabaseTestCase
             'admin_email' => 'admin@portal.test', 'admin_name' => 'مدير البوابة',
             'admin_password' => self::ADMIN_PASSWORD, 'admin_password_confirmation' => self::ADMIN_PASSWORD,
         ];
+    }
+
+    private function installToken(): string
+    {
+        return trim((string) file_get_contents($this->siteRoot . '/storage/install-token.txt'));
     }
 }

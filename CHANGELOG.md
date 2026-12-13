@@ -133,6 +133,7 @@ All notable changes to this project are documented here. The format follows [Kee
   - Management API v1 (`/api/manage/v1`): pairing with a one-time code and fingerprint confirmation, Ed25519-signed requests (RFC 9421 profile) with nonce, clock and digest checks, signed responses, and read-only `identity`, `health`, `versions`, `backups` and `license` endpoints plus unpairing. *System → Central management* (`system.management`, sudo), `bin/cms management:peers|revoke`, a `management` audit actor, daily pruning; tables `management_peers`, `management_nonces`, `management_pairing_codes`.
 
 - Phase 11 approved. ADR-031 records the Phase 12 (hardening and release) scope and choices.
+- Phase 12: the web installer asks for a one-time token from `storage/install-token.txt` (0600, outside the web root) before reading the form, closing the ADR-022 risk; either installer removes the file on success.
 
 - Phase 10 extensions and content API (in progress, not released):
   - Plugin engine: manifests, capabilities, the lifecycle (install, activate, deactivate, upgrade, uninstall with or without data), per-plugin migrations with a table-name linter, failure isolation and safe mode. Console commands `extension:*`, `plugin:*`, `safe-mode`, `integrity:check` and `integrity:generate`.

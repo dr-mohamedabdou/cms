@@ -32,7 +32,7 @@ _Last updated: 2026-12-13_
 | Item | Status | Evidence / notes |
 |---|---|---|
 | ADR-031: scope, decisions, owner-held blockers, deferrals | Done | Owner asked to start Phase 12 on 2026-12-13 |
-| Web installer token (ADR-022 risk) | Not started | |
+| Web installer token (ADR-022 risk) | Done | `InstallToken`; `InstallerHttpTest` (file 0600, never shown, 403 before validation for missing/wrong/array token), `InstallationTest` (web install with token, removed after web and CLI installs) |
 | `Idempotency-Key` for content API writes | Not started | |
 | Release tooling: key generation, install and update packages, signed checksums | Not started | |
 | Upgrade test from a release candidate | Not started | |

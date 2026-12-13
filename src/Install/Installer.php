@@ -82,6 +82,7 @@ final readonly class Installer
         private LoggerInterface $logger,
         private EventDispatcherInterface $events,
         private PackLoader $packs,
+        private InstallToken $token,
     ) {}
 
     /**
@@ -160,6 +161,7 @@ final readonly class Installer
             $this->configWriter->write($this->config($request, $key));
             $configWritten = true;
             $this->lock->write($identity->uuid, $identity->installedAt);
+            $this->token->remove(); // The web installer's one-time token, whichever installer ran.
 
             $audit->record('system.installed', 'installation', $identity->uuid, ['schema_version' => $schemaVersion, 'environment' => $request->environment->value]);
             $audit->record('user.created', 'user', $admin->uuid, ['email' => $admin->email, 'roles' => [SystemRoles::SUPER_ADMIN], 'status' => 'active']);

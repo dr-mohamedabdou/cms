@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Cms\Tests\Http;
 
 use Cms\Foundation\Application;
+use Cms\Foundation\Paths;
 use Cms\Http\HttpKernel;
+use Cms\Install\InstallToken;
 use Cms\Maintenance\MaintenanceMode;
 use Cms\Tests\Support\TestApplication;
 use Cms\Tests\Support\TestClient;
@@ -62,9 +64,10 @@ final class InstallerHttpTest extends TestCase
 
     public function testInvalidInputIsReportedFieldByFieldWithoutEchoingThePassword(): void
     {
-        $client = new TestClient(TestApplication::create(installed: false));
+        $app = TestApplication::create(installed: false);
+        $client = new TestClient($app);
         $client->get('/install');
-        $response = $client->post('/install', ['db_password' => 'Secret-Pw-123', 'base_url' => 'javascript:alert(1)', 'site_name' => '<script>x</script>']);
+        $response = $client->post('/install', ['install_token' => $this->token($app), 'db_password' => 'Secret-Pw-123', 'base_url' => 'javascript:alert(1)', 'site_name' => '<script>x</script>']);
         $html = (string) $response->getBody();
 
         self::assertSame(422, $response->getStatusCode());
@@ -73,6 +76,44 @@ final class InstallerHttpTest extends TestCase
         self::assertStringNotContainsString('Secret-Pw-123', $html);
         self::assertStringNotContainsString('<script>x</script>', $html, 'Input is escaped');
         self::assertStringContainsString('&lt;script&gt;x&lt;/script&gt;', $html);
+    }
+
+    public function testTheFormCreatesAPrivateOneTimeTokenFile(): void
+    {
+        $app = TestApplication::create(installed: false);
+        $client = new TestClient($app);
+        $html = (string) $client->get('/install')->getBody();
+        $file = $app->make(Paths::class)->storage(InstallToken::FILE);
+
+        self::assertFileExists($file);
+        self::assertSame(0o600, fileperms($file) & 0o777);
+        $token = $this->token($app);
+        self::assertMatchesRegularExpression('/^[0-9a-f]{64}$/D', $token);
+        self::assertStringContainsString('storage/install-token.txt', $html);
+        self::assertStringNotContainsString($token, $html, 'The page never shows the token');
+        $client->get('/install');
+        self::assertSame($token, $this->token($app), 'A second visit keeps the same token');
+    }
+
+    public function testASubmissionWithoutTheRightTokenIsRefusedBeforeValidation(): void
+    {
+        $app = TestApplication::create(installed: false);
+        $client = new TestClient($app);
+        $client->get('/install');
+        $wrong = str_repeat('0', 64) === $this->token($app) ? str_repeat('1', 64) : str_repeat('0', 64);
+
+        foreach (['missing' => [], 'wrong' => ['install_token' => $wrong], 'array' => ['install_token' => [$this->token($app)]]] as $case => $body) {
+            $response = $client->post('/install', $body + ['db_password' => 'Secret-Pw-123', 'base_url' => 'javascript:alert(1)']);
+            $html = (string) $response->getBody();
+            self::assertSame(403, $response->getStatusCode(), $case);
+            self::assertStringContainsString('href="#install_token"', $html, $case);
+            self::assertStringNotContainsString('base_url-error', $html, $case . ': nothing else was looked at');
+            self::assertStringNotContainsString('Secret-Pw-123', $html, $case);
+        }
+        self::assertFalse($app->isInstalled());
+
+        $pasted = $client->post('/install', ['install_token' => ' ' . strtoupper($this->token($app)) . "\n", 'base_url' => 'javascript:alert(1)']);
+        self::assertSame(422, $pasted->getStatusCode(), 'A pasted token with stray spaces or capitals is accepted; validation runs next');
     }
 
     public function testTheInstallerIsClosedOnceInstalled(): void
@@ -109,6 +150,11 @@ final class InstallerHttpTest extends TestCase
         parse_str((string) parse_url($uri, PHP_URL_QUERY), $query);
 
         return $request->withQueryParams($query);
+    }
+
+    private function token(Application $app): string
+    {
+        return trim((string) file_get_contents($app->make(Paths::class)->storage(InstallToken::FILE)));
     }
 
     private function handle(Application $app, ServerRequestInterface $request): ResponseInterface

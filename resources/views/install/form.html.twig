@@ -47,6 +47,14 @@
 
     <fieldset class="card mb-4">
         <div class="card-body">
+            <legend class="h5">{{ i18n.t('install.token') }}</legend>
+            <p class="text-body-secondary" id="install-token-help">{{ i18n.t('install.token_intro', {path: token_path}) }}</p>
+            {{ f.field(i18n, values, errors, 'install_token', 'password', {required: 'required', autocomplete: 'off', dir: 'ltr', spellcheck: 'false'}) }}
+        </div>
+    </fieldset>
+
+    <fieldset class="card mb-4">
+        <div class="card-body">
             <legend class="h5">{{ i18n.t('install.database') }}</legend>
             <div class="row">
                 <div class="col-md-8">{{ f.field(i18n, values, errors, 'db_host', 'text', {required: 'required', autocomplete: 'off'}) }}</div>

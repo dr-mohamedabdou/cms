@@ -1703,4 +1703,8 @@ return [
     'validation.management.platform_public_key' => 'مفتاح المنصة غير صالح.',
     'validation.management.base_url' => 'عنوان المنصة غير صالح.',
     'validation.management.body' => 'يجب أن يكون الطلب كائن JSON.',
+    'install.token' => 'رمز التثبيت',
+    'install.token_intro' => 'لإثبات أنك تتحكم في هذا الخادم، افتح الملف {path} في مجلد موقعك باستخدام مدير الملفات لدى مزود الاستضافة، والصق محتواه هنا. يُحذف الملف عند انتهاء التثبيت.',
+    'install.field.install_token' => 'الرمز',
+    'install.error.token' => 'الرمز لا يطابق الرمز الموجود في الملف.',
 ];
