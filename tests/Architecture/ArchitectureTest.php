@@ -59,6 +59,13 @@ final class ArchitectureTest extends TestCase
         // Update this list deliberately when adding a public endpoint.
         sort($public);
         self::assertSame([
+            // Management API v1: authenticated by request signatures (or the pairing code), not by users.
+            'DELETE /api/manage/v1/pairing',
+            'GET /api/manage/v1/backups',
+            'GET /api/manage/v1/health',
+            'GET /api/manage/v1/identity',
+            'GET /api/manage/v1/license',
+            'GET /api/manage/v1/versions',
             'GET /api/v1/content/{type:[a-z][a-z0-9_]{0,63}}',
             'GET /api/v1/content/{type:[a-z][a-z0-9_]{0,63}}/by-path',
             'GET /api/v1/content/{type:[a-z][a-z0-9_]{0,63}}/{uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}}',
@@ -78,6 +85,7 @@ final class ArchitectureTest extends TestCase
             'GET /sitemaps/{language:[a-z]{2,3}(?:-[a-z0-9]{2,8})?}-{page:[1-9][0-9]{0,5}}.xml',
             'GET|POST /',
             'GET|POST /{path:.+}',
+            'POST /api/manage/v1/pairing',
             'POST /install',
             'POST /invite/{token:[a-f0-9]{64}}',
             'POST /login',

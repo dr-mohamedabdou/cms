@@ -1,0 +1,82 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+{% set state = {pending: 'warning', active: 'success', revoked: 'secondary'} %}
+<p>{{ i18n.t('management.intro') }}</p>
+
+{% if installation_fingerprint %}
+<dl class="mb-4">
+    <dt>{{ i18n.t('management.installation') }}</dt>
+    <dd><code dir="ltr">{{ installation_uuid }}</code></dd>
+    <dt>{{ i18n.t('management.installation_fingerprint') }}</dt>
+    <dd><code dir="ltr" class="text-break">{{ installation_fingerprint }}</code></dd>
+</dl>
+{% endif %}
+
+<section class="mb-4" aria-labelledby="management-peers">
+    <h2 class="h5" id="management-peers">{{ i18n.t('management.peers') }}</h2>
+    {% if peers is empty %}
+    <p>{{ i18n.t('management.peers_none') }}</p>
+    {% else %}
+    {% for item in peers %}
+    {% set peer = item.peer %}
+    <div class="card card-body mb-3{% if peer.status == 'pending' %} border-warning{% endif %}">
+        <h3 class="h6">{{ peer.name }} <span class="badge text-bg-{{ state[peer.status] }}">{{ i18n.t('management.status.' ~ peer.status) }}</span></h3>
+        <dl class="row mb-2 small">
+            <dt class="col-sm-3">{{ i18n.t('management.field.platform_id') }}</dt><dd class="col-sm-9"><code dir="ltr">{{ peer.platformId }}</code></dd>
+            <dt class="col-sm-3">{{ i18n.t('management.field.fingerprint') }}</dt><dd class="col-sm-9"><code dir="ltr" class="text-break">{{ item.fingerprint }}</code></dd>
+            <dt class="col-sm-3">{{ i18n.t('management.field.scopes') }}</dt><dd class="col-sm-9">{% for scope in peer.scopes %}<code dir="ltr">{{ scope }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</dd>
+            {% if peer.baseUrl %}<dt class="col-sm-3">{{ i18n.t('management.field.address') }}</dt><dd class="col-sm-9"><span dir="ltr">{{ peer.baseUrl }}</span></dd>{% endif %}
+            <dt class="col-sm-3">{{ i18n.t('management.field.last_seen') }}</dt><dd class="col-sm-9">{% if peer.lastSeenAt %}<time datetime="{{ fmt.iso(peer.lastSeenAt) }}">{{ fmt.dateTime(peer.lastSeenAt) }}</time>{% else %}{{ i18n.t('management.never') }}{% endif %}</dd>
+        </dl>
+        {% if peer.status == 'pending' %}
+        <p>{{ i18n.t('management.confirm.text') }}</p>
+        <form method="post" action="{{ base_path }}/admin/system/management/{{ peer.uuid }}/confirm" novalidate>
+            {{ f.csrf(csrf_field, csrf_token) }}
+            <input type="hidden" name="fingerprints_match" value="0">
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="fingerprints_match" value="1" id="fingerprints-{{ peer.uuid }}">
+                <label class="form-check-label" for="fingerprints-{{ peer.uuid }}">{{ i18n.t('management.confirm.check') }}</label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">{{ i18n.t('management.confirm.button') }}</button>
+        </form>
+        {% endif %}
+        <div class="mt-2">{{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/system/management/' ~ peer.uuid ~ '/revoke', 'management.revoke', 'outline-danger', 'management.revoke_confirm', {name: peer.name}) }}</div>
+    </div>
+    {% endfor %}
+    {% endif %}
+</section>
+
+<section class="card card-body mb-4" aria-labelledby="management-code">
+    <h2 class="h5" id="management-code">{{ i18n.t('management.code.title') }}</h2>
+    {% if code %}
+    <div class="alert alert-success" role="status">
+        <p class="mb-2">{{ i18n.t('management.code.created') }}</p>
+        <p class="fs-4 font-monospace mb-2" dir="ltr">{{ code.code }}</p>
+        <p class="mb-0 small">{{ i18n.t('management.code.expires', {time: fmt.dateTime(code.expires_at)}) }}</p>
+    </div>
+    {% elseif code_expiry %}
+    <p>{{ i18n.t('management.code.waiting', {time: fmt.dateTime(code_expiry)}) }}</p>
+    <div class="mb-3">{{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/system/management/code/withdraw', 'management.code.withdraw') }}</div>
+    {% endif %}
+    <p>{{ i18n.t('management.code.text') }}</p>
+    {{ f.errors(i18n, errors) }}
+    <form method="post" action="{{ base_path }}/admin/system/management/code" novalidate>
+        {{ f.csrf(csrf_field, csrf_token) }}
+        {{ f.checkboxes(i18n, errors, 'scopes', 'management.field.scopes', scope_options, values.scopes ?? []) }}
+        {{ f.select(i18n, values, errors, 'mode', 'management.field.mode', mode_options, {}, 'management.mode.hint') }}
+        <button type="submit" class="btn btn-primary">{{ i18n.t('management.code.button') }}</button>
+    </form>
+</section>
+
+{% if revoked is not empty %}
+<section aria-labelledby="management-revoked">
+    <h2 class="h5" id="management-revoked">{{ i18n.t('management.revoked') }}</h2>
+    <ul>
+        {% for peer in revoked %}
+        <li>{{ peer.name }} <code dir="ltr">{{ peer.platformId }}</code></li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+{% endblock %}

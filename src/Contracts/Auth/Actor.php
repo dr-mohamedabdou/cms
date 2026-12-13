@@ -33,6 +33,14 @@ final readonly class Actor
         return new self(ActorType::User, $uuid, $label !== '' ? $label : $uuid);
     }
 
+    /**
+     * A paired central platform, identified by its peer UUID.
+     */
+    public static function management(string $peerUuid, string $label = ''): self
+    {
+        return new self(ActorType::Management, $peerUuid, $label !== '' ? $label : $peerUuid);
+    }
+
     public function describe(): string
     {
         return $this->id === null ? $this->type->value : $this->type->value . ':' . $this->id;

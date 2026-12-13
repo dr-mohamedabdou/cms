@@ -46,6 +46,7 @@ final class AuditLogger implements AuditLoggerInterface
                 ActorType::User => 'user',
                 ActorType::System => 'system',
                 ActorType::Anonymous => 'anonymous',
+                ActorType::Management => 'management',
             },
             'actor_id' => $actor->id,
             'actor_label' => mb_substr($actor->label, 0, 191),

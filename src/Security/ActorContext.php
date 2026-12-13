@@ -49,6 +49,12 @@ final class ActorContext
         $this->ceiling = $ceiling;
     }
 
+    /** @return (\Closure(string): bool)|null */
+    public function ceiling(): ?\Closure
+    {
+        return $this->ceiling;
+    }
+
     /** Whether the ceiling, if any, allows $permission. */
     public function permits(string $permission): bool
     {

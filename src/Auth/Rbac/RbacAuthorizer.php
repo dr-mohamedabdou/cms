@@ -41,6 +41,8 @@ final class RbacAuthorizer implements AuthorizerInterface
             ActorType::System => true,
             ActorType::Anonymous => false,
             ActorType::User => $actor->id !== null && $this->actors->permits($permission) && $this->userHolds($actor->id, $permission),
+            // A paired platform holds no role: only the ceiling its scopes set (none in Release 1).
+            ActorType::Management => $actor->id !== null && $this->actors->ceiling() !== null && $this->actors->permits($permission),
         };
     }
 

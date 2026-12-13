@@ -18,7 +18,7 @@ use Cms\Database\Connection;
 final readonly class DatabaseDumper
 {
     /** Tables never backed up: short-lived data, and the backup list itself. */
-    public const array EXCLUDED = ['rate_limits', 'backups', 'update_history'];
+    public const array EXCLUDED = ['rate_limits', 'backups', 'update_history', 'management_nonces', 'management_pairing_codes'];
     public const string PLACEHOLDER = '{{prefix}}';
     private const int CHUNK_BYTES = 512 * 1024;
     private const array BINARY_TYPES = ['binary', 'varbinary', 'tinyblob', 'blob', 'mediumblob', 'longblob'];

@@ -34,6 +34,7 @@ final class AppFactory
         \Cms\Health\HealthServiceProvider::class,
         \Cms\Backup\BackupServiceProvider::class,
         \Cms\Update\UpdateServiceProvider::class,
+        \Cms\Management\ManagementServiceProvider::class,
         \Cms\Notification\NotificationServiceProvider::class,
         \Cms\Auth\AuthServiceProvider::class,
         \Cms\Content\ContentServiceProvider::class,

@@ -27,6 +27,7 @@ const SCREENS = [
     '/admin/system/health',
     '/admin/system/backups',
     '/admin/system/updates',
+    '/admin/system/management',
     '/account',
     '/account/notifications',
     '/account/2fa',

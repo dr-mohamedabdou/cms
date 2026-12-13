@@ -11,4 +11,6 @@ enum ActorType: string
     case Anonymous = 'anonymous';
     /** Authenticated user (Phase 4). */
     case User = 'user';
+    /** A paired central platform calling the management API (Phase 11, ADR-030). */
+    case Management = 'management';
 }

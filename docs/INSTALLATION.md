@@ -111,6 +111,10 @@ In scripts, give the passphrase through an environment variable: `--passphrase-e
 
 **Moving a site or restoring elsewhere:** install the same or a newer version with the same app key (or restore an encrypted backup that includes the configuration), upload the `.cmsbak` file into `storage/backups/import/` with your host's file manager (or run `bin/cms backup:import FILE`), then choose *Check and import* and *Restore*. A restore takes a backup of the current state first and runs in maintenance mode; if it fails, the site is put back as it was. Very large sites should restore from the console, where PHP time limits do not apply.
 
+## 5b. Central management (optional)
+
+A central management platform can monitor the site (health, versions, backups, licence) once paired; in this version it can only read. In *System → Central management* (Super Administrators, recent password), create a pairing code and enter it, with the site's address, in the platform within 15 minutes. The platform then appears as *Waiting for confirmation*: compare the key fingerprint shown with the one the platform shows, tick the box and confirm. *Unpair* ends the pairing at once; with a shell, `php bin/cms management:peers` lists pairings and `php bin/cms management:revoke UUID` ends one. Nothing answers at `/api/manage/v1/` until a platform is paired.
+
 ## 6. Post-installation checklist
 
 - [ ] HTTPS enabled, and HSTS enabled in *Settings → Security*

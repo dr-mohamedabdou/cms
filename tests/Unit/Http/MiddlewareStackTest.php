@@ -43,6 +43,7 @@ final class MiddlewareStackTest extends TestCase
             AuthenticationMiddleware::class,
             RoutingMiddleware::class,
             \Cms\Api\Http\ApiAuthenticationMiddleware::class,
+            \Cms\Management\Http\ManagementMiddleware::class,
             AuthorizationMiddleware::class,
         ], $stack->all());
     }

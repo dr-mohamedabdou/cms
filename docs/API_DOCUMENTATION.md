@@ -251,6 +251,12 @@ Responses are signed by the installation key the same way, so the platform can v
 }
 ```
 
+### 4.3a As built in Release 1 (Phase 11)
+- **Pairing request:** `POST /api/manage/v1/pairing` with `{"code", "platform_id" ([a-z0-9][a-z0-9._-]{0,63}), "platform_name", "platform_public_key" (base64, 32 bytes), "base_url" (optional, http or https)}`. Answers: `201` `{status: "pending", installation_uuid, public_key, key_fingerprint, key_id: "installation:{uuid}", peer_key_id: "platform:{platform_id}", scopes, mode, statement, statement_signature}`, where `statement` is a JSON string signed (Ed25519, base64) by the installation key; `422` with `code` (`validation.management.*`) for malformed input; `401` for a wrong, used or expired code; `409` when the platform is already paired; `429` after 10 attempts per address; `404` when no code is waiting. The request's `keyid` is then `platform:{platform_id}`.
+- **Signed requests:** exactly the components `("@method" "@target-uri" "content-digest" "x-cms-installation" "x-cms-nonce")` in that order, parameters `created`, `keyid` and `alg="ed25519"` only. `X-CMS-Nonce` is 22 base64url characters (16 bytes). `Content-Digest` is `sha-256=:…:` alone, also for an empty body. `"@target-uri"` is the site's configured origin plus the request path and query.
+- **Responses** carry `Content-Digest`, `X-CMS-Installation`, `Signature-Input: sig1=("@status" "content-digest" "x-cms-installation" "x-cms-nonce";req);created=…;keyid="installation:{uuid}";alg="ed25519"` and `Signature` (without the `;req` component when the request was not verified). Every refusal is `401` with the same body; `429` after 30 refusals per address in 15 minutes.
+- **Endpoints:** `/identity` (installation UUID, key, fingerprint, versions, site name, base URL), `/health` (`checks` keyed by name, each `{status, message, value}`; the message is a translation key), `/versions` (core, schema, PHP, database server, plugins and themes with version and status), `/backups` (`last_succeeded` and the 10 most recent), `/license` (state, edition, id, licensee, features, valid until) and `DELETE /pairing` (`204`).
+
 ### 4.4 Local sovereignty rules
 - Each scope is granted locally and is revocable locally.
 - Every inbound management call is audit-logged (`actor_type = management`).
