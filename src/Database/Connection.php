@@ -23,7 +23,15 @@ final class Connection
 
     private int $transactionLevel = 0;
 
+    /** Statements run on this connection (for query-count tests and diagnostics). */
+    private int $queries = 0;
+
     public function __construct(private readonly DatabaseConfig $config) {}
+
+    public function queryCount(): int
+    {
+        return $this->queries;
+    }
 
     public function config(): DatabaseConfig
     {
@@ -237,6 +245,7 @@ final class Connection
     private function run(string $sql, array $bindings): \PDOStatement
     {
         $statement = $this->pdo()->prepare($sql);
+        ++$this->queries;
         foreach ($bindings as $key => $value) {
             $parameter = is_int($key) ? $key + 1 : ':' . ltrim($key, ':');
             [$value, $type] = self::bindable($value);

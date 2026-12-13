@@ -13,7 +13,8 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Reads and writes typed, namespaced settings (ARCHITECTURE.md §6.11).
- * Autoloaded settings are fetched in one query on first use.
+ * Autoloaded settings are fetched in one query on first use; any other
+ * setting is fetched once and then kept for the rest of the request.
  */
 final class SettingsService
 {
@@ -41,6 +42,7 @@ final class SettingsService
         } else {
             $stored = $this->repository->find($namespace, $key);
             $value = $stored['found'] ? $stored['value'] : $definition->default;
+            $this->cache[$definition->id()] = $value;
         }
 
         try {

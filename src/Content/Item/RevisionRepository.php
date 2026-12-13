@@ -25,6 +25,26 @@ final readonly class RevisionRepository
         return $row === null ? null : Revision::fromRow($row);
     }
 
+    /**
+     * @param list<int> $ids
+     *
+     * @return array<int, Revision> by id; missing ids are left out
+     */
+    public function findMany(array $ids): array
+    {
+        $ids = array_values(array_unique($ids));
+        if ($ids === []) {
+            return [];
+        }
+        $found = [];
+        foreach ($this->db->select($this->select() . ' WHERE r.`id` IN (' . implode(', ', array_fill(0, count($ids), '?')) . ')', $ids) as $row) {
+            $revision = Revision::fromRow($row);
+            $found[$revision->id] = $revision;
+        }
+
+        return $found;
+    }
+
     public function findByUuid(int $itemId, string $uuid): ?Revision
     {
         try {

@@ -56,14 +56,8 @@ final readonly class PublicContent
         $sql = "FROM {$items} i JOIN {$typesTable} t ON t.`id` = i.`content_type_id` WHERE " . implode(' AND ', $where);
         $total = Row::scalarInt($this->db->scalar('SELECT COUNT(*) ' . $sql, $bindings));
         $rows = $this->db->select('SELECT i.`id` ' . $sql . ' ORDER BY COALESCE(i.`published_at`, i.`publish_at`, i.`created_at`) DESC, i.`id` DESC LIMIT ' . $limit . ' OFFSET ' . max(0, $offset), $bindings);
-        $list = [];
-        foreach ($rows as $row) {
-            $item = $this->items->findById(Row::int($row, 'id'));
-            if ($item !== null) {
-                $list[] = $item;
-            }
-        }
+        $ids = array_map(static fn(array $row): int => Row::int($row, 'id'), $rows);
 
-        return ['items' => $list, 'total' => $total];
+        return ['items' => $this->items->findManyById($ids), 'total' => $total];
     }
 }

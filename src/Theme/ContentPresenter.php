@@ -7,6 +7,7 @@ namespace Cms\Theme;
 use Cms\Content\Item\ContentItem;
 use Cms\Content\Item\ContentItemRepository;
 use Cms\Content\Item\ContentReader;
+use Cms\Content\Item\Revision;
 use Cms\Content\Item\RevisionRepository;
 use Cms\Content\Taxonomy\TaxonomyRepository;
 use Cms\Content\Type\ContentType;
@@ -23,6 +24,9 @@ final class ContentPresenter
 {
     /** @var array<int, ?ContentType> */
     private array $types = [];
+
+    /** @var array<int, Revision> revisions list() loads in one query */
+    private array $revisionCache = [];
 
     public function __construct(
         private readonly RevisionRepository $revisions,
@@ -42,8 +46,19 @@ final class ContentPresenter
     public function list(array $items, string $language): array
     {
         $this->urls->prime($items);
-
-        return array_map(fn(ContentItem $item): array => $this->present($item, $language, false), $items);
+        $ids = [];
+        foreach ($items as $item) {
+            $id = $item->publishedRevisionId ?? $item->currentRevisionId;
+            if ($id !== null) {
+                $ids[] = $id;
+            }
+        }
+        $this->revisionCache = $this->revisions->findMany($ids);
+        try {
+            return array_map(fn(ContentItem $item): array => $this->present($item, $language, false), $items);
+        } finally {
+            $this->revisionCache = [];
+        }
     }
 
     /**
@@ -52,7 +67,7 @@ final class ContentPresenter
     public function present(ContentItem $item, string $language, bool $full = true): array
     {
         $revisionId = $item->publishedRevisionId ?? $item->currentRevisionId;
-        $revision = $revisionId === null ? null : $this->revisions->find($revisionId);
+        $revision = $revisionId === null ? null : ($this->revisionCache[$revisionId] ?? $this->revisions->find($revisionId));
         $type = $this->types[$item->typeId] ??= $this->typeRepository->findById($item->typeId);
         $view = [
             'uuid' => $item->uuid,

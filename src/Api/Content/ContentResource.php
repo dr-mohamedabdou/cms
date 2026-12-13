@@ -8,7 +8,9 @@ use Cms\Auth\User\UserRepository;
 use Cms\Content\ContentAccess;
 use Cms\Content\Item\ContentItem;
 use Cms\Content\Item\ContentItemRepository;
+use Cms\Content\Item\Revision;
 use Cms\Content\Item\RevisionRepository;
+use Cms\Content\Seo\ItemSeo;
 use Cms\Content\Seo\ItemSeoRepository;
 use Cms\Content\Taxonomy\TaxonomyRepository;
 use Cms\Content\Type\ContentType;
@@ -35,6 +37,14 @@ final class ContentResource
 
     /** @var array<int, ?array{uuid: string, display_name: string}> */
     private array $authors = [];
+
+    /**
+     * Data many() loads for a whole list in one query each, by item id (or
+     * translation group), so a page of items costs a fixed number of queries.
+     *
+     * @var array{revisions: array<int, ?Revision>, seo: array<int, ItemSeo>, terms: array<int, array<string, list<string>>>, translations: array<string, array<string, ContentItem>>}
+     */
+    private array $prefetched = ['revisions' => [], 'seo' => [], 'terms' => [], 'translations' => []];
 
     public function __construct(
         private readonly ContentItemRepository $items,
@@ -97,8 +107,28 @@ final class ContentResource
     public function many(array $items): array
     {
         $this->urls->prime($items);
-
-        return array_map($this->present(...), $items);
+        $privileged = $this->privileged();
+        $revisionIds = [];
+        foreach ($items as $item) {
+            $revisionId = $this->revisionId($item, $privileged);
+            if ($revisionId !== null) {
+                $revisionIds[] = $revisionId;
+            }
+        }
+        $ids = array_map(static fn(ContentItem $item): int => $item->id, $items);
+        $revisions = $this->revisions->findMany($revisionIds);
+        $seo = $this->seo->findMany($ids);
+        $this->prefetched = [
+            'revisions' => array_map(static fn(int $id): ?Revision => $revisions[$id] ?? null, array_combine($revisionIds, $revisionIds)),
+            'seo' => array_map(static fn(int $id): ItemSeo => $seo[$id] ?? new ItemSeo(), array_combine($ids, $ids)),
+            'terms' => $this->taxonomies->termUuidsForMany($ids),
+            'translations' => $this->items->translationsOfGroups(array_map(static fn(ContentItem $item): string => $item->translationGroup, $items)),
+        ];
+        try {
+            return array_map($this->present(...), $items);
+        } finally {
+            $this->prefetched = ['revisions' => [], 'seo' => [], 'terms' => [], 'translations' => []];
+        }
     }
 
     /**
@@ -107,9 +137,9 @@ final class ContentResource
     public function present(ContentItem $item): array
     {
         $privileged = $this->privileged();
-        $revisionId = $privileged ? ($item->currentRevisionId ?? $item->publishedRevisionId) : ($item->publishedRevisionId ?? $item->currentRevisionId);
-        $revision = $revisionId === null ? null : $this->revisions->find($revisionId);
-        $seo = $this->seo->find($item->id);
+        $revisionId = $this->revisionId($item, $privileged);
+        $revision = $revisionId === null ? null : (array_key_exists($revisionId, $this->prefetched['revisions']) ? $this->prefetched['revisions'][$revisionId] : $this->revisions->find($revisionId));
+        $seo = $this->prefetched['seo'][$item->id] ?? $this->seo->find($item->id);
         $resource = [
             'uuid' => $item->uuid,
             'type' => $item->typeKey,
@@ -124,7 +154,7 @@ final class ContentResource
             'excerpt' => $revision->excerpt ?? '',
             'fields' => (object) ($revision->fields ?? []),
             'blocks' => $revision->blocks ?? [],
-            'terms' => (object) $this->taxonomies->termUuidsFor($item->id),
+            'terms' => (object) ($this->prefetched['terms'][$item->id] ?? $this->taxonomies->termUuidsFor($item->id)),
             'seo' => ['title' => $seo->title, 'description' => $seo->description, 'noindex' => $seo->noindex],
             'author' => $this->author($item->ownerId),
             'parent' => $item->parentUuid,
@@ -163,13 +193,18 @@ final class ContentResource
     private function translations(ContentItem $item, bool $privileged): object
     {
         $result = [];
-        foreach ($this->items->translations($item->translationGroup) as $language => $translation) {
+        foreach ($this->prefetched['translations'][$item->translationGroup] ?? $this->items->translations($item->translationGroup) as $language => $translation) {
             if ($translation->uuid !== $item->uuid && ($privileged || $this->isPublic($translation))) {
                 $result[$language] = $translation->uuid;
             }
         }
 
         return (object) $result;
+    }
+
+    private function revisionId(ContentItem $item, bool $privileged): ?int
+    {
+        return $privileged ? ($item->currentRevisionId ?? $item->publishedRevisionId) : ($item->publishedRevisionId ?? $item->currentRevisionId);
     }
 
     /**

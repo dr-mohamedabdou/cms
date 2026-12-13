@@ -224,16 +224,33 @@ final class TaxonomyRepository
      */
     public function termUuidsFor(int $itemId): array
     {
+        return $this->termUuidsForMany([$itemId])[$itemId];
+    }
+
+    /**
+     * termUuidsFor() for several items in one query.
+     *
+     * @param list<int> $itemIds
+     *
+     * @return array<int, array<string, list<string>>> item id => taxonomy key => term UUIDs
+     */
+    public function termUuidsForMany(array $itemIds): array
+    {
+        $itemIds = array_values(array_unique($itemIds));
+        $result = array_fill_keys($itemIds, []);
+        if ($itemIds === []) {
+            return $result;
+        }
         $byId = [];
         foreach ($this->all() as $taxonomy) {
             $byId[$taxonomy->id] = $taxonomy->key;
         }
-        $result = [];
         $terms = $this->db->quoteTable('terms');
-        foreach ($this->db->select("SELECT t.`taxonomy_id`, t.`uuid` FROM {$this->db->quoteTable('content_terms')} ct JOIN {$terms} t ON t.`id` = ct.`term_id` WHERE ct.`content_item_id` = ? ORDER BY ct.`sort`", [$itemId]) as $row) {
+        $in = implode(', ', array_fill(0, count($itemIds), '?'));
+        foreach ($this->db->select("SELECT ct.`content_item_id`, t.`taxonomy_id`, t.`uuid` FROM {$this->db->quoteTable('content_terms')} ct JOIN {$terms} t ON t.`id` = ct.`term_id` WHERE ct.`content_item_id` IN ({$in}) ORDER BY ct.`content_item_id`, ct.`sort`", $itemIds) as $row) {
             $key = $byId[Row::int($row, 'taxonomy_id')] ?? null;
             if ($key !== null) {
-                $result[$key][] = IdGenerator::bytesToUuid(Row::string($row, 'uuid'));
+                $result[Row::int($row, 'content_item_id')][$key][] = IdGenerator::bytesToUuid(Row::string($row, 'uuid'));
             }
         }
 

@@ -12,8 +12,9 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 /**
  * Baseline security headers (SECURITY.md §6). Headers already set by a handler
- * are left untouched. A nonce-based Content-Security-Policy for the admin arrives
- * with the admin shell (Phase 5); a conservative default is configurable now.
+ * are left untouched: the admin's strict nonce-based Content-Security-Policy is
+ * set by PageRenderer, and this middleware adds the configurable default
+ * (security.headers.content_security_policy) everywhere else.
  */
 final class SecurityHeadersMiddleware implements MiddlewareInterface
 {

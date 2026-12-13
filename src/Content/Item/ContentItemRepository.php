@@ -57,6 +57,34 @@ final readonly class ContentItemRepository
     }
 
     /**
+     * Items by id in one query, in the order of $ids; missing ids are left out.
+     *
+     * @param list<int> $ids
+     *
+     * @return list<ContentItem>
+     */
+    public function findManyById(array $ids): array
+    {
+        $unique = array_values(array_unique($ids));
+        if ($unique === []) {
+            return [];
+        }
+        $found = [];
+        foreach ($this->db->select($this->select() . ' WHERE i.`id` IN (' . implode(', ', array_fill(0, count($unique), '?')) . ')', $unique) as $row) {
+            $item = ContentItem::fromRow($row);
+            $found[$item->id] = $item;
+        }
+        $list = [];
+        foreach ($unique as $id) {
+            if (isset($found[$id])) {
+                $list[] = $found[$id];
+            }
+        }
+
+        return $list;
+    }
+
+    /**
      * @return array{items: list<ContentItem>, total: int}
      */
     public function list(ContentListQuery $query): array
@@ -125,6 +153,29 @@ final readonly class ContentItemRepository
         }
 
         return $items;
+    }
+
+    /**
+     * translations() for several groups in one query.
+     *
+     * @param list<string> $groups translation group UUIDs
+     *
+     * @return array<string, array<string, ContentItem>> group => language => item
+     */
+    public function translationsOfGroups(array $groups): array
+    {
+        $groups = array_values(array_unique($groups));
+        if ($groups === []) {
+            return [];
+        }
+        $result = array_fill_keys($groups, []);
+        $sql = $this->select() . ' WHERE i.`translation_group_uuid` IN (' . implode(', ', array_fill(0, count($groups), '?')) . ') ORDER BY i.`language_code`';
+        foreach ($this->db->select($sql, array_map(IdGenerator::uuidToBytes(...), $groups)) as $row) {
+            $item = ContentItem::fromRow($row);
+            $result[$item->translationGroup][$item->language] = $item;
+        }
+
+        return $result;
     }
 
     public function hasChildren(int $id): bool
