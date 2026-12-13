@@ -1,0 +1,29 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+<p><a href="{{ base_path }}/admin/system/backups">{{ i18n.t('backups.back') }}</a></p>
+{% if failure %}<div class="alert alert-danger" role="alert">{{ i18n.t(failure.key, failure.parameters) }}</div>{% endif %}
+<div class="alert alert-warning">
+    <p class="mb-1">{{ i18n.t(backup.type == 'full' ? 'backups.restore.warning_full' : 'backups.restore.warning_database', {time: fmt.dateTime(backup.startedAt)}) }}</p>
+    <p class="mb-0">{{ i18n.t('backups.restore.safety') }}</p>
+</div>
+<dl class="row">
+    <dt class="col-sm-3">{{ i18n.t('backups.field.started') }}</dt><dd class="col-sm-9"><time datetime="{{ fmt.iso(backup.startedAt) }}">{{ fmt.dateTime(backup.startedAt) }}</time></dd>
+    <dt class="col-sm-3">{{ i18n.t('backups.field.type') }}</dt><dd class="col-sm-9">{{ i18n.t('backups.type.' ~ backup.type) }}</dd>
+    <dt class="col-sm-3">{{ i18n.t('backups.field.version') }}</dt><dd class="col-sm-9"><span dir="ltr">{{ backup.coreVersion }}</span></dd>
+</dl>
+{{ f.errors(i18n, errors, {confirm: 'backups.restore.confirm', passphrase: 'backups.field.passphrase'}) }}
+<form method="post" action="{{ base_path }}/admin/system/backups/{{ backup.uuid }}/restore" novalidate>
+    {{ f.csrf(csrf_field, csrf_token) }}
+    {% if backup.encrypted %}
+    {{ f.field(i18n, values, errors, 'passphrase', 'backups.field.passphrase', 'password', {autocomplete: 'off', required: 'required'}) }}
+    {% endif %}
+    {% if backup.includesConfig %}
+    <input type="hidden" name="with_config" value="0">
+    {{ f.checkbox(i18n, values, 'with_config', 'backups.restore.with_config', 'backups.restore.with_config_hint') }}
+    {% endif %}
+    <input type="hidden" name="confirm" value="0">
+    {{ f.checkbox(i18n, values, 'confirm', 'backups.restore.confirm') }}
+    <button type="submit" class="btn btn-danger">{{ i18n.t('backups.restore.button') }}</button>
+</form>
+{% endblock %}

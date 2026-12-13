@@ -32,6 +32,7 @@ final class AppFactory
         \Cms\Audit\AuditServiceProvider::class,
         \Cms\Scheduler\SchedulerServiceProvider::class,
         \Cms\Health\HealthServiceProvider::class,
+        \Cms\Backup\BackupServiceProvider::class,
         \Cms\Notification\NotificationServiceProvider::class,
         \Cms\Auth\AuthServiceProvider::class,
         \Cms\Content\ContentServiceProvider::class,

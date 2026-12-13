@@ -12,7 +12,7 @@ use Cms\Foundation\Version;
  */
 final readonly class RequirementsChecker
 {
-    public const array REQUIRED_EXTENSIONS = ['pdo_mysql', 'mbstring', 'intl', 'sodium', 'openssl', 'fileinfo', 'json', 'ctype', 'zip'];
+    public const array REQUIRED_EXTENSIONS = ['pdo_mysql', 'mbstring', 'intl', 'sodium', 'openssl', 'fileinfo', 'json', 'ctype', 'zip', 'zlib'];
 
     public function __construct(private Paths $paths, private WebRootExposureCheck $exposure) {}
 

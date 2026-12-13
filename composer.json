@@ -12,6 +12,7 @@
         "ext-mbstring": "*",
         "ext-pdo": "*",
         "ext-sodium": "*",
+        "ext-zlib": "*",
         "bacon/bacon-qr-code": "^3",
         "monolog/monolog": "^3.7",
         "nikic/fast-route": "^1.3",

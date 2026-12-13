@@ -1,0 +1,97 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+{% set badge = {ok: 'success', warn: 'warning', fail: 'danger'} %}
+{% set state = {running: 'info', succeeded: 'success', failed: 'danger'} %}
+<p>{{ i18n.t('backups.intro') }}</p>
+{% if restored %}<div class="alert alert-success" role="status">{{ i18n.t('backups.restored') }}</div>{% endif %}
+<p role="status"><span class="badge text-bg-{{ badge[health.status.value] }}">{{ i18n.t('health.status.' ~ health.status.value) }}</span> {{ i18n.t(health.messageKey(), health.parameters) }}</p>
+
+<section class="mb-4" aria-labelledby="backups-list">
+    <h2 class="h5" id="backups-list">{{ i18n.t('backups.list') }}</h2>
+    {% if backups is empty %}
+    <p>{{ i18n.t('backups.empty') }}</p>
+    {% else %}
+    <div class="table-responsive">
+        <table class="table align-middle bg-body">
+            <thead><tr>
+                <th scope="col">{{ i18n.t('backups.field.started') }}</th>
+                <th scope="col">{{ i18n.t('backups.field.type') }}</th>
+                <th scope="col">{{ i18n.t('backups.field.trigger') }}</th>
+                <th scope="col">{{ i18n.t('backups.field.status') }}</th>
+                <th scope="col">{{ i18n.t('backups.field.size') }}</th>
+                <th scope="col"><span class="visually-hidden">{{ i18n.t('backups.field.actions') }}</span></th>
+            </tr></thead>
+            <tbody>
+            {% for backup in backups %}
+                <tr>
+                    <td><time datetime="{{ fmt.iso(backup.startedAt) }}">{{ fmt.dateTime(backup.startedAt) }}</time>{% if backup.note %}<div class="small text-body-secondary" dir="auto">{{ backup.note }}</div>{% endif %}</td>
+                    <td>{{ i18n.t('backups.type.' ~ backup.type) }}{% if backup.encrypted %} <span class="badge text-bg-secondary">{{ i18n.t('backups.encrypted') }}</span>{% endif %}{% if backup.includesConfig %} <span class="badge text-bg-secondary">{{ i18n.t('backups.with_config') }}</span>{% endif %}<div class="small text-body-secondary"><span dir="ltr">{{ backup.coreVersion }}</span></div></td>
+                    <td>{{ i18n.t('backups.trigger.' ~ backup.trigger) }}</td>
+                    <td><span class="badge text-bg-{{ state[backup.status] }}">{{ i18n.t('backups.status.' ~ backup.status) }}</span></td>
+                    <td>{% if backup.succeeded() %}{{ i18n.t('backups.size_mb', {size: fmt.number(((backup.size / 1048576) * 10)|round / 10)}) }}{% endif %}</td>
+                    <td class="text-end text-nowrap">
+                        {% if backup.succeeded() %}
+                        <a class="btn btn-outline-secondary btn-sm" href="{{ base_path }}/admin/system/backups/{{ backup.uuid }}/download">{{ i18n.t('backups.download') }}</a>
+                        <a class="btn btn-outline-warning btn-sm" href="{{ base_path }}/admin/system/backups/{{ backup.uuid }}/restore">{{ i18n.t('backups.restore') }}</a>
+                        {% endif %}
+                        {{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/system/backups/' ~ backup.uuid ~ '/delete', 'backups.delete', 'outline-danger', 'backups.delete_confirm') }}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</section>
+
+<section class="card card-body mb-4" aria-labelledby="backups-new">
+    <h2 class="h5" id="backups-new">{{ i18n.t('backups.new') }}</h2>
+    {{ f.errors(i18n, errors, {type: 'backups.field.type', passphrase: 'backups.field.passphrase', passphrase_confirm: 'backups.field.passphrase_confirm', note: 'backups.field.note'}) }}
+    <form method="post" action="{{ base_path }}/admin/system/backups" novalidate>
+        {{ f.csrf(csrf_field, csrf_token) }}
+        {{ f.select(i18n, values, errors, 'type', 'backups.field.type', [{value: 'database', label: i18n.t('backups.type.database')}, {value: 'full', label: i18n.t('backups.type.full')}], {}, 'backups.type_hint') }}
+        {{ f.field(i18n, values, errors, 'passphrase', 'backups.field.passphrase', 'password', {autocomplete: 'new-password', minlength: min_passphrase}, 'backups.passphrase_hint') }}
+        {{ f.field(i18n, values, errors, 'passphrase_confirm', 'backups.field.passphrase_confirm', 'password', {autocomplete: 'new-password'}) }}
+        {{ f.field(i18n, values, errors, 'note', 'backups.field.note', 'text', {maxlength: 255, dir: 'auto'}) }}
+        <button type="submit" class="btn btn-primary">{{ i18n.t('backups.create') }}</button>
+    </form>
+</section>
+
+<section class="card card-body mb-4" aria-labelledby="backups-schedule">
+    <h2 class="h5" id="backups-schedule">{{ i18n.t('backups.schedule') }}</h2>
+    {{ f.errors(i18n, errors, {schedule: 'backups.field.schedule', scheduled_type: 'backups.field.type', keep: 'backups.field.keep', scheduled_passphrase: 'backups.field.passphrase'}) }}
+    <form method="post" action="{{ base_path }}/admin/system/backups/settings" novalidate>
+        {{ f.csrf(csrf_field, csrf_token) }}
+        {{ f.select(i18n, values, errors, 'schedule', 'backups.field.schedule', [{value: 'off', label: i18n.t('backups.schedule.off')}, {value: 'daily', label: i18n.t('backups.schedule.daily')}, {value: 'weekly', label: i18n.t('backups.schedule.weekly')}], {}, 'backups.schedule_hint') }}
+        {{ f.select(i18n, values, errors, 'scheduled_type', 'backups.field.type', [{value: 'database', label: i18n.t('backups.type.database')}, {value: 'full', label: i18n.t('backups.type.full')}]) }}
+        {{ f.field(i18n, values, errors, 'keep', 'backups.field.keep', 'number', {min: 1, max: max_keep, inputmode: 'numeric', required: 'required'}, 'backups.keep_hint') }}
+        <fieldset class="mb-3">
+            <legend class="form-label fs-6">{{ i18n.t('backups.scheduled_encryption') }}</legend>
+            <p class="form-text">{{ i18n.t(scheduled_encrypted ? 'backups.scheduled_encryption.on' : 'backups.scheduled_encryption.off') }}</p>
+            <div class="form-check"><input class="form-check-input" type="radio" name="scheduled_encryption" id="scheduled_encryption_keep" value="keep" checked><label class="form-check-label" for="scheduled_encryption_keep">{{ i18n.t('backups.scheduled_encryption.keep') }}</label></div>
+            <div class="form-check"><input class="form-check-input" type="radio" name="scheduled_encryption" id="scheduled_encryption_set" value="set"><label class="form-check-label" for="scheduled_encryption_set">{{ i18n.t('backups.scheduled_encryption.set') }}</label></div>
+            {% if scheduled_encrypted %}<div class="form-check"><input class="form-check-input" type="radio" name="scheduled_encryption" id="scheduled_encryption_remove" value="remove"><label class="form-check-label" for="scheduled_encryption_remove">{{ i18n.t('backups.scheduled_encryption.remove') }}</label></div>{% endif %}
+        </fieldset>
+        {{ f.field(i18n, {}, errors, 'scheduled_passphrase', 'backups.field.passphrase', 'password', {autocomplete: 'new-password', minlength: min_passphrase}, 'backups.scheduled_passphrase_hint') }}
+        <button type="submit" class="btn btn-primary">{{ i18n.t('admin.save') }}</button>
+    </form>
+</section>
+
+<section class="card card-body" aria-labelledby="backups-import">
+    <h2 class="h5" id="backups-import">{{ i18n.t('backups.import') }}</h2>
+    <p>{{ i18n.t('backups.import_intro') }} <code dir="ltr">storage/backups/import/</code></p>
+    {% if importable is empty %}
+    <p class="form-text">{{ i18n.t('backups.import_none') }}</p>
+    {% else %}
+    <form method="post" action="{{ base_path }}/admin/system/backups/import" novalidate>
+        {{ f.csrf(csrf_field, csrf_token) }}
+        {% set files = [] %}
+        {% for name in importable %}{% set files = files|merge([{value: name, label: name}]) %}{% endfor %}
+        {{ f.select(i18n, {}, errors, 'file', 'backups.field.file', files) }}
+        {{ f.field(i18n, {}, errors, 'import_passphrase', 'backups.field.passphrase', 'password', {autocomplete: 'off'}, 'backups.import_passphrase_hint') }}
+        <button type="submit" class="btn btn-primary">{{ i18n.t('backups.import_button') }}</button>
+    </form>
+    {% endif %}
+</section>
+{% endblock %}

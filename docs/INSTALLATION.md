@@ -16,7 +16,7 @@ See ADR-022.
 | PHP | 8.3 | 8.3 or 8.4 |
 | Database | MySQL 8.0 or MariaDB 10.6 | MySQL 8.4 LTS / MariaDB 10.11 LTS |
 | Web server | Apache 2.4 with `mod_rewrite` (cPanel) or Nginx | |
-| PHP extensions (required) | `pdo_mysql`, `mbstring`, `intl`, `sodium`, `openssl`, `fileinfo`, `json`, `ctype`, `zip`, `gd` **or** `imagick` | `imagick`, `apcu`, `opcache` |
+| PHP extensions (required) | `pdo_mysql`, `mbstring`, `intl`, `sodium`, `openssl`, `fileinfo`, `json`, `ctype`, `zip`, `zlib`, `gd` **or** `imagick` | `imagick`, `apcu`, `opcache` |
 | PHP extensions (optional) | `curl` (outbound HTTP; a stream fallback exists) | |
 | Cron | Highly recommended (`* * * * *`) | |
 | HTTPS | Strongly recommended (required for `Secure` cookies and HSTS) | |
@@ -92,9 +92,24 @@ php bin/cms pack:apply --pending
 ```bash
 * * * * * /usr/local/bin/php /home/account/cms/bin/cms schedule:run >> /dev/null 2>&1
 ```
-Use the PHP binary and path your host shows (cPanel: *Cron Jobs*, "Once Per Minute"); *System → Health* prints the line with this site's path. Each run takes under a minute and runs the tasks that are due: scheduled publishing (every minute), background jobs, the hourly health snapshot, daily retention (old jobs, temporary files, logs past `logging.days`, expired tokens, read notifications after 90 days) and the weekly file-integrity check. `bin/cms schedule:list` shows each task's last and next run; `bin/cms schedule:run --task=NAME` runs one now.
+Use the PHP binary and path your host shows (cPanel: *Cron Jobs*, "Once Per Minute"); *System → Health* prints the line with this site's path. Each run takes under a minute and runs the tasks that are due: scheduled publishing (every minute), background jobs, the hourly health snapshot, daily retention (old jobs, temporary files, logs past `logging.days`, expired tokens, read notifications after 90 days), scheduled backups (02:30 UTC, when turned on in *System → Backups*) and the weekly file-integrity check. `bin/cms schedule:list` shows each task's last and next run; `bin/cms schedule:run --task=NAME` runs one now.
 
 Without cron, a pseudo-cron fallback runs due tasks after a page response when nothing has run them for five minutes (turn it off with `'pseudo_cron' => false` in `config/scheduler.php`). Timing is then only as good as the site's traffic, so the dashboard shows a warning until cron runs. The separate `content:publish-scheduled` cron line of earlier versions is no longer needed (the command remains).
+
+## 5a. Backups
+
+*System → Backups* (Super Administrators, recent password for anything but taking a backup) takes database or full backups (database, `public/media`, `storage/private`, `extensions/`), with an optional passphrase, and schedules them daily or weekly. Backups are kept in `storage/backups/`; download them regularly and keep copies off the server. With a shell:
+
+```bash
+php bin/cms backup:create --full --passphrase
+php bin/cms backup:list
+php bin/cms backup:verify UUID --passphrase
+php bin/cms backup:restore UUID --passphrase
+```
+
+In scripts, give the passphrase through an environment variable: `--passphrase-env=CMS_BACKUP_PASSPHRASE`. Passphrases are never accepted as arguments. `backup:create --full --with-config` adds `config/*.php` (with the app key) to an encrypted backup, for a move to a new server.
+
+**Moving a site or restoring elsewhere:** install the same or a newer version with the same app key (or restore an encrypted backup that includes the configuration), upload the `.cmsbak` file into `storage/backups/import/` with your host's file manager (or run `bin/cms backup:import FILE`), then choose *Check and import* and *Restore*. A restore takes a backup of the current state first and runs in maintenance mode; if it fails, the site is put back as it was. Very large sites should restore from the console, where PHP time limits do not apply.
 
 ## 6. Post-installation checklist
 

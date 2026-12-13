@@ -34,12 +34,12 @@ _Last updated: 2026-12-13_
 | ADR-030: scope, scheduler, backups, updates, management API, health, deferrals | Done | Owner approved starting Phase 11 on 2026-12-13 |
 | Scheduler (`schedule:run`, task state, lock), pseudo-cron, jobs | Done | `SchedulerTest` (due tasks, failures, lock, commands, jobs with retry/backoff/abandonment, pseudo-cron), `FrequencyTest`, `ScheduledPublishingTaskTest`, `PluginTaskTest` (plugin `scheduler` capability); pseudo-cron seen running in the E2E server |
 | Health checks (`HealthService`, `bin/cms health`, *System → Health*) | Done | `HealthTest` (every check, snapshot and notification, command exit codes, screen permission), `HealthReportTest`; screen in `AdminScreensTest` and the E2E sweep |
-| Log and data retention (daily prune) | Done | `SchedulerTest::testHousekeeping…` and `testAuthAndNotificationRetention`. Backup retention comes with backups. |
-| Local backup and restore, encrypted option | Not started | |
+| Log and data retention (daily prune) | Done | `SchedulerTest::testHousekeeping…` and `testAuthAndNotificationRetention`. Backup retention: `BackupRestoreTest::testRetention…` and `BackupOperationsTest`. |
+| Local backup and restore, encrypted option | Done | `BackupFormatTest` (format, encryption, tampering), `BackupRestoreTest`, `BackupOperationsTest` (schedule, retention, health check, settings, config restore, console), `BackupAdminTest` (screen, sudo, passphrase, import, permissions); screens in `AdminScreensTest` and the E2E sweep |
 | Signed manual updates with rollback | Not started | |
 | Management API v1: pairing and read-only endpoints | Not started | |
 | Exit criterion: update-with-rollback E2E passes | Not started | |
-| Exit criterion: backup → restore round-trip test passes | Not started | |
+| Exit criterion: backup → restore round-trip test passes | Done | `BackupRestoreTest`: database and encrypted full round trips (binary columns, media, private files, extensions), wrong or missing passphrase, tampered file, newer version, foreign app key, failed restore rolled back |
 | Exit criterion: signed-request verification tests pass | Not started | |
 | Docs, E2E sweep, CI | Not started | |
 
