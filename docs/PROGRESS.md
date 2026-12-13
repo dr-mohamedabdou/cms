@@ -5,7 +5,7 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-13_
 
 ## Current phase
-**Phase 11: Operations. In progress.**
+**Phase 11: Operations. In progress: ready for owner review.**
 - Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, and Phase 10 on 2026-12-13 (see the [approval record](DECISIONS.md#approval-record)).
 - Phase 11 scope and choices: [ADR-030](DECISIONS.md#adr-030-phase-11-operations-scope-and-implementation-choices).
 - Open question Q1 remains: the original specification is not in the repository.
@@ -24,7 +24,7 @@ _Last updated: 2026-12-13_
 | 8. Themes, frontend, menus & routing | **In progress** (owner-approved) | Automated exit criteria pass and CI is green. Approved 2026-12-12. Not marked Complete: the manual accessibility checklist is not done and the Arabic texts are not natively reviewed. |
 | 9. SEO | **In progress** (owner-approved) | Automated exit criteria pass and CI is green. Approved 2026-12-12. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the new screens. |
 | 10. Extensions & starter packs | **In progress** (owner-approved) | All exit criteria pass and CI is green. Approved 2026-12-13. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the new screens. |
-| 11. Operations (scheduler, backup, updates, management API) | **In progress** | See the Phase 11 checklist |
+| 11. Operations (scheduler, backup, updates, management API) | **In progress** (ready for owner review) | All three exit criteria pass and CI is green. Not marked Complete: not yet reviewed by the owner, the Arabic texts are not natively reviewed, there is no manual screen-reader test of the new screens, no vendor release key exists yet (Phase 12), updates are untested on real shared hosting, and no real central platform exists to pair with |
 | 12. Hardening & release | Not started | Candidate: optional install token (ADR-022 known risk) |
 
 ## Phase 11 checklist
@@ -41,7 +41,7 @@ _Last updated: 2026-12-13_
 | Exit criterion: update-with-rollback E2E passes | Done | `tests/e2e/specs/update.spec.js` against a separate copy of the code (`server/prepare-update.php`): a signed 0.1.1 package is applied from the admin, its migration runs in a new process and the site leaves maintenance mode; a signed 0.1.2 package with a failing migration is rolled back to 0.1.1 (code and database), with the log shown. Passes locally |
 | Exit criterion: backup → restore round-trip test passes | Done | `BackupRestoreTest`: database and encrypted full round trips (binary columns, media, private files, extensions), wrong or missing passphrase, tampered file, newer version, foreign app key, failed restore rolled back |
 | Exit criterion: signed-request verification tests pass | Done | `SignedRequestTest`: a valid request is served and its signed answer verifies; 29 kinds of bad request (unknown or other key, stale or future time, nonce replay and malformed nonces, digest, installation, method, path, host and query not matching, wrong algorithm, components missing or reordered, missing headers, malformed or repeated parameters, label mismatch) all get the same 401; pending and revoked peers, missing scopes, oversized bodies and repeated refusals are refused; Host-header spoofing does not change the target URI. `SignatureParserTest` covers the header parser |
-| Docs, E2E sweep, CI | Not started | |
+| Docs, E2E sweep, CI | Done | `composer check` (758 tests with the database) and the full E2E suite (24 tests, including the update-with-rollback spec and the new screens in both languages) pass locally; CI green on 2026-12-13 (commit `ea92685`: all PHP and database combinations, core-only, E2E) |
 
 ## Phase 10 checklist
 
