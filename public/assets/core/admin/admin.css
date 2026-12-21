@@ -10,6 +10,9 @@
     --bs-link-hover-color: #084298;
     --bs-link-hover-color-rgb: 8, 66, 152;
     --bs-code-color: #a12360;
+    /* Field error text: Bootstrap's red is 4.29:1 on the page background. */
+    --bs-form-invalid-color: #b02a37;
+    --bs-form-invalid-border-color: #b02a37;
 }
 
 /* The same for outline buttons, whose text uses the theme colour on the page

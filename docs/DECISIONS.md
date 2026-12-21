@@ -608,6 +608,10 @@ Format: context → decision → consequences. The status is one of **Proposed**
   4. Accessibility: keyboard E2E in Arabic and English with axe-core on the builder, the submissions screens and the public form with and without errors; the public form works without JavaScript.
   5. The plugin uses only the public API (architecture test), the core-only job passes without it, PHPStan covers it, and documentation (ADMIN_GUIDE, PLUGIN_DEVELOPMENT for `visitor()` and `download()`, SECURITY.md) and CHANGELOG are updated, with CI green.
 - **Consequences:** sites get accessible contact and request forms with no outside service, and the plugin API gains the pieces any module needs to take input from visitors. Pages with a form are rendered on every request instead of from the page cache.
+- **Amendments during implementation (2026-12-21):**
+  - Capabilities: the module does not declare `settings` (each form keeps its own settings in its row) and does declare `users.read`, which `users()->can()` needs to check `forms.submissions` on the builder screen.
+  - Authorization matrix: the core `AuthorizationMatrixTest` runs without plugins (it is part of the core-only job), so the forms routes have their own matrix, `FormsAuthorizationTest`, which checks every forms route against every role with the same rules.
+  - `Visitor::url($path)` was added to the plugin API, so a plugin's templates can build site paths when the site is served from a directory.
 
 ## Approval record
 

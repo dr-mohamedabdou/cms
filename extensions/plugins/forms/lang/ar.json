@@ -165,7 +165,7 @@
     "forms.invalid.email": "أدخل عنوان بريد إلكتروني، مثل name@example.com.",
     "forms.invalid.tel": "أدخل رقم هاتف بالأرقام والمسافات و+ ( ) - فقط.",
     "forms.invalid.url": "أدخل عنوان ويب يبدأ بـ https:// أو http://.",
-    "forms.invalid.number": "أدخل عددًا صحيحًا.",
+    "forms.invalid.number": "أدخل رقمًا، مثل 12 أو 4.5.",
     "forms.invalid.range": "أدخل رقمًا ضمن النطاق المسموح.",
     "forms.invalid.date": "أدخل التاريخ بالصيغة YYYY-MM-DD.",
     "forms.invalid.choice": "اختر أحد الخيارات المعروضة.",

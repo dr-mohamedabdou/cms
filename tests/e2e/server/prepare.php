@@ -69,11 +69,17 @@ $copy = static function (string $from, string $to) use (&$copy): void {
     }
 };
 $copy($root . '/extensions/themes/default', $site . '/extensions/themes/default');
+// The forms module (ADR-033), a first-party plugin shipped in the package.
+$copy($root . '/extensions/plugins/forms', $site . '/extensions/plugins/forms');
 $php = escapeshellarg(PHP_BINARY);
 $run("{$php} bin/cms install --config=" . escapeshellarg($site . '/install.json') . ' --no-interaction');
 // The development upload policy, so the upload form is part of the accessibility sweep.
 file_put_contents($site . '/config/security.php', "<?php\n\nreturn ['extensions' => ['install_mode' => 'any']];\n");
 $run("{$php} bin/cms user:create editor@example.test --name='Nadia Editor' --role=editor --locale=ar --password-env=E2E_ADMIN_PASSWORD --no-interaction");
+// An administrator without the super administrator's two-step requirement, for specs/forms.spec.js.
+$run("{$php} bin/cms user:create admin@example.test --name='Omar Admin' --role=administrator --locale=en --password-env=E2E_ADMIN_PASSWORD --no-interaction");
+$run("{$php} bin/cms plugin:install forms --no-interaction");
+$run("{$php} bin/cms plugin:activate forms --no-interaction");
 
 $run("{$php} " . escapeshellarg(__DIR__ . '/seed.php'));
 

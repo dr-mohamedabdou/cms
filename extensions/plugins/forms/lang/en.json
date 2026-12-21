@@ -165,7 +165,7 @@
     "forms.invalid.email": "Enter an e-mail address, such as name@example.com.",
     "forms.invalid.tel": "Enter a phone number using digits, spaces and + ( ) - only.",
     "forms.invalid.url": "Enter a web address starting with https:// or http://.",
-    "forms.invalid.number": "Enter a whole number.",
+    "forms.invalid.number": "Enter a number, such as 12 or 4.5.",
     "forms.invalid.range": "Enter a number in the allowed range.",
     "forms.invalid.date": "Enter a date as YYYY-MM-DD.",
     "forms.invalid.choice": "Choose one of the options offered.",

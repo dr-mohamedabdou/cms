@@ -99,7 +99,7 @@ final class FormsModuleTest extends ExtensionTestCase
         $rows = $this->db->table('p_forms_submissions')->get();
         self::assertCount(1, $rows);
         self::assertSame('en', $rows[0]['language']);
-        self::assertSame(['name' => 'Hala', 'email' => 'hala@example.com', 'topic' => 'Press', 'days' => ['Friday'], 'message' => "Line one\nLine two", 'privacy' => '1'], self::decode($rows[0]['data']));
+        self::assertAnswers(['name' => 'Hala', 'email' => 'hala@example.com', 'topic' => 'Press', 'days' => ['Friday'], 'message' => "Line one\nLine two", 'privacy' => '1'], $rows[0]['data']);
         self::assertArrayNotHasKey('ip', $rows[0], 'No address is stored');
 
         $sent = $this->mailer()->sent;
@@ -110,6 +110,49 @@ final class FormsModuleTest extends ExtensionTestCase
         self::assertStringContainsString("Message:\nLine one\nLine two\n", $sent[0]->text);
         self::assertStringContainsString("I agree to the privacy notice: Yes\n", $sent[0]->text);
         self::assertStringContainsString('Reply to: hala@example.com', $sent[0]->text);
+    }
+
+    public function testAnArabicFormUsesEveryFieldType(): void
+    {
+        $admin = $this->admin();
+        $uuid = $this->createForm($admin, 'طلب خدمة', 'ar');
+        $fields = [
+            ['type' => 'paragraph', 'key' => 'note', 'text' => 'املأ الحقول المطلوبة.'],
+            ['type' => 'text', 'key' => 'name', 'label' => 'الاسم', 'required' => '1', 'autocomplete' => 'name'],
+            ['type' => 'email', 'key' => 'email', 'label' => 'البريد الإلكتروني', 'required' => '1'],
+            ['type' => 'tel', 'key' => 'phone', 'label' => 'الهاتف', 'autocomplete' => 'tel'],
+            ['type' => 'url', 'key' => 'site', 'label' => 'الموقع'],
+            ['type' => 'number', 'key' => 'people', 'label' => 'عدد الأشخاص', 'min' => '1', 'max' => '20'],
+            ['type' => 'date', 'key' => 'day', 'label' => 'التاريخ'],
+            ['type' => 'textarea', 'key' => 'details', 'label' => 'التفاصيل', 'max' => '500'],
+            ['type' => 'select', 'key' => 'city', 'label' => 'المدينة', 'options' => "الرياض\nجدة"],
+            ['type' => 'radio', 'key' => 'contact', 'label' => 'طريقة التواصل', 'required' => '1', 'options' => "هاتف\nبريد"],
+            ['type' => 'checkboxes', 'key' => 'topics', 'label' => 'المواضيع', 'options' => "زيارة\nشكوى"],
+            ['type' => 'consent', 'key' => 'agree', 'label' => 'أوافق على الشروط', 'required' => '1'],
+        ];
+        self::assertCount(12, array_unique(array_column($fields, 'type')));
+        $this->save($admin, $uuid, $fields, [], 'open', 'طلب خدمة');
+        $this->publishPage('خدمة', 'ar', $uuid);
+
+        $visitor = $this->client();
+        $html = $this->ok($visitor->get('/ar/' . rawurlencode('خدمة')));
+        $id = 'form-' . substr($uuid, 0, 8);
+        foreach (['type="email"', 'type="tel"', 'type="url"', 'inputmode="decimal"', 'type="date"', '<textarea', '<select', 'type="radio"', 'type="checkbox"', 'name="f_topics[]"'] as $markup) {
+            self::assertStringContainsString($markup, $html, $markup);
+        }
+        self::assertMatchesRegularExpression('/<fieldset[^>]*>\s*<legend[^>]*>طريقة التواصل/u', $html);
+
+        $this->submit($visitor, $html, [
+            'f_name' => 'هالة', 'f_email' => 'hala@example.com', 'f_phone' => '+٩٦٦ ٥٠ ١٢٣ ٤٥٦٧', 'f_site' => 'https://example.com/',
+            'f_people' => '٣', 'f_day' => '2026-12-30', 'f_details' => 'تفاصيل', 'f_city' => 'جدة', 'f_contact' => 'بريد',
+            'f_topics' => ['زيارة', 'شكوى'], 'f_agree' => '1',
+        ]);
+        self::assertStringContainsString('id="' . $id . '-status"', $this->ok($visitor->get('/ar/' . rawurlencode('خدمة'))));
+        $row = $this->db->table('p_forms_submissions')->first();
+        self::assertAnswers([
+            'name' => 'هالة', 'email' => 'hala@example.com', 'phone' => '+966 50 123 4567', 'site' => 'https://example.com/', 'people' => '3',
+            'day' => '2026-12-30', 'details' => 'تفاصيل', 'city' => 'جدة', 'contact' => 'بريد', 'topics' => ['زيارة', 'شكوى'], 'agree' => '1',
+        ], $row['data'] ?? null, 'Arabic-Indic digits are stored as ASCII digits');
     }
 
     public function testInvalidInputComesBackWithErrorsAndWhatWasTyped(): void
@@ -419,6 +462,22 @@ final class FormsModuleTest extends ExtensionTestCase
         self::assertArrayHasKey('_csrf', $values);
 
         return $values;
+    }
+
+    /**
+     * The stored answers, whatever the key order: MySQL's JSON type sorts an
+     * object's keys (MariaDB keeps them), and the screens and the CSV follow
+     * the form's field order rather than the stored one.
+     *
+     * @param array<string, mixed> $expected
+     */
+    private static function assertAnswers(array $expected, mixed $json, string $message = ''): void
+    {
+        $actual = self::decode($json);
+        self::assertIsArray($actual);
+        ksort($expected);
+        ksort($actual);
+        self::assertSame($expected, $actual, $message);
     }
 
     private static function decode(mixed $json): mixed
