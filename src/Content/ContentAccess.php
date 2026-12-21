@@ -90,6 +90,17 @@ final class ContentAccess
         return $user !== null && $item->ownerId === $user;
     }
 
+    public function canTransfer(): bool
+    {
+        return $this->authorizer->isAllowed(ContentPermissions::TRANSFER);
+    }
+
+    /** @throws AuthorizationException */
+    public function assertTransfer(): void
+    {
+        $this->authorizer->authorize(ContentPermissions::TRANSFER);
+    }
+
     /** @throws AuthorizationException */
     public function assertView(): void
     {

@@ -218,6 +218,7 @@ final readonly class UserController
             'locked' => $user->isLocked($this->clock->now()),
             'can_manage' => !$self && $this->authorizer->isAllowed(CorePermissions::USERS_MANAGE),
             'can_manage_roles' => !$self && $this->authorizer->isAllowed(CorePermissions::USERS_MANAGE_ROLES),
+            'can_transfer' => $this->authorizer->isAllowed(\Cms\Content\ContentPermissions::TRANSFER),
         ], $status);
     }
 

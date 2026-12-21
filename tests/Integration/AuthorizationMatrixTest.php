@@ -79,6 +79,7 @@ final class AuthorizationMatrixTest extends AuthTestCase
         ContentPermissions::PURGE => [SystemRoles::ADMINISTRATOR],
         ContentPermissions::TAXONOMIES_MANAGE => [SystemRoles::ADMINISTRATOR, SystemRoles::EDITOR],
         ContentPermissions::TYPES_MANAGE => [SystemRoles::ADMINISTRATOR],
+        ContentPermissions::TRANSFER => [SystemRoles::ADMINISTRATOR],
     ];
 
     /**

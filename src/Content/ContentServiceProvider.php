@@ -48,7 +48,7 @@ final class ContentServiceProvider implements ServiceProviderInterface, Permissi
 
     public function commands(): array
     {
-        return [Command\PublishScheduledCommand::class, Command\ReindexCommand::class];
+        return [Command\PublishScheduledCommand::class, Command\ReindexCommand::class, Command\TransferOwnershipCommand::class];
     }
 
     public function scheduledTasks(): array

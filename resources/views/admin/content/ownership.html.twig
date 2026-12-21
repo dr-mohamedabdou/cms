@@ -1,0 +1,39 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block title %}{{ i18n.t('content.ownership.title') }}: {{ target.displayName }}{% endblock %}
+{% block content %}
+{{ f.errors(i18n, errors, {owner: 'content.ownership.new_owner', type: 'content.ownership.type', from: 'content.ownership.title'}) }}
+<p>{{ i18n.t('content.ownership.intro', {name: target.displayName}) }}</p>
+<div class="row g-4">
+    <section class="col-xl-6" aria-labelledby="owned-title">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h5" id="owned-title">{{ i18n.t('content.ownership.owned', {count: total}) }}</h2>
+            {% if counts is empty %}
+            <p class="text-body-secondary mb-0">{{ i18n.t('content.ownership.none') }}</p>
+            {% else %}
+            <table class="table table-sm mb-0">
+                <caption class="visually-hidden">{{ i18n.t('content.ownership.owned', {count: total}) }}</caption>
+                <thead><tr><th scope="col">{{ i18n.t('content.ownership.type') }}</th><th scope="col" class="text-end">{{ i18n.t('content.ownership.items') }}</th></tr></thead>
+                <tbody>
+                {% for row in counts %}<tr><td>{{ row.label }}</td><td class="text-end">{{ fmt.number(row.count) }}</td></tr>{% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+        </div></div>
+    </section>
+    {% if total > 0 %}
+    <section class="col-xl-6" aria-labelledby="transfer-title">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h5" id="transfer-title">{{ i18n.t('content.ownership.transfer') }}</h2>
+            <form method="post" action="{{ base_path }}/admin/users/{{ target.uuid }}/content" novalidate>
+                {{ f.csrf(csrf_field, csrf_token) }}
+                {{ f.select(i18n, values, errors, 'owner', 'content.ownership.new_owner', owner_options, {required: 'required'}) }}
+                {{ f.select(i18n, values, errors, 'type', 'content.ownership.type', type_options) }}
+                <p class="form-text">{{ i18n.t('content.ownership.sudo') }}</p>
+                <button type="submit" class="btn btn-primary">{{ i18n.t('content.ownership.transfer') }}</button>
+            </form>
+        </div></div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

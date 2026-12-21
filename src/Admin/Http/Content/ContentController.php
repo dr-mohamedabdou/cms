@@ -77,6 +77,7 @@ final readonly class ContentController
         private ClockInterface $clock,
         private ItemSeoRepository $seo,
         private MediaRepository $media,
+        private \Cms\Content\OwnershipService $ownership,
     ) {}
 
     public function overview(ServerRequestInterface $request): ResponseInterface
@@ -495,6 +496,7 @@ final readonly class ContentController
             'notice' => $notice,
             'can_publish' => $item === null ? $this->access->canCreate($type) : $this->access->canPublish($type, $item),
             'can_delete' => $item !== null && $this->access->canDelete($type, $item),
+            'owner_options' => $item !== null && !$item->isTrashed() && $this->access->canTransfer() && $this->access->canEdit($type, $item) ? $this->ownerOptions($item) : null,
             'can_translate' => $item !== null && $this->access->canCreate($type),
             'base_revision' => $item === null ? 0 : (int) ($this->page->input($request, 'revision') !== '' ? $this->page->input($request, 'revision') : $item->revisionCount),
             'live' => $item !== null && $item->isLive($this->clock->now()),
@@ -653,6 +655,21 @@ final readonly class ContentController
         } catch (\Exception) {
             return new \DateTimeZone('UTC');
         }
+    }
+
+    /**
+     * @return list<array{value: string, label: string}>
+     */
+    private function ownerOptions(ContentItem $item): array
+    {
+        $options = [];
+        foreach ($this->ownership->candidates() as $user) {
+            if ($user->id !== $item->ownerId) {
+                $options[] = ['value' => $user->uuid, 'label' => $user->displayName];
+            }
+        }
+
+        return $options;
     }
 
     /**

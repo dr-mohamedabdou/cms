@@ -7,6 +7,7 @@ namespace Cms\Admin;
 use Cms\Admin\Http\Content\ContentController;
 use Cms\Admin\Http\Content\ContentTypeController;
 use Cms\Admin\Http\Content\FieldGroupController;
+use Cms\Admin\Http\Content\OwnershipController;
 use Cms\Admin\Http\Content\TaxonomyController;
 use Cms\Admin\Http\Content\TermController;
 use Cms\Content\ContentPermissions;
@@ -51,6 +52,9 @@ final class ContentAdminServiceProvider implements ServiceProviderInterface, Rou
         $routes->get($item . '/revisions', [ContentController::class, 'revisions'], permission: $view);
         $routes->post($item . '/revisions/' . self::REVISION . '/restore', [ContentController::class, 'restoreRevision'], permission: $view);
         $routes->get($item . '/preview', [ContentController::class, 'preview'], permission: $view);
+        $routes->post($item . '/owner', [OwnershipController::class, 'item'], permission: ContentPermissions::TRANSFER);
+        $routes->get('/admin/users/' . $uuid . '/content', [OwnershipController::class, 'show'], permission: ContentPermissions::TRANSFER, name: 'admin.users.content');
+        $routes->post('/admin/users/' . $uuid . '/content', [OwnershipController::class, 'transfer'], permission: ContentPermissions::TRANSFER);
 
         $terms = ContentPermissions::TAXONOMIES_MANAGE;
         $routes->get('/admin/taxonomies', [TermController::class, 'overview'], permission: $terms, name: 'admin.taxonomies');
