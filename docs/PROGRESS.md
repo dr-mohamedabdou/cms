@@ -5,8 +5,9 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-21_
 
 ## Current phase
-**Phase 14 (Release 2): Form builder module. Approved 2026-12-21. The next Release 2 phase waits for the owner's choice of theme.**
+**Phase 15 (Release 2): Advanced search. In progress.**
 - Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, Phases 10, 11 and 12 on 2026-12-13, and Phases 13 and 14 on 2026-12-21 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
+- Phase 15 scope, choices and exit criteria: [ADR-034](DECISIONS.md#adr-034-phase-15-advanced-search-scope-and-implementation-choices). The owner approved Phase 14 and chose advanced search on 2026-12-21. The search contract, Arabic text pipeline and database index are core; external engines are modules (a departure from the roadmap's wording, explained in the ADR).
 - Phase 14 scope, choices and exit criteria: [ADR-033](DECISIONS.md#adr-033-phase-14-form-builder-scope-and-implementation-choices). The owner chose the form builder; it is the first Release 2 module (a first-party plugin).
 - Open question Q1 remains: the original specification is not in the repository.
 
@@ -28,6 +29,22 @@ _Last updated: 2026-12-21_
 | 12. Hardening & release | **In progress** (owner-approved) | All exit criteria met in CI. Approved 2026-12-13. Not marked Complete: the owner-held release blockers in the Phase 12 checklist are open (external penetration test, production release key, native Arabic review, screen-reader and manual accessibility checks, real shared-hosting trial, security disclosure address). |
 | 13. Advanced editor (Release 2) | **In progress** (owner-approved) | All five ADR-032 exit criteria met and CI green (b71ddad). Approved 2026-12-21. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the editor. |
 | 14. Form builder module (Release 2) | **In progress** (owner-approved) | All five ADR-033 exit criteria met and CI green (72c1ff8). Approved 2026-12-21. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the forms screens. |
+| 15. Advanced search (Release 2) | **In progress** | See the Phase 15 checklist |
+
+## Phase 15 checklist
+
+| Item | Status | Evidence / notes |
+|---|---|---|
+| ADR-034: scope, decisions, exit criteria | Done | Owner approved Phase 14 and chose advanced search on 2026-12-21 |
+| Contract (`Cms\Contracts\Search`), text pipeline and normalisation corpus | Not started | |
+| Documents and the database backend (`search_documents`, `search_terms`), index listener | Not started | |
+| Rebuild (console, job queue, admin), fallback while building, health check | Not started | |
+| `/search` and `/api/v1/search` (ranking, snippets, type filter) | Not started | |
+| Plugin backends (`search.backend`, contract test, fallback) | Not started | |
+| Performance (50,000 items) | Not started | |
+| E2E (keyboard, no JavaScript, ar and en), axe | Not started | |
+| Documentation | Not started | |
+| Exit criteria 1 to 5 (ADR-034) | Not started | |
 
 ## Phase 14 checklist
 
