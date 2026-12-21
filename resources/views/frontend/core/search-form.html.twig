@@ -1,4 +1,4 @@
-<form class="search-form d-flex flex-wrap gap-2" role="search" method="get" action="{{ search_url() }}">
+<form class="search-form d-flex gap-2{% if with_types|default(false) %} flex-wrap{% endif %}" role="search" method="get" action="{{ search_url() }}">
     <label class="visually-hidden" for="site-search-{{ search_id|default('header') }}">{{ t('frontend.search.label') }}</label>
     <input class="form-control form-control-sm" type="search" name="q" id="site-search-{{ search_id|default('header') }}" maxlength="100" value="{{ search.query|default('') }}" autocomplete="off">
     {% if with_types|default(false) and search.types is defined and search.types|length > 1 %}
