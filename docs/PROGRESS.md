@@ -31,7 +31,7 @@ _Last updated: 2026-12-21_
 | 13. Advanced editor (Release 2) | **In progress** (owner-approved) | All five ADR-032 exit criteria met and CI green (b71ddad). Approved 2026-12-21. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the editor. |
 | 14. Form builder module (Release 2) | **In progress** (owner-approved) | All five ADR-033 exit criteria met and CI green (72c1ff8). Approved 2026-12-21. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the forms screens. |
 | 15. Advanced search (Release 2) | **In progress** (owner-approved) | All five ADR-034 exit criteria met and CI green (650586c). Approved 2026-12-21. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the search page and the admin search screen. |
-| 16. Approval workflows (Release 2) | **In progress** | See the Phase 16 checklist |
+| 16. Approval workflows (Release 2) | **In progress** | All five ADR-035 exit criteria met and CI green (74a0bce). Awaiting owner approval. See the Phase 16 checklist |
 
 ## Phase 16 checklist
 
@@ -47,7 +47,7 @@ _Last updated: 2026-12-21_
 | Tests (integration, authorization, plugin contract) | Done | `WorkflowsModuleTest` (12 tests: two levels, refusals, edit reset and the unchanged-save regression, rejection, bypass, sections and languages, late plans, reminders and escalation, queue, plan form, deactivation), `WorkflowsAuthorizationTest`, `PluginContractTest`; `composer check` green locally |
 | E2E (keyboard, no JavaScript, ar and en), axe | Done | `specs/workflows.spec.js` (plan without JavaScript, two-level review in Arabic and English, "Save and approve", bulk transfer through sudo without JavaScript, axe on every screen), `admin.spec.js` sweep, `editor.spec.js` menu; full suite green locally |
 | Documentation | Done | ADMIN_GUIDE §2 (transfer) and §9c, PLUGIN_DEVELOPMENT §3, §5 and §6b, SECURITY §6, ARCHITECTURE §6.4, DATABASE_SCHEMA §5.4, CHANGELOG, ADR-035 amendments |
-| Exit criteria 1 to 5 (ADR-035) | In progress | Met locally; waiting for CI |
+| Exit criteria 1 to 5 (ADR-035) | Met; awaiting owner approval | All five pass: `composer check` (971 tests) and the full E2E suite locally; CI green on 74a0bce (all 14 jobs: PHP 8.3/8.4 × MySQL 8.0/8.4 and MariaDB 10.6/10.11 with the performance group, style and static analysis, core only, accessibility E2E, Apache with SMTP, Docker, release packages) |
 
 ## Phase 15 checklist
 
