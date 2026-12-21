@@ -7,6 +7,7 @@ namespace Cms\Admin;
 use Cms\Admin\Http\System\BackupController;
 use Cms\Admin\Http\System\CentralManagementController;
 use Cms\Admin\Http\System\HealthController;
+use Cms\Admin\Http\System\SearchController;
 use Cms\Admin\Http\System\UpdateController;
 use Cms\Backup\BackupPermissions;
 use Cms\Contracts\Admin\AdminMenuItem;
@@ -16,10 +17,11 @@ use Cms\Health\HealthPermissions;
 use Cms\Http\Routing\RouteCollector;
 use Cms\Http\Routing\RouteProviderInterface;
 use Cms\Management\ManagementPermissions;
+use Cms\Search\Rebuilder;
 use Cms\Update\UpdatePermissions;
 
 /**
- * Operations screens (Phase 11, ADR-030) under System.
+ * Operations screens (Phase 11, ADR-030) and search (ADR-034) under System.
  */
 final class SystemAdminServiceProvider implements ServiceProviderInterface, RouteProviderInterface, AdminMenuProviderInterface
 {
@@ -41,6 +43,9 @@ final class SystemAdminServiceProvider implements ServiceProviderInterface, Rout
         $routes->post('/admin/system/management/code/withdraw', [CentralManagementController::class, 'withdraw'], permission: ManagementPermissions::MANAGE, name: 'admin.system.management.withdraw');
         $routes->post('/admin/system/management/' . AdminServiceProvider::UUID . '/confirm', [CentralManagementController::class, 'confirm'], permission: ManagementPermissions::MANAGE, name: 'admin.system.management.confirm');
         $routes->post('/admin/system/management/' . AdminServiceProvider::UUID . '/revoke', [CentralManagementController::class, 'revoke'], permission: ManagementPermissions::MANAGE, name: 'admin.system.management.revoke');
+        $routes->get(SearchController::PATH, [SearchController::class, 'index'], permission: Rebuilder::PERMISSION, name: 'admin.system.search');
+        $routes->post(SearchController::PATH . '/rebuild', [SearchController::class, 'rebuild'], permission: Rebuilder::PERMISSION, name: 'admin.system.search.rebuild');
+        $routes->post(SearchController::PATH . '/backend', [SearchController::class, 'backend'], permission: Rebuilder::PERMISSION, name: 'admin.system.search.backend');
         $routes->get('/admin/system/backups', [BackupController::class, 'index'], permission: BackupPermissions::MANAGE, name: 'admin.system.backups');
         $routes->post('/admin/system/backups', [BackupController::class, 'create'], permission: BackupPermissions::MANAGE, name: 'admin.system.backups.create');
         $routes->post('/admin/system/backups/settings', [BackupController::class, 'settings'], permission: BackupPermissions::MANAGE, name: 'admin.system.backups.settings');
@@ -57,6 +62,7 @@ final class SystemAdminServiceProvider implements ServiceProviderInterface, Rout
             new AdminMenuItem('core.updates', 'admin.menu.updates', '/admin/system/updates', UpdatePermissions::MANAGE, AdminMenuItem::SECTION_SYSTEM, 27),
             new AdminMenuItem('core.management', 'admin.menu.management', '/admin/system/management', ManagementPermissions::MANAGE, AdminMenuItem::SECTION_SYSTEM, 28),
             new AdminMenuItem('core.backups', 'admin.menu.backups', '/admin/system/backups', BackupPermissions::MANAGE, AdminMenuItem::SECTION_SYSTEM, 25),
+            new AdminMenuItem('core.search', 'admin.menu.search', SearchController::PATH, Rebuilder::PERMISSION, AdminMenuItem::SECTION_SYSTEM, 22),
             new AdminMenuItem('core.health', 'admin.menu.health', '/admin/system/health', HealthPermissions::VIEW, AdminMenuItem::SECTION_SYSTEM, 20),
         ];
     }

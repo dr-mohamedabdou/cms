@@ -1,0 +1,41 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+<p>{{ i18n.t('search.admin.intro') }}</p>
+
+<section class="card card-body mb-4" aria-labelledby="search-index">
+    <h2 class="h5" id="search-index">{{ i18n.t('search.admin.index') }}</h2>
+    <p role="status">
+        {% if state.status == 'building' %}
+        <span class="badge text-bg-info">{{ i18n.t('search.admin.status.building') }}</span>
+        {{ i18n.t('search.admin.building', {count: state.documents}) }}
+        {% elseif state.ever_ready %}
+        <span class="badge text-bg-success">{{ i18n.t('search.admin.status.ready') }}</span>
+        {{ i18n.t('search.admin.ready', {count: state.documents}) }}
+        {% else %}
+        <span class="badge text-bg-warning">{{ i18n.t('search.admin.status.empty') }}</span>
+        {{ i18n.t('search.admin.empty') }}
+        {% endif %}
+    </p>
+    <dl class="row mb-3">
+        {% if state.started_at %}<dt class="col-sm-4">{{ i18n.t('search.admin.started') }}</dt><dd class="col-sm-8"><time datetime="{{ fmt.iso(state.started_at) }}">{{ fmt.dateTime(state.started_at) }}</time></dd>{% endif %}
+        {% if state.finished_at %}<dt class="col-sm-4">{{ i18n.t('search.admin.finished') }}</dt><dd class="col-sm-8"><time datetime="{{ fmt.iso(state.finished_at) }}">{{ fmt.dateTime(state.finished_at) }}</time></dd>{% endif %}
+    </dl>
+    <p class="form-text">{{ i18n.t('search.admin.rebuild_hint') }}</p>
+    <div>{{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/system/search/rebuild', 'search.admin.rebuild', 'primary') }}</div>
+</section>
+
+<section class="card card-body mb-4" aria-labelledby="search-backend">
+    <h2 class="h5" id="search-backend">{{ i18n.t('search.admin.backend') }}</h2>
+    {{ f.errors(i18n, errors, {backend: 'search.admin.field.backend'}) }}
+    {% if options|length > 1 or errors is not empty %}
+    <form method="post" action="{{ base_path }}/admin/system/search/backend" novalidate>
+        {{ f.csrf(csrf_field, csrf_token) }}
+        {{ f.select(i18n, values, errors, 'backend', 'search.admin.field.backend', options|map(o => {value: o.value, label: o.label ?? i18n.t('search.admin.database')}), {}, 'search.admin.backend_hint') }}
+        <button type="submit" class="btn btn-primary">{{ i18n.t('search.admin.save_backend') }}</button>
+    </form>
+    {% else %}
+    <p class="mb-0">{{ i18n.t('search.admin.only_database') }}</p>
+    {% endif %}
+</section>
+{% endblock %}

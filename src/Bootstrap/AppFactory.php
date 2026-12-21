@@ -43,6 +43,7 @@ final class AppFactory
         \Cms\Theme\ThemeServiceProvider::class,
         \Cms\Menus\MenusServiceProvider::class,
         \Cms\Seo\SeoServiceProvider::class,
+        \Cms\Search\SearchServiceProvider::class,
         \Cms\Extension\ExtensionServiceProvider::class,
         \Cms\Api\ApiServiceProvider::class,
         \Cms\StarterPack\StarterPackServiceProvider::class,

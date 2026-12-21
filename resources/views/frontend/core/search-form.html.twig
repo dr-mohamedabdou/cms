@@ -1,5 +1,12 @@
-<form class="search-form d-flex gap-2" role="search" method="get" action="{{ search_url() }}">
+<form class="search-form d-flex flex-wrap gap-2" role="search" method="get" action="{{ search_url() }}">
     <label class="visually-hidden" for="site-search-{{ search_id|default('header') }}">{{ t('frontend.search.label') }}</label>
     <input class="form-control form-control-sm" type="search" name="q" id="site-search-{{ search_id|default('header') }}" maxlength="100" value="{{ search.query|default('') }}" autocomplete="off">
+    {% if with_types|default(false) and search.types is defined and search.types|length > 1 %}
+    <label class="visually-hidden" for="site-search-type-{{ search_id|default('header') }}">{{ t('frontend.search.type') }}</label>
+    <select class="form-select form-select-sm w-auto" name="type" id="site-search-type-{{ search_id|default('header') }}">
+        <option value="">{{ t('frontend.search.type_all') }}</option>
+        {% for type in search.types %}<option value="{{ type.key }}"{% if type.key == search.type %} selected{% endif %}>{{ type.label }}</option>{% endfor %}
+    </select>
+    {% endif %}
     <button class="btn btn-sm btn-outline-primary" type="submit">{{ t('frontend.search.submit') }}</button>
 </form>

@@ -18,6 +18,8 @@ use Cms\Http\Routing\Route;
 use Cms\Http\Routing\Router;
 use Cms\Media\MediaPermissions;
 use Cms\Menus\MenuPermissions;
+use Cms\Search\Rebuilder;
+use Cms\Search\SearchServiceProvider;
 use Cms\Security\ActorContext;
 use Cms\Seo\SeoPermissions;
 use Cms\Settings\SettingsService;
@@ -107,6 +109,15 @@ final class AuthorizationMatrixTest extends AuthTestCase
         SeoPermissions::REDIRECTS => [SystemRoles::ADMINISTRATOR, SystemRoles::EDITOR],
     ];
 
+    /**
+     * Default grant of the search permission (ADR-034).
+     *
+     * @var array<string, list<string>>
+     */
+    private const array SEARCH_GRANTS = [
+        Rebuilder::PERMISSION => [SystemRoles::ADMINISTRATOR],
+    ];
+
     public function testEveryRouteAuthorizesEveryActorAsDeclared(): void
     {
         $actors = ['anonymous' => null, 'no roles' => $this->createUser('nobody@example.test')];
@@ -171,6 +182,15 @@ final class AuthorizationMatrixTest extends AuthTestCase
         self::assertSame(self::APPEARANCE_GRANTS, $defaults);
     }
 
+    public function testTheSearchGrantsMatchTheDefinitions(): void
+    {
+        $defaults = [];
+        foreach ((new SearchServiceProvider())->permissions() as $definition) {
+            $defaults[$definition->key] = $definition->defaultRoles;
+        }
+        self::assertSame(self::SEARCH_GRANTS, $defaults);
+    }
+
     public function testTheExpectedGrantsCoverEveryCorePermission(): void
     {
         self::assertSame(
@@ -190,7 +210,7 @@ final class AuthorizationMatrixTest extends AuthTestCase
         return match ($route->permission) {
             Route::PUBLIC => true,
             Route::AUTHENTICATED => $role !== null,
-            default => $role === SystemRoles::SUPER_ADMIN || in_array($role, self::EXPECTED_GRANTS[$route->permission] ?? self::CONTENT_GRANTS[$route->permission] ?? self::MEDIA_GRANTS[$route->permission] ?? self::APPEARANCE_GRANTS[$route->permission] ?? self::API_GRANTS[$route->permission] ?? [], true),
+            default => $role === SystemRoles::SUPER_ADMIN || in_array($role, self::EXPECTED_GRANTS[$route->permission] ?? self::CONTENT_GRANTS[$route->permission] ?? self::MEDIA_GRANTS[$route->permission] ?? self::APPEARANCE_GRANTS[$route->permission] ?? self::API_GRANTS[$route->permission] ?? self::SEARCH_GRANTS[$route->permission] ?? [], true),
         };
     }
 

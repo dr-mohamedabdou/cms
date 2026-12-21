@@ -80,6 +80,14 @@ final class ContentApiReadTest extends ApiTestCase
         $search = self::json($this->api('GET', '/api/v1/search?q=opening'));
         self::assertIsArray($search['data']);
         self::assertSame([$post->uuid], array_column($search['data'], 'uuid'));
+        self::assertSame([[]], array_column($search['data'], 'snippet'), 'No excerpt or text: no snippet.');
+        $notice = $this->published($this->page('Notice', 'en', ['slug' => 'notice', 'excerpt' => 'The library is opening late.']));
+        $pages = self::json($this->api('GET', '/api/v1/search?q=opening&type=page'));
+        self::assertIsArray($pages['data']);
+        self::assertSame([$notice->uuid], array_column($pages['data'], 'uuid'));
+        self::assertSame([[['text' => 'The library is ', 'mark' => false], ['text' => 'opening', 'mark' => true], ['text' => ' late.', 'mark' => false]]], array_column($pages['data'], 'snippet'));
+        self::assertSame(400, $this->api('GET', '/api/v1/search?q=opening&type=missing')->getStatusCode());
+        self::assertSame(400, $this->api('GET', '/api/v1/search?q=opening&type=reusable_block')->getStatusCode(), 'Only types with pages.');
         self::assertSame(400, $this->api('GET', '/api/v1/search?q=a')->getStatusCode());
 
         $terms = self::json($this->api('GET', '/api/v1/taxonomies/category/terms'));

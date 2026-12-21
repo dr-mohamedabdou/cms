@@ -21,6 +21,7 @@ use Cms\Http\Routing\RouteProviderInterface;
 use Cms\I18n\TranslationCatalogProviderInterface;
 use Cms\Scheduler\ScheduledTask;
 use Cms\Scheduler\TaskProviderInterface;
+use Cms\Search\SearchBackendProviderInterface;
 use Cms\Settings\SettingsProviderInterface;
 use Cms\Theme\ThemeHookProviderInterface;
 use Cms\View\TwigPathProviderInterface;
@@ -46,7 +47,8 @@ final class PluginServiceProvider implements
     ThemeHookProviderInterface,
     PermissionSourceProviderInterface,
     TaskProviderInterface,
-    PatternProviderInterface
+    PatternProviderInterface,
+    SearchBackendProviderInterface
 {
     private ?Application $app = null;
 
@@ -269,5 +271,18 @@ final class PluginServiceProvider implements
         }
 
         return $this->app->make(PluginRuntime::class)->renderHook($this, $name, $vars);
+    }
+
+    public function searchBackends(): array
+    {
+        $factories = [];
+        foreach ($this->plugins as $slug => $plugin) {
+            foreach ($plugin->registration->searchBackends as $class) {
+                $factories[] = fn(): \Cms\Contracts\Search\SearchBackendInterface => ($this->app ?? throw new \LogicException('The plugins are not booted.'))
+                    ->make(PluginRuntime::class)->searchBackend($slug, $class);
+            }
+        }
+
+        return $factories;
     }
 }

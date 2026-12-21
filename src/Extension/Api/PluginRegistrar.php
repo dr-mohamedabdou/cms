@@ -139,4 +139,15 @@ interface PluginRegistrar
      * @param array{0: class-string, 1: string} $handler
      */
     public function task(string $name, string $frequency, array $handler): void;
+
+    /**
+     * A search engine for visitors and the API (capability search.backend,
+     * ADR-034). Administrators choose it in System → Search; the core keeps
+     * its own database index and falls back to it when the backend throws.
+     * The class needs a constructor without required arguments, or one whose
+     * only required argument is the PluginContext.
+     *
+     * @param class-string<\Cms\Contracts\Search\SearchBackendInterface> $class
+     */
+    public function searchBackend(string $class): void;
 }

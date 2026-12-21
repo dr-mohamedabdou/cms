@@ -22,6 +22,8 @@ use Cms\Routing\Resolution;
 use Cms\Routing\RouteResolver;
 use Cms\Routing\RoutingSettings;
 use Cms\Routing\UrlGenerator;
+use Cms\Search\SearchResults;
+use Cms\Search\SearchService;
 use Cms\Seo\PageSeo;
 use Cms\Seo\Redirect\RedirectMatcher;
 use Cms\Seo\Redirect\RedirectTarget;
@@ -68,6 +70,7 @@ final readonly class FrontendController
         private PageSeo $seo,
         private SiteContext $site,
         private ContentTypeRepository $types,
+        private SearchService $searcher,
     ) {}
 
     public function __invoke(ServerRequestInterface $request): ResponseInterface
@@ -235,20 +238,62 @@ final readonly class FrontendController
 
     private function search(ServerRequestInterface $request, RenderContext $context): ResponseInterface
     {
-        $query = $request->getQueryParams()['q'] ?? '';
+        $parameters = $request->getQueryParams();
+        $query = $parameters['q'] ?? '';
         $query = is_string($query) ? mb_substr(trim(preg_replace('/[\p{Cc}\p{Cf}]+/u', ' ', $query) ?? ''), 0, self::MAX_QUERY) : '';
         $code = $context->languageCode();
         $context->title = $query;
         $context->noindex = true;
         $context->canonical = $this->urls->search($code);
-        $list = $query === ''
-            ? ['items' => [], 'pagination' => ['page' => 1, 'pages' => 0, 'total' => 0, 'prev_url' => null, 'next_url' => null]]
-            : $this->listing($request, $code, [], null, $query, $this->pageNumber($request));
-        if ($list === null) {
+        $types = [];
+        foreach ($this->types->all() as $type) {
+            if ($type->isRoutable) {
+                $types[] = ['key' => $type->key, 'label' => $type->plural($code)];
+            }
+        }
+        $type = $parameters['type'] ?? '';
+        $type = is_string($type) && in_array($type, array_column($types, 'key'), true) ? $type : '';
+        $page = $this->pageNumber($request);
+        $perPage = $this->settings->get(RoutingSettings::READING, 'per_page');
+        $perPage = is_int($perPage) ? max(1, min(RoutingSettings::MAX_PER_PAGE, $perPage)) : 10;
+        $results = $query === ''
+            ? SearchResults::none()
+            : $this->searcher->search($query, $code, $type === '' ? [] : [$type], $perPage, ($page - 1) * $perPage);
+        $pages = (int) ceil($results->total / $perPage);
+        if ($page > 1 && $page > $pages) {
             return $this->notFound();
         }
+        $action = $context->basePath . $this->urls->search($code);
+        $link = static function (int $number) use ($action, $query, $type): string {
+            $values = array_filter(['q' => $query, 'type' => $type, 'page' => $number > 1 ? $number : null], static fn(mixed $v): bool => $v !== null && $v !== '');
 
-        return $this->renderer->render(TemplateResolver::search(), $list + ['search' => ['query' => $query, 'total' => $list['pagination']['total'], 'action' => $context->basePath . $this->urls->search($code)]]);
+            return $action . ($values === [] ? '' : '?' . http_build_query($values, '', '&', PHP_QUERY_RFC3986));
+        };
+        $entries = $this->presenter->list($results->items(), $code);
+        $hits = [];
+        foreach ($results->hits as $index => $hit) {
+            $hits[] = ['entry' => $entries[$index], 'title' => $hit['title'], 'snippet' => $hit['snippet']];
+        }
+
+        return $this->renderer->render(TemplateResolver::search(), [
+            'items' => $entries,
+            'pagination' => [
+                'page' => $page,
+                'pages' => $pages,
+                'total' => $results->total,
+                'prev_url' => $page > 1 ? $link($page - 1) : null,
+                'next_url' => $page < $pages ? $link($page + 1) : null,
+            ],
+            'search' => [
+                'query' => $query,
+                'total' => $results->total,
+                'action' => $action,
+                'type' => $type,
+                'types' => $types,
+                'results' => $hits,
+                'indexed' => $results->indexed,
+            ],
+        ]);
     }
 
     private function unlock(ServerRequestInterface $request, Resolution $resolution, RenderContext $context): ResponseInterface

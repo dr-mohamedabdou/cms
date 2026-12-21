@@ -47,6 +47,9 @@ final class Registration implements PluginRegistrar
     /** @var list<class-string> */
     public array $fields = [];
 
+    /** @var list<class-string<\Cms\Contracts\Search\SearchBackendInterface>> */
+    public array $searchBackends = [];
+
     /** @var array<string, array{title: array<string, string>, blocks: array<mixed>}> key => pattern */
     public array $patterns = [];
 
@@ -171,6 +174,16 @@ final class Registration implements PluginRegistrar
     {
         $this->require(Capability::FIELDS);
         $this->fields[] = $this->ownClass($class);
+    }
+
+    public function searchBackend(string $class): void
+    {
+        $this->require(Capability::SEARCH_BACKEND);
+        $class = $this->ownClass($class);
+        if (!is_subclass_of($class, \Cms\Contracts\Search\SearchBackendInterface::class)) {
+            throw new \InvalidArgumentException(sprintf('"%s" is not a search backend.', $class));
+        }
+        $this->searchBackends[] = $class;
     }
 
     public function listen(string $event, array $handler): void

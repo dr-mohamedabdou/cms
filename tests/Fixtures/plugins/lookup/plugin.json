@@ -1,0 +1,8 @@
+{
+    "slug": "lookup",
+    "name": {"en": "Lookup search"},
+    "version": "1.0.0",
+    "autoload": {"psr-4": {"Fixture\\Lookup\\": "src/"}},
+    "entry": "Fixture\\Lookup\\Plugin",
+    "permissions": ["search.backend"]
+}

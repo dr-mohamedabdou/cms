@@ -157,6 +157,29 @@ final class PluginRuntime
     }
 
     /**
+     * A plugin's search backend: built with no arguments, or with the
+     * plugin's context when that is the constructor's only required one.
+     *
+     * @param class-string<\Cms\Contracts\Search\SearchBackendInterface> $class
+     */
+    public function searchBackend(string $slug, string $class): \Cms\Contracts\Search\SearchBackendInterface
+    {
+        $reflection = new \ReflectionClass($class);
+        $constructor = $reflection->getConstructor();
+        $required = $constructor?->getNumberOfRequiredParameters() ?? 0;
+        $first = $constructor?->getParameters()[0] ?? null;
+        $type = $first?->getType();
+        if ($required === 0) {
+            return $reflection->newInstance();
+        }
+        if ($required === 1 && $type instanceof \ReflectionNamedType && $type->getName() === \Cms\Extension\Api\PluginContext::class) {
+            return $reflection->newInstance($this->context($slug));
+        }
+
+        throw new \LogicException(sprintf('The search backend "%s" needs a constructor without arguments or with only the PluginContext.', $class));
+    }
+
+    /**
      * The handler object of a route, listener, filter or hook.
      *
      * @param array{0: class-string, 1: string} $handler

@@ -103,6 +103,9 @@ deptrac:
     - name: Seo
       collectors:
         - { type: classLike, value: '^Cms\\Seo\\.*' }
+    - name: Search
+      collectors:
+        - { type: classLike, value: '^Cms\\Search\\.*' }
     - name: Admin
       collectors:
         - { type: classLike, value: '^Cms\\Admin\\.*' }
@@ -141,7 +144,7 @@ deptrac:
     Mail: [Foundation, Contracts]
     Audit: [Foundation, Contracts, Database, Logging, Security, Console]
     Auth: [Foundation, Contracts, Database, Security, Http, Session, I18n, View, Console, Scheduler]
-    Frontend: [Foundation, Contracts, Http, Database, Security, Session, Auth, I18n, View, Settings, Events, Content, Media, Routing, Theme, Menus, Seo]
+    Frontend: [Foundation, Contracts, Http, Database, Security, Session, Auth, I18n, View, Settings, Events, Content, Media, Routing, Theme, Menus, Seo, Search]
     Scheduler: [Foundation, Contracts, Database, Logging, Security, Http, Console, Maintenance]
     Health: [Foundation, Contracts, Database, Logging, Console, Platform, Scheduler]
     Management: [Foundation, Contracts, Database, Security, Http, Auth, Audit, Platform, Health, Backup, Extension, Console, Scheduler]
@@ -154,9 +157,10 @@ deptrac:
     Theme: [Foundation, Contracts, Database, Security, Http, Session, I18n, View, Settings, Events, Auth, Audit, Content, Media, Routing]
     Menus: [Foundation, Contracts, Database, Security, Http, I18n, View, Settings, Events, Auth, Audit, Content, Media, Routing, Theme]
     Seo: [Foundation, Contracts, Database, Security, Http, I18n, Settings, Events, Auth, Audit, Content, Media, Routing]
-    Admin: [Management, Update, Backup, Health, Scheduler, StarterPack, Api, Extension, Foundation, Contracts, Database, Security, Http, Session, I18n, View, Console, Auth, Audit, Settings, Platform, Notification, Site, Content, Media, Routing, Theme, Menus, Seo]
+    Search: [Foundation, Contracts, Database, Console, Settings, Events, Auth, Audit, Scheduler, Health, Content, Theme]
+    Admin: [Management, Update, Backup, Health, Scheduler, StarterPack, Api, Extension, Foundation, Contracts, Database, Security, Http, Session, I18n, View, Console, Auth, Audit, Settings, Platform, Notification, Site, Content, Media, Routing, Theme, Menus, Seo, Search]
     ExtensionApi: [Contracts]
-    Extension: [Health, Scheduler, Foundation, Contracts, Events, Logging, Database, Security, Http, Session, I18n, View, Console, Settings, Mail, Audit, Auth, Notification, Content, Media, Theme, ExtensionApi]
-    Api: [Scheduler, Extension, Foundation, Contracts, Events, Database, Security, Http, I18n, Console, Settings, Audit, Auth, Content, Media, Routing, Theme, Menus, Site]
+    Extension: [Health, Scheduler, Foundation, Contracts, Events, Logging, Database, Security, Http, Session, I18n, View, Console, Settings, Mail, Audit, Auth, Notification, Content, Media, Theme, Search, ExtensionApi]
+    Api: [Scheduler, Extension, Foundation, Contracts, Events, Database, Security, Http, I18n, Console, Settings, Audit, Auth, Content, Media, Routing, Theme, Menus, Site, Search]
     StarterPack: [Extension, Foundation, Contracts, Events, Database, Security, Console, Settings, Audit, Auth, I18n, Content, Media, Routing, Theme, Menus]
-    Bootstrap: [Management, Update, Backup, Health, Scheduler, StarterPack, Api, Extension, ExtensionApi, Contracts, Foundation, Events, Logging, Database, Security, Settings, Platform, I18n, View, Http, Site, Maintenance, Session, Mail, Audit, Auth, Console, Install, Frontend, Notification, Content, Media, Routing, Theme, Menus, Seo, Admin]
+    Bootstrap: [Management, Update, Backup, Health, Scheduler, StarterPack, Api, Extension, ExtensionApi, Contracts, Foundation, Events, Logging, Database, Security, Settings, Platform, I18n, View, Http, Site, Maintenance, Session, Mail, Audit, Auth, Console, Install, Frontend, Notification, Content, Media, Routing, Theme, Menus, Seo, Search, Admin]
