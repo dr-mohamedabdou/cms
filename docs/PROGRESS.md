@@ -5,8 +5,8 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-21_
 
 ## Current phase
-**Phase 16 (Release 2): Approval workflows. In progress.**
-- Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, Phases 10, 11 and 12 on 2026-12-13, and Phases 13, 14 and 15 on 2026-12-21 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
+**Phase 16 (Release 2): Approval workflows. Owner-approved 2026-12-21; awaiting the owner's choice of the Phase 17 theme.**
+- Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, Phases 10, 11 and 12 on 2026-12-13, and Phases 13, 14, 15 and 16 on 2026-12-21 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
 - Phase 16 scope, choices and exit criteria: [ADR-035](DECISIONS.md#adr-035-phase-16-approval-workflows-scope-and-implementation-choices). The owner approved Phase 15 and chose workflows on 2026-12-21. Multi-level approvals, sections, reviewers and reminders are the module Approval Workflows (a first-party plugin, using a new transition-guard seam); ownership transfer is core (a departure from the roadmap's wording, explained in the ADR).
 - Phase 15 scope, choices and exit criteria: [ADR-034](DECISIONS.md#adr-034-phase-15-advanced-search-scope-and-implementation-choices). The owner approved Phase 14 and chose advanced search on 2026-12-21. The search contract, Arabic text pipeline and database index are core; external engines are modules (a departure from the roadmap's wording, explained in the ADR).
 - Phase 14 scope, choices and exit criteria: [ADR-033](DECISIONS.md#adr-033-phase-14-form-builder-scope-and-implementation-choices). The owner chose the form builder; it is the first Release 2 module (a first-party plugin).
@@ -31,7 +31,7 @@ _Last updated: 2026-12-21_
 | 13. Advanced editor (Release 2) | **In progress** (owner-approved) | All five ADR-032 exit criteria met and CI green (b71ddad). Approved 2026-12-21. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the editor. |
 | 14. Form builder module (Release 2) | **In progress** (owner-approved) | All five ADR-033 exit criteria met and CI green (72c1ff8). Approved 2026-12-21. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the forms screens. |
 | 15. Advanced search (Release 2) | **In progress** (owner-approved) | All five ADR-034 exit criteria met and CI green (650586c). Approved 2026-12-21. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the search page and the admin search screen. |
-| 16. Approval workflows (Release 2) | **In progress** | All five ADR-035 exit criteria met and CI green (74a0bce). Awaiting owner approval. See the Phase 16 checklist |
+| 16. Approval workflows (Release 2) | **In progress** (owner-approved) | All five ADR-035 exit criteria met and CI green (74a0bce). Approved 2026-12-21. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the review queue, the plans screens and the ownership-transfer screen. |
 
 ## Phase 16 checklist
 
@@ -47,7 +47,7 @@ _Last updated: 2026-12-21_
 | Tests (integration, authorization, plugin contract) | Done | `WorkflowsModuleTest` (12 tests: two levels, refusals, edit reset and the unchanged-save regression, rejection, bypass, sections and languages, late plans, reminders and escalation, queue, plan form, deactivation), `WorkflowsAuthorizationTest`, `PluginContractTest`; `composer check` green locally |
 | E2E (keyboard, no JavaScript, ar and en), axe | Done | `specs/workflows.spec.js` (plan without JavaScript, two-level review in Arabic and English, "Save and approve", bulk transfer through sudo without JavaScript, axe on every screen), `admin.spec.js` sweep, `editor.spec.js` menu; full suite green locally |
 | Documentation | Done | ADMIN_GUIDE §2 (transfer) and §9c, PLUGIN_DEVELOPMENT §3, §5 and §6b, SECURITY §6, ARCHITECTURE §6.4, DATABASE_SCHEMA §5.4, CHANGELOG, ADR-035 amendments |
-| Exit criteria 1 to 5 (ADR-035) | Met; awaiting owner approval | All five pass: `composer check` (971 tests) and the full E2E suite locally; CI green on 74a0bce (all 14 jobs: PHP 8.3/8.4 × MySQL 8.0/8.4 and MariaDB 10.6/10.11 with the performance group, style and static analysis, core only, accessibility E2E, Apache with SMTP, Docker, release packages) |
+| Exit criteria 1 to 5 (ADR-035) | Met; owner-approved 2026-12-21 | All five pass: `composer check` (971 tests) and the full E2E suite locally; CI green on 74a0bce (all 14 jobs: PHP 8.3/8.4 × MySQL 8.0/8.4 and MariaDB 10.6/10.11 with the performance group, style and static analysis, core only, accessibility E2E, Apache with SMTP, Docker, release packages). Not verified by a person: Arabic texts (native review) and a screen-reader pass over the review queue, the plans screens and the ownership-transfer screen |
 
 ## Phase 15 checklist
 
