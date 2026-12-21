@@ -95,6 +95,26 @@ final class HtmlSanitizerTest extends TestCase
     }
 
     /**
+     * Regression (CVE-2026-151736, fixed in symfony/html-sanitizer 7.4.27): unclosed
+     * formatting elements made the sanitizer exhaust memory on PHP 8.4 and later.
+     * Input at the length limit must be cleaned with a bounded amount of memory.
+     */
+    public function testUnclosedFormattingElementsUseBoundedMemory(): void
+    {
+        $tags = '<b><i><em><strong><u><s><small>';
+        $html = str_repeat($tags, intdiv(HtmlSanitizer::MAX_LENGTH, strlen($tags)));
+        self::assertLessThanOrEqual(HtmlSanitizer::MAX_LENGTH, strlen($html));
+
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+        $clean = (new HtmlSanitizer())->sanitize($html . 'end');
+        $used = memory_get_peak_usage() - $before;
+
+        self::assertStringNotContainsString('<script', $clean);
+        self::assertLessThan(64 * 1024 * 1024, $used, sprintf('Sanitizing used %d bytes', $used));
+    }
+
+    /**
      * Regression: the hint under rich-text fields told editors to write
      * `_italic_`, which the markup has never supported (`*italic*`).
      */

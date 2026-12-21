@@ -72,6 +72,9 @@ All notable changes to this project are documented here. The format follows [Kee
 - Phase 13: drag and drop of blocks in the editor. A handle on each block submits the new editor operation `move:{path}:{index}` (within one list); *Move up* and *Move down* remain the keyboard way.
 - Phase 13: block patterns. Published reusable blocks in the item's language, patterns declared by the active theme (`theme.json` `patterns`, files in `patterns/`) and plugin patterns (`PluginRegistrar::pattern()`, capability `blocks`) can be inserted as a copy with *Insert pattern* (operation `pattern:{path}`). Patterns are checked as a save would check them, offered only where their blocks may go, and those with an HTML block only to users with `content.html_raw`. The default theme ships *Call to action* and *Two columns of text* in Arabic and English.
 
+### Security
+- Dependencies updated for the advisories published on 2026-12-16 and 2026-12-21: `symfony/html-sanitizer` 7.4.27 (among them CVE-2026-151736, memory exhaustion on unclosed formatting elements under PHP 8.4, and an incomplete URL policy for `xlink:href`), `symfony/mime` and `symfony/mailer` 7.4.27, and `twig/twig` 3.32.1 (among them a sandbox issue with interleaved `include()`). `composer audit` is clean again. `HtmlSanitizerTest` gains a memory-bound regression test for unclosed formatting elements.
+
 ### Fixed
 - Text that was both bold and italic (`***words***`) was rendered as badly nested HTML (`<strong><em>…</strong></em>`); `strong` and `em` are now always properly nested.
 - The editor's formatting hint said `_italic_` and that a blank line starts a paragraph; it now matches the markup (`*italic*`, line breaks kept).
