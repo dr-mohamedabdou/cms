@@ -5,8 +5,9 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-21_
 
 ## Current phase
-**Phase 15 (Release 2): Advanced search. Approved 2026-12-21. The next Release 2 phase waits for the owner's choice of theme.**
+**Phase 16 (Release 2): Approval workflows. In progress.**
 - Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, Phases 10, 11 and 12 on 2026-12-13, and Phases 13, 14 and 15 on 2026-12-21 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
+- Phase 16 scope, choices and exit criteria: [ADR-035](DECISIONS.md#adr-035-phase-16-approval-workflows-scope-and-implementation-choices). The owner approved Phase 15 and chose workflows on 2026-12-21. Multi-level approvals, sections, reviewers and reminders are the module Approval Workflows (a first-party plugin, using a new transition-guard seam); ownership transfer is core (a departure from the roadmap's wording, explained in the ADR).
 - Phase 15 scope, choices and exit criteria: [ADR-034](DECISIONS.md#adr-034-phase-15-advanced-search-scope-and-implementation-choices). The owner approved Phase 14 and chose advanced search on 2026-12-21. The search contract, Arabic text pipeline and database index are core; external engines are modules (a departure from the roadmap's wording, explained in the ADR).
 - Phase 14 scope, choices and exit criteria: [ADR-033](DECISIONS.md#adr-033-phase-14-form-builder-scope-and-implementation-choices). The owner chose the form builder; it is the first Release 2 module (a first-party plugin).
 - Open question Q1 remains: the original specification is not in the repository.
@@ -30,6 +31,22 @@ _Last updated: 2026-12-21_
 | 13. Advanced editor (Release 2) | **In progress** (owner-approved) | All five ADR-032 exit criteria met and CI green (b71ddad). Approved 2026-12-21. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the editor. |
 | 14. Form builder module (Release 2) | **In progress** (owner-approved) | All five ADR-033 exit criteria met and CI green (72c1ff8). Approved 2026-12-21. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the forms screens. |
 | 15. Advanced search (Release 2) | **In progress** (owner-approved) | All five ADR-034 exit criteria met and CI green (650586c). Approved 2026-12-21. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the search page and the admin search screen. |
+| 16. Approval workflows (Release 2) | **In progress** | See the Phase 16 checklist |
+
+## Phase 16 checklist
+
+| Item | Status | Evidence / notes |
+|---|---|---|
+| ADR-035: scope, decisions, exit criteria | Done | Owner approved Phase 15 and chose workflows on 2026-12-21 |
+| Core: transition guards (`workflow.guard`), held transitions, `workflow_events.detail` | Not started | |
+| Core: plugin notifications (`notifications`), `UserDirectory::search()` and `holds()` | Not started | |
+| Core: ownership transfer (item, bulk, console), `content.transfer` | Not started | |
+| Module: review plans, rounds, guard, review queue | Not started | |
+| Module: reminders and escalation | Not started | |
+| Tests (integration, authorization, plugin contract) | Not started | |
+| E2E (keyboard, no JavaScript, ar and en), axe | Not started | |
+| Documentation | Not started | |
+| Exit criteria 1 to 5 (ADR-035) | Not started | |
 
 ## Phase 15 checklist
 
