@@ -1,0 +1,11 @@
+{% extends 'admin/layout.html.twig' %}
+{% import '@workflows/admin/_parts.html.twig' as parts %}
+{% block title %}{{ i18n.t('workflows.delete_title', {type: parts.named(i18n, types[plan.type] ?? {}, plan.type)}) }}{% endblock %}
+{% block content %}
+<p>{{ i18n.t('workflows.delete_text') }}</p>
+<form method="post" action="{{ base_path }}/admin/ext/workflows/{{ plan.uuid }}/delete">
+    <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+    <button type="submit" class="btn btn-danger">{{ i18n.t('workflows.delete') }}</button>
+    <a class="btn btn-link" href="{{ base_path }}/admin/ext/workflows/{{ plan.uuid }}">{{ i18n.t('workflows.cancel') }}</a>
+</form>
+{% endblock %}

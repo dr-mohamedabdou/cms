@@ -1,0 +1,63 @@
+{#- Shared parts of the workflows admin pages. -#}
+{% macro language(i18n, code) -%}
+{%- if code is null or code == '' -%}{{ i18n.t('workflows.all_languages') }}{%- else -%}
+{%- set name = i18n.t('language.' ~ code) -%}
+{{ name == 'language.' ~ code ? code|upper : name }}
+{%- endif -%}
+{%- endmacro %}
+
+{#- A name in the admin's language, else English, else any. -#}
+{% macro named(i18n, names, fallback) -%}
+{%- set name = names[i18n.locale] ?? names['en'] ?? (names is empty ? null : names|first) -%}
+{{ name is empty ? fallback : name }}
+{%- endmacro %}
+
+{#- The queue's table of open rounds. -#}
+{% macro table(i18n, fmt, rows, id, caption, base_path) %}
+{% import _self as parts %}
+<div class="table-responsive">
+<table class="table table-hover align-middle bg-body" id="{{ id }}">
+    <caption class="visually-hidden">{{ i18n.t(caption) }}</caption>
+    <thead>
+        <tr>
+            <th scope="col">{{ i18n.t('workflows.field.item') }}</th>
+            <th scope="col">{{ i18n.t('workflows.field.language') }}</th>
+            <th scope="col">{{ i18n.t('workflows.field.level') }}</th>
+            <th scope="col">{{ i18n.t('workflows.field.waiting') }}</th>
+            <th scope="col">{{ i18n.t('workflows.field.pending') }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            <th scope="row"><a href="{{ base_path }}{{ row.link }}" dir="auto">{{ row.title }}</a></th>
+            <td>{{ parts.language(i18n, row.language) }}</td>
+            <td>{{ i18n.t('workflows.level_of', {level: row.level, levels: row.levels}) }}{% if row.level_names is not empty %} <span dir="auto">({{ parts.named(i18n, row.level_names, '') }})</span>{% endif %}</td>
+            <td><time datetime="{{ fmt.iso(row.since) }}">{{ i18n.t('workflows.hours', {count: row.waiting}) }}</time>{% if row.late %} <span class="badge text-bg-warning">{{ i18n.t('workflows.late') }}</span>{% endif %}</td>
+            <td>{{ fmt.number(row.pending) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endmacro %}
+
+{#- A checkbox list of users (reviewers, escalation contacts). -#}
+{% macro users_list(i18n, users, name, id, selected, error, legend, hint) %}
+<fieldset class="mb-3" id="{{ id }}" tabindex="-1"{% if error or hint %} aria-describedby="{{ [hint ? id ~ '-hint' : null, error ? id ~ '-error' : null]|filter(v => v)|join(' ') }}"{% endif %}>
+    <legend class="form-label fs-6">{{ i18n.t(legend) }}</legend>
+    {% if hint %}<div class="form-text mt-0 mb-2" id="{{ id }}-hint">{{ i18n.t(hint) }}</div>{% endif %}
+    {% if users is empty %}<p class="text-body-secondary">{{ i18n.t('workflows.no_users') }}</p>{% endif %}
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3">
+        {% for user in users %}
+        <div class="col">
+            <div class="form-check">
+                <input class="form-check-input{% if error %} is-invalid{% endif %}" type="checkbox" name="{{ name }}[]" value="{{ user.uuid }}" id="{{ id }}-{{ loop.index }}"{% if user.uuid in selected %} checked{% endif %}>
+                <label class="form-check-label" for="{{ id }}-{{ loop.index }}" dir="auto">{{ user.display_name }}</label>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% if error %}<div class="invalid-feedback d-block" id="{{ id }}-error">{{ i18n.t(error) }}</div>{% endif %}
+</fieldset>
+{% endmacro %}

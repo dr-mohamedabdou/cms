@@ -184,24 +184,25 @@ final readonly class ContentItemRepository
     }
 
     /**
-     * The UUIDs of an item's parents, nearest first (at most 100 levels).
+     * An item's parents, nearest first (at most 100 levels): their UUIDs and
+     * translation groups.
      *
-     * @return list<string>
+     * @return list<array{uuid: string, group: string}>
      */
-    public function ancestorUuids(ContentItem $item): array
+    public function ancestors(ContentItem $item): array
     {
-        $uuids = [];
+        $ancestors = [];
         $current = $item->parentId;
         for ($guard = 0; $current !== null && $guard < 100; $guard++) {
-            $row = $this->db->table(self::TABLE)->select('uuid', 'parent_id')->where('id', $current)->first();
+            $row = $this->db->table(self::TABLE)->select('uuid', 'translation_group_uuid', 'parent_id')->where('id', $current)->first();
             if ($row === null) {
                 break;
             }
-            $uuids[] = IdGenerator::bytesToUuid(Row::string($row, 'uuid'));
+            $ancestors[] = ['uuid' => IdGenerator::bytesToUuid(Row::string($row, 'uuid')), 'group' => IdGenerator::bytesToUuid(Row::string($row, 'translation_group_uuid'))];
             $current = Row::nullableInt($row, 'parent_id');
         }
 
-        return $uuids;
+        return $ancestors;
     }
 
     /**

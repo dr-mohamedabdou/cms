@@ -1,0 +1,23 @@
+{% extends 'admin/layout.html.twig' %}
+{% import '@workflows/admin/_parts.html.twig' as parts %}
+{% block title %}{{ i18n.t('workflows.menu.queue') }}{% endblock %}
+{% block content %}
+<section class="mb-4" aria-labelledby="mine-heading">
+    <h2 class="h5" id="mine-heading">{{ i18n.t('workflows.queue.mine') }}</h2>
+    {% if mine is empty %}
+    <p>{{ i18n.t('workflows.queue.mine_empty') }}</p>
+    {% else %}
+    {{ parts.table(i18n, fmt, mine, 'queue-mine', 'workflows.queue.mine', base_path) }}
+    {% endif %}
+</section>
+{% if manager %}
+<section class="mb-4" aria-labelledby="all-heading">
+    <h2 class="h5" id="all-heading">{{ i18n.t('workflows.queue.all') }}</h2>
+    {% if all is empty %}
+    <p>{{ i18n.t('workflows.queue.all_empty') }}</p>
+    {% else %}
+    {{ parts.table(i18n, fmt, all, 'queue-all', 'workflows.queue.all', base_path) }}
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}

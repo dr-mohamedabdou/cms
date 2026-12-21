@@ -29,6 +29,26 @@ interface ContentAccess
     public function latest(string $type, string $language, int $limit = 10): array;
 
     /**
+     * The content types (ADR-035): key, name by locale, whether items form a
+     * tree, and whether the type's workflow has a review step ("in_review").
+     * Needs the acting user's content.view.
+     *
+     * @return list<array{key: string, name: array<string, string>, hierarchical: bool, review: bool}>
+     */
+    public function types(): array;
+
+    /**
+     * A type's items in one language, for pickers (ADR-035): in tree order
+     * (children after their parent, by title), with their depth and
+     * translation group. Trashed items are left out; at most $limit (1 to
+     * 500), the most recently changed first when there are more. Needs the
+     * acting user's content.view.
+     *
+     * @return list<array{uuid: string, group: string, title: string, depth: int}>
+     */
+    public function outline(string $type, string $language, int $limit = 200): array;
+
+    /**
      * Creates a draft (title, slug, excerpt, fields, blocks, terms, seo).
      *
      * @param array<string, mixed> $input

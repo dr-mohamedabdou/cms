@@ -4,6 +4,13 @@ declare(strict_types=1);
 
 namespace Cms\Extension\Runtime\Services;
 
+use Cms\Content\ContentPermissions;
+use Cms\Content\Item\ContentItem;
+use Cms\Content\Item\ContentItemRepository;
+use Cms\Content\Item\ContentStatus;
+use Cms\Content\Type\ContentTypeRepository;
+use Cms\Content\Workflow\WorkflowRepository;
+use Cms\Contracts\Auth\AuthorizerInterface;
 use Cms\Extension\Api\Capability;
 use Cms\Extension\Api\CapabilityNotGrantedException;
 use Cms\Extension\Api\ContentAccess;
@@ -31,6 +38,59 @@ final readonly class ContentAccessService implements ContentAccess
         $this->require($this->read, Capability::CONTENT_READ);
 
         return $this->gateway()->latest($type, $language, max(1, min($limit, 100)));
+    }
+
+    public function types(): array
+    {
+        $this->require($this->read, Capability::CONTENT_READ);
+        $this->app->make(AuthorizerInterface::class)->authorize(ContentPermissions::VIEW);
+        $workflows = $this->app->make(WorkflowRepository::class);
+        $types = [];
+        foreach ($this->app->make(ContentTypeRepository::class)->all() as $type) {
+            $workflow = $workflows->find($type->workflowId);
+            $types[] = [
+                'key' => $type->key,
+                'name' => $type->name,
+                'hierarchical' => $type->isHierarchical,
+                'review' => $workflow !== null && in_array(ContentStatus::IN_REVIEW, $workflow->states, true),
+            ];
+        }
+
+        return $types;
+    }
+
+    public function outline(string $type, string $language, int $limit = 200): array
+    {
+        $this->require($this->read, Capability::CONTENT_READ);
+        $this->app->make(AuthorizerInterface::class)->authorize(ContentPermissions::VIEW);
+        $model = $this->app->make(ContentTypeRepository::class)->find($type);
+        if ($model === null) {
+            return [];
+        }
+        $items = $this->app->make(ContentItemRepository::class)->candidates([$model->id], $language, null, max(1, min(500, $limit)));
+        $children = [];
+        $present = [];
+        foreach ($items as $item) {
+            $present[$item->uuid] = true;
+        }
+        foreach ($items as $item) {
+            $parent = $item->parentUuid !== null && isset($present[$item->parentUuid]) ? $item->parentUuid : '';
+            $children[$parent][] = $item;
+        }
+        $outline = [];
+        $walk = static function (string $parent, int $depth) use (&$walk, &$outline, $children): void {
+            $level = $children[$parent] ?? [];
+            usort($level, static fn(ContentItem $a, ContentItem $b): int => strcmp(mb_strtolower($a->title), mb_strtolower($b->title)));
+            foreach ($level as $item) {
+                $outline[] = ['uuid' => $item->uuid, 'group' => $item->translationGroup, 'title' => $item->title, 'depth' => $depth];
+                if ($depth < 50) {
+                    $walk($item->uuid, $depth + 1);
+                }
+            }
+        };
+        $walk('', 0);
+
+        return $outline;
     }
 
     public function create(string $type, string $language, array $input): array

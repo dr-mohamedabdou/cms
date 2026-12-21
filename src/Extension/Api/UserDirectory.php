@@ -28,7 +28,8 @@ interface UserDirectory
 
     /**
      * Active users whose display name contains the text (case-insensitive),
-     * by name, for pickers. E-mail addresses are never searched or returned.
+     * by name, for pickers: at most $limit (1 to 500). E-mail addresses are
+     * never searched or returned.
      *
      * @return list<array{uuid: string, display_name: string, locale: string|null}>
      */

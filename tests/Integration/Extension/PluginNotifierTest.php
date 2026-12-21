@@ -11,8 +11,9 @@ use Cms\Notification\NotificationRepository;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
- * Notifications from plugins (capability notifications) and the user
- * directory's search() and holds() (users.read), ADR-035.
+ * Notifications from plugins (capability notifications), the user
+ * directory's search() and holds() (users.read), and the content types and
+ * outlines a review plan is built from (content.read), ADR-035.
  */
 #[CoversNothing]
 final class PluginNotifierTest extends ExtensionTestCase
@@ -98,5 +99,31 @@ final class PluginNotifierTest extends ExtensionTestCase
         self::assertFalse($users->holds($gone->uuid, 'content.post.publish_any'), 'A suspended user holds nothing.');
         self::assertTrue($users->holds($admin->uuid, 'anything.at.all'), 'A super administrator holds every permission.');
         self::assertFalse($users->holds('nope', 'content.view'));
+    }
+
+    public function testContentTypesAndAnOutlineInTreeOrder(): void
+    {
+        $this->activate(['workflow.guard', 'content.read']);
+        $content = $this->service(PluginRuntime::class)->context('gatekeeper')->content();
+        $types = [];
+        foreach ($content->types() as $type) {
+            $types[$type['key']] = [$type['hierarchical'], $type['review']];
+        }
+        self::assertSame([true, true], $types['page'] ?? null, 'Pages are hierarchical and reviewed.');
+        self::assertSame([false, true], $types['post'] ?? null);
+        self::assertSame([false, false], $types['reusable_block'] ?? null, 'The direct workflow has no review step.');
+
+        $about = $this->content()->create('page', 'en', ['title' => 'About']);
+        $services = $this->content()->create('page', 'en', ['title' => 'Services']);
+        $permits = $this->content()->create('page', 'en', ['title' => 'Permits', 'parent' => $services->uuid]);
+        $this->content()->create('page', 'en', ['title' => 'Building', 'parent' => $permits->uuid]);
+        $this->content()->create('page', 'en', ['title' => 'Archive', 'parent' => $services->uuid]);
+        $this->content()->create('page', 'ar', ['title' => 'من نحن']);
+        $outline = array_map(static fn(array $row): string => str_repeat('-', $row['depth']) . $row['title'], $content->outline('page', 'en'));
+        self::assertSame(['About', 'Services', '-Archive', '-Permits', '--Building'], $outline);
+        self::assertSame($about->translationGroup, $content->outline('page', 'en')[0]['group']);
+        self::assertSame(['من نحن'], array_column($content->outline('page', 'ar'), 'title'), 'One language at a time.');
+        self::assertSame([], $content->outline('nothing', 'en'));
+        self::assertCount(2, $content->outline('page', 'en', 2), 'The limit holds.');
     }
 }

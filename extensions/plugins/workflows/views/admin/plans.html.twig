@@ -1,0 +1,36 @@
+{% extends 'admin/layout.html.twig' %}
+{% import '@workflows/admin/_parts.html.twig' as parts %}
+{% block title %}{{ i18n.t('workflows.menu.plans') }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+    <p class="mb-0 text-body-secondary">{{ i18n.t('workflows.intro') }}</p>
+    <a class="btn btn-primary" href="{{ base_path }}/admin/ext/workflows/new">{{ i18n.t('workflows.new') }}</a>
+</div>
+{% if plans is empty %}
+<p>{{ i18n.t('workflows.empty') }}</p>
+{% else %}
+<div class="table-responsive">
+<table class="table table-hover align-middle bg-body">
+    <caption class="visually-hidden">{{ i18n.t('workflows.menu.plans') }}</caption>
+    <thead>
+        <tr>
+            <th scope="col">{{ i18n.t('workflows.field.type') }}</th>
+            <th scope="col">{{ i18n.t('workflows.field.section') }}</th>
+            <th scope="col">{{ i18n.t('workflows.field.language') }}</th>
+            <th scope="col">{{ i18n.t('workflows.levels') }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for plan in plans %}
+        <tr>
+            <th scope="row"><a href="{{ base_path }}/admin/ext/workflows/{{ plan.uuid }}">{{ parts.named(i18n, types[plan.type] ?? {}, plan.type) }}<span class="visually-hidden"> {{ i18n.t('workflows.edit_plan') }}</span></a></th>
+            <td dir="auto">{{ plan.section is null ? i18n.t('workflows.whole_type') : (plan.section_title ?? plan.section) }}</td>
+            <td>{{ parts.language(i18n, plan.language) }}</td>
+            <td>{{ fmt.number(plan.levels|length) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

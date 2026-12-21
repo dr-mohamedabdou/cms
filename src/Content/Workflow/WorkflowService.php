@@ -273,8 +273,11 @@ final readonly class WorkflowService
         $revision = $item->currentRevisionId === null ? null : $this->db->table('content_revisions')->where('id', $item->currentRevisionId)->value('uuid');
         $owner = $item->ownerId === null ? null : $this->db->table('users')->where('id', $item->ownerId)->value('uuid');
 
+        $ancestors = $this->items->ancestors($item);
+
         return new TransitionContext(
             $item->uuid,
+            $item->translationGroup,
             $item->typeKey,
             $item->language,
             $item->title,
@@ -282,7 +285,8 @@ final readonly class WorkflowService
             $item->status,
             $transition->to,
             is_string($revision) ? IdGenerator::bytesToUuid($revision) : null,
-            $this->items->ancestorUuids($item),
+            array_column($ancestors, 'uuid'),
+            array_column($ancestors, 'group'),
             is_string($owner) ? IdGenerator::bytesToUuid($owner) : null,
             $this->access->currentUserUuid(),
             $comment,

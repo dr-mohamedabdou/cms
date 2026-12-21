@@ -1,0 +1,6 @@
+{% extends 'admin/layout.html.twig' %}
+{% block title %}{{ i18n.t('workflows.not_found') }}{% endblock %}
+{% block content %}
+<p>{{ i18n.t('workflows.not_found_text') }}</p>
+<p><a href="{{ base_path }}/admin/ext/workflows">{{ i18n.t('workflows.back') }}</a></p>
+{% endblock %}

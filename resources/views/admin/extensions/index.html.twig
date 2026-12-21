@@ -35,6 +35,7 @@
                     {% for capability in plugin.capabilities %}<li>{{ i18n.t('extensions.capability.' ~ capability|replace({'.': '_'})) }} <code dir="ltr">{{ capability }}</code></li>{% endfor %}
                 </ul>
                 {% endif %}
+                {% if plugin.status == 'active' and 'workflow.guard' in plugin.capabilities %}<div class="alert alert-info py-2 mb-2">{{ i18n.t('extensions.guard_notice') }}</div>{% endif %}
                 {% if plugin.modified %}<div class="alert alert-warning py-2 mb-2">{{ i18n.t('extensions.modified') }}</div>{% endif %}
                 {% if plugin.files_missing %}<div class="alert alert-warning py-2 mb-2">{{ i18n.t('extensions.files_missing') }}</div>{% endif %}
                 {% if plugin.status == 'failed' and plugin.last_error %}
@@ -63,7 +64,7 @@
                 {{ f.action(i18n, base_path, csrf_field, csrf_token, base ~ '/activate', 'extensions.activate', 'primary', 'extensions.activate.confirm', params) }}
                 {% endif %}
                 {% if plugin.status in ['active', 'failed'] %}
-                {{ f.action(i18n, base_path, csrf_field, csrf_token, base ~ '/deactivate', 'extensions.deactivate', 'outline-secondary', 'extensions.deactivate.confirm', params) }}
+                {{ f.action(i18n, base_path, csrf_field, csrf_token, base ~ '/deactivate', 'extensions.deactivate', 'outline-secondary', 'workflow.guard' in plugin.capabilities ? 'extensions.deactivate.confirm_guard' : 'extensions.deactivate.confirm', params) }}
                 {% endif %}
                 {% if plugin.status in ['installed', 'inactive'] or (plugin.files_missing and plugin.status != 'active') %}
                 <form method="post" action="{{ base_path }}{{ base }}/uninstall" class="d-inline" data-confirm="{{ i18n.t('extensions.uninstall.confirm', params) }}">

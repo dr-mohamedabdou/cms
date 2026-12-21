@@ -10,11 +10,14 @@ namespace Cms\Contracts\Workflow;
 final readonly class TransitionContext
 {
     /**
+     * @param string $translationGroup the UUID shared by the item's translations
      * @param list<string> $ancestorUuids the item's parents, nearest first
+     * @param list<string> $ancestorGroups the parents' translation groups, in the same order
      * @param bool $preview true when the core only asks which transitions to offer
      */
     public function __construct(
         public string $itemUuid,
+        public string $translationGroup,
         public string $typeKey,
         public string $language,
         public string $title,
@@ -23,6 +26,7 @@ final readonly class TransitionContext
         public string $to,
         public ?string $revisionUuid,
         public array $ancestorUuids,
+        public array $ancestorGroups,
         public ?string $ownerUuid,
         public ?string $actorUuid,
         public string $comment = '',

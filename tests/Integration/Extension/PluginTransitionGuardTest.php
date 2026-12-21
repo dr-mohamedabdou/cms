@@ -49,6 +49,8 @@ final class PluginTransitionGuardTest extends ExtensionTestCase
         self::assertSame('Building permits', $context->title);
         self::assertSame(['submit', 'draft', 'in_review'], [$context->transition, $context->from, $context->to]);
         self::assertSame([$child->uuid, $parent->uuid], $context->ancestorUuids, 'Parents, nearest first.');
+        self::assertSame([$child->translationGroup, $parent->translationGroup], $context->ancestorGroups);
+        self::assertSame($item->translationGroup, $context->translationGroup);
         self::assertSame($editor->uuid, $context->actorUuid);
         self::assertSame($editor->uuid, $context->ownerUuid);
         self::assertNotNull($context->revisionUuid);

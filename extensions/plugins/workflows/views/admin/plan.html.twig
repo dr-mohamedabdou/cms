@@ -1,0 +1,138 @@
+{% extends 'admin/layout.html.twig' %}
+{% import '@workflows/admin/_parts.html.twig' as parts %}
+{% block title %}{{ i18n.t(plan.uuid == '' ? 'workflows.new' : 'workflows.edit_plan') }}{% endblock %}
+{% block content %}
+{% set action = base_path ~ '/admin/ext/workflows/' ~ (plan.uuid == '' ? 'new' : plan.uuid) %}
+{% if notice %}<div class="alert alert-info" role="status">{{ i18n.t(notice) }}</div>{% endif %}
+
+{% if errors is not empty %}
+<div class="alert alert-danger" role="alert" aria-labelledby="error-summary-title" tabindex="-1" id="error-summary">
+    <h2 class="h6" id="error-summary-title">{{ i18n.t('auth.errors_title') }}</h2>
+    <ul class="mb-0">
+        {% for key, error in errors %}
+        {% set p = key|split('.') %}
+        {% if p[0] == 'levels' and p|length == 3 %}
+        <li><a href="#l-{{ p[1] }}-{{ p[2] }}">{{ i18n.t('workflows.level_n', {n: p[1] + 1}) }}: {{ i18n.t(error) }}</a></li>
+        {% elseif key in ['type', 'language', 'section', 'escalation'] %}
+        <li><a href="#{{ key }}">{{ i18n.t(error) }}</a></li>
+        {% else %}
+        <li><a href="#levels">{{ i18n.t(error) }}</a></li>
+        {% endif %}
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+{% if powerless is not empty %}
+<div class="alert alert-warning" role="status">{{ i18n.t('workflows.warning.powerless', {names: powerless|join(', ')}) }}</div>
+{% endif %}
+
+{% if plan.uuid != '' %}
+<p><a class="btn btn-outline-danger btn-sm" href="{{ action }}/delete">{{ i18n.t('workflows.delete') }}</a></p>
+{% endif %}
+
+
+<form method="post" action="{{ action }}" novalidate>
+    <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+    <div class="d-flex justify-content-end mb-3">
+        {#- The first submit button: Enter in a text box saves. -#}
+        <button type="submit" class="btn btn-primary" name="op" value="save">{{ i18n.t('workflows.save') }}</button>
+    </div>
+
+    <section class="mb-4" aria-labelledby="scope-heading">
+        <h2 class="h5" id="scope-heading">{{ i18n.t('workflows.section.scope') }}</h2>
+        <p class="text-body-secondary">{{ i18n.t('workflows.hint.scope') }}</p>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label class="form-label" for="type">{{ i18n.t('workflows.field.type') }}</label>
+                <select class="form-select{% if errors.type is defined %} is-invalid{% endif %}" id="type" name="type"{% if errors.type is defined %} aria-invalid="true" aria-describedby="type-error"{% endif %}>
+                    <option value="">{{ i18n.t('workflows.choose') }}</option>
+                    {% for type in types %}
+                    <option value="{{ type.key }}"{% if type.key == plan.type %} selected{% endif %}{% if not type.review %} disabled{% endif %}>{{ parts.named(i18n, type.name, type.key) }}{% if not type.review %} ({{ i18n.t('workflows.no_review_step') }}){% endif %}</option>
+                    {% endfor %}
+                </select>
+                {% if errors.type is defined %}<div class="invalid-feedback" id="type-error">{{ i18n.t(errors.type) }}</div>{% endif %}
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="form-label" for="language">{{ i18n.t('workflows.field.language') }}</label>
+                <select class="form-select{% if errors.language is defined %} is-invalid{% endif %}" id="language" name="language"{% if errors.language is defined %} aria-invalid="true" aria-describedby="language-error"{% endif %}>
+                    <option value="">{{ i18n.t('workflows.all_languages') }}</option>
+                    {% for code in languages %}<option value="{{ code }}"{% if code == plan.language %} selected{% endif %}>{{ parts.language(i18n, code) }}</option>{% endfor %}
+                </select>
+                {% if errors.language is defined %}<div class="invalid-feedback" id="language-error">{{ i18n.t(errors.language) }}</div>{% endif %}
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="form-label" for="section">{{ i18n.t('workflows.field.section') }}</label>
+                <select class="form-select{% if errors.section is defined %} is-invalid{% endif %}" id="section" name="section" aria-describedby="section-hint{% if errors.section is defined %} section-error{% endif %}"{% if errors.section is defined %} aria-invalid="true"{% endif %}>
+                    <option value="">{{ i18n.t('workflows.whole_type') }}</option>
+                    {% for s in sections %}<option value="{{ s.group }}"{% if s.group == plan.section %} selected{% endif %}>{% if s.depth > 0 %}{% for d in 1..s.depth %}— {% endfor %}{% endif %}{{ s.title }}</option>{% endfor %}
+                </select>
+                <div class="form-text" id="section-hint">{{ i18n.t('workflows.hint.section') }}</div>
+                {% if errors.section is defined %}<div class="invalid-feedback" id="section-error">{{ i18n.t(errors.section) }}</div>{% endif %}
+            </div>
+        </div>
+        <button type="submit" class="btn btn-outline-secondary btn-sm" name="op" value="refresh">{{ i18n.t('workflows.refresh') }}</button>
+    </section>
+
+    <section class="mb-4" aria-labelledby="levels-heading" id="levels" tabindex="-1">
+        <h2 class="h5" id="levels-heading">{{ i18n.t('workflows.levels') }}</h2>
+        <p class="text-body-secondary">{{ i18n.t('workflows.hint.levels', {max: max_levels}) }}</p>
+        {% for level in plan.levels %}
+        {% set i = loop.index0 %}
+        {% set n = 'levels[' ~ i ~ ']' %}
+        {% set e = 'levels.' ~ i ~ '.' %}
+        <fieldset class="card mb-3" aria-labelledby="l-{{ i }}-legend">
+            <div class="card-body">
+                <legend class="h6" id="l-{{ i }}-legend">{{ i18n.t('workflows.level_n', {n: i + 1}) }}</legend>
+                <div class="row">
+                    {% for code in languages %}
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="l-{{ i }}-name-{{ code }}">{{ i18n.t('workflows.field.level_name', {language: parts.language(i18n, code)}) }}</label>
+                        <input class="form-control" id="l-{{ i }}-name-{{ code }}" name="{{ n }}[name][{{ code }}]" value="{{ level.name[code] ?? '' }}" maxlength="100" lang="{{ code }}" dir="auto"{% if focus == i and loop.first %} autofocus{% endif %}>
+                    </div>
+                    {% endfor %}
+                </div>
+                {{ parts.users_list(i18n, users, n ~ '[reviewers]', 'l-' ~ i ~ '-reviewers', level.reviewers, errors[e ~ 'reviewers'] ?? null, 'workflows.field.reviewers', null) }}
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label" for="l-{{ i }}-required">{{ i18n.t('workflows.field.required') }}</label>
+                        <input class="form-control{% if errors[e ~ 'required'] is defined %} is-invalid{% endif %}" id="l-{{ i }}-required" name="{{ n }}[required]" type="number" min="1" max="{{ level.reviewers|length ?: 1 }}" value="{{ level.required }}" inputmode="numeric" aria-describedby="l-{{ i }}-required-hint{% if errors[e ~ 'required'] is defined %} l-{{ i }}-required-error{% endif %}">
+                        <div class="form-text" id="l-{{ i }}-required-hint">{{ i18n.t('workflows.hint.required') }}</div>
+                        {% if errors[e ~ 'required'] is defined %}<div class="invalid-feedback" id="l-{{ i }}-required-error">{{ i18n.t(errors[e ~ 'required']) }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label" for="l-{{ i }}-hours">{{ i18n.t('workflows.field.hours') }}</label>
+                        <input class="form-control{% if errors[e ~ 'hours'] is defined %} is-invalid{% endif %}" id="l-{{ i }}-hours" name="{{ n }}[hours]" type="number" min="1" max="{{ max_hours }}" value="{{ level.hours }}" inputmode="numeric" aria-describedby="l-{{ i }}-hours-hint{% if errors[e ~ 'hours'] is defined %} l-{{ i }}-hours-error{% endif %}">
+                        <div class="form-text" id="l-{{ i }}-hours-hint">{{ i18n.t('workflows.hint.hours', {max: max_hours}) }}</div>
+                        {% if errors[e ~ 'hours'] is defined %}<div class="invalid-feedback" id="l-{{ i }}-hours-error">{{ i18n.t(errors[e ~ 'hours']) }}</div>{% endif %}
+                    </div>
+                </div>
+                {% if plan.levels|length > 1 %}
+                <button type="submit" class="btn btn-outline-danger btn-sm" name="op" value="remove_level:{{ i }}">{{ i18n.t('workflows.remove_level', {n: i + 1}) }}</button>
+                {% endif %}
+            </div>
+        </fieldset>
+        {% endfor %}
+        {% if plan.levels|length < max_levels %}
+        <button type="submit" class="btn btn-outline-secondary" name="op" value="add_level">{{ i18n.t('workflows.add_level') }}</button>
+        {% endif %}
+    </section>
+
+    <section class="mb-4" aria-labelledby="options-heading">
+        <h2 class="h5" id="options-heading">{{ i18n.t('workflows.section.options') }}</h2>
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" name="allow_owner" value="1" id="allow_owner" aria-describedby="allow_owner-hint"{% if plan.allow_owner %} checked{% endif %}>
+            <label class="form-check-label" for="allow_owner">{{ i18n.t('workflows.field.allow_owner') }}</label>
+            <div class="form-text" id="allow_owner-hint">{{ i18n.t('workflows.hint.allow_owner') }}</div>
+        </div>
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" name="allow_repeat" value="1" id="allow_repeat" aria-describedby="allow_repeat-hint"{% if plan.allow_repeat %} checked{% endif %}>
+            <label class="form-check-label" for="allow_repeat">{{ i18n.t('workflows.field.allow_repeat') }}</label>
+            <div class="form-text" id="allow_repeat-hint">{{ i18n.t('workflows.hint.allow_repeat') }}</div>
+        </div>
+        {{ parts.users_list(i18n, users, 'escalation', 'escalation', plan.escalation, errors.escalation ?? null, 'workflows.field.escalation', 'workflows.hint.escalation') }}
+    </section>
+
+    <button type="submit" class="btn btn-primary" name="op" value="save">{{ i18n.t('workflows.save') }}</button>
+</form>
+{% endblock %}

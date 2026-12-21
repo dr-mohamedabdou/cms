@@ -180,7 +180,7 @@ final readonly class UserRepository
             $bindings[] = '%' . addcslashes($text, '%_\\') . '%';
         }
         $rows = $this->db->select(
-            'SELECT u.* FROM ' . $this->db->quoteTable(self::TABLE) . ' u WHERE ' . $where . ' ORDER BY u.display_name, u.id LIMIT ' . max(1, min(100, $limit)),
+            'SELECT u.* FROM ' . $this->db->quoteTable(self::TABLE) . ' u WHERE ' . $where . ' ORDER BY u.display_name, u.id LIMIT ' . max(1, min(500, $limit)),
             $bindings,
         );
 
