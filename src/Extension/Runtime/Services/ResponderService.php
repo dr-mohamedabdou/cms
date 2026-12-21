@@ -65,6 +65,29 @@ final readonly class ResponderService implements Responder
         return is_string($value) ? $value : '';
     }
 
+    public function inputList(ServerRequestInterface $request, string $name): array
+    {
+        $body = $request->getParsedBody();
+        $value = is_array($body) && array_key_exists($name, $body) ? $body[$name] : ($request->getQueryParams()[$name] ?? []);
+
+        return is_array($value) ? array_slice(array_values(array_filter($value, 'is_string')), 0, 100) : [];
+    }
+
+    public function download(string $filename, string $contentType, string $body): ResponseInterface
+    {
+        if (preg_match('#^[a-z0-9.+-]+/[a-z0-9.+-]+(; ?charset=[a-z0-9_-]+)?$#Di', $contentType) !== 1) {
+            throw new \InvalidArgumentException('Invalid content type.');
+        }
+        $name = trim((string) preg_replace('/[^A-Za-z0-9._-]+/', '-', $filename), '.-');
+        $name = $name === '' ? 'download' : mb_substr($name, 0, 120);
+
+        return $this->app->make(Responses::class)->text($body)
+            ->withHeader('Content-Type', $contentType)
+            ->withHeader('Content-Disposition', 'attachment; filename="' . $name . '"')
+            ->withHeader('X-Content-Type-Options', 'nosniff')
+            ->withHeader('Cache-Control', 'no-store');
+    }
+
     public function parameter(ServerRequestInterface $request, string $name): string
     {
         $value = $request->getAttribute($name);

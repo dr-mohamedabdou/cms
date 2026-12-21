@@ -17,7 +17,7 @@ use Psr\Http\Server\RequestHandlerInterface;
  */
 final readonly class SessionMiddleware implements MiddlewareInterface
 {
-    public function __construct(private SessionManager $sessions) {}
+    public function __construct(private SessionManager $sessions, private CurrentSession $current) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
@@ -25,7 +25,12 @@ final readonly class SessionMiddleware implements MiddlewareInterface
             return $handler->handle($request);
         }
         $session = $this->sessions->start($request);
-        $response = $handler->handle($request->withAttribute(RequestAttribute::SESSION, $session));
+        $this->current->set($session, BasePath::routePath($request));
+        try {
+            $response = $handler->handle($request->withAttribute(RequestAttribute::SESSION, $session));
+        } finally {
+            $this->current->set(null);
+        }
 
         return $this->sessions->commit($session, $request, $response);
     }

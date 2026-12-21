@@ -1,0 +1,8 @@
+{
+    "slug": "visiting",
+    "name": {"en": "Visiting"},
+    "version": "1.0.0",
+    "autoload": {"psr-4": {"Fixture\\Visiting\\": "src/"}},
+    "entry": "Fixture\\Visiting\\Plugin",
+    "permissions": ["routes.public", "admin.pages"]
+}

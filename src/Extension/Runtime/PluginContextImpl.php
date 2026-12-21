@@ -13,6 +13,7 @@ use Cms\Extension\Api\ContentAccess;
 use Cms\Extension\Api\ContentModel;
 use Cms\Extension\Api\Database\PluginDatabase;
 use Cms\Extension\Api\Http\Responder;
+use Cms\Extension\Api\Http\Visitor;
 use Cms\Extension\Api\PluginAudit;
 use Cms\Extension\Api\PluginContext;
 use Cms\Extension\Api\PluginFiles;
@@ -26,6 +27,7 @@ use Cms\Extension\Runtime\Services\PluginFilesService;
 use Cms\Extension\Runtime\Services\PluginSettingsService;
 use Cms\Extension\Runtime\Services\ResponderService;
 use Cms\Extension\Runtime\Services\UserDirectoryService;
+use Cms\Extension\Runtime\Services\VisitorService;
 use Cms\Foundation\Application;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
@@ -175,6 +177,11 @@ final class PluginContextImpl implements PluginContext
     public function http(): Responder
     {
         return $this->service(Responder::class, null, fn(): Responder => new ResponderService($this->slug(), $this->app));
+    }
+
+    public function visitor(): Visitor
+    {
+        return $this->service(Visitor::class, Capability::ROUTES_PUBLIC, fn(): Visitor => new VisitorService($this->slug(), $this->app));
     }
 
     public function has(string $capability): bool

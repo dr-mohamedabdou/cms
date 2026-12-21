@@ -46,6 +46,22 @@ interface Responder
     /** A form field or query value as a string ("" when absent or not a string). */
     public function input(ServerRequestInterface $request, string $name): string;
 
+    /**
+     * A list field ("name[]", such as a group of checkboxes) as strings;
+     * values that are not strings are left out, and so is everything after
+     * the first 100.
+     *
+     * @return list<string>
+     */
+    public function inputList(ServerRequestInterface $request, string $name): array;
+
+    /**
+     * A file download (Content-Disposition: attachment). The file name is
+     * reduced to letters, digits, ".", "-" and "_"; the response is not
+     * cached and not sniffed.
+     */
+    public function download(string $filename, string $contentType, string $body): ResponseInterface;
+
     /** A route placeholder's value. */
     public function parameter(ServerRequestInterface $request, string $name): string;
 }

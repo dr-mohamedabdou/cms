@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- Phase 14 (ADR-033): plugin API for public input. `PluginContext::visitor()` (capability `routes.public`) gives the session's CSRF token, values kept for one visitor under the plugin's prefix (`put`, `get`, `pull`), the current path and a per-visitor rate limit (`attempt`). `Responder::download()` returns a file as an attachment and `Responder::inputList()` reads `name[]` fields.
 - Phase 1 architecture review package: project overview, architecture (diagrams, directory structure, multisite-ready seams), database schema and ERD, security architecture, API design (content REST API, installation identity, management API), theme and plugin development APIs, starter-pack format, installation procedure (planned), development roadmap, testing strategy, technical risks, architecture decision records (ADR-001 to ADR-020), progress tracking and AI development guidelines (`CLAUDE.md`).
 
 - Phase 2 foundation (in progress, not released):

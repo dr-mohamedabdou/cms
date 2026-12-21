@@ -65,4 +65,7 @@ interface PluginContext
 
     /** Twig rendering and HTTP responses. */
     public function http(): Http\Responder;
+
+    /** The visitor of the current web request: CSRF token, session values, rate limit (capability routes.public). */
+    public function visitor(): Http\Visitor;
 }

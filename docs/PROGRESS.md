@@ -34,7 +34,7 @@ _Last updated: 2026-12-21_
 | Item | Status | Evidence / notes |
 |---|---|---|
 | ADR-033: scope, decisions, exit criteria | Done | Owner approved Phase 13 and chose the form builder on 2026-12-21 |
-| Plugin API: `PluginContext::visitor()`, `Responder::download()` | Not started | |
+| Plugin API: `PluginContext::visitor()`, `Responder::download()` | Done | `Extension\Api\Http\Visitor` (`VisitorService`: CSRF token, session values under `plugin.{slug}.`, path, `attempt()` on the core `RateLimiter`), `Session\CurrentSession` set by `SessionMiddleware`, `Responder::download()` and `inputList()`; `PluginVisitorTest` (fixture `visiting`); PLUGIN_DEVELOPMENT §4 |
 | Forms module: definitions, translations, builder | Not started | |
 | Public form: block, accessible markup, submission, spam protection | Not started | |
 | Submissions: list, read, delete, CSV export, retention, notifications | Not started | |
