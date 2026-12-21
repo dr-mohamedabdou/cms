@@ -44,7 +44,7 @@ _Last updated: 2026-12-21_
 | Performance (50,000 items) | Done | `SearchPerformanceTest`: 8 to 105 ms against a 250 ms budget with 2.4 million terms (TESTING_STRATEGY.md §8); the first query design took 1.3 s and was rewritten |
 | E2E (keyboard, no JavaScript, ar and en), axe | Done | `specs/search.spec.js` (3 tests), System → Search in the admin sweep; full suite of 43 tests passing locally; theme screenshots unchanged |
 | Documentation | Done | ADMIN_GUIDE §9b, PLUGIN_DEVELOPMENT §6a, API_DOCUMENTATION §2.3, THEME_DEVELOPMENT §5, ARCHITECTURE §6.12a, DATABASE_SCHEMA §5.7, TESTING_STRATEGY §8, ADR-034 amendments, CHANGELOG |
-| Exit criteria 1 to 5 (ADR-034) | In progress | All met locally (`composer check` and E2E green on MariaDB); waiting for CI on MySQL 8.0/8.4 and MariaDB, then the owner's review |
+| Exit criteria 1 to 5 (ADR-034) | Met; awaiting owner review | All five pass: `composer check` (941 tests) and the full E2E suite locally, and CI green on 650586c (all 14 jobs; the eight PHP 8.3/8.4 × MySQL 8.0/8.4 and MariaDB 10.6/10.11 jobs each run `SearchPerformanceTest` over 50,000 items within its 250 ms budget). Not verified by a person: Arabic texts (native review) and a screen-reader pass over the search page and the admin search screen |
 
 ## Phase 14 checklist
 
