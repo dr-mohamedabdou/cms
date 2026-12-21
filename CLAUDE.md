@@ -4,7 +4,7 @@
 A modular, commercial PHP 8.3+ CMS (corporate, government and general websites), built single-site first and multisite-ready. The governing requirements are the Architecture & Product Strategy Addendum. Design is in `docs/`. Start with `docs/ARCHITECTURE_REVIEW.md`.
 
 ## Current state
-- Phases 1 to 12 were approved (Phase 12 on 2026-12-13; see `docs/DECISIONS.md`); Release 1 is built, and its release blockers that only the owner can clear are listed in ADR-031 and PROGRESS. **Phase 13 (Release 2: advanced editor) is in progress** (ADR-032). Open question Q1 remains: the original specification has not been supplied.
+- Phases 1 to 13 were approved (Phase 13 on 2026-12-21; see `docs/DECISIONS.md`); Release 1 is built, and its release blockers that only the owner can clear are listed in ADR-031 and PROGRESS. Phase 13 (Release 2: advanced editor) was approved on 2026-12-21 (ADR-032). **Phase 14 (Release 2: form builder module) is in progress** (ADR-033). Open question Q1 remains: the original specification has not been supplied.
 - Check `docs/PROGRESS.md` before starting any work, and update it when you finish.
 
 ## Non-negotiable rules

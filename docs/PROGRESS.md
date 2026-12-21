@@ -2,12 +2,12 @@
 
 This is the honest status of the project. **Never mark an unfinished feature as complete.** Status values: `Not started`, `In progress`, `Blocked`, `Complete` (Complete means implementation, validation, authorization, error handling, migrations, tests and docs are all done, and CI is green).
 
-_Last updated: 2026-12-13_
+_Last updated: 2026-12-21_
 
 ## Current phase
-**Phase 13 (Release 2): Advanced editor. In progress.**
-- Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, and Phases 10, 11 and 12 on 2026-12-13 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
-- Phase 13 scope, choices and exit criteria: [ADR-032](DECISIONS.md#adr-032-phase-13-advanced-editor-scope-and-implementation-choices). The owner chose the advanced editor as the first Release 2 phase.
+**Phase 14 (Release 2): Form builder module. In progress.**
+- Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, Phases 10, 11 and 12 on 2026-12-13, and Phase 13 on 2026-12-21 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
+- Phase 14 scope, choices and exit criteria: [ADR-033](DECISIONS.md#adr-033-phase-14-form-builder-scope-and-implementation-choices). The owner chose the form builder; it is the first Release 2 module (a first-party plugin).
 - Open question Q1 remains: the original specification is not in the repository.
 
 ## Phase status
@@ -26,7 +26,22 @@ _Last updated: 2026-12-13_
 | 10. Extensions & starter packs | **In progress** (owner-approved) | All exit criteria pass and CI is green. Approved 2026-12-13. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the new screens. |
 | 11. Operations (scheduler, backup, updates, management API) | **In progress** (owner-approved) | All three exit criteria pass and CI is green. Approved 2026-12-13. Not marked Complete: the Arabic texts are not natively reviewed, there is no manual screen-reader test of the new screens, no vendor release key exists yet (Phase 12), updates are untested on real shared hosting, and no real central platform exists to pair with |
 | 12. Hardening & release | **In progress** (owner-approved) | All exit criteria met in CI. Approved 2026-12-13. Not marked Complete: the owner-held release blockers in the Phase 12 checklist are open (external penetration test, production release key, native Arabic review, screen-reader and manual accessibility checks, real shared-hosting trial, security disclosure address). |
-| 13. Advanced editor (Release 2) | **In progress** | See the Phase 13 checklist |
+| 13. Advanced editor (Release 2) | **In progress** (owner-approved) | All five ADR-032 exit criteria met and CI green (b71ddad). Approved 2026-12-21. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the editor. |
+| 14. Form builder module (Release 2) | **In progress** | See the Phase 14 checklist |
+
+## Phase 14 checklist
+
+| Item | Status | Evidence / notes |
+|---|---|---|
+| ADR-033: scope, decisions, exit criteria | Done | Owner approved Phase 13 and chose the form builder on 2026-12-21 |
+| Plugin API: `PluginContext::visitor()`, `Responder::download()` | Not started | |
+| Forms module: definitions, translations, builder | Not started | |
+| Public form: block, accessible markup, submission, spam protection | Not started | |
+| Submissions: list, read, delete, CSV export, retention, notifications | Not started | |
+| Architecture test, PHPStan coverage, core-only job | Not started | |
+| E2E (keyboard, no JavaScript, ar and en), axe | Not started | |
+| Documentation | Not started | |
+| Exit criteria 1 to 5 (ADR-033) | Not started | |
 
 ## Phase 13 checklist
 
