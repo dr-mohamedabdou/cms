@@ -31,6 +31,12 @@ interface Visitor
     public function path(): string;
 
     /**
+     * The address of a site path ("/forms/submit/…") as a link or form
+     * action: the path with the directory the site is served from.
+     */
+    public function url(string $path): string;
+
+    /**
      * A value kept for this visitor. Keys match /^[a-z0-9_.-]{1,64}$/D and are
      * kept apart from other plugins' keys.
      */

@@ -1,0 +1,6 @@
+{% extends 'admin/layout.html.twig' %}
+{% block title %}{{ i18n.t('forms.not_found') }}{% endblock %}
+{% block content %}
+<p>{{ i18n.t('forms.not_found_text') }}</p>
+<p><a href="{{ base_path }}/admin/ext/forms">{{ i18n.t('forms.back') }}</a></p>
+{% endblock %}

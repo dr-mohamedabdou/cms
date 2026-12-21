@@ -35,6 +35,15 @@ final readonly class VisitorService implements Visitor
         return $this->current()->path();
     }
 
+    public function url(string $path): string
+    {
+        if (preg_match('#^/(?![/\\\\])[^\s\\\\]{0,2000}$#D', $path) !== 1) {
+            throw new \InvalidArgumentException('Site paths start with a single "/".');
+        }
+
+        return $this->current()->basePath() . $path;
+    }
+
     public function get(string $key): mixed
     {
         // The key is checked first: a nullsafe call would skip it without a session.

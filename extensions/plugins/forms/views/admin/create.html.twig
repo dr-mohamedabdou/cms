@@ -1,0 +1,16 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as m %}
+{% import '@forms/admin/_forms.html.twig' as forms %}
+{% block title %}{{ i18n.t('forms.new') }}{% endblock %}
+{% block content %}
+{{ m.errors(i18n, errors, {title: 'forms.field.title', language: 'forms.field.language'}) }}
+<form method="post" action="{{ base_path }}/admin/ext/forms/new" class="col-lg-6" novalidate>
+    {{ m.csrf(csrf_field, csrf_token) }}
+    {{ m.field(i18n, {title: title}, errors, 'title', 'forms.field.title', 'text', {maxlength: 191, required: 'required', dir: 'auto'}, 'forms.hint.title') }}
+    {% set options = [] %}
+    {% for code in languages %}{% set options = options|merge([{value: code, label: forms.language(i18n, code)}]) %}{% endfor %}
+    {{ m.select(i18n, {language: language}, errors, 'language', 'forms.field.language', options, {}, 'forms.hint.language') }}
+    <button type="submit" class="btn btn-primary">{{ i18n.t('forms.create') }}</button>
+    <a class="btn btn-link" href="{{ base_path }}/admin/ext/forms">{{ i18n.t('forms.cancel') }}</a>
+</form>
+{% endblock %}

@@ -19,6 +19,8 @@ abstract class ExtensionTestCase extends ContentTestCase
 {
     public const string SAMPLES = __DIR__ . '/../../../examples/plugins';
     public const string FIXTURES = __DIR__ . '/../../Fixtures/plugins';
+    /** First-party modules shipped in the release package (ADR-033). */
+    public const string MODULES = __DIR__ . '/../../../extensions/plugins';
 
     protected function setUp(): void
     {

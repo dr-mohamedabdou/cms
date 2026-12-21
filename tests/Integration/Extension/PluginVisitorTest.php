@@ -23,6 +23,7 @@ final class PluginVisitorTest extends ExtensionTestCase
         $first = $this->json($client->get('/visiting'));
         self::assertTrue($first['active']);
         self::assertSame('/visiting', $first['path']);
+        self::assertSame('/visiting/keep', $first['url'], 'At the domain root the base path is empty');
         self::assertIsString($first['token']);
         self::assertMatchesRegularExpression('/^[0-9a-f]{64}$/D', $first['token']);
         self::assertNull($first['kept']);
@@ -74,7 +75,7 @@ final class PluginVisitorTest extends ExtensionTestCase
         $this->activate();
         $visitor = $this->service(PluginRuntime::class)->context('visiting')->visitor();
 
-        foreach (['get' => static fn() => $visitor->get('../other'), 'object' => static fn() => $visitor->put('x', new \stdClass()), 'size' => static fn() => $visitor->put('x', str_repeat('a', 70_000)), 'max' => static fn() => $visitor->attempt('ok', 0, 60), 'name' => static fn() => $visitor->attempt('Bad Name', 1, 60)] as $case => $call) {
+        foreach (['get' => static fn() => $visitor->get('../other'), 'object' => static fn() => $visitor->put('x', new \stdClass()), 'size' => static fn() => $visitor->put('x', str_repeat('a', 70_000)), 'max' => static fn() => $visitor->attempt('ok', 0, 60), 'name' => static fn() => $visitor->attempt('Bad Name', 1, 60), 'url' => static fn() => $visitor->url('//evil.example/')] as $case => $call) {
             try {
                 $call();
                 self::fail('Refused: ' . $case);

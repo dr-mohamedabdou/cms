@@ -1,0 +1,169 @@
+{% extends 'admin/layout.html.twig' %}
+{% import '@forms/admin/_forms.html.twig' as forms %}
+{% block title %}{{ i18n.t('forms.edit_title', {form: form.title}) }}{% endblock %}
+{% block content %}
+{% set base = base_path ~ '/admin/ext/forms/' ~ form.uuid %}
+{% if notice %}<div class="alert alert-info" role="status">{{ i18n.t(notice) }}</div>{% endif %}
+
+{% if errors is not empty %}
+<div class="alert alert-danger" role="alert" aria-labelledby="error-summary-title" tabindex="-1" id="error-summary">
+    <h2 class="h6" id="error-summary-title">{{ i18n.t('auth.errors_title') }}</h2>
+    <ul class="mb-0">
+        {% for key, error in errors %}
+        {% set parts = key|split('.') %}
+        {% if parts[0] == 'fields' and parts|length == 3 %}
+        <li><a href="#f-{{ parts[1] }}-{{ parts[2] }}">{{ i18n.t('forms.field_n', {n: parts[1] + 1}) }}: {{ i18n.t(error) }}</a></li>
+        {% elseif parts[0] == 'settings' %}
+        <li><a href="#s-{{ parts[1] }}">{{ i18n.t(error) }}</a></li>
+        {% elseif key == 'title' %}
+        <li><a href="#title">{{ i18n.t(error) }}</a></li>
+        {% else %}
+        <li><a href="#fields">{{ i18n.t(error) }}</a></li>
+        {% endif %}
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<nav class="d-flex flex-wrap gap-2 align-items-center mb-4" aria-label="{{ i18n.t('forms.form_nav') }}">
+    <span>{{ i18n.t('forms.field.language') }}: <strong>{{ forms.language(i18n, form.language) }}</strong></span>
+    {% for code, uuid in translations|filter((u, c) => c != form.language) %}
+    <a class="btn btn-outline-secondary btn-sm" href="{{ base_path }}/admin/ext/forms/{{ uuid }}" hreflang="{{ code }}">{{ i18n.t('forms.edit_translation', {language: forms.language(i18n, code)}) }}</a>
+    {% endfor %}
+    {% if can_read %}<a class="btn btn-outline-secondary btn-sm" href="{{ base }}/submissions">{{ i18n.t('forms.submissions_count', {count: submissions}) }}</a>{% endif %}
+    <a class="btn btn-outline-danger btn-sm" href="{{ base }}/delete">{{ i18n.t('forms.delete') }}</a>
+</nav>
+
+<form method="post" action="{{ base }}" novalidate>
+    <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+    <div class="d-flex justify-content-end mb-3">
+        {#- The first submit button: Enter in a text box saves. -#}
+        <button type="submit" class="btn btn-primary" name="op" value="save">{{ i18n.t('forms.save') }}</button>
+    </div>
+
+    <section class="mb-4" aria-labelledby="form-heading">
+        <h2 class="h5" id="form-heading">{{ i18n.t('forms.section.form') }}</h2>
+        <div class="row">
+            <div class="col-md-8">
+                {{ forms.input(i18n, 'title', 'title', 'forms.field.title', form.title, errors.title ?? null, 'text', {maxlength: 191, required: 'required', dir: 'auto'}) }}
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="form-label" for="status">{{ i18n.t('forms.field.status') }}</label>
+                <select class="form-select" id="status" name="status" aria-describedby="status-hint">
+                    {% for s in ['open', 'closed'] %}<option value="{{ s }}"{% if form.status == s %} selected{% endif %}>{{ i18n.t('forms.status.' ~ s) }}</option>{% endfor %}
+                </select>
+                <div class="form-text" id="status-hint">{{ i18n.t('forms.hint.status') }}</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-4" aria-labelledby="fields-heading" id="fields" tabindex="-1">
+        <h2 class="h5" id="fields-heading">{{ i18n.t('forms.section.fields') }}</h2>
+        {% if errors.fields is defined %}<div class="alert alert-danger py-2">{{ i18n.t(errors.fields) }}</div>{% endif %}
+        {% if form.fields is empty %}<p class="text-body-secondary">{{ i18n.t('forms.no_fields_yet') }}</p>{% endif %}
+        {% for field in form.fields %}
+        {% set i = loop.index0 %}
+        {% set e = 'fields.' ~ i ~ '.' %}
+        {% set n = 'fields[' ~ i ~ ']' %}
+        <fieldset class="card mb-3" id="field-{{ i }}">
+            <legend class="card-header h6 mb-0 w-100 float-none">{{ i18n.t('forms.field_n', {n: loop.index}) }}: {{ i18n.t('forms.type.' ~ field.type) }}{% if field.label %} — <span dir="auto">{{ field.label }}</span>{% endif %}</legend>
+            <div class="card-body">
+                <input type="hidden" name="{{ n }}[type]" value="{{ field.type }}">
+                <div class="row">
+                    {% if field.type == 'paragraph' %}
+                    <div class="col-12">{{ forms.input(i18n, 'f-' ~ i ~ '-text', n ~ '[text]', 'forms.field.text', field.text, errors[e ~ 'text'] ?? null, 'textarea', {rows: 3, maxlength: 2000}, 'forms.hint.text') }}</div>
+                    {% else %}
+                    <div class="col-md-6">{{ forms.input(i18n, 'f-' ~ i ~ '-label', n ~ '[label]', 'forms.field.label', field.label, errors[e ~ 'label'] ?? null, 'text', {maxlength: 200, dir: 'auto'}) }}</div>
+                    <div class="col-md-6">{{ forms.input(i18n, 'f-' ~ i ~ '-help', n ~ '[help]', 'forms.field.help', field.help, errors[e ~ 'help'] ?? null, 'text', {maxlength: 300, dir: 'auto'}) }}</div>
+                    {% if field.type in choice_types %}
+                    <div class="col-12">{{ forms.input(i18n, 'f-' ~ i ~ '-options', n ~ '[options]', 'forms.field.options', field.options|join("\n"), errors[e ~ 'options'] ?? null, 'textarea', {rows: 4}, 'forms.hint.options') }}</div>
+                    {% endif %}
+                    {% if field.type in length_types or field.type == 'number' %}
+                    {% set limit = field.type == 'number' ? 'forms.field.min_value' : 'forms.field.min_length' %}
+                    <div class="col-md-3">{{ forms.input(i18n, 'f-' ~ i ~ '-min', n ~ '[min]', limit, field.min, errors[e ~ 'min'] ?? null, 'text', {inputmode: 'numeric', dir: 'ltr'}) }}</div>
+                    <div class="col-md-3">{{ forms.input(i18n, 'f-' ~ i ~ '-max', n ~ '[max]', field.type == 'number' ? 'forms.field.max_value' : 'forms.field.max_length', field.max, errors[e ~ 'max'] ?? null, 'text', {inputmode: 'numeric', dir: 'ltr'}) }}</div>
+                    {% endif %}
+                    {% if field.type in autocomplete_types %}
+                    <div class="col-md-6 mb-3">
+                        {% set ac_error = errors[e ~ 'autocomplete'] ?? null %}
+                        <label class="form-label" for="f-{{ i }}-autocomplete">{{ i18n.t('forms.field.autocomplete') }}</label>
+                        <select class="form-select{% if ac_error %} is-invalid{% endif %}" id="f-{{ i }}-autocomplete" name="{{ n }}[autocomplete]" aria-describedby="f-{{ i }}-autocomplete-hint{% if ac_error %} f-{{ i }}-autocomplete-error{% endif %}">
+                            <option value="">{{ i18n.t('forms.autocomplete.none') }}</option>
+                            {% for token in autocomplete %}<option value="{{ token }}"{% if field.autocomplete == token %} selected{% endif %}>{{ i18n.t('forms.autocomplete.' ~ token|replace({'-': '_'})) }}</option>{% endfor %}
+                        </select>
+                        <div class="form-text" id="f-{{ i }}-autocomplete-hint">{{ i18n.t('forms.hint.autocomplete') }}</div>
+                        {% if ac_error %}<div class="invalid-feedback" id="f-{{ i }}-autocomplete-error">{{ i18n.t(ac_error) }}</div>{% endif %}
+                    </div>
+                    {% endif %}
+                    <div class="col-12">
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="{{ n }}[required]" value="1" id="f-{{ i }}-required"{% if field.required %} checked{% endif %}>
+                            <label class="form-check-label" for="f-{{ i }}-required">{{ i18n.t(field.type == 'consent' ? 'forms.field.required_consent' : 'forms.field.required') }}</label>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="col-md-6">{{ forms.input(i18n, 'f-' ~ i ~ '-key', n ~ '[key]', 'forms.field.key', field.key, errors[e ~ 'key'] ?? null, 'text', {maxlength: 32, dir: 'ltr', autocomplete: 'off', spellcheck: 'false'}|merge(focus == i ? {autofocus: 'autofocus'} : {}), 'forms.hint.key') }}</div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    {% if not loop.first %}<button type="submit" class="btn btn-outline-secondary btn-sm" name="op" value="up:{{ i }}">{{ i18n.t('forms.move_up') }}<span class="visually-hidden"> {{ i18n.t('forms.field_n', {n: loop.index}) }}</span></button>{% endif %}
+                    {% if not loop.last %}<button type="submit" class="btn btn-outline-secondary btn-sm" name="op" value="down:{{ i }}">{{ i18n.t('forms.move_down') }}<span class="visually-hidden"> {{ i18n.t('forms.field_n', {n: loop.index}) }}</span></button>{% endif %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm" name="op" value="remove:{{ i }}">{{ i18n.t('forms.remove') }}<span class="visually-hidden"> {{ i18n.t('forms.field_n', {n: loop.index}) }}</span></button>
+                </div>
+            </div>
+        </fieldset>
+        {% endfor %}
+        {% if form.fields|length < max_fields %}
+        <div class="row g-2 align-items-end">
+            <div class="col-auto">
+                <label class="form-label" for="add_type">{{ i18n.t('forms.add_type') }}</label>
+                <select class="form-select" id="add_type" name="add_type">
+                    {% for type in types %}<option value="{{ type }}">{{ i18n.t('forms.type.' ~ type) }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-auto"><button type="submit" class="btn btn-outline-primary" name="op" value="add">{{ i18n.t('forms.add') }}</button></div>
+        </div>
+        <p class="form-text">{{ i18n.t('forms.hint.unsaved') }}</p>
+        {% endif %}
+    </section>
+
+    <section class="mb-4" aria-labelledby="settings-heading">
+        <h2 class="h5" id="settings-heading">{{ i18n.t('forms.section.settings') }}</h2>
+        {% set s = form.settings %}
+        <div class="row">
+            <div class="col-md-6">{{ forms.input(i18n, 's-submit_label', 'settings[submit_label]', 'forms.field.submit_label', s.submit_label, errors['settings.submit_label'] ?? null, 'text', {maxlength: 60, dir: 'auto'}, 'forms.hint.submit_label') }}</div>
+            <div class="col-md-6">{{ forms.input(i18n, 's-retention_days', 'settings[retention_days]', 'forms.field.retention', s.retention_days == -1 ? '' : s.retention_days, errors['settings.retention_days'] ?? null, 'text', {inputmode: 'numeric', dir: 'ltr'}, 'forms.hint.retention') }}</div>
+            <div class="col-12">{{ forms.input(i18n, 's-success_message', 'settings[success_message]', 'forms.field.success_message', s.success_message, errors['settings.success_message'] ?? null, 'textarea', {rows: 2, maxlength: 500}, 'forms.hint.success_message') }}</div>
+            <div class="col-md-6">{{ forms.input(i18n, 's-recipients', 'settings[recipients]', 'forms.field.recipients', s.recipients is iterable ? s.recipients|join("\n") : '', errors['settings.recipients'] ?? null, 'textarea', {rows: 3, dir: 'ltr'}, 'forms.hint.recipients') }}</div>
+            <div class="col-md-6 mb-3">
+                {% set rt_error = errors['settings.reply_to'] ?? null %}
+                <label class="form-label" for="s-reply_to">{{ i18n.t('forms.field.reply_to') }}</label>
+                <select class="form-select{% if rt_error %} is-invalid{% endif %}" id="s-reply_to" name="settings[reply_to]" aria-describedby="s-reply_to-hint{% if rt_error %} s-reply_to-error{% endif %}">
+                    <option value="">{{ i18n.t('forms.reply_to.none') }}</option>
+                    {% for f in email_fields %}<option value="{{ f.key }}"{% if s.reply_to == f.key %} selected{% endif %}>{{ f.label ?: f.key }}</option>{% endfor %}
+                </select>
+                <div class="form-text" id="s-reply_to-hint">{{ i18n.t('forms.hint.reply_to') }}</div>
+                {% if rt_error %}<div class="invalid-feedback" id="s-reply_to-error">{{ i18n.t(rt_error) }}</div>{% endif %}
+            </div>
+        </div>
+    </section>
+
+    <button type="submit" class="btn btn-primary" name="op" value="save">{{ i18n.t('forms.save') }}</button>
+</form>
+
+{% if missing_languages is not empty %}
+<section class="mt-5" aria-labelledby="translate-heading">
+    <h2 class="h5" id="translate-heading">{{ i18n.t('forms.section.translate') }}</h2>
+    <form method="post" action="{{ base }}/translate" class="row g-2 align-items-end">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <div class="col-auto">
+            <label class="form-label" for="translate-language">{{ i18n.t('forms.field.language') }}</label>
+            <select class="form-select" id="translate-language" name="language">
+                {% for code in missing_languages %}<option value="{{ code }}">{{ forms.language(i18n, code) }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-outline-primary">{{ i18n.t('forms.translate') }}</button></div>
+        <p class="form-text col-12">{{ i18n.t('forms.hint.translate') }}</p>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

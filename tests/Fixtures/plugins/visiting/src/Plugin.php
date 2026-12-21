@@ -30,6 +30,7 @@ final class Plugin implements PluginInterface
         return $context->http()->json([
             'active' => $visitor->active(),
             'path' => $visitor->path(),
+            'url' => $visitor->url('/visiting/keep'),
             'token' => $visitor->csrfToken(),
             'kept' => $visitor->pull('message'),
             'again' => $visitor->get('message'),

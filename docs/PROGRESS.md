@@ -35,10 +35,10 @@ _Last updated: 2026-12-21_
 |---|---|---|
 | ADR-033: scope, decisions, exit criteria | Done | Owner approved Phase 13 and chose the form builder on 2026-12-21 |
 | Plugin API: `PluginContext::visitor()`, `Responder::download()` | Done | `Extension\Api\Http\Visitor` (`VisitorService`: CSRF token, session values under `plugin.{slug}.`, path, `attempt()` on the core `RateLimiter`), `Session\CurrentSession` set by `SessionMiddleware`, `Responder::download()` and `inputList()`; `PluginVisitorTest` (fixture `visiting`); PLUGIN_DEVELOPMENT §4 |
-| Forms module: definitions, translations, builder | Not started | |
-| Public form: block, accessible markup, submission, spam protection | Not started | |
-| Submissions: list, read, delete, CSV export, retention, notifications | Not started | |
-| Architecture test, PHPStan coverage, core-only job | Not started | |
+| Forms module: definitions, translations, builder | Done | `extensions/plugins/forms/` (`FormSchema`, `FormRepository`, `Admin\FormsPage`, `views/admin/`), en/ar strings; `FormsModuleTest` (builder buttons without JavaScript, invalid definitions refused, translations) |
+| Public form: block, accessible markup, submission, spam protection | Done | `FormBlock`, `FormPickerField`, `PublicForm`, `SubmissionValidator`, `views/blocks/form.html.twig`; `FormsModuleTest` (markup, errors after the redirect, honeypot, minimum time, rate limit, closed form, CSRF, Arabic page) |
+| Submissions: list, read, delete, CSV export, retention, notifications | Done | `Admin\SubmissionsPage`, `Csv`, `Notifier`, daily task `plugin.forms.retention`; `FormsModuleTest` (permission, audit, formula neutralisation, pruning) |
+| Architecture test, PHPStan coverage, core-only job | Done | `PluginContractTest` now also checks `extensions/plugins/*` (public API only, en/ar keys, clean uninstall); PHPStan and PHP-CS-Fixer cover `extensions/plugins`; the core-only job already removes `extensions/plugins` and `tests/Integration/Extension`. Found and fixed a plugin API bug: two-argument `where()` (`PluginQueryTest`) |
 | E2E (keyboard, no JavaScript, ar and en), axe | Not started | |
 | Documentation | Not started | |
 | Exit criteria 1 to 5 (ADR-033) | Not started | |

@@ -1,0 +1,15 @@
+{% extends 'admin/layout.html.twig' %}
+{% block title %}{{ i18n.t('forms.delete_title', {form: form.title}) }}{% endblock %}
+{% block content %}
+{% if count > 0 %}
+<div class="alert alert-warning">{{ i18n.t('forms.delete_blocked', {count: count}) }}</div>
+<p><a href="{{ base_path }}/admin/ext/forms/{{ form.uuid }}">{{ i18n.t('forms.back_to_form') }}</a></p>
+{% else %}
+<p>{{ i18n.t('forms.delete_text') }}</p>
+<form method="post" action="{{ base_path }}/admin/ext/forms/{{ form.uuid }}/delete">
+    <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+    <button type="submit" class="btn btn-danger">{{ i18n.t('forms.delete') }}</button>
+    <a class="btn btn-link" href="{{ base_path }}/admin/ext/forms/{{ form.uuid }}">{{ i18n.t('forms.cancel') }}</a>
+</form>
+{% endif %}
+{% endblock %}

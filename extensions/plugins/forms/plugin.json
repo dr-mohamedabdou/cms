@@ -1,0 +1,15 @@
+{
+    "slug": "forms",
+    "name": {"en": "Forms", "ar": "النماذج"},
+    "description": {
+        "en": "Accessible contact and request forms built in the administration, with stored submissions, e-mail notifications, spam protection and CSV export.",
+        "ar": "نماذج اتصال وطلبات سهلة الوصول تُبنى من لوحة الإدارة، مع حفظ الإرسالات وإشعارات البريد والحماية من الرسائل المزعجة والتصدير بصيغة CSV."
+    },
+    "version": "1.0.0",
+    "requires": {"cms": ">=0.1", "php": ">=8.3"},
+    "autoload": {"psr-4": {"CmsForms\\": "src/"}},
+    "entry": "CmsForms\\Plugin",
+    "permissions": ["database", "admin.pages", "routes.public", "blocks", "fields", "twig.extensions", "mail.send", "audit.write", "scheduler", "users.read"],
+    "license": "proprietary",
+    "author": {"name": "CMS project"}
+}

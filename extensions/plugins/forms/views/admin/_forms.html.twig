@@ -1,0 +1,28 @@
+{#- Shared parts of the forms admin pages. -#}
+{% macro language(i18n, code) -%}
+{%- set name = i18n.t('language.' ~ code) -%}
+{{ name == 'language.' ~ code ? code|upper : name }}
+{%- endmacro %}
+
+{% macro status(i18n, status) -%}
+<span class="badge text-bg-{{ status == 'closed' ? 'secondary' : 'success' }}">{{ i18n.t('forms.status.' ~ status) }}</span>
+{%- endmacro %}
+
+{#- One input of the builder. id: element id; name: input name; error: a translation key or null. -#}
+{% macro input(i18n, id, name, label, value, error, type = 'text', attrs = {}, hint = null) %}
+    {% set described = [hint ? id ~ '-hint' : null, error ? id ~ '-error' : null]|filter(v => v) %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ id }}">{{ i18n.t(label) }}</label>
+        {% if type == 'textarea' %}
+        <textarea class="form-control{% if error %} is-invalid{% endif %}" id="{{ id }}" name="{{ name }}" rows="{{ attrs.rows ?? 3 }}" dir="auto"
+            {%- if error %} aria-invalid="true"{% endif %}{% if described is not empty %} aria-describedby="{{ described|join(' ') }}"{% endif %}
+            {%- for key, v in attrs|filter((v, k) => k != 'rows') %} {{ key }}="{{ v }}"{% endfor %}>{{ value }}</textarea>
+        {% else %}
+        <input class="form-control{% if error %} is-invalid{% endif %}" id="{{ id }}" name="{{ name }}" type="{{ type }}" value="{{ value }}"
+            {%- if error %} aria-invalid="true"{% endif %}{% if described is not empty %} aria-describedby="{{ described|join(' ') }}"{% endif %}
+            {%- for key, v in attrs %} {{ key }}="{{ v }}"{% endfor %}>
+        {% endif %}
+        {% if hint %}<div class="form-text" id="{{ id }}-hint">{{ i18n.t(hint) }}</div>{% endif %}
+        {% if error %}<div class="invalid-feedback" id="{{ id }}-error">{{ i18n.t(error) }}</div>{% endif %}
+    </div>
+{% endmacro %}

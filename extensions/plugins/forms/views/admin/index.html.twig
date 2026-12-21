@@ -1,0 +1,38 @@
+{% extends 'admin/layout.html.twig' %}
+{% import '@forms/admin/_forms.html.twig' as forms %}
+{% block title %}{{ i18n.t('forms.menu') }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+    <p class="mb-0 text-body-secondary">{{ i18n.t('forms.intro') }}</p>
+    <a class="btn btn-primary" href="{{ base_path }}/admin/ext/forms/new">{{ i18n.t('forms.new') }}</a>
+</div>
+{% if forms is empty %}
+<p>{{ i18n.t('forms.empty') }}</p>
+{% else %}
+<div class="table-responsive">
+<table class="table table-hover align-middle bg-body">
+    <caption class="visually-hidden">{{ i18n.t('forms.menu') }}</caption>
+    <thead>
+        <tr>
+            <th scope="col">{{ i18n.t('forms.field.title') }}</th>
+            <th scope="col">{{ i18n.t('forms.field.language') }}</th>
+            <th scope="col">{{ i18n.t('forms.field.status') }}</th>
+            <th scope="col">{{ i18n.t('forms.field_count') }}</th>
+            <th scope="col">{{ i18n.t('forms.submissions') }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for form in forms %}
+        <tr>
+            <th scope="row"><a href="{{ base_path }}/admin/ext/forms/{{ form.uuid }}" dir="auto">{{ form.title }}</a></th>
+            <td>{{ forms.language(i18n, form.language) }}</td>
+            <td>{{ forms.status(i18n, form.status) }}</td>
+            <td>{{ fmt.number(form.fields|length) }}</td>
+            <td>{% if can_read %}<a href="{{ base_path }}/admin/ext/forms/{{ form.uuid }}/submissions">{{ fmt.number(form.submissions) }}<span class="visually-hidden"> {{ i18n.t('forms.submissions_of', {form: form.title}) }}</span></a>{% else %}{{ fmt.number(form.submissions) }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

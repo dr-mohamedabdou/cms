@@ -1,0 +1,51 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as m %}
+{% import '@forms/admin/_forms.html.twig' as forms %}
+{% block title %}{{ i18n.t('forms.submissions_title', {form: form.title}) }}{% endblock %}
+{% block content %}
+{% set base = base_path ~ '/admin/ext/forms/' ~ form.uuid %}
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+    <p class="mb-0" role="status">{{ i18n.t('forms.submissions_count', {count: total}) }}</p>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary btn-sm" href="{{ base }}">{{ i18n.t('forms.back_to_form') }}</a>
+        {% if total > 0 %}<a class="btn btn-outline-primary btn-sm" href="{{ base }}/export" download>{{ i18n.t('forms.export') }}</a>{% endif %}
+    </div>
+</div>
+<p class="text-body-secondary">{{ i18n.t('forms.personal_data') }}</p>
+{% if rows is not empty %}
+<div class="table-responsive">
+<table class="table table-hover align-middle bg-body">
+    <caption class="visually-hidden">{{ i18n.t('forms.submissions_title', {form: form.title}) }}</caption>
+    <thead>
+        <tr>
+            <th scope="col">{{ i18n.t('forms.csv.time') }}</th>
+            {% for column in columns %}<th scope="col" dir="auto">{{ column.label }}</th>{% endfor %}
+            <th scope="col">{{ i18n.t('forms.csv.language') }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            <th scope="row"><a href="{{ base }}/submissions/{{ row.uuid }}"><time datetime="{{ fmt.iso(row.time) }}">{{ fmt.dateTime(row.time) }}</time></a></th>
+            {% for cell in row.cells %}<td dir="auto" class="text-break">{{ cell }}</td>{% endfor %}
+            <td>{{ forms.language(i18n, row.language) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{{ m.pagination(i18n, fmt, base_path, '/admin/ext/forms/' ~ form.uuid ~ '/submissions', {page: page, pages: pages, query: {}}) }}
+
+<section class="mt-5" aria-labelledby="clear-heading">
+    <h2 class="h6" id="clear-heading">{{ i18n.t('forms.clear_title') }}</h2>
+    <form method="post" action="{{ base }}/clear" class="row g-2 align-items-center">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <div class="col-auto form-check ms-2">
+            <input class="form-check-input" type="checkbox" name="confirm" value="1" id="clear-confirm">
+            <label class="form-check-label" for="clear-confirm">{{ i18n.t('forms.clear_confirm', {count: total}) }}</label>
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-outline-danger btn-sm">{{ i18n.t('forms.clear') }}</button></div>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

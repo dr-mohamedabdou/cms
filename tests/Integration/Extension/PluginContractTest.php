@@ -15,7 +15,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The plugin contract (PLUGIN_DEVELOPMENT.md): every plugin shipped as an
- * example must use only the public API, load and boot cleanly, and leave
+ * example or a first-party module must use only the public API, load and boot cleanly, and leave
  * nothing behind when it is uninstalled without keeping its data.
  */
 #[CoversNothing]
@@ -26,8 +26,10 @@ final class PluginContractTest extends ExtensionTestCase
      */
     public static function samplePlugins(): iterable
     {
-        foreach (glob(self::SAMPLES . '/*', GLOB_ONLYDIR) ?: [] as $directory) {
-            yield basename($directory) => [$directory];
+        foreach ([self::SAMPLES, self::MODULES] as $root) {
+            foreach (glob($root . '/*', GLOB_ONLYDIR) ?: [] as $directory) {
+                yield basename($directory) => [$directory];
+            }
         }
     }
 

@@ -1,0 +1,81 @@
+{#- The forms/form block (ADR-033). Works without JavaScript; errors and the
+    confirmation are focus targets reached through the URL fragment. -#}
+{%- set form = forms_form(attrs.form ?? '', language, preview) -%}
+{%- if form -%}
+{%- if form.missing ?? false -%}
+<p class="alert alert-warning">{{ form.text.missing }}</p>
+{%- elseif form.closed -%}
+<div class="cms-form mb-4" id="{{ form.id }}" lang="{{ form.language }}">
+    <p class="alert alert-info mb-0" id="{{ form.status_id }}" tabindex="-1">{{ form.text.closed }}</p>
+</div>
+{%- elseif form.sent -%}
+<div class="cms-form mb-4" id="{{ form.id }}" lang="{{ form.language }}">
+    <div class="alert alert-success mb-0" role="status" id="{{ form.status_id }}" tabindex="-1">{% for line in form.text.success|split("\n") %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</div>
+</div>
+{%- else -%}
+<div class="cms-form mb-4" id="{{ form.id }}" lang="{{ form.language }}">
+    {% if form.errors is not empty %}
+    <div class="alert alert-danger" id="{{ form.errors_id }}" tabindex="-1" aria-labelledby="{{ form.errors_id }}-title">
+        <p class="fw-semibold mb-1" id="{{ form.errors_id }}-title">{{ form.text.errors_title }}</p>
+        <ul class="mb-0">
+            {% for error in form.errors %}
+            <li>{% if error.href %}<a href="{{ error.href }}">{{ error.label }}: {{ error.message }}</a>{% else %}{{ error.message }}{% endif %}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    <form method="post" action="{{ form.action }}" aria-label="{{ form.title }}" novalidate>
+        <input type="hidden" name="_csrf" value="{{ form.csrf }}">
+        <input type="hidden" name="return" value="{{ form.return }}">
+        <div hidden>
+            <label for="{{ form.id }}-website">{{ form.text.honeypot }}</label>
+            <input type="text" id="{{ form.id }}-website" name="{{ form.honeypot }}" value="" tabindex="-1" autocomplete="off">
+        </div>
+        {% for f in form.fields %}
+        {% set invalid = f.error ? ' is-invalid' : '' %}
+        {% if f.type == 'paragraph' %}
+        <p>{% for line in f.text|split("\n") %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>
+        {% elseif f.type in ['radio', 'checkboxes'] %}
+        <fieldset class="mb-3"{% if f.described %} aria-describedby="{{ f.described }}"{% endif %}>
+            <legend class="form-label fs-6 fw-semibold mb-1">{{ f.label }}{% if f.required %} <span class="cms-form-required">({{ form.text.required }})</span>{% endif %}</legend>
+            {% if f.help %}<div class="form-text mt-0 mb-1" id="{{ f.help_id }}">{{ f.help }}</div>{% endif %}
+            {% if f.error %}<div class="invalid-feedback d-block" id="{{ f.error_id }}">{{ f.error }}</div>{% endif %}
+            {% for option in f.options %}
+            <div class="form-check">
+                <input class="form-check-input{{ invalid }}" type="{{ f.type == 'radio' ? 'radio' : 'checkbox' }}" id="{{ option.id }}" name="{{ f.name }}" value="{{ option.value }}"{% if option.checked %} checked{% endif %}{% if f.required and f.type == 'radio' %} required{% endif %}{% if f.error %} aria-invalid="true"{% endif %}>
+                <label class="form-check-label" for="{{ option.id }}" dir="auto">{{ option.value }}</label>
+            </div>
+            {% endfor %}
+        </fieldset>
+        {% elseif f.type == 'consent' %}
+        <div class="mb-3">
+            {% if f.error %}<div class="invalid-feedback d-block" id="{{ f.error_id }}">{{ f.error }}</div>{% endif %}
+            <div class="form-check">
+                <input class="form-check-input{{ invalid }}" type="checkbox" id="{{ f.id }}" name="{{ f.name }}" value="1"{% if f.checked %} checked{% endif %}{% if f.required %} required{% endif %}{% if f.error %} aria-invalid="true"{% endif %}{% if f.described %} aria-describedby="{{ f.described }}"{% endif %}>
+                <label class="form-check-label" for="{{ f.id }}">{{ f.label }}{% if f.required %} <span class="cms-form-required">({{ form.text.required }})</span>{% endif %}</label>
+                {% if f.help %}<div class="form-text mt-0" id="{{ f.help_id }}">{{ f.help }}</div>{% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="mb-3">
+            <label class="form-label" for="{{ f.id }}">{{ f.label }}{% if f.required %} <span class="cms-form-required">({{ form.text.required }})</span>{% endif %}</label>
+            {% if f.help %}<div class="form-text mt-0 mb-1" id="{{ f.help_id }}">{{ f.help }}</div>{% endif %}
+            {% if f.error %}<div class="invalid-feedback d-block" id="{{ f.error_id }}">{{ f.error }}</div>{% endif %}
+            {% if f.type == 'textarea' %}
+            <textarea class="form-control{{ invalid }}" id="{{ f.id }}" name="{{ f.name }}" rows="5" dir="auto"{% if f.maxlength %} maxlength="{{ f.maxlength }}"{% endif %}{% if f.required %} required{% endif %}{% if f.autocomplete %} autocomplete="{{ f.autocomplete }}"{% endif %}{% if f.error %} aria-invalid="true"{% endif %}{% if f.described %} aria-describedby="{{ f.described }}"{% endif %}>{{ f.value }}</textarea>
+            {% elseif f.type == 'select' %}
+            <select class="form-select{{ invalid }}" id="{{ f.id }}" name="{{ f.name }}"{% if f.required %} required{% endif %}{% if f.error %} aria-invalid="true"{% endif %}{% if f.described %} aria-describedby="{{ f.described }}"{% endif %}>
+                <option value="">{{ form.text.choose }}</option>
+                {% for option in f.options %}<option value="{{ option.value }}"{% if option.checked %} selected{% endif %}>{{ option.value }}</option>{% endfor %}
+            </select>
+            {% else %}
+            <input class="form-control{{ invalid }}" type="{{ f.input_type }}" id="{{ f.id }}" name="{{ f.name }}" value="{{ f.value }}" dir="{{ f.dir }}"{% if f.inputmode %} inputmode="{{ f.inputmode }}"{% endif %}{% if f.maxlength %} maxlength="{{ f.maxlength }}"{% endif %}{% if f.required %} required{% endif %}{% if f.autocomplete %} autocomplete="{{ f.autocomplete }}"{% endif %}{% if f.error %} aria-invalid="true"{% endif %}{% if f.described %} aria-describedby="{{ f.described }}"{% endif %}>
+            {% endif %}
+        </div>
+        {% endif %}
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">{{ form.text.submit }}</button>
+    </form>
+</div>
+{%- endif -%}
+{%- endif -%}

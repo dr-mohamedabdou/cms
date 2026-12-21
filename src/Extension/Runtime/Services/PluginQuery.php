@@ -28,7 +28,13 @@ final class PluginQuery implements Query
 
     public function where(string $column, mixed $operatorOrValue, mixed $value = null): self
     {
-        $this->query->where($column, $operatorOrValue, $value);
+        // where(column, value) compares with "="; forwarding three arguments
+        // would read the value as the operator.
+        if (func_num_args() === 2) {
+            $this->query->where($column, $operatorOrValue);
+        } else {
+            $this->query->where($column, $operatorOrValue, $value);
+        }
         $this->filtered = true;
 
         return $this;

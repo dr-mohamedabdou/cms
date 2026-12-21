@@ -1,0 +1,31 @@
+{% extends 'admin/layout.html.twig' %}
+{% import '@forms/admin/_forms.html.twig' as forms %}
+{% block title %}{{ i18n.t('forms.submission_title', {form: form.title}) }}{% endblock %}
+{% block content %}
+{% set base = base_path ~ '/admin/ext/forms/' ~ form.uuid %}
+<p><a href="{{ base }}/submissions">{{ i18n.t('forms.back_to_submissions') }}</a></p>
+<dl class="row">
+    <dt class="col-sm-4">{{ i18n.t('forms.csv.time') }}</dt>
+    <dd class="col-sm-8"><time datetime="{{ fmt.iso(time) }}">{{ fmt.dateTime(time, 'long', 'short') }}</time></dd>
+    <dt class="col-sm-4">{{ i18n.t('forms.csv.language') }}</dt>
+    <dd class="col-sm-8">{{ forms.language(i18n, submission.language) }}</dd>
+    {% for item in values %}
+    <dt class="col-sm-4" dir="auto">{{ item.label }}</dt>
+    <dd class="col-sm-8 text-break" dir="auto">
+        {%- if item.type == 'consent' -%}
+            {{ i18n.t(item.value ? 'forms.yes' : 'forms.no') }}
+        {%- elseif item.value is iterable -%}
+            {% if item.value is empty %}<span class="text-body-secondary">—</span>{% else %}<ul class="mb-0 ps-3">{% for v in item.value %}<li>{{ v }}</li>{% endfor %}</ul>{% endif %}
+        {%- elseif item.value is same as(null) or item.value == '' -%}
+            <span class="text-body-secondary">—</span>
+        {%- else -%}
+            {% for line in (item.value ~ '')|split("\n") %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+        {%- endif -%}
+    </dd>
+    {% endfor %}
+</dl>
+<form method="post" action="{{ base }}/submissions/{{ submission.uuid }}/delete">
+    <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+    <button type="submit" class="btn btn-outline-danger">{{ i18n.t('forms.delete_submission') }}</button>
+</form>
+{% endblock %}

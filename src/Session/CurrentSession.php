@@ -14,16 +14,24 @@ final class CurrentSession
 {
     private ?Session $session = null;
     private string $path = '';
+    private string $basePath = '';
 
-    public function set(?Session $session, string $path = ''): void
+    public function set(?Session $session, string $path = '', string $basePath = ''): void
     {
         $this->session = $session;
         $this->path = $session === null ? '' : $path;
+        $this->basePath = $session === null ? '' : $basePath;
     }
 
     public function session(): ?Session
     {
         return $this->session;
+    }
+
+    /** The directory the site is served from ("" at the domain root, "/cms" in a subdirectory). */
+    public function basePath(): string
+    {
+        return $this->basePath;
     }
 
     /** The request's route path, without the base path; "" outside a request. */

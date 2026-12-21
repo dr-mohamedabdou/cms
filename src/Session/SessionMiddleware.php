@@ -25,7 +25,7 @@ final readonly class SessionMiddleware implements MiddlewareInterface
             return $handler->handle($request);
         }
         $session = $this->sessions->start($request);
-        $this->current->set($session, BasePath::routePath($request));
+        $this->current->set($session, BasePath::routePath($request), BasePath::fromRequest($request));
         try {
             $response = $handler->handle($request->withAttribute(RequestAttribute::SESSION, $session));
         } finally {
