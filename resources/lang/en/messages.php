@@ -163,6 +163,7 @@ return [
     'users.error.unknown_role' => 'Unknown role.',
     'users.error.not_found' => 'User not found.',
     'users.error.invite_pending' => 'This user has not accepted their invitation yet.',
+    'mail.notification.body' => "Hello {name},\n\n{message}\n\nOpen it here: {url}\n\n{site}",
     'mail.locked.subject' => '{site}: your account was locked',
     'mail.locked.body' => "Hello {name},\n\nThere were several unsuccessful attempts to sign in to your account on {site}, so it is locked for {minutes, plural, one {# minute} other {# minutes}}.\n\nIf this was you, wait and try again. If not, someone may be guessing your password: reset it here:\n{reset_url}\n",
     'mail.reset.subject' => '{site}: reset your password',

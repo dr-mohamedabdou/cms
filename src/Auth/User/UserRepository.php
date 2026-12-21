@@ -150,6 +150,43 @@ final readonly class UserRepository
         return array_map(static fn(array $row): string => Row::string($row, 'key'), $rows);
     }
 
+    /**
+     * Whether a user holds a permission through a role, or is a super
+     * administrator (who holds every permission).
+     */
+    public function holdsPermission(int $userId, string $permission): bool
+    {
+        return Row::scalarInt($this->db->scalar(
+            'SELECT COUNT(*) FROM ' . $this->db->quoteTable('user_roles') . ' ur'
+            . ' JOIN ' . $this->db->quoteTable('roles') . ' r ON r.id = ur.role_id'
+            . ' LEFT JOIN ' . $this->db->quoteTable('role_permissions') . ' rp ON rp.role_id = r.id'
+            . ' LEFT JOIN ' . $this->db->quoteTable('permissions') . ' p ON p.id = rp.permission_id'
+            . ' WHERE ur.user_id = ? AND (r.slug = ? OR p.`key` = ?)',
+            [$userId, SystemRoles::SUPER_ADMIN, $permission],
+        )) > 0;
+    }
+
+    /**
+     * Active users whose display name contains the text, by name.
+     *
+     * @return list<User>
+     */
+    public function activeByName(string $text, int $limit): array
+    {
+        $bindings = [UserStatus::Active->value];
+        $where = 'u.status = ? AND u.deleted_at IS NULL';
+        if ($text !== '') {
+            $where .= ' AND u.display_name LIKE ?';
+            $bindings[] = '%' . addcslashes($text, '%_\\') . '%';
+        }
+        $rows = $this->db->select(
+            'SELECT u.* FROM ' . $this->db->quoteTable(self::TABLE) . ' u WHERE ' . $where . ' ORDER BY u.display_name, u.id LIMIT ' . max(1, min(100, $limit)),
+            $bindings,
+        );
+
+        return array_map(User::fromRow(...), $rows);
+    }
+
     public function requiresTwoFactor(int $userId): bool
     {
         return Row::scalarInt($this->db->scalar(

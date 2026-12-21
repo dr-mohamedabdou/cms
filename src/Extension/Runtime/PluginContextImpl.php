@@ -17,6 +17,7 @@ use Cms\Extension\Api\Http\Visitor;
 use Cms\Extension\Api\PluginAudit;
 use Cms\Extension\Api\PluginContext;
 use Cms\Extension\Api\PluginFiles;
+use Cms\Extension\Api\PluginNotifier;
 use Cms\Extension\Api\PluginSettings;
 use Cms\Extension\Api\UserDirectory;
 use Cms\Extension\Runtime\Services\ContentAccessService;
@@ -24,6 +25,7 @@ use Cms\Extension\Runtime\Services\ContentModelService;
 use Cms\Extension\Runtime\Services\PluginAuditService;
 use Cms\Extension\Runtime\Services\PluginDatabaseService;
 use Cms\Extension\Runtime\Services\PluginFilesService;
+use Cms\Extension\Runtime\Services\PluginNotifierService;
 use Cms\Extension\Runtime\Services\PluginSettingsService;
 use Cms\Extension\Runtime\Services\ResponderService;
 use Cms\Extension\Runtime\Services\UserDirectoryService;
@@ -162,6 +164,11 @@ final class PluginContextImpl implements PluginContext
     public function mailer(): MailerInterface
     {
         return $this->service(MailerInterface::class, Capability::MAIL_SEND, fn(): MailerInterface => $this->app->make(MailerInterface::class));
+    }
+
+    public function notifications(): PluginNotifier
+    {
+        return $this->service(PluginNotifier::class, Capability::NOTIFICATIONS, fn(): PluginNotifier => new PluginNotifierService($this->slug(), $this->app));
     }
 
     public function audit(): PluginAudit

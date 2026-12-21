@@ -1,4 +1,5 @@
 {
     "gatekeeper.refused": "The gatekeeper refuses this.",
-    "gatekeeper.held": "Approved: step {step} of {steps}"
+    "gatekeeper.held": "Approved: step {step} of {steps}",
+    "gatekeeper.notification.waiting": "“{title}” is waiting for your review."
 }

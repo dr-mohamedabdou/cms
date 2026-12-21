@@ -57,6 +57,9 @@ interface PluginContext
     /** The mailer (capability mail.send). */
     public function mailer(): MailerInterface;
 
+    /** Admin notifications and e-mails to users, by UUID (capability notifications). */
+    public function notifications(): PluginNotifier;
+
     /** Writes to the audit log as the current actor (capability audit.write). */
     public function audit(): PluginAudit;
 

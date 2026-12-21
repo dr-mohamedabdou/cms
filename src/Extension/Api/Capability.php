@@ -30,12 +30,13 @@ final class Capability
     public const string SCHEDULER = 'scheduler';
     public const string SEARCH_BACKEND = 'search.backend';
     public const string WORKFLOW_GUARD = 'workflow.guard';
+    public const string NOTIFICATIONS = 'notifications';
 
     /** Capabilities this version of the CMS provides. */
     public const array AVAILABLE = [
         self::DATABASE, self::CONTENT_TYPES, self::CONTENT_READ, self::CONTENT_WRITE, self::BLOCKS, self::FIELDS,
         self::ROUTES_PUBLIC, self::ROUTES_API, self::ADMIN_PAGES, self::SETTINGS, self::USERS_READ, self::MAIL_SEND,
-        self::FILESYSTEM_PRIVATE, self::AUDIT_WRITE, self::TWIG_EXTENSIONS, self::SCHEDULER, self::SEARCH_BACKEND, self::WORKFLOW_GUARD,
+        self::FILESYSTEM_PRIVATE, self::AUDIT_WRITE, self::TWIG_EXTENSIONS, self::SCHEDULER, self::SEARCH_BACKEND, self::WORKFLOW_GUARD, self::NOTIFICATIONS,
     ];
 
     /** Documented capabilities that need features this version does not have yet (ADR-029). */

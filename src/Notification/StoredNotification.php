@@ -51,6 +51,12 @@ final readonly class StoredNotification
     /** Translation key of the message. */
     public function messageKey(): string
     {
+        // A plugin's notification "plugin.{slug}.{key}" ("_" for "-" in the
+        // slug) is translated from the plugin's catalog (ADR-035).
+        if (preg_match('/^plugin\.([a-z][a-z0-9]*(?:_[a-z0-9]+)*)\.([a-z0-9_.]+)$/D', $this->type, $m) === 1) {
+            return str_replace('_', '-', $m[1]) . '.notification.' . $m[2];
+        }
+
         return 'notification.' . $this->type;
     }
 }

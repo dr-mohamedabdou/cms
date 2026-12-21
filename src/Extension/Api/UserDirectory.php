@@ -25,4 +25,15 @@ interface UserDirectory
 
     /** Whether the acting user holds a permission. */
     public function can(string $permission): bool;
+
+    /**
+     * Active users whose display name contains the text (case-insensitive),
+     * by name, for pickers. E-mail addresses are never searched or returned.
+     *
+     * @return list<array{uuid: string, display_name: string, locale: string|null}>
+     */
+    public function search(string $text, int $limit = 20): array;
+
+    /** Whether a user is active and holds a permission (a super administrator holds every one). */
+    public function holds(string $uuid, string $permission): bool;
 }

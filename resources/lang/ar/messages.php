@@ -163,6 +163,7 @@ return [
     'users.error.unknown_role' => 'دور غير معروف.',
     'users.error.not_found' => 'المستخدم غير موجود.',
     'users.error.invite_pending' => 'لم يقبل هذا المستخدم دعوته بعد.',
+    'mail.notification.body' => "مرحبًا {name}،\n\n{message}\n\nافتحه من هنا: {url}\n\n{site}",
     'mail.locked.subject' => '{site}: تم قفل حسابك',
     'mail.locked.body' => "مرحبًا {name}،\n\nجرت عدة محاولات فاشلة لتسجيل الدخول إلى حسابك في {site}، لذا قُفل الحساب لمدة {minutes, plural, one {دقيقة واحدة} two {دقيقتين} few {# دقائق} other {# دقيقة}}.\n\nإن كنت أنت، فانتظر ثم حاول مجددًا. وإن لم تكن أنت، فقد يحاول أحدهم تخمين كلمة مرورك، فأعد تعيينها من هنا:\n{reset_url}\n",
     'mail.reset.subject' => '{site}: إعادة تعيين كلمة المرور',

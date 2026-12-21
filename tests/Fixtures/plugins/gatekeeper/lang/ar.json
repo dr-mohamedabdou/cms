@@ -1,4 +1,5 @@
 {
     "gatekeeper.refused": "يرفض الحارس هذا.",
-    "gatekeeper.held": "اعتُمد: الخطوة {step} من {steps}"
+    "gatekeeper.held": "اعتُمد: الخطوة {step} من {steps}",
+    "gatekeeper.notification.waiting": "«{title}» بانتظار مراجعتك."
 }
