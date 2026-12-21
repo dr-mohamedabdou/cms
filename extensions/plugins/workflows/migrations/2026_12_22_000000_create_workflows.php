@@ -39,6 +39,7 @@ return new class extends PluginMigration {
             $table->json('escalation');
             $table->uuid('owner_uuid')->nullable();
             $table->uuid('revision_uuid')->nullable();
+            $table->integer('revision_number')->default(0);
             $table->string('status', 16)->default('open');
             $table->integer('level')->default(0);
             $table->dateTime('level_started_at');

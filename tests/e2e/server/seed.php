@@ -29,6 +29,8 @@ if (!$app instanceof Application) {
     fwrite(STDERR, "The application could not be booted.\n");
     exit(1);
 }
+// Booted like the console, so active plugins (the workflows module's guard) take part.
+$app->boot();
 $app->make(ActorContext::class)->set(Actor::system('e2e-seed'));
 
 $content = $app->make(ContentService::class);
@@ -95,6 +97,9 @@ $menus->assign('default', 'footer', 'en', $footer->uuid);
 
 $regions->save('default', 'sidebar', 'en', [$heading('Opening hours'), $paragraph('Sunday to Thursday, 8:00 to 15:00.')], ['all', 'all']);
 $regions->save('default', 'sidebar', 'ar', [$heading('ساعات العمل'), $paragraph('من الأحد إلى الخميس، من 8:00 إلى 15:00.')], ['all', 'all']);
+
+// A draft section for the review plan of specs/workflows.spec.js; drafts are not public.
+$content->create('page', 'en', ['title' => 'Reviewed section', 'slug' => 'reviewed-section']);
 
 $redirects = $app->make(RedirectService::class);
 $redirects->create(['source' => '/old-about', 'target' => '/about', 'status' => '301']);

@@ -25,15 +25,19 @@ final class Listeners
         }
     }
 
-    /** content.item.saved: an edit during review needs every level again. */
+    /**
+     * content.item.saved: an edit during review needs every level again. A
+     * save that wrote no new revision (the editor's "Save and approve" with
+     * nothing changed) leaves the review as it is.
+     */
     public function saved(PluginEvent $event, PluginContext $context): void
     {
         $store = new Store($context);
         $round = $store->openRound($event->string('uuid'));
-        if ($round === null || $event->string('status') !== 'in_review') {
+        if ($round === null || $event->string('status') !== 'in_review' || $event->string('revision') === (string) $round['revision_number']) {
             return;
         }
-        $store->moveTo($round['id'], 0, null);
+        $store->moveTo($round['id'], 0, null, (int) $event->string('revision'));
         $round = $store->takeNotice($round['item']);
         if ($round !== null) {
             self::tell($context, $round, 'changed', true);

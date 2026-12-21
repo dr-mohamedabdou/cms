@@ -28,6 +28,8 @@ The administration is at `/admin` on your site. Every screen works in English an
 | Contributor | Write their own content and submit it for review; cannot publish |
 | Viewer | Read the admin without changing anything |
 
+**When someone leaves:** accounts are suspended, not deleted. Before suspending a person who owns content, open their user screen and choose *Content owned* (permission *Transfer content between owners*, Administrators): it lists how many items of each type they own, and *Transfer content* gives them all (or one type only) to another active user, after you confirm your password. On an item's edit screen, *Owner → Change owner* gives that one item to someone else. Every transfer is recorded in the audit log and the new owner gets a notification. From a shell: `php bin/cms content:transfer old@example.org new@example.org [--type=post]`.
+
 Super Administrators can create further roles with any set of permissions, and change what each role may do. The *Audit log* (*System*) records every change, who made it and from where; *Verify* checks that no entry has been altered.
 
 ## 3. Content
@@ -108,6 +110,18 @@ Arabic is matched without regard to diacritics, tatweel, the forms of alef (أ �
 - **After an upgrade** from a version without the index, the hourly `search.ensure` task builds it. Until that first build has finished, search falls back to titles and excerpts only, and the *Search index* health check warns.
 - **Plugin engines** (for example an external search server) are filled by a rebuild when chosen; the built-in index answers until that rebuild has finished, and whenever the engine fails or its plugin is turned off. Failures are logged.
 
+## 9c. Approval workflows
+
+The Approval workflows module (a plugin shipped with the CMS, ADR-035) makes items go through named reviewers, level by level, before they are published. Install and activate *Approval workflows* in *System → Extensions*. Without a review plan, nothing changes: the content workflow's single approval applies.
+
+- **Who can do what:** *Manage review plans* (`workflows.manage`, Administrators) builds plans. *Publish without the review a plan requires* (`workflows.bypass`, Administrators, marked dangerous) lets someone publish an item a plan covers without its review; give it to as few people as possible. Reviewers need the type's publish permission (Editors have it) to approve the last level: the plan form warns when a reviewer lacks it.
+- **Building a plan:** *Content → Review plans → New review plan*. Choose a content type (only types whose workflow has a review step, such as pages and posts), optionally a language, and, for pages, optionally a section: press *Show the sections of this type and language*, then pick the page whose whole branch the plan covers. Add one to five levels; for each, give a name in each language, tick its reviewers, say how many of them must approve and after how many hours late reviewers are reminded. Options: whether an item's owner may approve it, and whether one person may approve at more than one level (both off by default). *Escalation contacts* are told when a level is still waiting after three reminders. Nothing is kept until you press *Save plan*; everything works with the keyboard and without JavaScript.
+- **Which plan applies:** the most specific one. A plan for a section beats a plan for the whole type, and a deeper section beats a shallower one; then a plan for one language beats a plan for all languages. Only one plan may cover the same type, section and language.
+- **How a review goes:** when an item is submitted for review, the reviewers of the first level get a notification and an e-mail. Each *Approve* by a reviewer of the current level counts; when the level has enough approvals the next level is told, and the history shows "level 1 of 2 approved". The last level's approval publishes the item (or schedules it). Someone who is not a reviewer of the current level is refused, even an Editor. If the item is changed during review, the review starts again at the first level and its reviewers are told; saving without changes keeps the approvals. *Reject* (with a comment) sends the item back to its author and ends the review. A plan's levels are copied when an item is submitted, so editing or deleting a plan does not change reviews already in progress.
+- **Waiting for my review** (*Content*) lists what waits for you, with the level and how long it has waited; Administrators also see every review in progress. Reviewers who have not approved are reminded every period, at most three times; then the escalation contacts are told. Reminders run hourly through the scheduler (*System → Health* shows whether cron runs).
+- **Publishing around a review:** an item a plan covers cannot be published straight from a draft, except by holders of *Publish without the review*. Changes to an item that is already published are not reviewed again.
+- **Turning it off:** deactivating the module removes the control at once (the extensions screen says so before you confirm): items in review can then be approved by anyone with the publish permission. Plans and reviews in progress are kept until the module is uninstalled.
+
 ## 10. Keeping the site healthy
 
 - **Health** (*System → Health*): PHP and its extensions, the database and pending migrations, writable storage folders, cron, disk space, recent errors in the log, the installation identity, whether private folders can be reached from the web, backups, updates and the integrity of the core files, with what to do about each warning. `php bin/cms health` gives the same answer from a shell. Only a web request can see the web server's document root, so the web-root check runs when you open *System → Health*, and from the dashboard once a day or as soon as the document root changes; the shell, the hourly snapshot and the management API report its last result.
@@ -148,6 +162,7 @@ Where the host gives you a shell (or a cron job, for one-off commands), `php bin
 | `backup:verify` | Read a whole backup and check that it is intact |
 | `cache:clear` | Delete compiled container, route and data caches |
 | `content:publish-scheduled` | Publish scheduled content and unpublish expired content |
+| `content:transfer` | Give every item a user owns (optionally of one type) to another active user |
 | `content:reindex` | Rebuild the content field index and relations |
 | `extension:list` | List the plugins on disk and their state |
 | `extension:sync` | Rebuild storage/extensions/plugins.json from the extensions table |

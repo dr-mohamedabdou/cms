@@ -61,18 +61,20 @@ The plugin folder is outside the web root, so its PHP files cannot be requested 
 |---|---|
 | `database` | Own tables through `$context->database()` and migrations (§7) |
 | `content.types` | `$context->contentModel()`: own content types and taxonomies |
-| `content.read` / `content.write` | `$context->content()`: items in the REST API representation, still subject to the acting user's permissions |
+| `content.read` / `content.write` | `$context->content()`: items in the REST API representation, still subject to the acting user's permissions; with `content.read` also `types()` and `outline()` (§6b) |
 | `blocks` / `fields` | `$registrar->block()`, `$registrar->pattern()` and `$registrar->field()` (§6) |
 | `routes.public` / `routes.api` | Public routes under `/{slug}…`, REST routes under `/api/v1/ext/{slug}…`; `routes.public` also grants `$context->visitor()` |
 | `admin.pages` | Admin pages under `/admin/ext/{slug}…` and admin menu entries |
 | `settings` | Own settings namespace `plugin.{slug}` (always granted) |
-| `users.read` | `$context->users()`: public profiles and permission checks (no hashes or secrets) |
+| `users.read` | `$context->users()`: public profiles and permission checks (no hashes or secrets); `search()` and `holds()` (§6b) |
 | `mail.send` | `$context->mailer()` |
 | `filesystem.private` | `$context->files()`: `storage/private/plugins/{slug}` |
 | `audit.write` | `$context->audit()`: entries named `{slug_with_underscores}.{action}` |
 | `twig.extensions` | `$registrar->twigFunction()`: functions for themes |
 | `scheduler` | `$registrar->task()`: scheduled tasks named `plugin.{slug}.{name}` (since Phase 11) |
 | `search.backend` | `$registrar->searchBackend()`: a search engine administrators can choose in *System → Search* (§6a, since Phase 15) |
+| `workflow.guard` | `$registrar->transitionGuard()`: allow, refuse or hold content workflow steps (§6b, since Phase 16) |
+| `notifications` | `$context->notifications()`: admin notifications to users, optionally by e-mail (§6b, since Phase 16) |
 
 Administrators review the requested capabilities at activation and grant them as a whole. A method that needs a capability the plugin does not hold throws `CapabilityNotGrantedException`. **These are API boundaries, not a sandbox** (SECURITY.md §8.1).
 
@@ -164,6 +166,7 @@ Events are delivered after the core has made the change, as `Cms\Extension\Api\E
 |---|---|
 | `content.item.saved` | `uuid`, `type`, `language`, `status`, `revision` |
 | `content.item.transitioned` | `uuid`, `type`, `language`, `transition`, `from`, `to` |
+| `content.item.transition_held` | `uuid`, `type`, `language`, `transition`, `state`: a guard held the step (§6b); the item stayed in `state` |
 | `content.item.published` / `unpublished` | `uuid`, `type`, `language` |
 | `content.item.deleted` / `restored` | `uuid`, `type`, `language` |
 | `media.uploaded` | `uuid`, `kind`, `mime` |
@@ -232,6 +235,29 @@ The class implements `Cms\Contracts\Search\SearchBackendInterface` and has a con
 `SearchDocument` holds the item's UUID, language, type key, title, excerpt and body as plain text, its date, and `terms`: the same text already through the core's pipeline (Arabic letter variants unified, diacritics and case removed, article stems added) as term => weight (title 5, excerpt 3, body 1). `SearchQuery` holds the visitor's text, language, type keys (empty for all), and `words`: for each query word, the forms that may match it, already normalised; when `prefix` is true the last word also matches terms that start with it. An engine may index the plain text with its own analysers or use the terms; using the terms and query forms gives the same Arabic matching as the core.
 
 The core decides what visitors may see: it drops UUIDs that are not live, public items of routable types in the query's language and type, and it pages and builds snippets itself. An engine only ranks. Documents reach it through the job queue (`search.sync`) after each change and in batches during a rebuild, which runs when an administrator chooses the engine. If `search()` throws, or the plugin is deactivated, the built-in database index answers and the failure is logged. Test an engine with the shared contract trait `tests/Integration/Search/SearchBackendContract.php` (as `PluginSearchBackendTest` does for the fixture `tests/Fixtures/plugins/lookup`).
+
+## 6b. Workflow guards, notifications and reviewers (Phase 16, ADR-035)
+
+A plugin with the `workflow.guard` capability takes part in every content workflow step. This is how the Approval workflows module (`extensions/plugins/workflows/`) adds multi-level review; read it as a worked example.
+
+```php
+$plugin->transitionGuard(MyGuard::class); // a class of the plugin's own namespace
+```
+
+The class implements `Cms\Contracts\Workflow\TransitionGuardInterface` and has a constructor with no arguments or with only `PluginContext`:
+
+| Method | Contract |
+|---|---|
+| `decide(TransitionContext $context): TransitionDecision` | Asked before the core changes anything. Must not change anything itself. Return `TransitionDecision::allow()`, `refuse($messageKey)` (shown as a validation error) or `hold($labelKey, $parameters)` (the step is accepted but the item stays where it is). Keys are your own translation keys (`{slug}.…`). |
+| `record(TransitionContext $context, TransitionDecision $outcome): void` | Called inside the core's transaction with the combined outcome (allow or hold), after the core's own update. Store your state here; throwing rolls the whole step back. Not called for a refusal. |
+
+`TransitionContext` gives the item's `itemUuid`, `translationGroup`, `typeKey`, `language` and `title`, the `transition` key with its `from` and `to` states, the working revision (`revisionUuid` and `revisionNumber`, the number `content.item.saved` reports), the parents nearest first (`ancestorUuids`, `ancestorGroups`), `ownerUuid`, `actorUuid` (null for the system actor: the console, scheduled publishing and the installer), the `comment`, `preview` (true when the core only asks which steps to offer on the edit screen; refuse there too, so the button is not shown) and `publishes()`. The core combines guards: any refusal refuses; otherwise any hold holds. A guard that throws, or cannot be built, **refuses** the step and is logged: guards are controls and fail closed. A guard can only narrow what the user's permissions allow. A hold is written to the item's history with your label, audited (`content.transition_held`) and announced with `content.item.transition_held` after the commit. Scheduled publishing is not a step and is not guarded. When the plugin is deactivated its guard is no longer asked, and the extensions screen warns administrators before they deactivate it.
+
+**Notifications** (capability `notifications`): `$context->notifications()->notify($userUuid, $key, $parameters, $link, $email, $level)` adds an admin notification for an active user. Its text is your translation `{slug}.notification.{key}` with the parameters, in the recipient's language; with `$email` true the core also sends it by e-mail (the plugin never sees the address). `$key` is lower-case letters, digits and `_`; `$link` is a site path such as `/admin/content/post/{uuid}`; `$level` is `info`, `success`, `warning` or `danger`. It returns false for an unknown or inactive user.
+
+**Choosing people** (capability `users.read`): `$context->users()->search($text, $limit)` lists active users whose display name contains the text (an empty text lists them all, at most 500), as `uuid`, `display_name` and `locale`; e-mail addresses are never searched or returned. `holds($userUuid, $permission)` says whether an active user holds a permission (a super administrator holds every one).
+
+**Content outline** (capability `content.read`, and the acting user needs `content.view`): `$context->content()->types()` lists the content types as `key`, `name` (by language), `hierarchical` and `review` (whether its workflow has an `in_review` state). `outline($type, $language, $limit = 200)` lists the type's items in that language in tree order, as `uuid`, `group` (translation group), `title` and `depth`, for pickers such as "a section of the site".
 
 ## 7. Database access
 

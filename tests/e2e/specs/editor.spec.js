@@ -5,10 +5,13 @@ test('an editor sees an Arabic admin limited to their permissions', async ({ pag
     await signInWithKeyboard(page, 'editor@example.test');
     await expect(page).toHaveURL(/\/admin$/);
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    // The dashboard, the content screens, the media library, menus, widgets and
-    // forms; no user, settings, theme or content-model screens.
-    await expect(page.locator('#admin-nav a')).toHaveCount(11);
+    // The dashboard, the content screens, the media library, menus, widgets,
+    // forms and the review queue; no user, settings, theme, content-model or
+    // review-plan screens.
+    await expect(page.locator('#admin-nav a')).toHaveCount(12);
     await expect(page.locator('#admin-nav a[href="/admin/ext/forms"]')).toHaveCount(1);
+    await expect(page.locator('#admin-nav a[href="/admin/ext/workflows/queue"]')).toHaveCount(1);
+    await expect(page.locator('#admin-nav a[href="/admin/ext/workflows"]')).toHaveCount(0);
     await expect(page.locator('#admin-nav a[href="/admin/menus"]')).toHaveCount(1);
     await expect(page.locator('#admin-nav a[href="/admin/redirects"]')).toHaveCount(1);
     await expect(page.locator('#admin-nav a[href="/admin/settings/seo"]')).toHaveCount(0);

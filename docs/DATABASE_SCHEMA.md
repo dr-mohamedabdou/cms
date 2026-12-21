@@ -214,7 +214,9 @@ Phase 6 (ADR-025) dropped the planned `workflow_state` column: the workflow defi
 **content_terms**: PK(content_item_id, term_id), `sort`.
 
 **workflows**: `id`, `key` UQ, `name` JSON, `definition` JSON (states, transitions, required permissions, comment requirements, R2 steps/levels), `is_default`.
-**workflow_events**: `id`, `content_item_id` FK, `revision_id` FK NULL, `transition` VARCHAR(64), `from_state`, `to_state`, `actor_id` FK users NULL, `comment` TEXT NULL, `created_at`.
+**workflow_events**: `id`, `content_item_id` FK, `revision_id` FK NULL, `transition` VARCHAR(64), `from_state`, `to_state`, `actor_id` FK users NULL, `comment` TEXT NULL, `detail` JSON NULL (Phase 16: a step a guard held, as `{"key", "parameters"}` of its label; `from_state` equals `to_state`), `created_at`.
+
+Module tables (Phase 16, ADR-035), created by the Approval workflows plugin and dropped when it is uninstalled: `{prefix}p_workflows_plans` (a review plan: `type_key`, `section_group` and `section_title` NULL, `language` NULL, `levels` JSON, `escalation` JSON, `allow_owner`, `allow_repeat`), `{prefix}p_workflows_rounds` (one review of one item: a copy of the plan's levels and options, `item_uuid`, `owner_uuid`, the `revision_uuid` and `revision_number` its approvals apply to, `status` open/approved/rejected/closed, the current `level`, `level_started_at`, `reminders`, `escalated`) and `{prefix}p_workflows_approvals` (`round_id`, `level`, `user_uuid`, `revision_uuid`). They refer to core rows by UUID only, never by foreign key (rule 8).
 
 ### 5.5 Media
 

@@ -38,15 +38,16 @@ _Last updated: 2026-12-21_
 | Item | Status | Evidence / notes |
 |---|---|---|
 | ADR-035: scope, decisions, exit criteria | Done | Owner approved Phase 15 and chose workflows on 2026-12-21 |
-| Core: transition guards (`workflow.guard`), held transitions, `workflow_events.detail` | Not started | |
-| Core: plugin notifications (`notifications`), `UserDirectory::search()` and `holds()` | Not started | |
-| Core: ownership transfer (item, bulk, console), `content.transfer` | Not started | |
-| Module: review plans, rounds, guard, review queue | Not started | |
-| Module: reminders and escalation | Not started | |
-| Tests (integration, authorization, plugin contract) | Not started | |
-| E2E (keyboard, no JavaScript, ar and en), axe | Not started | |
-| Documentation | Not started | |
-| Exit criteria 1 to 5 (ADR-035) | Not started | |
+| Core: transition guards (`workflow.guard`), held transitions, `workflow_events.detail` | Done | `Cms\Contracts\Workflow\` (`TransitionGuardInterface`, `TransitionDecision`, `TransitionContext`), `Content\Workflow\TransitionGuards`, `WorkflowService::step()`; `PluginTransitionGuardTest` (7 tests) |
+| Core: plugin notifications (`notifications`), `UserDirectory::search()` and `holds()`, `ContentAccess::types()` and `outline()` | Done | `PluginNotifierService`; `PluginNotifierTest` (5 tests) |
+| Core: ownership transfer (item, bulk, console), `content.transfer` | Done | `OwnershipService`, `Admin\Http\Content\OwnershipController`, `content:transfer`; `OwnershipTest` (4 tests), `AuthorizationMatrixTest` |
+| Module: review plans, rounds, guard, review queue | Done | `extensions/plugins/workflows/` (`PlanForm`, `Store`, `Matcher`, `ApprovalGuard`, `Listeners`, `Admin\PlansPage`, `Admin\QueuePage`) |
+| Module: reminders and escalation | Done | `Reminders` (hourly task `plugin.workflows.reminders`) |
+| Core: warning before deactivating a guard plugin; capability labels | Done | Extensions screen; the labels of `scheduler` and `search.backend` were missing (fixed, `CapabilityLabelsTest`) |
+| Tests (integration, authorization, plugin contract) | Done | `WorkflowsModuleTest` (12 tests: two levels, refusals, edit reset and the unchanged-save regression, rejection, bypass, sections and languages, late plans, reminders and escalation, queue, plan form, deactivation), `WorkflowsAuthorizationTest`, `PluginContractTest`; `composer check` green locally |
+| E2E (keyboard, no JavaScript, ar and en), axe | Done | `specs/workflows.spec.js` (plan without JavaScript, two-level review in Arabic and English, "Save and approve", bulk transfer through sudo without JavaScript, axe on every screen), `admin.spec.js` sweep, `editor.spec.js` menu; full suite green locally |
+| Documentation | Done | ADMIN_GUIDE §2 (transfer) and §9c, PLUGIN_DEVELOPMENT §3, §5 and §6b, SECURITY §6, ARCHITECTURE §6.4, DATABASE_SCHEMA §5.4, CHANGELOG, ADR-035 amendments |
+| Exit criteria 1 to 5 (ADR-035) | In progress | Met locally; waiting for CI |
 
 ## Phase 15 checklist
 

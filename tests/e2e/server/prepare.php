@@ -71,6 +71,8 @@ $copy = static function (string $from, string $to) use (&$copy): void {
 $copy($root . '/extensions/themes/default', $site . '/extensions/themes/default');
 // The forms module (ADR-033), a first-party plugin shipped in the package.
 $copy($root . '/extensions/plugins/forms', $site . '/extensions/plugins/forms');
+// The approval workflows module (ADR-035).
+$copy($root . '/extensions/plugins/workflows', $site . '/extensions/plugins/workflows');
 $php = escapeshellarg(PHP_BINARY);
 $run("{$php} bin/cms install --config=" . escapeshellarg($site . '/install.json') . ' --no-interaction');
 // The development upload policy, so the upload form is part of the accessibility sweep.
@@ -80,6 +82,11 @@ $run("{$php} bin/cms user:create editor@example.test --name='Nadia Editor' --rol
 $run("{$php} bin/cms user:create admin@example.test --name='Omar Admin' --role=administrator --locale=en --password-env=E2E_ADMIN_PASSWORD --no-interaction");
 $run("{$php} bin/cms plugin:install forms --no-interaction");
 $run("{$php} bin/cms plugin:activate forms --no-interaction");
+// A contributor and a second editor for specs/workflows.spec.js.
+$run("{$php} bin/cms user:create writer@example.test --name='Rami Writer' --role=contributor --locale=en --password-env=E2E_ADMIN_PASSWORD --no-interaction");
+$run("{$php} bin/cms user:create reviewer@example.test --name='Lina Reviewer' --role=editor --locale=en --password-env=E2E_ADMIN_PASSWORD --no-interaction");
+$run("{$php} bin/cms plugin:install workflows --no-interaction");
+$run("{$php} bin/cms plugin:activate workflows --no-interaction");
 
 $run("{$php} " . escapeshellarg(__DIR__ . '/seed.php'));
 

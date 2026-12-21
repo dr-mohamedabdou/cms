@@ -114,6 +114,10 @@ final class WorkflowsModuleTest extends ExtensionTestCase
 
         $this->mailer()->sent = [];
         $this->actAs($this->first);
+        $this->content()->save($item->uuid, ['title' => 'Timetable', 'revision' => $this->reload($item)->revisionCount]);
+        self::assertSame(1, $this->round($item)['level'], 'Regression: a save that changes nothing (the editor\'s "Save and approve") keeps the approvals.');
+        self::assertSame([], $this->mailedTo());
+
         $this->content()->save($item->uuid, ['title' => 'Timetable (corrected)', 'revision' => $this->reload($item)->revisionCount]);
         self::assertSame(0, $this->round($item)['level'], 'Back to the first level.');
         self::assertStringContainsString('was changed during review', $this->lastSubject());

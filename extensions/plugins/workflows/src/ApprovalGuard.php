@@ -58,7 +58,7 @@ final readonly class ApprovalGuard implements TransitionGuardInterface
         if ($context->to === 'in_review' && $context->from !== 'in_review') {
             $plan = Matcher::best($this->store->plansFor($context->typeKey), $context);
             if ($plan !== null) {
-                $this->store->open($plan, $item, $context->title, $context->typeKey, $context->language, $context->ownerUuid, $context->revisionUuid);
+                $this->store->open($plan, $item, $context->title, $context->typeKey, $context->language, $context->ownerUuid, $context->revisionUuid, $context->revisionNumber);
             } else {
                 $this->store->closeOpen($item, Store::CLOSED);
             }
@@ -79,7 +79,7 @@ final readonly class ApprovalGuard implements TransitionGuardInterface
             if ($outcome->isHeld()) {
                 $next = Store::reached($round['levels'], $approvals);
                 if ($next !== $round['level'] || $round['revision'] !== $context->revisionUuid) {
-                    $this->store->moveTo($round['id'], $next, $context->revisionUuid, $context->title);
+                    $this->store->moveTo($round['id'], $next, $context->revisionUuid, $context->revisionNumber, $context->title);
                 }
             } else {
                 $this->store->closeOpen($item, Store::APPROVED);
@@ -164,7 +164,7 @@ final readonly class ApprovalGuard implements TransitionGuardInterface
         if ($plan === null) {
             return null;
         }
-        $this->store->open($plan, $context->itemUuid, $context->title, $context->typeKey, $context->language, $context->ownerUuid, $context->revisionUuid);
+        $this->store->open($plan, $context->itemUuid, $context->title, $context->typeKey, $context->language, $context->ownerUuid, $context->revisionUuid, $context->revisionNumber);
 
         return $this->store->openRound($context->itemUuid);
     }
@@ -183,7 +183,7 @@ final readonly class ApprovalGuard implements TransitionGuardInterface
             'id' => 0, 'uuid' => '', 'item' => $context->itemUuid, 'title' => $context->title, 'type' => $context->typeKey,
             'language' => $context->language, 'plan' => $plan['uuid'], 'levels' => $plan['levels'], 'escalation' => $plan['escalation'],
             'allow_owner' => $plan['allow_owner'], 'allow_repeat' => $plan['allow_repeat'], 'owner' => $context->ownerUuid,
-            'revision' => $context->revisionUuid, 'status' => Store::OPEN, 'level' => 0, 'level_started_at' => '', 'reminders' => 0,
+            'revision' => $context->revisionUuid, 'revision_number' => $context->revisionNumber, 'status' => Store::OPEN, 'level' => 0, 'level_started_at' => '', 'reminders' => 0,
             'escalated' => false, 'created_at' => '',
         ];
     }

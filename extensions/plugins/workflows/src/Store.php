@@ -15,7 +15,7 @@ use Cms\Extension\Api\PluginContext;
  *
  * @phpstan-type Level array{name: array<string, string>, reviewers: list<string>, required: int, hours: int}
  * @phpstan-type Plan array{id: int, uuid: string, type: string, section: ?string, section_title: ?string, language: ?string, levels: list<Level>, escalation: list<string>, allow_owner: bool, allow_repeat: bool}
- * @phpstan-type Round array{id: int, uuid: string, item: string, title: string, type: string, language: string, plan: string, levels: list<Level>, escalation: list<string>, allow_owner: bool, allow_repeat: bool, owner: ?string, revision: ?string, status: string, level: int, level_started_at: string, reminders: int, escalated: bool, created_at: string}
+ * @phpstan-type Round array{id: int, uuid: string, item: string, title: string, type: string, language: string, plan: string, levels: list<Level>, escalation: list<string>, allow_owner: bool, allow_repeat: bool, owner: ?string, revision: ?string, revision_number: int, status: string, level: int, level_started_at: string, reminders: int, escalated: bool, created_at: string}
  */
 final readonly class Store
 {
@@ -158,7 +158,7 @@ final readonly class Store
      *
      * @param Plan $plan
      */
-    public function open(array $plan, string $item, string $title, string $type, string $language, ?string $owner, ?string $revision): int
+    public function open(array $plan, string $item, string $title, string $type, string $language, ?string $owner, ?string $revision, int $revisionNumber): int
     {
         $this->closeOpen($item, self::CLOSED);
         $now = $this->now();
@@ -176,6 +176,7 @@ final readonly class Store
             'escalation' => self::json($plan['escalation']),
             'owner_uuid' => $owner,
             'revision_uuid' => $revision,
+            'revision_number' => $revisionNumber,
             'status' => self::OPEN,
             'level' => 0,
             'level_started_at' => $now,
@@ -193,11 +194,12 @@ final readonly class Store
     }
 
     /**
-     * Moves a round to a level (a new level restarts the reminders).
+     * Moves a round to a level (a new level restarts the reminders), for the
+     * revision its approvals now apply to.
      */
-    public function moveTo(int $round, int $level, ?string $revision, ?string $title = null): void
+    public function moveTo(int $round, int $level, ?string $revision, int $revisionNumber, ?string $title = null): void
     {
-        $values = ['level' => $level, 'level_started_at' => $this->now(), 'reminders' => 0, 'escalated' => false, 'notify' => true, 'revision_uuid' => $revision, 'updated_at' => $this->now()];
+        $values = ['level' => $level, 'level_started_at' => $this->now(), 'reminders' => 0, 'escalated' => false, 'notify' => true, 'revision_uuid' => $revision, 'revision_number' => $revisionNumber, 'updated_at' => $this->now()];
         if ($title !== null) {
             $values['item_title'] = mb_substr($title, 0, 512);
         }
@@ -329,6 +331,7 @@ final readonly class Store
             'allow_repeat' => self::bool($row, 'allow_repeat'),
             'owner' => self::nullable($row, 'owner_uuid'),
             'revision' => self::nullable($row, 'revision_uuid'),
+            'revision_number' => self::int($row, 'revision_number'),
             'status' => self::string($row, 'status'),
             'level' => self::int($row, 'level'),
             'level_started_at' => self::string($row, 'level_started_at'),

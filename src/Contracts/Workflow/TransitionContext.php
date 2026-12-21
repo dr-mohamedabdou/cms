@@ -14,6 +14,7 @@ final readonly class TransitionContext
      * @param list<string> $ancestorUuids the item's parents, nearest first
      * @param list<string> $ancestorGroups the parents' translation groups, in the same order
      * @param bool $preview true when the core only asks which transitions to offer
+     * @param int $revisionNumber the item's revision count, as content.item.saved reports it
      */
     public function __construct(
         public string $itemUuid,
@@ -31,6 +32,7 @@ final readonly class TransitionContext
         public ?string $actorUuid,
         public string $comment = '',
         public bool $preview = false,
+        public int $revisionNumber = 0,
     ) {}
 
     /** Whether the transition would publish the item (or schedule it). */

@@ -291,6 +291,7 @@ final readonly class WorkflowService
             $this->access->currentUserUuid(),
             $comment,
             $preview,
+            $item->revisionCount,
         );
     }
 
