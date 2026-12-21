@@ -6,6 +6,7 @@ parameters:
         - bootstrap
         - tools
         - public/index.php
+        - extensions/plugins
     tmpDir: .phpunit.cache/phpstan
     treatPhpDocTypesAsCertain: false
     reportUnmatchedIgnoredErrors: true
