@@ -36,15 +36,15 @@ _Last updated: 2026-12-21_
 | Item | Status | Evidence / notes |
 |---|---|---|
 | ADR-034: scope, decisions, exit criteria | Done | Owner approved Phase 14 and chose advanced search on 2026-12-21 |
-| Contract (`Cms\Contracts\Search`), text pipeline and normalisation corpus | Not started | |
-| Documents and the database backend (`search_documents`, `search_terms`), index listener | Not started | |
-| Rebuild (console, job queue, admin), fallback while building, health check | Not started | |
-| `/search` and `/api/v1/search` (ranking, snippets, type filter) | Not started | |
-| Plugin backends (`search.backend`, contract test, fallback) | Not started | |
-| Performance (50,000 items) | Not started | |
-| E2E (keyboard, no JavaScript, ar and en), axe | Not started | |
-| Documentation | Not started | |
-| Exit criteria 1 to 5 (ADR-034) | Not started | |
+| Contract (`Cms\Contracts\Search`), text pipeline and normalisation corpus | Done | `SearchTextTest` (47 cases from `tests/Fixtures/search/normalization-corpus.json`); the same corpus runs against both databases in `SearchIndexTest` |
+| Documents and the database backend (`search_documents`, `search_terms`), index listener | Done | `SearchIndexTest` (ranking, edits, unpublishing, scheduling, trash, restore, purge, visibility, languages), `DatabaseBackendTest` (contract) |
+| Rebuild (console, job queue, admin), fallback while building, health check | Done | Batched rebuild and fallback in `SearchIndexTest`; console, admin screen (sudo for the engine choice) in `SearchHttpTest`; `AuthorizationMatrixTest` |
+| `/search` and `/api/v1/search` (ranking, snippets, type filter) | Done | `SearchHttpTest` (marks, escaping, type filter, paging, Arabic), `ContentApiReadTest` (type, snippet, 400s). Draft titles never shown (a bug found and fixed during the phase) |
+| Plugin backends (`search.backend`, contract test, fallback) | Done | `PluginSearchBackendTest` with the fixture `lookup` (contract, rebuild into the engine, sync job, fallback on exception and on deactivation, capability and own-class checks) |
+| Performance (50,000 items) | Done | `SearchPerformanceTest`: 8 to 105 ms against a 250 ms budget with 2.4 million terms (TESTING_STRATEGY.md §8); the first query design took 1.3 s and was rewritten |
+| E2E (keyboard, no JavaScript, ar and en), axe | Done | `specs/search.spec.js` (3 tests), System → Search in the admin sweep; full suite of 43 tests passing locally; theme screenshots unchanged |
+| Documentation | Done | ADMIN_GUIDE §9b, PLUGIN_DEVELOPMENT §6a, API_DOCUMENTATION §2.3, THEME_DEVELOPMENT §5, ARCHITECTURE §6.12a, DATABASE_SCHEMA §5.7, TESTING_STRATEGY §8, ADR-034 amendments, CHANGELOG |
+| Exit criteria 1 to 5 (ADR-034) | In progress | All met locally (`composer check` and E2E green on MariaDB); waiting for CI on MySQL 8.0/8.4 and MariaDB, then the owner's review |
 
 ## Phase 14 checklist
 

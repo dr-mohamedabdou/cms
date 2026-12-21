@@ -65,7 +65,7 @@ Error example:
 | GET | `/api/v1/taxonomies/{tax}/terms` | Terms | public |
 | GET | `/api/v1/menus/{location}?lang=ar` | Menu tree for a theme location | public |
 | GET / POST | `/api/v1/media` | List / upload (multipart) | `media:read` / `media:write` |
-| GET | `/api/v1/search?q=` | Basic search (title and excerpt, MySQL FULLTEXT with ngram where available) | public |
+| GET | `/api/v1/search?q=&type=` | Search titles, excerpts and text (ADR-034); each item has a `snippet` | public |
 
 Content item representation:
 ```json
@@ -122,6 +122,7 @@ Plugins can register REST routes under `/api/v1/ext/{plugin-slug}/...` through t
 - **Filters.** Holders of `content.view` may pass `filter[status]` (any status, including `trash`) and `q` on content lists. Other filters and `sort` in §1 are not implemented yet.
 - **Idempotency-Key** *(Phase 12, ADR-031)*. A token-authenticated `POST` to `/api/v1` may send `Idempotency-Key` (1 to 255 visible ASCII characters; otherwise `400`, code `api.error.idempotency_key_invalid`). A successful (2xx) first response is kept for 24 hours per token and key, with a hash of the method, path, query, body and uploaded files. A repeat of the same request gets that response again (status, body, `Content-Type`, `Location`, `ETag`) with `Idempotent-Replayed: true`, and nothing runs twice. The same key with a different request is `422` (`api.error.idempotency_key_reused`); a repeat while the first is still running is `409` (`api.error.idempotency_in_flight`, `Retry-After: 1`), and a claim left by a request that died is taken over after 5 minutes. A refusal or an error is not kept, so the corrected or retried request runs under the same key. Keys are per token: another token's identical key is another request. Anonymous requests and other methods ignore the header (`PATCH` already has `If-Match`).
 - **Not implemented yet:** `?render=html`, `Deprecation`/`Sunset` headers (no deprecations yet), and `request_id` is the existing `X-Request-Id` header.
+- **Search** *(Phase 15, ADR-034)*. `q` is 2 to 100 characters (otherwise `400`); `type` optionally limits results to one content type with public pages (an unknown type, or one without pages, is `400`). Items are live and public only, best match first, in the representation of §2.2 plus `snippet`: a list of `{"text": "…", "mark": true|false}` segments around the first match (empty when the item has only a title). Print the segments as text and wrap marked ones yourself; they are never HTML. `meta.total` counts at most the 1,000 best matches. `limit` and `cursor` work as on lists. Until the site's index has been built once, titles and excerpts are matched and snippets are empty.
 - **Menus** return the menu at a location of the active theme as an anonymous visitor sees it (labels, site-relative URLs, `new_tab`, children); `404` when no theme is active or the location is unknown.
 - **Media uploads** take one multipart field `file` and an optional `disk` (`public` or `private`; `private` needs `media.private`). They go through the same validation as the admin library.
 

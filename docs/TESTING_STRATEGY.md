@@ -106,7 +106,7 @@ Measured on 2026-12-13 in the development container (PHP 8.3, MariaDB, no opcode
 |---|---|
 | Front page | 4 / 4 |
 | Post archive | 6 / 6 |
-| Search | 6 / 6 |
+| Search | 8 / 8 (6 before the index of Phase 15) |
 | Sitemap file | 4 / 4 |
 | Content API list | 11 / 11 |
 | Admin content list | 6 / 6 |
@@ -123,10 +123,23 @@ Before the Phase 12 fixes, the uncached front page ran 36 queries with 14 posts 
 | Post archive, page 500 | 79 | 0.1 |
 | A post | 2 | 0.1 |
 | A page | 2 | 0.1 |
-| Search | 84 | (not cached) |
 | Sitemap index | 62 | 0.1 |
 | Sitemap file (1,000 URLs) | 211 | 0.2 |
 | Content API list (50 items) | 124 | (not cached) |
+
+**Search with 50,000 items** *(Phase 15, ADR-034; `tests/Integration/Performance/SearchPerformanceTest.php`, measured 2026-12-21)*. The items of `PublicPerformanceTest` (seeded by the shared trait `FiftyThousandItems`) each get their title and 40 words of generated text drawn mostly from the commoner words of a 2,000-word vocabulary per language: about 2.4 million rows in `search_terms`. Budget: 250 ms per uncached search page, like any uncached public page. Times in ms, best of three:
+
+| Query | Time | Results |
+|---|---|---|
+| Rare words (`Item 4242`) | 8 to 12 | 1 |
+| A word in about 10,000 items | 44 to 87 | 850 (of the 1,000 best, drafts left out) |
+| Two common words | 30 | |
+| Three-letter prefix | 45 | |
+| One type, page 20 | 42 | |
+| Arabic word with the article | 31 | 857 |
+| Content API, 50 items | 100 to 105 | |
+
+The first version of the query took up to 1.3 s for a common word: it joined `search_documents` and `content_items` for every matching term and grouped on the binary UUID, and the visibility check joined `content_types`, which made MariaDB read every item of each type. A larger index (longer texts) mainly grows the posting lists of common words; the 1,000-result cap bounds what is joined and checked after ranking.
 
 The admin content list with 50,000 items is covered by `ContentPerformanceTest` (budget 500 ms). The slowest parts are the counts and the `ORDER BY` on publication date over every live item of a language, which grow with the number of items; they are well inside the budgets at 50,000 items.
 

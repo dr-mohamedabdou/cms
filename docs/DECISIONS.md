@@ -633,6 +633,14 @@ Format: context → decision → consequences. The status is one of **Proposed**
   4. `/search` and `/api/v1/search` in Arabic and English, with snippets, highlighting, the type filter and pagination; keyboard E2E with axe-core on the search page and the *System → Search* screen, and the search page works without JavaScript. Every new route passes `AuthorizationMatrixTest`.
   5. Performance: searching 50,000 items stays within a budget recorded in TESTING_STRATEGY.md (`performance` group); documentation (ADMIN_GUIDE, PLUGIN_DEVELOPMENT, API_DOCUMENTATION, THEME_DEVELOPMENT for the search template's new variables, ARCHITECTURE) and CHANGELOG updated, with CI green.
 - **Consequences:** search finds body text, ranks results and treats Arabic spelling variants as the same word, on any supported database and on shared hosting. The database grows by roughly one row per distinct word per item. Sites that need a dedicated engine can add one as a module without changing the core.
+- **Amendments during implementation (2026-12-21):**
+  - Hamza seats `ؤ` and `ئ` become a bare `ء` (the pipeline above), so `مسؤول`, `مسئول` and `مسءول` match one another.
+  - Ranking: each query word scores the best weight among the forms it matches, and the words' scores are summed. Summing every matching term would let a prefix such as `bab` favour items containing many words that start with it.
+  - The database query ranks one posting list per word, joined on item ids, and joins documents and items only for the ranked rows. The first version took up to 1.3 s for a common word at 50,000 items; it now takes under 100 ms (TESTING_STRATEGY.md §8).
+  - The core's visibility check queries `content_items` alone, with the routable type ids from PHP. Joined to `content_types`, MariaDB read every item of a type.
+  - Result titles come from the index (the live revision), never from the item row, which holds an unpublished draft's title. While the old title-and-excerpt match answers, titles are left to the template, which prints the live one.
+  - While a rebuild fills a newly chosen plugin engine, the database index answers. Changing the engine needs recent re-authentication (sudo) and is audited (`search.backend_chosen`), as is a rebuild request (`search.rebuild_requested`).
+  - Search keeps its own 50,000-item test (`SearchPerformanceTest`); the seed is shared with `PublicPerformanceTest` through a trait. The search entry of the public test had timed an empty index.
 
 ## Approval record
 

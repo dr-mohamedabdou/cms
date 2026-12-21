@@ -97,6 +97,17 @@ The forms module (a plugin shipped with the CMS, ADR-033) adds contact and reque
 - **Submissions:** *Forms → (form) → Submissions* lists them newest first. Open one to read it (this is recorded in the audit log), delete it, or delete them all (*Delete all*, after ticking the confirmation). *Export CSV* downloads a spreadsheet file in UTF-8 that Excel and LibreOffice open with Arabic intact; cells that would start a formula are prefixed with `'`. Exports and deletions are audited. Submissions older than the form's retention are deleted every day by the scheduler (*System → Health* shows whether cron runs). The CMS stores no IP address or browser details with a submission.
 - **Deleting a form** is refused while it has submissions: export them if you need them, delete them, then delete the form. Uninstalling the module deletes all forms and submissions.
 
+## 9b. Search
+
+Visitors search from the box in the site header (`/search`, `/ar/search` and so on), and apps through `/api/v1/search` (API_DOCUMENTATION.md §2.3). Search looks at each item's title, excerpt, text blocks and text fields, ranks titles above excerpts above body text, and shows the best matches first with the matched words highlighted. A visitor can narrow results to one content type. Every word must match; the last word also matches as the start of a longer word, so results appear while a word is incomplete. Only live, public items of types with pages are ever shown; drafts, private and password-protected items are not.
+
+Arabic is matched without regard to diacritics, tatweel, the forms of alef (أ إ آ ٱ), hamza on its seat (ؤ ئ), ta marbuta and ha (ة ه), alef maqsura and ya (ى ي), Persian letters, Arabic-Indic digits and a leading definite article (ال, وال, بال, كال, فال, لل). English is matched without regard to case or accents; there is no stemming, so "report" does not find "reports" unless typed as a prefix.
+
+- **System → Search** (permission *Manage site search*, Administrators): how many items are in the index, when it was last rebuilt, a *Rebuild the index* button, and the choice of search engine when a plugin adds one. Changing the engine needs recent re-authentication.
+- **The index follows every change** as it is saved, published, unpublished, trashed, restored or deleted. Scheduled items appear when they go live, with no rebuild. Rebuild after restoring a backup or changing a theme or plugin that adds text fields. A rebuild runs in batches of 200 items through scheduled tasks, so it needs cron (or visitors, for the pseudo-cron); search keeps answering while it runs. From a shell, `php bin/cms search:rebuild --now` rebuilds at once and `search:status` shows the state.
+- **After an upgrade** from a version without the index, the hourly `search.ensure` task builds it. Until that first build has finished, search falls back to titles and excerpts only, and the *Search index* health check warns.
+- **Plugin engines** (for example an external search server) are filled by a rebuild when chosen; the built-in index answers until that rebuild has finished, and whenever the engine fails or its plugin is turned off. Failures are logged.
+
 ## 10. Keeping the site healthy
 
 - **Health** (*System → Health*): PHP and its extensions, the database and pending migrations, writable storage folders, cron, disk space, recent errors in the log, the installation identity, whether private folders can be reached from the web, backups, updates and the integrity of the core files, with what to do about each warning. `php bin/cms health` gives the same answer from a shell. Only a web request can see the web server's document root, so the web-root check runs when you open *System → Health*, and from the dashboard once a day or as soon as the document root changes; the shell, the hourly snapshot and the management API report its last result.
@@ -159,6 +170,8 @@ Where the host gives you a shell (or a cron job, for one-off commands), `php bin
 | `plugin:upgrade` | Upgrade a plugin to the newer version on disk |
 | `rbac:sync` | Register permissions and system roles defined in code |
 | `route:list` | List HTTP routes with the permission each requires |
+| `search:rebuild` | Rebuild the search index in batches through scheduled tasks; `--now` rebuilds at once |
+| `search:status` | Show the state of the search index and the engine in use |
 | `schedule:list` | List the scheduled tasks and when they last and next run |
 | `schedule:run` | Run the scheduled tasks that are due (from cron, every minute) |
 | `token:create` | Create a personal access token for the content API (shown once) |

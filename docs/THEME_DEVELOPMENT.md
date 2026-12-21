@@ -117,6 +117,7 @@ Available in every template:
 | `theme` | `settings`, `slug`, `asset(path)` |
 | `item` | Current content item (`title`, `fields`, `blocks`, `excerpt`, `author`, `published_at`, `terms`, `translations`, `url`) |
 | `items`, `pagination` | On archives and search |
+| `search` | On the search template *(Phase 15, ADR-034)*: `query`, `total`, `action` (the form's URL), `type` (the chosen type key or `''`), `types` (`key`, `label` of each type with pages), `indexed` (false while the index is first being built) and `results`: one entry per item in `items`, with `entry` (the item, as in `items`), `title` and `snippet`. `title` and `snippet` are lists of segments `{text, mark}`: print `text` escaped and wrap marked segments in `<mark>`, as the default theme's `search.html.twig` does; both are empty when the index did not answer, so fall back to `entry.title`. Include `@core/search-form.html.twig` with `with_types: true` for the type filter. |
 | `t('key', {params})` | Theme or core string translation (ICU) |
 | `url(item_or_uuid)`, `url_path('/contact')` | Language-aware URLs |
 | `asset('css/theme.css')` | Versioned asset URL |

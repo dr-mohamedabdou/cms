@@ -72,6 +72,7 @@ The plugin folder is outside the web root, so its PHP files cannot be requested 
 | `audit.write` | `$context->audit()`: entries named `{slug_with_underscores}.{action}` |
 | `twig.extensions` | `$registrar->twigFunction()`: functions for themes |
 | `scheduler` | `$registrar->task()`: scheduled tasks named `plugin.{slug}.{name}` (since Phase 11) |
+| `search.backend` | `$registrar->searchBackend()`: a search engine administrators can choose in *System → Search* (§6a, since Phase 15) |
 
 Administrators review the requested capabilities at activation and grant them as a whole. A method that needs a capability the plugin does not hold throws `CapabilityNotGrantedException`. **These are API boundaries, not a sandbox** (SECURITY.md §8.1).
 
@@ -206,6 +207,31 @@ $plugin->pattern('greeting', ['en' => 'Greeting'], ['en' => [/* blocks */], 'ar'
 The key is a local name (`a-z`, digits, `_`; offered as `plugin:{slug}.{key}`). The title needs at least one language (others fall back to English) and at most 200 characters, and the blocks at most 256 KiB as JSON. The blocks are checked as a save would check them; a pattern that fails is not offered, and one holding an `html` block is offered only to users with `content.html_raw`. When the plugin is deactivated, its patterns are no longer offered; content they were inserted into keeps its copy.
 
 With the `fields` capability, classes implementing `FieldTypeInterface` are named `"{slug}-…"` and provide `normalize()`, `isEmpty()`, `indexValues()`, `validateConfig()` and `template()`. When the plugin is deactivated, its blocks stay in the content and are skipped when pages render (a warning is logged).
+
+## 6a. Search backends (Phase 15, ADR-034)
+
+A plugin with the `search.backend` capability can offer another search engine (for example an adapter for an external search server):
+
+```php
+public function register(PluginRegistrar $plugin): void
+{
+    $plugin->searchBackend(MyEngine::class); // a class of the plugin's own namespace
+}
+```
+
+The class implements `Cms\Contracts\Search\SearchBackendInterface` and has a constructor with no arguments or with only `Cms\Extension\Api\PluginContext` (read its settings there):
+
+| Method | Contract |
+|---|---|
+| `key(): string` | Lower-case letters, digits and `_`, at most 32 characters, unique among backends (`database` is the core's) |
+| `label(): array` | Locale => name shown to administrators |
+| `index(SearchDocument $document)` | Store or replace the document of one item |
+| `remove(string $uuid)` / `clear()` | Forget one item / everything; an unknown UUID is not an error |
+| `search(SearchQuery $query): list<string>` | Item UUIDs, best first, at most `$query->limit` (1,000) |
+
+`SearchDocument` holds the item's UUID, language, type key, title, excerpt and body as plain text, its date, and `terms`: the same text already through the core's pipeline (Arabic letter variants unified, diacritics and case removed, article stems added) as term => weight (title 5, excerpt 3, body 1). `SearchQuery` holds the visitor's text, language, type keys (empty for all), and `words`: for each query word, the forms that may match it, already normalised; when `prefix` is true the last word also matches terms that start with it. An engine may index the plain text with its own analysers or use the terms; using the terms and query forms gives the same Arabic matching as the core.
+
+The core decides what visitors may see: it drops UUIDs that are not live, public items of routable types in the query's language and type, and it pages and builds snippets itself. An engine only ranks. Documents reach it through the job queue (`search.sync`) after each change and in batches during a rebuild, which runs when an administrator chooses the engine. If `search()` throws, or the plugin is deactivated, the built-in database index answers and the failure is logged. Test an engine with the shared contract trait `tests/Integration/Search/SearchBackendContract.php` (as `PluginSearchBackendTest` does for the fixture `tests/Fixtures/plugins/lookup`).
 
 ## 7. Database access
 
