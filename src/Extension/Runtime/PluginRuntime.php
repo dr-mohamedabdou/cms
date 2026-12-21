@@ -164,6 +164,28 @@ final class PluginRuntime
      */
     public function searchBackend(string $slug, string $class): \Cms\Contracts\Search\SearchBackendInterface
     {
+        return $this->contextual($slug, $class, 'search backend');
+    }
+
+    /**
+     * A plugin's transition guard, built like a search backend.
+     *
+     * @param class-string<\Cms\Contracts\Workflow\TransitionGuardInterface> $class
+     */
+    public function transitionGuard(string $slug, string $class): \Cms\Contracts\Workflow\TransitionGuardInterface
+    {
+        return $this->contextual($slug, $class, 'transition guard');
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $class
+     *
+     * @return T
+     */
+    private function contextual(string $slug, string $class, string $what): object
+    {
         $reflection = new \ReflectionClass($class);
         $constructor = $reflection->getConstructor();
         $required = $constructor?->getNumberOfRequiredParameters() ?? 0;
@@ -176,7 +198,7 @@ final class PluginRuntime
             return $reflection->newInstance($this->context($slug));
         }
 
-        throw new \LogicException(sprintf('The search backend "%s" needs a constructor without arguments or with only the PluginContext.', $class));
+        throw new \LogicException(sprintf('The %s "%s" needs a constructor without arguments or with only the PluginContext.', $what, $class));
     }
 
     /**

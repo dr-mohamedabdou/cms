@@ -17,6 +17,8 @@ use Cms\Contracts\Event\DomainEvent;
 use Cms\Contracts\Notification\Notification;
 use Cms\Contracts\Notification\NotifierInterface;
 use Cms\Contracts\Validation\ValidationException;
+use Cms\Contracts\Workflow\TransitionContext;
+use Cms\Contracts\Workflow\TransitionDecision;
 use Cms\Database\Connection;
 use Cms\Database\Row;
 use Cms\Foundation\Uid\IdGenerator;
@@ -26,7 +28,9 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 /**
  * Moves items through their type's workflow (ADR-025) and runs scheduled
  * publishing. A transition into `published` publishes the working revision;
- * with a future `publish_at` the item is `scheduled` instead.
+ * with a future `publish_at` the item is `scheduled` instead. Transition
+ * guards (ADR-035) may refuse a transition or hold it: a held step is
+ * recorded in the history but leaves the item in its state.
  */
 final readonly class WorkflowService
 {
@@ -43,6 +47,7 @@ final readonly class WorkflowService
         private Connection $db,
         private ClockInterface $clock,
         private EventDispatcherInterface $events,
+        private TransitionGuards $guards,
     ) {}
 
     /**
@@ -57,10 +62,15 @@ final readonly class WorkflowService
             return [];
         }
 
-        return array_filter(
+        $allowed = array_filter(
             $this->workflowOf($type)->from($item->status),
             fn(Transition $t): bool => $this->access->canTransition($type, $item, $t),
         );
+        if ($allowed === [] || $this->guards->isEmpty()) {
+            return $allowed;
+        }
+
+        return array_filter($allowed, fn(Transition $t): bool => !$this->guards->decide($this->context($item, $t, '', true))->isRefused());
     }
 
     /**
@@ -69,8 +79,19 @@ final readonly class WorkflowService
      */
     public function apply(string $uuid, string $transitionKey, string $comment = ''): ContentItem
     {
+        return $this->step($uuid, $transitionKey, $comment)->item;
+    }
+
+    /**
+     * Applies a transition and says whether a guard held it.
+     *
+     * @throws ValidationException
+     * @throws AuthorizationException
+     */
+    public function step(string $uuid, string $transitionKey, string $comment = ''): TransitionResult
+    {
         $comment = trim(str_replace(["\r\n", "\r"], "\n", $comment));
-        [$item, $transition, $from] = $this->db->transaction(function () use ($uuid, $transitionKey, $comment): array {
+        [$item, $transition, $from, $held] = $this->db->transaction(function () use ($uuid, $transitionKey, $comment): array {
             $item = $this->items->findByUuid($uuid, true) ?? throw ValidationException::single('item', 'validation.content.item');
             $type = $this->typeOf($item);
             if ($item->isTrashed()) {
@@ -85,6 +106,17 @@ final readonly class WorkflowService
             }
             if (mb_strlen($comment) > self::MAX_COMMENT || preg_match('/[^\P{Cc}\n\t]/u', $comment) === 1) {
                 throw ValidationException::single('comment', 'validation.too_long');
+            }
+            $context = $this->guards->isEmpty() ? null : $this->context($item, $transition, $comment, false);
+            $decision = $context === null ? TransitionDecision::allow() : $this->guards->decide($context);
+            if ($decision->isRefused()) {
+                throw ValidationException::single('transition', $decision->messageKey);
+            }
+            if ($context !== null && $decision->isHeld()) {
+                $this->event($item, $transition->key, $item->status, $item->status, $comment, $item->currentRevisionId, $decision);
+                $this->guards->record($context, $decision);
+
+                return [$item, $transition, $item->status, $decision];
             }
             $now = $this->clock->now();
             $values = ['status' => $transition->to, 'updated_at' => $now];
@@ -105,11 +137,20 @@ final readonly class WorkflowService
             if (isset($values['published_revision_id'])) {
                 $this->indexer->index($updated);
             }
+            if ($context !== null) {
+                $this->guards->record($context, $decision);
+            }
 
-            return [$updated, $transition, $item->status];
+            return [$updated, $transition, $item->status, null];
         });
-        $this->audit->record('content.transition', 'content', $item->uuid, ['transition' => $transition->key, 'from' => $from, 'to' => $item->status]);
         $payload = ['uuid' => $item->uuid, 'type' => $item->typeKey, 'language' => $item->language];
+        if ($held instanceof TransitionDecision) {
+            $this->audit->record('content.transition_held', 'content', $item->uuid, ['transition' => $transition->key, 'state' => $from, 'label' => $held->messageKey]);
+            $this->events->dispatch(new DomainEvent('content.item.transition_held', $payload + ['transition' => $transition->key, 'state' => $from]));
+
+            return new TransitionResult($item, $held);
+        }
+        $this->audit->record('content.transition', 'content', $item->uuid, ['transition' => $transition->key, 'from' => $from, 'to' => $item->status]);
         $this->events->dispatch(new DomainEvent('content.item.transitioned', $payload + ['transition' => $transition->key, 'from' => $from, 'to' => $item->status]));
         if ($item->status === 'published' && $from !== 'published') {
             $this->events->dispatch(new DomainEvent('content.item.published', $payload));
@@ -118,7 +159,7 @@ final readonly class WorkflowService
         }
         $this->notifyOwner($item, $transition->key, $comment);
 
-        return $item;
+        return new TransitionResult($item);
     }
 
     /**
@@ -168,7 +209,7 @@ final readonly class WorkflowService
     /**
      * Workflow history, newest first.
      *
-     * @return list<array{transition: string, from: string, to: string, actor: ?string, comment: ?string, created_at: \DateTimeImmutable}>
+     * @return list<array{transition: string, from: string, to: string, actor: ?string, comment: ?string, created_at: \DateTimeImmutable, held: array{key: string, parameters: array<string, string|int|float>}|null}>
      */
     public function history(ContentItem $item, int $limit = 50): array
     {
@@ -186,6 +227,7 @@ final readonly class WorkflowService
             'actor' => Row::nullableString($row, 'actor_name'),
             'comment' => Row::nullableString($row, 'comment'),
             'created_at' => new \DateTimeImmutable(Row::string($row, 'created_at'), new \DateTimeZone('UTC')),
+            'held' => self::held($row['detail'] ?? null),
         ], $rows);
     }
 
@@ -199,7 +241,56 @@ final readonly class WorkflowService
         return $this->types->findById($item->typeId) ?? throw new \LogicException('An item without a type.');
     }
 
-    private function event(ContentItem $item, string $transition, string $from, string $to, string $comment, ?int $revisionId): void
+    /**
+     * The hold label stored with an event, if any.
+     *
+     * @return array{key: string, parameters: array<string, string|int|float>}|null
+     */
+    private static function held(mixed $detail): ?array
+    {
+        if (!is_string($detail)) {
+            return null;
+        }
+        $data = json_decode($detail, true);
+        if (!is_array($data) || !is_string($data['key'] ?? null)) {
+            return null;
+        }
+        $parameters = [];
+        foreach (is_array($data['parameters'] ?? null) ? $data['parameters'] : [] as $name => $value) {
+            if (is_string($name) && (is_string($value) || is_int($value) || is_float($value))) {
+                $parameters[$name] = $value;
+            }
+        }
+
+        return ['key' => $data['key'], 'parameters' => $parameters];
+    }
+
+    /**
+     * What a guard is told about a transition.
+     */
+    private function context(ContentItem $item, Transition $transition, string $comment, bool $preview): TransitionContext
+    {
+        $revision = $item->currentRevisionId === null ? null : $this->db->table('content_revisions')->where('id', $item->currentRevisionId)->value('uuid');
+        $owner = $item->ownerId === null ? null : $this->db->table('users')->where('id', $item->ownerId)->value('uuid');
+
+        return new TransitionContext(
+            $item->uuid,
+            $item->typeKey,
+            $item->language,
+            $item->title,
+            $transition->key,
+            $item->status,
+            $transition->to,
+            is_string($revision) ? IdGenerator::bytesToUuid($revision) : null,
+            $this->items->ancestorUuids($item),
+            is_string($owner) ? IdGenerator::bytesToUuid($owner) : null,
+            $this->access->currentUserUuid(),
+            $comment,
+            $preview,
+        );
+    }
+
+    private function event(ContentItem $item, string $transition, string $from, string $to, string $comment, ?int $revisionId, ?TransitionDecision $held = null): void
     {
         $this->db->table('workflow_events')->insert([
             'content_item_id' => $item->id,
@@ -209,6 +300,7 @@ final readonly class WorkflowService
             'to_state' => $to,
             'actor_id' => $this->access->currentUserId(),
             'comment' => $comment === '' ? null : $comment,
+            'detail' => $held === null ? null : json_encode(['key' => $held->messageKey, 'parameters' => $held->parameters], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
             'created_at' => $this->clock->now(),
         ]);
     }

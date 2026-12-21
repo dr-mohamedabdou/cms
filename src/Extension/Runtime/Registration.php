@@ -50,6 +50,9 @@ final class Registration implements PluginRegistrar
     /** @var list<class-string<\Cms\Contracts\Search\SearchBackendInterface>> */
     public array $searchBackends = [];
 
+    /** @var list<class-string<\Cms\Contracts\Workflow\TransitionGuardInterface>> */
+    public array $transitionGuards = [];
+
     /** @var array<string, array{title: array<string, string>, blocks: array<mixed>}> key => pattern */
     public array $patterns = [];
 
@@ -184,6 +187,16 @@ final class Registration implements PluginRegistrar
             throw new \InvalidArgumentException(sprintf('"%s" is not a search backend.', $class));
         }
         $this->searchBackends[] = $class;
+    }
+
+    public function transitionGuard(string $class): void
+    {
+        $this->require(Capability::WORKFLOW_GUARD);
+        $class = $this->ownClass($class);
+        if (!is_subclass_of($class, \Cms\Contracts\Workflow\TransitionGuardInterface::class)) {
+            throw new \InvalidArgumentException(sprintf('"%s" is not a transition guard.', $class));
+        }
+        $this->transitionGuards[] = $class;
     }
 
     public function listen(string $event, array $handler): void

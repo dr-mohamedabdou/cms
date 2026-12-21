@@ -40,6 +40,14 @@ final class ContentAccess
         return $this->userIds[$actor->id] ??= $this->users->findByUuid($actor->id)?->id;
     }
 
+    /** The signed-in user's UUID, or null for the system and anonymous actors. */
+    public function currentUserUuid(): ?string
+    {
+        $actor = $this->actors->actor();
+
+        return $actor->type === ActorType::User ? $actor->id : null;
+    }
+
     public function canView(): bool
     {
         return $this->authorizer->isAllowed(ContentPermissions::VIEW);

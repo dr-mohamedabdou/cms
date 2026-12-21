@@ -1,0 +1,4 @@
+{
+    "gatekeeper.refused": "The gatekeeper refuses this.",
+    "gatekeeper.held": "Approved: step {step} of {steps}"
+}

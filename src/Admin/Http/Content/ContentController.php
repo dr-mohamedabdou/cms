@@ -345,8 +345,13 @@ final readonly class ContentController
     private function applyTransition(ServerRequestInterface $request, ContentItem $item, string $key, string $comment): void
     {
         try {
-            $updated = $this->workflow->apply($item->uuid, $key, $comment);
-            $this->page->flash($request, 'success', 'content.transition.done.' . ($updated->status === ContentStatus::SCHEDULED ? 'scheduled' : $updated->status), ['title' => $updated->title]);
+            $result = $this->workflow->step($item->uuid, $key, $comment);
+            $updated = $result->item;
+            if ($result->held !== null) {
+                $this->page->flash($request, 'success', 'content.transition.held', ['title' => $updated->title, 'step' => $this->t($request, $result->held->messageKey, $result->held->parameters)]);
+            } else {
+                $this->page->flash($request, 'success', 'content.transition.done.' . ($updated->status === ContentStatus::SCHEDULED ? 'scheduled' : $updated->status), ['title' => $updated->title]);
+            }
         } catch (ValidationException $e) {
             foreach ($e->errors as $error) {
                 $this->page->flash($request, 'danger', $error);

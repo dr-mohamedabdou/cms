@@ -150,4 +150,16 @@ interface PluginRegistrar
      * @param class-string<\Cms\Contracts\Search\SearchBackendInterface> $class
      */
     public function searchBackend(string $class): void;
+
+    /**
+     * A transition guard (capability workflow.guard, ADR-035): it is asked
+     * before every content workflow transition and may refuse it or hold it
+     * (accept the step but keep the item in its state). It can only narrow
+     * what the core allows; a guard that throws refuses. The class needs a
+     * constructor without required arguments, or one whose only required
+     * argument is the PluginContext.
+     *
+     * @param class-string<\Cms\Contracts\Workflow\TransitionGuardInterface> $class
+     */
+    public function transitionGuard(string $class): void;
 }

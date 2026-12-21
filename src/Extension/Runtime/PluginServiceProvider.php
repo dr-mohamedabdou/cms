@@ -7,6 +7,7 @@ namespace Cms\Extension\Runtime;
 use Cms\Auth\Rbac\PermissionSourceProviderInterface;
 use Cms\Content\Pattern\BlockPattern;
 use Cms\Content\Pattern\PatternProviderInterface;
+use Cms\Content\Workflow\TransitionGuardProviderInterface;
 use Cms\Contracts\Admin\AdminMenuProviderInterface;
 use Cms\Contracts\Auth\PermissionProviderInterface;
 use Cms\Contracts\Content\BlockTypeProviderInterface;
@@ -48,7 +49,8 @@ final class PluginServiceProvider implements
     PermissionSourceProviderInterface,
     TaskProviderInterface,
     PatternProviderInterface,
-    SearchBackendProviderInterface
+    SearchBackendProviderInterface,
+    TransitionGuardProviderInterface
 {
     private ?Application $app = null;
 
@@ -271,6 +273,19 @@ final class PluginServiceProvider implements
         }
 
         return $this->app->make(PluginRuntime::class)->renderHook($this, $name, $vars);
+    }
+
+    public function transitionGuards(): array
+    {
+        $factories = [];
+        foreach ($this->plugins as $slug => $plugin) {
+            foreach ($plugin->registration->transitionGuards as $i => $class) {
+                $factories['plugin:' . $slug . ':' . $i] = fn(): \Cms\Contracts\Workflow\TransitionGuardInterface => ($this->app ?? throw new \LogicException('The plugins are not booted.'))
+                    ->make(PluginRuntime::class)->transitionGuard($slug, $class);
+            }
+        }
+
+        return $factories;
     }
 
     public function searchBackends(): array

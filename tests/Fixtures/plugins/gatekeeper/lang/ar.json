@@ -1,0 +1,4 @@
+{
+    "gatekeeper.refused": "يرفض الحارس هذا.",
+    "gatekeeper.held": "اعتُمد: الخطوة {step} من {steps}"
+}

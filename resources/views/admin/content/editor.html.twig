@@ -286,7 +286,7 @@
                     {% for h in history %}
                     <li class="mb-2">
                         <time datetime="{{ fmt.iso(h.created_at) }}">{{ fmt.dateTime(h.created_at, 'medium', 'short') }}</time>:
-                        {{ i18n.t('content.history.entry', {actor: h.actor ?? i18n.t('content.system'), transition: i18n.t('content.transition.' ~ h.transition)}) }}
+                        {% if h.held %}{{ i18n.t('content.history.held', {actor: h.actor ?? i18n.t('content.system'), step: i18n.t(h.held.key, h.held.parameters)}) }}{% else %}{{ i18n.t('content.history.entry', {actor: h.actor ?? i18n.t('content.system'), transition: i18n.t('content.transition.' ~ h.transition)}) }}{% endif %}
                         {% if h.comment %}<blockquote class="small border-start ps-2 mb-0 mt-1" dir="auto">{{ h.comment }}</blockquote>{% endif %}
                     </li>
                     {% endfor %}

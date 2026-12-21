@@ -1,0 +1,8 @@
+{
+    "slug": "gatekeeper",
+    "name": {"en": "Gatekeeper"},
+    "version": "1.0.0",
+    "autoload": {"psr-4": {"Fixture\\Gatekeeper\\": "src/"}},
+    "entry": "Fixture\\Gatekeeper\\Plugin",
+    "permissions": ["workflow.guard"]
+}

@@ -37,6 +37,7 @@ final class ContentServiceProvider implements ServiceProviderInterface, Permissi
             FieldTypeRegistry::class => factory([FieldTypeRegistry::class, 'fromProviders']),
             BlockTypeRegistry::class => factory([BlockTypeRegistry::class, 'fromProviders']),
             ReusableBlockSource::class => get(DatabaseReusableBlocks::class),
+            Workflow\TransitionGuards::class => factory([Workflow\TransitionGuards::class, 'fromProviders']),
         ];
     }
 
