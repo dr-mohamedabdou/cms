@@ -104,47 +104,49 @@ final readonly class DatabaseBackend implements SearchBackendInterface
             return [];
         }
         $last = array_key_last($query->words);
-        $conditions = [];
-        $bindings = [];
-        foreach ($query->words as $i => $variants) {
-            $parts = ['t.`term` IN (' . implode(', ', array_fill(0, count($variants), '?')) . ')'];
-            $values = $variants;
-            if ($i === $last && $query->prefix) {
-                foreach ($variants as $variant) {
-                    $parts[] = "t.`term` LIKE ? ESCAPE '!'";
-                    $values[] = addcslashes($variant, '%_!') . '%';
-                }
-            }
-            $conditions[] = ['(' . implode(' OR ', $parts) . ')', $values];
-        }
-        // Each word must match at least one term: count the words matched.
-        $matched = [];
-        $where = [];
-        foreach ($conditions as [$sql, $values]) {
-            $matched[] = "MAX(CASE WHEN {$sql} THEN 1 ELSE 0 END)";
-            array_push($bindings, ...$values);
-        }
-        $whereBindings = [];
-        foreach ($conditions as [$sql, $values]) {
-            $where[] = $sql;
-            array_push($whereBindings, ...$values);
-        }
-        $filters = ['d.`language_code` = ?'];
-        $filterBindings = [$query->language];
-        if ($query->types !== []) {
-            $filters[] = 'd.`type_key` IN (' . implode(', ', array_fill(0, count($query->types), '?')) . ')';
-            array_push($filterBindings, ...$query->types);
-        }
         $terms = $this->db->quoteTable('search_terms');
         $documents = $this->db->quoteTable('search_documents');
         $items = $this->db->quoteTable('content_items');
+        // One posting list per query word: the items with any of its forms
+        // (or, for the last word, any term it starts), scored by the best.
+        $lists = [];
+        $bindings = [];
+        foreach ($query->words as $n => $variants) {
+            if ($n === $last && $query->prefix) {
+                // A prefix also matches the word itself.
+                $parts = [];
+                foreach ($variants as $variant) {
+                    $parts[] = "`term` LIKE ? ESCAPE '!'";
+                    $bindings[] = addcslashes($variant, '%_!') . '%';
+                }
+            } else {
+                $parts = ['`term` IN (' . implode(', ', array_fill(0, count($variants), '?')) . ')'];
+                array_push($bindings, ...$variants);
+            }
+            $lists[] = "(SELECT `content_item_id`, MAX(`weight`) AS w FROM {$terms} WHERE " . implode(' OR ', $parts) . ' GROUP BY `content_item_id`) w' . $n;
+        }
+        $from = $lists[0];
+        $score = ['w0.w'];
+        for ($n = 1; $n < count($lists); $n++) {
+            $from .= ' JOIN ' . $lists[$n] . " ON w{$n}.`content_item_id` = w0.`content_item_id`";
+            $score[] = "w{$n}.w";
+        }
+        $filters = ['d.`language_code` = ?'];
+        $bindings[] = $query->language;
+        if ($query->types !== []) {
+            $filters[] = 'd.`type_key` IN (' . implode(', ', array_fill(0, count($query->types), '?')) . ')';
+            array_push($bindings, ...$query->types);
+        }
         $limit = max(1, min(1000, $query->limit));
-        $sql = 'SELECT i.`uuid`, SUM(t.`weight`) AS score, MAX(d.`item_date`) AS item_date, ' . implode(' + ', $matched) . ' AS matched'
-            . " FROM {$terms} t JOIN {$documents} d ON d.`content_item_id` = t.`content_item_id` JOIN {$items} i ON i.`id` = t.`content_item_id`"
-            . ' WHERE (' . implode(' OR ', $where) . ') AND ' . implode(' AND ', $filters)
-            . ' GROUP BY i.`uuid` HAVING matched = ' . count($conditions)
-            . ' ORDER BY score DESC, item_date DESC, i.`uuid` LIMIT ' . $limit;
-        $rows = $this->db->select($sql, [...$bindings, ...$whereBindings, ...$filterBindings]);
+        // Rank on the index alone; only the ranked rows are joined to their items.
+        $ranked = 'SELECT w0.`content_item_id` AS id, ' . implode(' + ', $score) . ' AS score, d.`item_date` AS item_date'
+            . " FROM {$from} JOIN {$documents} d ON d.`content_item_id` = w0.`content_item_id`"
+            . ' WHERE ' . implode(' AND ', $filters)
+            . ' ORDER BY score DESC, item_date DESC, id DESC LIMIT ' . $limit;
+        $rows = $this->db->select(
+            "SELECT i.`uuid` FROM ({$ranked}) r JOIN {$items} i ON i.`id` = r.id ORDER BY r.score DESC, r.item_date DESC, r.id DESC",
+            $bindings,
+        );
 
         return array_map(static fn(array $row): string => IdGenerator::bytesToUuid(Row::string($row, 'uuid')), $rows);
     }

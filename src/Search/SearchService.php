@@ -6,6 +6,7 @@ namespace Cms\Search;
 
 use Cms\Content\Item\ContentItemRepository;
 use Cms\Content\Item\LiveCondition;
+use Cms\Content\Type\ContentTypeRepository;
 use Cms\Contracts\Search\SearchQuery;
 use Cms\Database\Connection;
 use Cms\Database\Row;
@@ -32,6 +33,7 @@ final readonly class SearchService
         private SearchState $state,
         private Connection $db,
         private ContentItemRepository $items,
+        private ContentTypeRepository $types,
         private PublicContent $public,
         private ClockInterface $clock,
         private LoggerInterface $logger,
@@ -102,15 +104,24 @@ final readonly class SearchService
         if ($bytes === []) {
             return [];
         }
-        $where = ['i.`uuid` IN (' . implode(', ', array_fill(0, count($bytes), '?')) . ')', 'i.`language_code` = ?', "i.`visibility` = 'public'", 't.`is_routable` = 1', LiveCondition::sql('i')];
-        $bindings = [...$bytes, $query->language, ...LiveCondition::bindings($this->clock)];
-        if ($query->types !== []) {
-            $where[] = 't.`key` IN (' . implode(', ', array_fill(0, count($query->types), '?')) . ')';
-            array_push($bindings, ...$query->types);
+        $typeIds = [];
+        foreach ($this->types->all() as $type) {
+            if ($type->isRoutable && ($query->types === [] || in_array($type->key, $query->types, true))) {
+                $typeIds[] = $type->id;
+            }
         }
+        if ($typeIds === []) {
+            return [];
+        }
+        // Content items only, with no join: the UUID index is then the one
+        // the optimizer picks (joined to content_types, MariaDB scanned every
+        // item of each type).
         $rows = $this->db->select(
-            'SELECT i.`id`, i.`uuid` FROM ' . $this->db->quoteTable('content_items') . ' i JOIN ' . $this->db->quoteTable('content_types') . ' t ON t.`id` = i.`content_type_id` WHERE ' . implode(' AND ', $where),
-            $bindings,
+            'SELECT i.`id`, i.`uuid` FROM ' . $this->db->quoteTable('content_items') . ' i'
+            . ' WHERE i.`uuid` IN (' . implode(', ', array_fill(0, count($bytes), '?')) . ')'
+            . ' AND i.`content_type_id` IN (' . implode(', ', array_fill(0, count($typeIds), '?')) . ')'
+            . " AND i.`language_code` = ? AND i.`visibility` = 'public' AND " . LiveCondition::sql('i'),
+            [...$bytes, ...$typeIds, $query->language, ...LiveCondition::bindings($this->clock)],
         );
         $byUuid = [];
         foreach ($rows as $row) {

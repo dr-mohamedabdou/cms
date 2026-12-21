@@ -40,7 +40,8 @@ final class SearchHttpTest extends SearchTestCase
         $html = (string) $this->client()->get('/search?q=harbour')->getBody();
         self::assertStringContainsString('<meta name="robots" content="noindex', $html);
         self::assertStringContainsString('role="status">4 results.</p>', $html);
-        self::assertStringContainsString('<mark>Harbour</mark> ferries', $html);
+        self::assertStringContainsString('<mark>Harbour</mark> opening</a>', $html, 'Title and text outrank a title alone.');
+        self::assertStringContainsString('<mark>Harbour</mark> map</a>', $html, 'Ties go to the newest.');
         self::assertStringContainsString('href="/search?q=harbour&amp;page=2"', $html);
         self::assertStringContainsString('<option value="post">Posts</option>', $html);
 

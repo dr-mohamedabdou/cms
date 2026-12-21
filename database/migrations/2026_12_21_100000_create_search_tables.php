@@ -26,7 +26,8 @@ return new class extends Migration {
             $t->dateTime('item_date');
             $t->dateTime('indexed_at');
             $t->primary(['content_item_id']);
-            $t->index(['language_code']);
+            // Covers the join that filters and orders ranked terms.
+            $t->index(['content_item_id', 'language_code', 'type_key', 'item_date']);
             $t->foreign('content_item_id')->references('content_items')->onDelete('CASCADE');
         });
 
