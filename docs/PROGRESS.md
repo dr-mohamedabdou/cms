@@ -5,8 +5,8 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-23_
 
 ## Current phase
-**Phase 19 (Release 2): Events and jobs. In progress.**
-- Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, Phases 10, 11 and 12 on 2026-12-13, Phases 13, 14, 15 and 16 on 2026-12-21, and Phases 17 and 18 on 2026-12-23 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
+**Phase 19 (Release 2): Events and jobs. Approved on 2026-12-23. The next phase waits for the owner's choice of scope.**
+- Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, Phases 10, 11 and 12 on 2026-12-13, Phases 13, 14, 15 and 16 on 2026-12-21, and Phases 17, 18 and 19 on 2026-12-23 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
 - Phase 19 scope, choices and exit criteria: [ADR-038](DECISIONS.md#adr-038-phase-19-events-and-jobs-scope-and-implementation-choices). The owner approved Phase 18 and chose events and jobs on 2026-12-23: two first-party modules on content types, with listing by field, item context for plugin filters and structured data added to the plugin API.
 - Phase 18 scope, choices and exit criteria: [ADR-037](DECISIONS.md#adr-037-phase-18-developer-sdk-scope-and-implementation-choices). The owner approved Phase 17 and chose the developer SDK on 2026-12-23: the `cms/testing` kit for plugin tests, the `make:plugin`, `make:theme`, `make:block` and `make:migration` commands (development only), a generated API reference and a guard on the public API.
 - Phase 17 scope, choices and exit criteria: [ADR-036](DECISIONS.md#adr-036-phase-17-reporting-scope-and-implementation-choices). The owner approved Phase 16 and chose reporting on 2026-12-21. Content, activity, user, audit and media reports with streamed CSV and JSON Lines exports are core; modules add reports through a new `reports` seam, and the workflows module adds review times.
@@ -37,7 +37,7 @@ _Last updated: 2026-12-23_
 | 16. Approval workflows (Release 2) | **In progress** (owner-approved) | All five ADR-035 exit criteria met and CI green (74a0bce). Approved 2026-12-21. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the review queue, the plans screens and the ownership-transfer screen. |
 | 17. Reporting (Release 2) | **In progress** (owner-approved) | All five ADR-036 exit criteria met and CI green (949faa4). Approved 2026-12-23. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the report screens and the chart. |
 | 18. Developer SDK (Release 2) | **In progress** (owner-approved) | All five ADR-037 exit criteria met and CI green (9071646, 15 jobs). Approved 2026-12-23. Not marked Complete: the Arabic strings the generators write are not natively reviewed, and a plugin kept in its own repository (a Composer path repository to a CMS checkout) is documented but not tested. |
-| 19. Events and jobs (Release 2) | **In progress** | Scope recorded in ADR-038. See the Phase 19 checklist |
+| 19. Events and jobs (Release 2) | Approved | ADR-038. See the Phase 19 checklist |
 
 ## Phase 19 checklist
 
@@ -53,7 +53,8 @@ _Last updated: 2026-12-23_
 | Performance | Done | `FieldListingPerformanceTest` (`performance` group): 50,000 items with indexed start and end dates; upcoming by start, page 50, past newest first, open or undated, one month and the content API, best of three under 250 ms (locally 16 to 202 ms on MariaDB) |
 | E2E | Done | `specs/events-jobs.spec.js` (5: an event published and the settings changed without JavaScript, after the guard refuses backwards dates; archives and their views; event page, JSON-LD and the iCalendar file; Arabic pages in RTL; closed vacancy; the two blocks), axe-core on each page; `/admin/ext/events` in the admin sweep; modules installed and seeded by `server/prepare.php` and `seed.php` |
 | Documentation | Done | ADR-038 amendments; PLUGIN_DEVELOPMENT §4, §5, §9, §11; THEME_DEVELOPMENT §5; API_DOCUMENTATION §2.3; ADMIN_GUIDE §9e; CHANGELOG; CLAUDE.md |
-| Exit criteria 1 to 5 (ADR-038) | Not met | |
+| Exit criteria 1 to 5 (ADR-038) | Met | CI green on f073143: all 15 jobs, MySQL 8.0 and 8.4 and MariaDB 10.6 and 10.11 on PHP 8.3 and 8.4, the core-only job, the modules' kit tests, E2E (52 passed locally) |
+| Owner approval | Done | 2026-12-23 ("Approve Phase 19") |
 
 ## Phase 18 checklist
 
