@@ -5,8 +5,8 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-23_
 
 ## Current phase
-**Phase 18 (Release 2): Developer SDK. In progress.**
-- Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, Phases 10, 11 and 12 on 2026-12-13, Phases 13, 14, 15 and 16 on 2026-12-21, and Phase 17 on 2026-12-23 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
+**Phase 18 (Release 2): Developer SDK. Approved by the owner on 2026-12-23.** The next phase has not been chosen yet.
+- Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, Phases 10, 11 and 12 on 2026-12-13, Phases 13, 14, 15 and 16 on 2026-12-21, and Phases 17 and 18 on 2026-12-23 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
 - Phase 18 scope, choices and exit criteria: [ADR-037](DECISIONS.md#adr-037-phase-18-developer-sdk-scope-and-implementation-choices). The owner approved Phase 17 and chose the developer SDK on 2026-12-23: the `cms/testing` kit for plugin tests, the `make:plugin`, `make:theme`, `make:block` and `make:migration` commands (development only), a generated API reference and a guard on the public API.
 - Phase 17 scope, choices and exit criteria: [ADR-036](DECISIONS.md#adr-036-phase-17-reporting-scope-and-implementation-choices). The owner approved Phase 16 and chose reporting on 2026-12-21. Content, activity, user, audit and media reports with streamed CSV and JSON Lines exports are core; modules add reports through a new `reports` seam, and the workflows module adds review times.
 - Phase 16 scope, choices and exit criteria: [ADR-035](DECISIONS.md#adr-035-phase-16-approval-workflows-scope-and-implementation-choices). The owner approved Phase 15 and chose workflows on 2026-12-21. Multi-level approvals, sections, reviewers and reminders are the module Approval Workflows (a first-party plugin, using a new transition-guard seam); ownership transfer is core (a departure from the roadmap's wording, explained in the ADR).
@@ -35,7 +35,7 @@ _Last updated: 2026-12-23_
 | 15. Advanced search (Release 2) | **In progress** (owner-approved) | All five ADR-034 exit criteria met and CI green (650586c). Approved 2026-12-21. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the search page and the admin search screen. |
 | 16. Approval workflows (Release 2) | **In progress** (owner-approved) | All five ADR-035 exit criteria met and CI green (74a0bce). Approved 2026-12-21. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the review queue, the plans screens and the ownership-transfer screen. |
 | 17. Reporting (Release 2) | **In progress** (owner-approved) | All five ADR-036 exit criteria met and CI green (949faa4). Approved 2026-12-23. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the report screens and the chart. |
-| 18. Developer SDK (Release 2) | **In progress** | Scope recorded in ADR-037. See the Phase 18 checklist |
+| 18. Developer SDK (Release 2) | **In progress** (owner-approved) | All five ADR-037 exit criteria met and CI green (9071646, 15 jobs). Approved 2026-12-23. Not marked Complete: the Arabic strings the generators write are not natively reviewed, and a plugin kept in its own repository (a Composer path repository to a CMS checkout) is documented but not tested. |
 
 ## Phase 18 checklist
 
@@ -48,7 +48,8 @@ _Last updated: 2026-12-23_
 | Public API snapshot and documentation guard | Done | `Sdk\Reference\PublicApi` and `ApiSnapshot`, `tools/sdk/api-snapshot.php [--check]`, `tests/Fixtures/sdk/public-api.txt` (456 lines); `PublicApiTest` (5) fails on a difference or an undocumented symbol. 127 public symbols lacked a summary and were documented; the core's test support classes are marked `@internal` |
 | Dogfooding: core contract tests, modules, `sample-notes` tests | Done | `PluginContractTest` extends `PluginTestCase` for sample-notes, forms and workflows; `examples/plugins/sample-notes/tests/SampleNotesTest.php` (6) runs in `composer test` and as its own CI step. Found and fixed on the way: a misnamed or duplicate plugin block broke the whole block registry (`PluginBlockNameTest`), and a plugin met in a second directory in one process could not autoload its remaining classes, which failed the workflows tests in one random test order (`PluginAutoloadTest`) |
 | Documentation | Done | PLUGIN_DEVELOPMENT §6, §8, §8a; THEME_DEVELOPMENT §11; ARCHITECTURE §6.12c; CHANGELOG; ADR-037 amendments; CLAUDE.md |
-| Exit criteria 1 to 5 (ADR-037) | Not met | Met locally (MariaDB); CI on MySQL and MariaDB still to confirm |
+| Exit criteria 1 to 5 (ADR-037) | Met | CI green on 9071646: all 15 jobs, MySQL 8.0 and 8.4 and MariaDB 10.6 and 10.11 on PHP 8.3 and 8.4, the core-only job, the API reference artifact, E2E (47 passed locally) |
+| Owner approval | Done | 2026-12-23 ("Approve Phase 18") |
 
 ## Phase 17 checklist
 
