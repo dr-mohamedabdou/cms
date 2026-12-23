@@ -1,0 +1,36 @@
+{#- The documents/details block (ADR-040): the download, details, status and versions of a document. -#}
+{%- set details = documents_details(attrs.item ?? '', language) -%}
+{%- if details -%}
+<section class="documents-details card mb-4" aria-labelledby="{{ details.id }}">
+    <div class="card-body">
+        <h2 class="h5 card-title" id="{{ details.id }}">{{ details.text.heading }}</h2>
+        {% if details.status == 'superseded' %}
+        <div class="alert alert-warning" role="note">
+            {{ details.text.superseded }}
+            {% if details.replacement %}<br>{{ details.text.superseded_by }} <a href="{{ details.replacement.url }}">{{ details.replacement.title }}</a>{% endif %}
+        </div>
+        {% elseif details.status == 'withdrawn' %}
+        <div class="alert alert-warning" role="note">{{ details.text.withdrawn }}</div>
+        {% endif %}
+        {% if details.file %}
+        <p><a class="btn btn-primary" href="{{ details.file.url }}" download>{{ details.text.download }} <span class="fw-normal">(<span dir="ltr">{{ details.file.type }}</span>, {{ details.file.size|file_size(language) }})</span></a></p>
+        {% else %}
+        <p class="text-body-secondary">{{ details.text.no_file }}</p>
+        {% endif %}
+        <dl class="row mb-0">
+            <dt class="col-sm-4">{{ details.text.status }}</dt>
+            <dd class="col-sm-8">{{ details.text.state }}</dd>
+            {% if details.reference %}<dt class="col-sm-4">{{ details.text.reference }}</dt><dd class="col-sm-8" dir="ltr">{{ details.reference }}</dd>{% endif %}
+            {% if details.issued %}<dt class="col-sm-4">{{ details.text.issued }}</dt><dd class="col-sm-8">{{ details.issued }}</dd>{% endif %}
+            {% if details.version %}<dt class="col-sm-4">{{ details.text.version }}</dt><dd class="col-sm-8" dir="ltr">{{ details.version }}</dd>{% endif %}
+            {% if details.owner %}<dt class="col-sm-4">{{ details.text.owner }}</dt><dd class="col-sm-8">{{ details.owner }}</dd>{% endif %}
+        </dl>
+        {% if details.earlier is not empty %}
+        <h3 class="h6 mt-3">{{ details.text.earlier }}</h3>
+        <ul class="mb-0">
+            {% for document in details.earlier %}<li><a href="{{ document.url }}">{{ document.title }}</a>{% if document.issued %} <span class="text-body-secondary small">{{ document.issued }}</span>{% endif %}</li>{% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+</section>
+{%- endif -%}

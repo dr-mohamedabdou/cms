@@ -1,0 +1,11 @@
+{#- One document in a list: title, reference, date, status and its download. -#}
+<li class="documents-entry py-3{% if not last %} border-bottom{% endif %}">
+    <a class="fw-semibold" href="{{ document.url }}">{{ document.title }}</a>
+    {% if document.state %} <span class="badge text-bg-secondary">{{ document.state }}</span>{% endif %}
+    <ul class="list-inline small text-body-secondary mb-1">
+        {% if document.reference %}<li class="list-inline-item"><span class="visually-hidden">{{ text.reference }}: </span><span dir="ltr">{{ document.reference }}</span></li>{% endif %}
+        {% if document.issued %}<li class="list-inline-item"><span class="visually-hidden">{{ text.issued }}: </span>{{ document.issued }}</li>{% endif %}
+    </ul>
+    {% if document.excerpt %}<p class="mb-1">{{ document.excerpt }}</p>{% endif %}
+    {% if document.file %}<a class="documents-download small" href="{{ document.file.url }}" download>{{ text.download }}<span class="visually-hidden"> {{ document.title }}</span> <span class="text-body-secondary">(<span dir="ltr">{{ document.file.type }}</span>, {{ document.file.size|file_size(language) }})</span></a>{% endif %}
+</li>

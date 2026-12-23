@@ -1,0 +1,12 @@
+{#- The document library module's settings (ADR-040). -#}
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
+{% block content %}
+{{ ui.errors(i18n, errors, {}) }}
+<p>{{ i18n.t('documents.settings.intro') }}</p>
+<form method="post" action="{{ base_path }}/admin/ext/documents" novalidate>
+    {{ ui.csrf(csrf_field, csrf_token) }}
+    {{ ui.checkbox(i18n, values, 'auto_details', 'documents.settings.auto_details', 'documents.settings.auto_details_hint') }}
+    <button type="submit" class="btn btn-primary">{{ i18n.t('documents.save') }}</button>
+</form>
+{% endblock %}
