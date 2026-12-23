@@ -113,6 +113,9 @@ final class FieldListingTest extends ApiTestCase
         $body = self::json($this->api('GET', '/api/v1/content/post?filter[field.starts]=&sort=title'));
         self::assertIsArray($body['data']);
         self::assertSame(['Undated'], array_column($body['data'], 'title'));
+        $body = self::json($this->api('GET', '/api/v1/content/post?filter[field.starts][gte]=now&filter[field.starts][or_none]=1&sort=field.starts'));
+        self::assertIsArray($body['data']);
+        self::assertSame(['Soon', 'Later', 'Undated'], array_column($body['data'], 'title'));
 
         self::assertSame(400, $this->api('GET', '/api/v1/content/post?filter[field.room]=A')->getStatusCode());
         self::assertSame(400, $this->api('GET', '/api/v1/content/post?filter[field.seats]=many')->getStatusCode());

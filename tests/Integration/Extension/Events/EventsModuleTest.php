@@ -43,6 +43,7 @@ final class EventsModuleTest extends ExtensionTestCase
         self::assertNotNull($type);
         self::assertSame('plugin:events', $type->source);
         self::assertSame(['upcoming', 'past'], array_column($type->archiveViews(), 'key'));
+        self::assertSame(1, $this->db->table('taxonomies')->where('key', 'event_category')->count());
         $group = $this->service(FieldGroupRepository::class)->find('event_details');
         self::assertNotNull($group);
         self::assertSame(['start', 'end', 'all_day', 'venue', 'address', 'online', 'registration', 'cost'], array_map(static fn($f): string => $f->key, $group->fields));

@@ -1,0 +1,57 @@
+[
+  {
+    "key": "event:open-consultation",
+    "type": "event",
+    "plugin": "events",
+    "translations": {
+      "en": {
+        "title": "Public consultation on the transport plan",
+        "slug": "transport-consultation",
+        "excerpt": "Give your views on the draft plan.",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Residents are invited to comment on the draft transport plan."
+            }
+          }
+        ],
+        "fields": {
+          "start": {
+            "$date": "+10 days 18:00"
+          },
+          "end": {
+            "$date": "+10 days 20:00"
+          },
+          "venue": "Civic centre, hall 2",
+          "address": "1 Main Square",
+          "cost": "Free"
+        }
+      },
+      "ar": {
+        "title": "جلسة استماع عامة حول خطة النقل",
+        "slug": "استماع-خطة-النقل",
+        "excerpt": "شارك برأيك في مسودة الخطة.",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "ندعو السكان إلى إبداء ملاحظاتهم على مسودة خطة النقل."
+            }
+          }
+        ],
+        "fields": {
+          "start": {
+            "$date": "+10 days 18:00"
+          },
+          "end": {
+            "$date": "+10 days 20:00"
+          },
+          "venue": "المركز المدني، القاعة 2",
+          "address": "الميدان الرئيسي 1",
+          "cost": "مجانًا"
+        }
+      }
+    }
+  }
+]

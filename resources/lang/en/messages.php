@@ -1405,6 +1405,7 @@ return [
     'packs.error.not_applied' => 'The starter pack {pack} has not been applied.',
     'packs.error.invalid_value' => 'The starter pack {pack} could not be applied because of an invalid value ({field}). Nothing was changed.',
     'packs.note.plugin_missing' => 'The recommended plugin {plugin} is not active; the pack was applied without it.',
+    'packs.note.plugin_content_skipped' => 'The {plugin} plugin is not active, so the pack’s content for it was left out.',
     'packs.note.theme_missing' => 'The theme {theme} is not installed; another theme was used.',
     'packs.note.type_exists' => 'The content type {type} already exists and was kept as it is.',
     'packs.note.taxonomy_exists' => 'The taxonomy {taxonomy} already exists and was kept as it is.',

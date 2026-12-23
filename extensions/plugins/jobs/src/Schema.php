@@ -6,14 +6,14 @@ namespace CmsJobs;
 
 /**
  * The module's content model (ADR-038): the job type with its open and
- * closed archive views, the job category taxonomy and the job details
+ * closed archive views, the department taxonomy and the job details
  * field group. Defined again on upgrade.
  */
 final class Schema
 {
     public const string TYPE = 'job';
 
-    public const string TAXONOMY = 'job_category';
+    public const string TAXONOMY = 'job_department';
 
     public const string GROUP = 'job_details';
 
@@ -60,10 +60,10 @@ final class Schema
     {
         return [
             'key' => self::TAXONOMY,
-            'name' => ['en' => 'Job categories', 'ar' => 'تصنيفات الوظائف'],
+            'name' => ['en' => 'Departments', 'ar' => 'الإدارات'],
             'hierarchical' => '0',
             'types' => [self::TYPE],
-            'url_base' => ['en' => 'job-category', 'ar' => 'tasnif-wazaif'],
+            'url_base' => ['en' => 'department', 'ar' => 'idara'],
         ];
     }
 

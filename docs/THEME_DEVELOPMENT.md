@@ -117,6 +117,7 @@ Available in every template:
 | `theme` | `settings`, `slug`, `asset(path)` |
 | `item` | Current content item (`title`, `fields`, `blocks`, `excerpt`, `author`, `published_at`, `terms`, `translations`, `url`) |
 | `items`, `pagination` | On archives and search |
+| `archive` | On a type archive: `title`, `type`, `view` (the chosen view's key, or `null`) and `views`, one `{key, label, url, current}` per view the type declares (ADR-038). Show them as a navigation list with `aria-current="page"` on the current one, as the default theme's `archive.html.twig` does. A type declares up to four `archive_views` (`key`, `label` per language, `where` and `sort` as for `query()`); the first is the archive's default, the others are `?view={key}`. |
 | `search` | On the search template *(Phase 15, ADR-034)*: `query`, `total`, `action` (the form's URL), `type` (the chosen type key or `''`), `types` (`key`, `label` of each type with pages), `indexed` (false while the index is first being built) and `results`: one entry per item in `items`, with `entry` (the item, as in `items`), `title` and `snippet`. `title` and `snippet` are lists of segments `{text, mark}`: print `text` escaped and wrap marked segments in `<mark>`, as the default theme's `search.html.twig` does; both are empty when the index did not answer, so fall back to `entry.title`. Include `@core/search-form.html.twig` with `with_types: true` for the type filter. |
 | `t('key', {params})` | Theme or core string translation (ICU) |
 | `url(item_or_uuid)`, `url_path('/contact')` | Language-aware URLs |
@@ -132,6 +133,7 @@ Available in every template:
 | `format_date(dt, 'medium')`, `format_number(n)` | Locale-aware (digits and calendar per language) |
 | `csp_nonce()` | Nonce for inline scripts |
 | `hook('theme.footer')` | Output slot where plugins can inject escaped markup |
+| `hook('card_meta', {item: entry})` | In a card of an archive or list: what plugins show for the item, such as an event's date and venue (ADR-038). Show it in place of the publish date when `meta|trim` is not empty, as the default theme's `cards.html.twig` does. |
 
 `base.html.twig` **must** output `<html lang="{{ site.language.code }}" dir="{{ site.language.dir }}">`, `{{ seo_head() }}` in `<head>`, a skip link, `<main id="main">` and `{{ hook('theme.body_end') }}`.
 

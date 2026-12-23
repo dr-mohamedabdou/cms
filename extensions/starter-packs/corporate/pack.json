@@ -18,7 +18,10 @@
   },
   "plugins": {
     "required": [],
-    "recommended": []
+    "recommended": [
+      "events",
+      "jobs"
+    ]
   },
   "languages": {
     "enabled": [
@@ -31,7 +34,9 @@
     "content/pages.json"
   ],
   "sample_content": [
-    "content/sample-news.json"
+    "content/sample-news.json",
+    "content/sample-events.json",
+    "content/sample-jobs.json"
   ],
   "menus": "content/menus.json",
   "reading": {

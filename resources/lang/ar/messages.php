@@ -1405,6 +1405,7 @@ return [
     'packs.error.not_applied' => 'لم تُطبَّق الحزمة الجاهزة {pack}.',
     'packs.error.invalid_value' => 'تعذّر تطبيق الحزمة الجاهزة {pack} بسبب قيمة غير صالحة ({field}). لم يتغير شيء.',
     'packs.note.plugin_missing' => 'الإضافة الموصى بها {plugin} غير مفعّلة؛ طُبّقت الحزمة بدونها.',
+    'packs.note.plugin_content_skipped' => 'الإضافة {plugin} غير مفعّلة، لذا لم يُضف محتوى الحزمة الخاص بها.',
     'packs.note.theme_missing' => 'القالب {theme} غير مثبّت؛ استُخدم قالب آخر.',
     'packs.note.type_exists' => 'نوع المحتوى {type} موجود بالفعل وأُبقي كما هو.',
     'packs.note.taxonomy_exists' => 'التصنيف {taxonomy} موجود بالفعل وأُبقي كما هو.',

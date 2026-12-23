@@ -1,0 +1,116 @@
+[
+  {
+    "key": "event:open-day",
+    "type": "event",
+    "plugin": "events",
+    "translations": {
+      "en": {
+        "title": "Open day",
+        "slug": "open-day",
+        "excerpt": "Visit the campus, meet staff and students.",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Tour the campus, visit the labs and meet staff and students."
+            }
+          }
+        ],
+        "fields": {
+          "start": {
+            "$date": "+14 days 09:00"
+          },
+          "end": {
+            "$date": "+14 days 15:00"
+          },
+          "venue": "Main campus",
+          "registration": {
+            "url": "https://example.edu/open-day",
+            "text": ""
+          },
+          "cost": "Free"
+        }
+      },
+      "ar": {
+        "title": "اليوم المفتوح",
+        "slug": "اليوم-المفتوح",
+        "excerpt": "زر الحرم الجامعي وتعرّف إلى الأساتذة والطلاب.",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "تجوّل في الحرم الجامعي وزر المختبرات وقابل الأساتذة والطلاب."
+            }
+          }
+        ],
+        "fields": {
+          "start": {
+            "$date": "+14 days 09:00"
+          },
+          "end": {
+            "$date": "+14 days 15:00"
+          },
+          "venue": "الحرم الرئيسي",
+          "registration": {
+            "url": "https://example.edu/open-day",
+            "text": ""
+          },
+          "cost": "مجانًا"
+        }
+      }
+    }
+  },
+  {
+    "key": "event:conference",
+    "type": "event",
+    "plugin": "events",
+    "translations": {
+      "en": {
+        "title": "Research conference",
+        "slug": "research-conference",
+        "excerpt": "Two days of talks by our researchers.",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Researchers from every faculty present their work."
+            }
+          }
+        ],
+        "fields": {
+          "start": {
+            "$date": "+45 days"
+          },
+          "end": {
+            "$date": "+46 days"
+          },
+          "all_day": true,
+          "venue": "Conference centre"
+        }
+      },
+      "ar": {
+        "title": "المؤتمر البحثي",
+        "slug": "المؤتمر-البحثي",
+        "excerpt": "يومان من المحاضرات يقدمها باحثونا.",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "يعرض باحثون من جميع الكليات أعمالهم."
+            }
+          }
+        ],
+        "fields": {
+          "start": {
+            "$date": "+45 days"
+          },
+          "end": {
+            "$date": "+46 days"
+          },
+          "all_day": true,
+          "venue": "مركز المؤتمرات"
+        }
+      }
+    }
+  }
+]

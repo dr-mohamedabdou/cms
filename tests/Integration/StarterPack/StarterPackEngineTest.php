@@ -66,6 +66,33 @@ final class StarterPackEngineTest extends StarterPackTestCase
         self::assertSame($home->translationGroup, $front);
     }
 
+    public function testContentForAMissingPluginIsLeftOutAndDatesAreCountedFromToday(): void
+    {
+        $this->writePack('dated', [
+            'pack.json' => self::manifest('dated', ['field_groups' => 'groups.json', 'content' => ['c.json']]),
+            'groups.json' => [['key' => 'post_when', 'name' => ['en' => 'When', 'ar' => 'الموعد'], 'types' => ['post'], 'position' => 'main', 'fields' => [
+                ['key' => 'when', 'type' => 'datetime', 'label' => ['en' => 'When', 'ar' => 'الموعد']],
+            ]]],
+            'c.json' => [
+                ['key' => 'post:a', 'type' => 'post', 'translations' => ['en' => ['title' => 'Dated', 'fields' => ['when' => ['$date' => '+3 days 10:30']]]]],
+                ['key' => 'event:b', 'type' => 'event', 'plugin' => 'events', 'translations' => ['en' => ['title' => 'Event']]],
+                ['key' => 'job:c', 'type' => 'job', 'plugin' => 'events', 'translations' => ['en' => ['title' => 'Job']]],
+            ],
+        ]);
+
+        $report = $this->packs()->apply('dated', false);
+
+        self::assertSame(1, $report->created['content']);
+        self::assertSame([['key' => 'packs.note.plugin_content_skipped', 'params' => ['plugin' => 'events']]], array_values(array_filter($report->notes, static fn(array $n): bool => $n['key'] === 'packs.note.plugin_content_skipped')));
+        $items = $this->service(ContentItemRepository::class);
+        $uuids = $items->uuidsWithSourceTag('starter-pack:dated');
+        self::assertCount(1, $uuids);
+        $item = $items->findByUuid($uuids[0]);
+        self::assertNotNull($item);
+        $expected = $this->clock()->now()->setTimezone(new \DateTimeZone('UTC'))->setTime(10, 30)->modify('+3 days')->format('Y-m-d\TH:i:s\Z');
+        self::assertSame($expected, $this->service(ContentService::class)->currentRevision($item)?->fields['when'] ?? null);
+    }
+
     public function testAFailureLeavesNothingBehind(): void
     {
         $this->writePack('broken', [
@@ -180,6 +207,16 @@ final class StarterPackEngineTest extends StarterPackTestCase
             ['key' => 'page:a', 'type' => 'page', 'translations' => ['en' => ['title' => 'A', 'fields' => ['x' => ['$ref' => 'nothing']]]]],
         ]], 'packs.error.ref'];
         yield 'not JSON' => [['pack.json' => '{"slug": '], 'packs.error.manifest'];
+        yield 'reference to content shown only with a plugin' => [['pack.json' => self::manifest('bad', ['content' => ['c.json']]), 'c.json' => [
+            ['key' => 'event:a', 'type' => 'event', 'plugin' => 'events', 'translations' => ['en' => ['title' => 'A']]],
+            ['key' => 'page:b', 'type' => 'page', 'translations' => ['en' => ['title' => 'B', 'blocks' => [['type' => 'button', 'attrs' => ['target' => ['$ref' => 'event:a']]]]]]],
+        ]], 'packs.error.ref'];
+        yield 'bad plugin slug' => [['pack.json' => self::manifest('bad', ['content' => ['c.json']]), 'c.json' => [
+            ['key' => 'event:a', 'type' => 'event', 'plugin' => 'Events!', 'translations' => ['en' => ['title' => 'A']]],
+        ]], 'packs.error.entry'];
+        yield 'bad relative date' => [['pack.json' => self::manifest('bad', ['content' => ['c.json']]), 'c.json' => [
+            ['key' => 'page:a', 'type' => 'page', 'translations' => ['en' => ['title' => 'A', 'fields' => ['when' => ['$date' => 'next tuesday']]]]],
+        ]], 'packs.error.entry'];
     }
 
     /**

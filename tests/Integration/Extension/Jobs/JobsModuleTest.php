@@ -39,6 +39,7 @@ final class JobsModuleTest extends ExtensionTestCase
         self::assertNotNull($type);
         self::assertSame('plugin:jobs', $type->source);
         self::assertSame(['open', 'closed'], array_column($type->archiveViews(), 'key'));
+        self::assertSame(1, $this->db->table('taxonomies')->where('key', 'job_department')->count());
         $group = $this->service(FieldGroupRepository::class)->find('job_details');
         self::assertNotNull($group);
         self::assertSame(['closes', 'employment', 'location', 'remote', 'salary', 'reference', 'apply'], array_map(static fn($f): string => $f->key, $group->fields));

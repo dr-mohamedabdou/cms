@@ -49,7 +49,7 @@ final class ShippedPacksTest extends StarterPackTestCase
 
         $report = $this->packs()->apply($slug, true);
 
-        self::assertSame([], array_filter($report->notes, static fn(array $note): bool => $note['key'] !== 'packs.note.plugin_missing'), 'Notes: ' . json_encode($report->notes));
+        self::assertSame([], array_filter($report->notes, static fn(array $note): bool => !in_array($note['key'], ['packs.note.plugin_missing', 'packs.note.plugin_content_skipped'], true)), 'Notes: ' . json_encode($report->notes));
         self::assertGreaterThan(0, $report->created['content']);
         self::assertGreaterThan(0, $report->created['menus']);
         self::assertSame(count($pack->samples) > 0, $report->created['samples'] > 0);

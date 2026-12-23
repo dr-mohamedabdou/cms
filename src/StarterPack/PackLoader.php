@@ -34,7 +34,7 @@ final readonly class PackLoader
     private const string MENU_KEY = '/^[a-z][a-z0-9_]{0,63}$/D';
     private const array MEDIA_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif'];
     private const array TOP_LEVEL = ['$schema', 'slug', 'name', 'description', 'version', 'requires', 'theme', 'plugins', 'languages', 'content_types', 'taxonomies', 'field_groups', 'terms', 'media', 'content', 'sample_content', 'menus', 'regions', 'reading'];
-    private const array ITEM_KEYS = ['key', 'type', 'parent', 'menu_order', 'template', 'status', 'terms', 'translations'];
+    private const array ITEM_KEYS = ['key', 'type', 'plugin', 'parent', 'menu_order', 'template', 'status', 'terms', 'translations'];
     private const array TRANSLATION_KEYS = ['title', 'slug', 'excerpt', 'blocks', 'fields', 'seo'];
     private const array MENU_ITEM_TYPES = ['content', 'term', 'archive', 'url', 'label'];
 
@@ -407,7 +407,12 @@ final readonly class PackLoader
             }
             foreach ($this->entries($this->json($root, $file, self::MAX_FILE_BYTES), $file) as $entry) {
                 $this->allowKeys($entry, self::ITEM_KEYS, $file);
-                $key = $this->defineKey($entry['key'] ?? null, PackState::CONTENT, $state);
+                $plugin = $entry['plugin'] ?? null;
+                if ($plugin !== null && (!is_string($plugin) || preg_match('/^[a-z][a-z0-9-]{1,63}$/D', $plugin) !== 1)) {
+                    throw new ExtensionException('packs.error.entry', ['key' => is_string($entry['key'] ?? null) ? $entry['key'] : '', 'field' => 'plugin']);
+                }
+                // Content shown only with a plugin may be skipped, so nothing may refer to it.
+                $key = $this->defineKey($entry['key'] ?? null, $plugin === null ? PackState::CONTENT : PackState::OPTIONAL, $state);
                 if (!is_string($entry['type'] ?? null) || preg_match('/^[a-z][a-z0-9_]{0,63}$/D', $entry['type']) !== 1) {
                     throw new ExtensionException('packs.error.entry', ['key' => $key, 'field' => 'type']);
                 }

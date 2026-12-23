@@ -46,11 +46,13 @@ _Last updated: 2026-12-23_
 | ADR-038 scope | Done | DECISIONS.md |
 | Plugin API: field groups, listing by field, item context, structured data | Done | `ContentModel::defineFieldGroup()`, `ContentAccess::query()`, `Content\Item\FieldFilter`, `PublicContent::filter()`, theme `query()` `where`/`sort`, filter `seo.structured_data` and the item argument of `content.render.blocks`. `FieldListingTest` (4: public lists, refusals, plugin query, content API including editors' drafts) and `PluginItemContextTest` (2, fixture `item-aware`: plugin-owned field groups refused on other types and removed with their type; item passed only for the item's own body; plugin JSON-LD escaped and non-nodes dropped). Snapshot regenerated |
 | Content API `filter[field.x]` and `sort` | Done | `FieldListingTest::testTheContentApiFiltersAndSortsByField`; API_DOCUMENTATION §2.3 |
-| Events module | Not started | |
-| Jobs module | Not started | |
-| Starter-pack samples | Not started | |
-| Tests, E2E, performance | Not started | |
-| Documentation | Not started | |
+| Core: archive views, `theme.card_meta`, `formatDate()`, `or_none` | Done | `ContentType::archiveViews()` (validated in `ContentTypeService`), `FrontendController::archive()` `?view=`, default theme `archive.html.twig` and `cards.html.twig`; `PluginContext::formatDate()`; `FieldFilter` `or_none`. `ArchiveViewsTest` (default and second view, 404 for unknown and default keys, refused filter falls back, canonical and pagination keep the view, validation cases), `FieldListingTest` (`or_none` for plugins and the content API). Snapshot regenerated |
+| Events module | Done | `extensions/plugins/events/` (type `event`, taxonomy `event_category`, field group `event_details`, archive views upcoming and past, blocks `events/upcoming` and `events/details`, iCalendar for one event and a feed per language, `Event` JSON-LD, the end-before-start transition guard, settings behind `events.manage`). `EventsModuleTest` (9), `EventsAuthorizationTest` (3 routes), the module's own kit tests (4) |
+| Jobs module | Done | `extensions/plugins/jobs/` (type `job`, taxonomy `job_department`, field group `job_details`, archive views open and closed with `or_none`, blocks `jobs/openings` and `jobs/details`, `JobPosting` JSON-LD while open). `JobsModuleTest` (6), kit tests (2). No routes, settings or auto-unpublish task (ADR-038 amendments) |
+| Starter-pack samples | Done | Pack entries may name a `plugin` (skipped with a note when it is not active) and use `{"$date": "+21 days 10:00"}`; corporate, government-portal and university packs ship sample events and vacancies in Arabic and English. `StarterPackEngineTest` (skipped plugin content, dates from today, 3 refused packs), `StarterPackSamplesTest` (3 packs applied with both modules), `ShippedPacksTest` (still applies without them) |
+| Performance | Done | `FieldListingPerformanceTest` (`performance` group): 50,000 items with indexed start and end dates; upcoming by start, page 50, past newest first, open or undated, one month and the content API, best of three under 250 ms (locally 16 to 202 ms on MariaDB) |
+| E2E | Done | `specs/events-jobs.spec.js` (5: an event published and the settings changed without JavaScript, after the guard refuses backwards dates; archives and their views; event page, JSON-LD and the iCalendar file; Arabic pages in RTL; closed vacancy; the two blocks), axe-core on each page; `/admin/ext/events` in the admin sweep; modules installed and seeded by `server/prepare.php` and `seed.php` |
+| Documentation | Done | ADR-038 amendments; PLUGIN_DEVELOPMENT §4, §5, §9, §11; THEME_DEVELOPMENT §5; API_DOCUMENTATION §2.3; ADMIN_GUIDE §9e; CHANGELOG; CLAUDE.md |
 | Exit criteria 1 to 5 (ADR-038) | Not met | |
 
 ## Phase 18 checklist

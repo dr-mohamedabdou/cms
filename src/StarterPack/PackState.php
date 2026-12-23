@@ -18,6 +18,12 @@ final class PackState
     public const string TERM = 'term';
     public const string MEDIA = 'media';
 
+    /** Content shown only with a plugin: it may not be referenced. */
+    public const string OPTIONAL = 'optional';
+
+    /** `{"$date": "+14 days 10:00"}`: days from the day the pack is applied, and a local time. */
+    public const string DATE = '/^[+-]\d{1,3} days?(?: (?:[01]\d|2[0-3]):[0-5]\d)?$/D';
+
     /** @var array<string, string> key => kind */
     private array $keys = [];
 
@@ -70,9 +76,16 @@ final class PackState
         if ($depth > 32) {
             throw new ExtensionException('packs.error.entry', ['key' => $where, 'field' => 'depth']);
         }
+        if (array_key_exists('$date', $value)) {
+            if (count($value) !== 1 || !is_string($value['$date']) || preg_match(self::DATE, $value['$date']) !== 1) {
+                throw new ExtensionException('packs.error.entry', ['key' => $where, 'field' => '$date']);
+            }
+
+            return;
+        }
         if (array_key_exists('$ref', $value)) {
             $key = self::ref($value);
-            if ($key === null || $this->kind($key) === null) {
+            if ($key === null || $this->kind($key) === null || $this->kind($key) === self::OPTIONAL) {
                 throw new ExtensionException('packs.error.ref', ['key' => $where, 'ref' => $key ?? '']);
             }
 

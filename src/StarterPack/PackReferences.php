@@ -6,7 +6,9 @@ namespace Cms\StarterPack;
 
 /**
  * UUIDs of what a pack has created so far, by key and language, so that
- * `{"$ref": "key"}` values can be replaced while the pack is applied.
+ * `{"$ref": "key"}` values can be replaced while the pack is applied, and
+ * `{"$date": "+14 days 10:00"}` values with a local date and time counted
+ * from $today (the site's current day).
  *
  * @internal
  */
@@ -17,6 +19,9 @@ final class PackReferences
 
     /** @var array<string, string> content key => translation group */
     private array $groups = [];
+
+    /** @param \DateTimeImmutable $today the current time in the site's time zone */
+    public function __construct(private readonly \DateTimeImmutable $today) {}
 
     public function set(string $key, string $language, string $uuid): void
     {
@@ -61,11 +66,24 @@ final class PackReferences
         if ($key !== null) {
             return $this->get($key, $language) ?? '';
         }
+        if (count($value) === 1 && is_string($value['$date'] ?? null)) {
+            return $this->date($value['$date']);
+        }
         $resolved = [];
         foreach ($value as $index => $child) {
             $resolved[$index] = $this->resolve($child, $language);
         }
 
         return $resolved;
+    }
+
+    /** A `$date` value as local "Y-m-d\TH:i", as date and time fields take it. */
+    private function date(string $value): string
+    {
+        $today = $this->today->setTime(0, 0);
+        [$days, $time] = array_pad(explode(' ', preg_replace('/ days?/', '', $value) ?? '', 2), 2, '00:00');
+        [$hour, $minute] = array_map(intval(...), explode(':', $time));
+
+        return $today->modify($days . ' days')->setTime($hour, $minute)->format('Y-m-d\TH:i');
     }
 }

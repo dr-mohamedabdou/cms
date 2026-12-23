@@ -63,6 +63,7 @@ const SCREENS = [
     '/admin/redirects?q=old',
     '/admin/extensions',
     '/admin/extensions/upload',
+    '/admin/ext/events',
     '/admin/ext/workflows',
     '/admin/ext/workflows/new',
     '/admin/ext/workflows/queue',

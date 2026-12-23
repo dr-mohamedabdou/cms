@@ -1,0 +1,59 @@
+[
+  {
+    "key": "job:clerk",
+    "type": "job",
+    "plugin": "jobs",
+    "translations": {
+      "en": {
+        "title": "Customer service officer",
+        "slug": "customer-service-officer",
+        "excerpt": "Help residents at the service centre.",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "You will answer questions and process applications at the service centre."
+            }
+          }
+        ],
+        "fields": {
+          "employment": "full_time",
+          "reference": "CS-102",
+          "apply": {
+            "url": "mailto:jobs@example.gov",
+            "text": ""
+          },
+          "closes": {
+            "$date": "+20 days 23:59"
+          },
+          "location": "Service centre"
+        }
+      },
+      "ar": {
+        "title": "موظف خدمة عملاء",
+        "slug": "موظف-خدمة-عملاء",
+        "excerpt": "ساعد السكان في مركز الخدمة.",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "ستجيب عن الاستفسارات وتنجز الطلبات في مركز الخدمة."
+            }
+          }
+        ],
+        "fields": {
+          "employment": "full_time",
+          "reference": "CS-102",
+          "apply": {
+            "url": "mailto:jobs@example.gov",
+            "text": ""
+          },
+          "closes": {
+            "$date": "+20 days 23:59"
+          },
+          "location": "مركز الخدمة"
+        }
+      }
+    }
+  }
+]

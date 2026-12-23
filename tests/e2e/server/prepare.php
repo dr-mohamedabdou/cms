@@ -73,6 +73,9 @@ $copy($root . '/extensions/themes/default', $site . '/extensions/themes/default'
 $copy($root . '/extensions/plugins/forms', $site . '/extensions/plugins/forms');
 // The approval workflows module (ADR-035).
 $copy($root . '/extensions/plugins/workflows', $site . '/extensions/plugins/workflows');
+// The events and jobs modules (ADR-038).
+$copy($root . '/extensions/plugins/events', $site . '/extensions/plugins/events');
+$copy($root . '/extensions/plugins/jobs', $site . '/extensions/plugins/jobs');
 $php = escapeshellarg(PHP_BINARY);
 $run("{$php} bin/cms install --config=" . escapeshellarg($site . '/install.json') . ' --no-interaction');
 // The development upload policy, so the upload form is part of the accessibility sweep.
@@ -87,6 +90,11 @@ $run("{$php} bin/cms user:create writer@example.test --name='Rami Writer' --role
 $run("{$php} bin/cms user:create reviewer@example.test --name='Lina Reviewer' --role=editor --locale=en --password-env=E2E_ADMIN_PASSWORD --no-interaction");
 $run("{$php} bin/cms plugin:install workflows --no-interaction");
 $run("{$php} bin/cms plugin:activate workflows --no-interaction");
+// The events and jobs modules, for specs/events-jobs.spec.js.
+foreach (['events', 'jobs'] as $module) {
+    $run("{$php} bin/cms plugin:install {$module} --no-interaction");
+    $run("{$php} bin/cms plugin:activate {$module} --no-interaction");
+}
 
 $run("{$php} " . escapeshellarg(__DIR__ . '/seed.php'));
 

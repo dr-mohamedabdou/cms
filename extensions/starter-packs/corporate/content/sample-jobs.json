@@ -1,0 +1,59 @@
+[
+  {
+    "key": "job:analyst",
+    "type": "job",
+    "plugin": "jobs",
+    "translations": {
+      "en": {
+        "title": "Financial analyst",
+        "slug": "financial-analyst",
+        "excerpt": "Join the group finance team.",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "You will prepare monthly reports and support the annual budget."
+            }
+          }
+        ],
+        "fields": {
+          "employment": "full_time",
+          "reference": "FIN-24",
+          "apply": {
+            "url": "mailto:careers@example.com",
+            "text": ""
+          },
+          "closes": {
+            "$date": "+30 days 17:00"
+          },
+          "location": "Head office"
+        }
+      },
+      "ar": {
+        "title": "محلل مالي",
+        "slug": "محلل-مالي",
+        "excerpt": "انضم إلى فريق المالية في المجموعة.",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "ستُعدّ التقارير الشهرية وتدعم إعداد الموازنة السنوية."
+            }
+          }
+        ],
+        "fields": {
+          "employment": "full_time",
+          "reference": "FIN-24",
+          "apply": {
+            "url": "mailto:careers@example.com",
+            "text": ""
+          },
+          "closes": {
+            "$date": "+30 days 17:00"
+          },
+          "location": "المقر الرئيسي"
+        }
+      }
+    }
+  }
+]

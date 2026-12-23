@@ -1,0 +1,63 @@
+[
+  {
+    "key": "event:investor-day",
+    "type": "event",
+    "plugin": "events",
+    "translations": {
+      "en": {
+        "title": "Investor day",
+        "slug": "investor-day",
+        "excerpt": "Results, strategy and questions from shareholders.",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "The leadership team presents the year's results and answers questions."
+            }
+          }
+        ],
+        "fields": {
+          "start": {
+            "$date": "+21 days 10:00"
+          },
+          "end": {
+            "$date": "+21 days 13:00"
+          },
+          "venue": "Head office, main auditorium",
+          "online": {
+            "url": "https://example.com/live",
+            "text": "Watch the live stream"
+          },
+          "cost": "Free"
+        }
+      },
+      "ar": {
+        "title": "يوم المستثمرين",
+        "slug": "يوم-المستثمرين",
+        "excerpt": "النتائج والاستراتيجية وأسئلة المساهمين.",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "يعرض فريق القيادة نتائج العام ويجيب عن الأسئلة."
+            }
+          }
+        ],
+        "fields": {
+          "start": {
+            "$date": "+21 days 10:00"
+          },
+          "end": {
+            "$date": "+21 days 13:00"
+          },
+          "venue": "المقر الرئيسي، القاعة الكبرى",
+          "online": {
+            "url": "https://example.com/live",
+            "text": "شاهد البث المباشر"
+          },
+          "cost": "مجانًا"
+        }
+      }
+    }
+  }
+]

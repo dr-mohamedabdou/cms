@@ -14,6 +14,7 @@ use Cms\Content\Taxonomy\TaxonomyRepository;
 use Cms\Content\Taxonomy\TermService;
 use Cms\Content\Type\ContentTypeRepository;
 use Cms\Content\Workflow\WorkflowService;
+use Cms\Contracts\Site\SiteContext;
 use Cms\Database\Connection;
 use Cms\Extension\ExtensionException;
 use Cms\Extension\ExtensionRecord;
@@ -27,6 +28,7 @@ use Cms\Menus\RegionService;
 use Cms\Routing\ReadingSettingsService;
 use Cms\Theme\ThemeRegistry;
 use Cms\Theme\ThemeService;
+use Psr\Clock\ClockInterface;
 
 /**
  * Applies a pack through the public services (ADR-029), so validation,
@@ -61,6 +63,8 @@ final readonly class PackApplier
         private ReadingSettingsService $reading,
         private ExtensionRepository $extensions,
         private Connection $db,
+        private ClockInterface $clock,
+        private SiteContext $site,
     ) {}
 
     /**
@@ -110,7 +114,7 @@ final readonly class PackApplier
     public function apply(Pack $pack, bool $samples, PackReport $report, ?int $appliedBy, \DateTimeImmutable $now): void
     {
         $theme = $this->check($pack, $report);
-        $refs = new PackReferences();
+        $refs = new PackReferences($this->clock->now()->setTimezone(new \DateTimeZone($this->site->timezone)));
         $uploaded = [];
         try {
             foreach ($pack->media as $entry) {
@@ -265,9 +269,21 @@ final readonly class PackApplier
      */
     private function createContent(Pack $pack, array $entries, bool $sample, PackReferences $refs, PackReport $report): void
     {
+        $active = array_keys(array_filter($this->extensions->all('plugin'), static fn($record): bool => $record->isActive()));
+        $skipped = [];
         foreach ($entries as $entry) {
             $key = self::string($entry['key'] ?? null);
             $type = self::string($entry['type'] ?? null);
+            $plugin = $entry['plugin'] ?? null;
+            if (is_string($plugin) && !in_array($plugin, $active, true)) {
+                // Content for a module the site does not run (an event without the events module).
+                if (!in_array($plugin, $skipped, true)) {
+                    $report->note('packs.note.plugin_content_skipped', ['plugin' => $plugin]);
+                    $skipped[] = $plugin;
+                }
+
+                continue;
+            }
             $first = null;
             foreach ($this->ordered($pack, $entry) as $language => $values) {
                 $input = $this->itemInput($entry, $values, $language, $refs);

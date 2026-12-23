@@ -1,0 +1,108 @@
+[
+  {
+    "key": "job:lecturer",
+    "type": "job",
+    "plugin": "jobs",
+    "translations": {
+      "en": {
+        "title": "Lecturer in computer science",
+        "slug": "lecturer-computer-science",
+        "excerpt": "Teach and research in the faculty of computing.",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "You will teach undergraduate courses and lead research."
+            }
+          }
+        ],
+        "fields": {
+          "employment": "full_time",
+          "reference": "CS-L-3",
+          "apply": {
+            "url": "https://example.edu/jobs/apply",
+            "text": ""
+          },
+          "closes": {
+            "$date": "+40 days 23:59"
+          },
+          "location": "Main campus"
+        }
+      },
+      "ar": {
+        "title": "محاضر في علوم الحاسب",
+        "slug": "محاضر-علوم-الحاسب",
+        "excerpt": "التدريس والبحث في كلية الحاسبات.",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "ستدرّس مقررات البكالوريوس وتقود أبحاثًا."
+            }
+          }
+        ],
+        "fields": {
+          "employment": "full_time",
+          "reference": "CS-L-3",
+          "apply": {
+            "url": "https://example.edu/jobs/apply",
+            "text": ""
+          },
+          "closes": {
+            "$date": "+40 days 23:59"
+          },
+          "location": "الحرم الرئيسي"
+        }
+      }
+    }
+  },
+  {
+    "key": "job:assistant",
+    "type": "job",
+    "plugin": "jobs",
+    "translations": {
+      "en": {
+        "title": "Teaching assistant",
+        "slug": "teaching-assistant",
+        "excerpt": "Support courses and laboratories.",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Applications are reviewed as they arrive."
+            }
+          }
+        ],
+        "fields": {
+          "employment": "part_time",
+          "remote": false,
+          "apply": {
+            "url": "mailto:hr@example.edu",
+            "text": ""
+          }
+        }
+      },
+      "ar": {
+        "title": "معيد",
+        "slug": "معيد",
+        "excerpt": "دعم المقررات والمختبرات.",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "تُراجع الطلبات عند وصولها."
+            }
+          }
+        ],
+        "fields": {
+          "employment": "part_time",
+          "remote": false,
+          "apply": {
+            "url": "mailto:hr@example.edu",
+            "text": ""
+          }
+        }
+      }
+    }
+  }
+]

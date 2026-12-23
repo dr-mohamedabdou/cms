@@ -101,6 +101,51 @@ $regions->save('default', 'sidebar', 'ar', [$heading('ساعات العمل'), $
 // A draft section for the review plan of specs/workflows.spec.js; drafts are not public.
 $content->create('page', 'en', ['title' => 'Reviewed section', 'slug' => 'reviewed-section']);
 
+// Events and vacancies for specs/events-jobs.spec.js
+// (ADR-038), with dates counted from today in the site's time zone.
+$today = $app->make(Psr\Clock\ClockInterface::class)->now()->setTimezone(new DateTimeZone($app->make(Cms\Contracts\Site\SiteContext::class)->timezone))->setTime(0, 0);
+$local = static fn(string $modifier): string => $today->modify($modifier)->format('Y-m-d\TH:i');
+$withArabic = static function (ContentItem $item, string $title, string $slug, string $excerpt, array $blocks, array $fields) use ($content, $publish): ContentItem {
+    $translation = $content->translate($item->uuid, 'ar');
+    $publish($content->save($translation->uuid, ['revision' => $translation->revisionCount, 'title' => $title, 'slug' => $slug, 'excerpt' => $excerpt, 'blocks' => $blocks, 'fields' => $fields]));
+
+    return $item;
+};
+$withArabic(
+    $publish($content->create('event', 'en', [
+        'title' => 'Library late opening', 'slug' => 'library-late-opening', 'excerpt' => 'Talks and tours until ten.',
+        'blocks' => [$paragraph('The library stays open late, with talks and guided tours.')],
+        'fields' => ['start' => $local('+12 days 18:00'), 'end' => $local('+12 days 22:00'), 'venue' => 'Central library', 'address' => "1 Garden Street\nOld town", 'registration' => ['url' => 'https://tickets.example.test/library', 'text' => ''], 'cost' => 'Free'],
+    ])),
+    'أمسية المكتبة',
+    'امسية-المكتبة',
+    'محاضرات وجولات حتى العاشرة.',
+    [$paragraph('تفتح المكتبة أبوابها مساءً مع محاضرات وجولات إرشادية.')],
+    ['start' => $local('+12 days 18:00'), 'end' => $local('+12 days 22:00'), 'venue' => 'المكتبة المركزية', 'cost' => 'مجانًا'],
+);
+$publish($content->create('event', 'en', ['title' => 'Spring fair', 'slug' => 'spring-fair', 'excerpt' => 'Two days in the park.', 'fields' => ['start' => $local('+30 days'), 'end' => $local('+31 days 23:00'), 'all_day' => '1', 'venue' => 'City park']]));
+$publish($content->create('event', 'en', ['title' => 'Winter concert', 'slug' => 'winter-concert', 'excerpt' => 'Last season.', 'fields' => ['start' => $local('-40 days 19:00'), 'end' => $local('-40 days 21:00'), 'venue' => 'Town hall']]));
+$withArabic(
+    $publish($content->create('job', 'en', [
+        'title' => 'Records officer', 'slug' => 'records-officer', 'excerpt' => 'Keep the archive in order.',
+        'blocks' => [$paragraph('You will catalogue and retrieve documents for every department.')],
+        'fields' => ['closes' => $local('+20 days 23:59'), 'employment' => 'full_time', 'location' => 'City hall', 'salary' => 'Grade 7', 'reference' => 'REC-12', 'apply' => ['url' => 'mailto:jobs@example.test', 'text' => '']],
+    ])),
+    'موظف سجلات',
+    'موظف-سجلات',
+    'تنظيم الأرشيف.',
+    [$paragraph('ستتولى فهرسة الوثائق واسترجاعها لجميع الإدارات.')],
+    ['closes' => $local('+20 days 23:59'), 'employment' => 'full_time', 'location' => 'مبنى البلدية', 'reference' => 'REC-12', 'apply' => ['url' => 'mailto:jobs@example.test', 'text' => '']],
+);
+$publish($content->create('job', 'en', ['title' => 'Summer intern', 'slug' => 'summer-intern', 'excerpt' => 'Applications reviewed as they arrive.', 'fields' => ['employment' => 'internship']]));
+$publish($content->create('job', 'en', ['title' => 'Driver', 'slug' => 'driver', 'excerpt' => 'This round is over.', 'fields' => ['closes' => $local('-3 days 12:00'), 'employment' => 'contract', 'apply' => ['url' => 'https://apply.example.test/driver', 'text' => 'Apply online']]]));
+$publish($content->create('page', 'en', ['title' => 'What is on', 'slug' => 'whats-on', 'blocks' => [
+    $heading('Coming up'),
+    ['type' => 'events/upcoming', 'attrs' => ['count' => 5]],
+    $heading('Vacancies'),
+    ['type' => 'jobs/openings', 'attrs' => ['count' => 5]],
+]]));
+
 $redirects = $app->make(RedirectService::class);
 $redirects->create(['source' => '/old-about', 'target' => '/about', 'status' => '301']);
 $redirects->create(['source' => '/old-notices', 'status' => '410']);

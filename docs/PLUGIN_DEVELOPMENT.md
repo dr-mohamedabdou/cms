@@ -132,6 +132,8 @@ final class Plugin implements PluginInterface, InstallablePluginInterface
 
 **`PluginContext`** gives `slug()`, `version()`, `path()`, `site()` (`SiteContext`), `clock()`, `logger()` (channel `plugin.{slug}`), `translate()`, `settings()` and `http()` to every plugin, and the capability-guarded services in §3. `http()` renders the plugin's templates (`admin()` inside the admin layout, `render()`), builds `json()`, `html()` and `redirect()` responses, and reads `input()`, `inputList()` (a `name[]` field such as a checkbox group, as strings), `parameter()` and `flash()` messages. `download($filename, $contentType, $body)` returns a file as an attachment, with the file name reduced to letters, digits, `.`, `-` and `_`, `X-Content-Type-Options: nosniff` and `Cache-Control: no-store`. Admin forms must include the CSRF field that the admin layout provides; POST requests without it get 419.
 
+**`formatDate($value, $language, $dateStyle = 'medium', $timeStyle = 'none')`** (ADR-038) formats a date and time in the site's time zone and the given language with the core's ICU formatter; the styles are `none`, `short`, `medium`, `long` and `full`. Print machine-readable times in `<time datetime>` beside it.
+
 **`visitor()`** (capability `routes.public`, since Phase 14, ADR-033) is for plugins that take input on the public site. Every POST outside `/api` must carry the session's CSRF token as `_csrf`, including a plugin's public routes, so a public form needs `$context->visitor()->csrfToken()`. The visitor also keeps values for one visitor in the session, under the plugin's own prefix: `put($key, $value)` (null, scalars and arrays of them, at most 64 KiB as JSON), `get($key)` and `pull($key)`, which removes the value (for errors and entered values shown once after a redirect). `path()` is the current route path, a safe return address for `redirect()`, and `url($path)` gives a site path with the directory the site is served from, for links and form actions in templates that do not get `base_path`. `attempt($name, $max, $seconds)` counts one try for the visitor's address and returns false once `$max` tries were made in the window; the plugin never sees the address. Keys and names match `/^[a-z0-9_.-]{1,64}$/D`. A page that uses the session (`csrfToken()`, `put()`) gives the visitor a session cookie and is therefore not stored in the page cache. Outside a web request `active()` is false and nothing is kept.
 
 **Scheduled tasks** run as the system actor from `bin/cms schedule:run` (cron) or the pseudo-cron, at most as often as their frequency: `every_minute`, `every_five_minutes`, `hourly`, `daily` or `weekly` (UTC). A task name is 1–48 characters of `a-z`, `0-9`, `_` and `-`. All tasks of one run share a budget of under a minute, so keep each run short and continue next time. A task that throws is recorded as failed on *System → Health* and retried at its next time; it does not disable the plugin. Tasks of inactive plugins do not run.
@@ -187,7 +189,7 @@ A filter handler receives the value, the plugin's `PluginContext`, then the argu
 
 Filters with a higher priority run first; equal priorities run in registration order. A filter that throws is skipped (the value passes through unchanged) and logged.
 
-Theme hooks `theme.head` and `theme.body_end` let a plugin add HTML where a theme calls `{{ hook('head') }}` and `{{ hook('body_end') }}`. The handler receives the variables the theme passes plus `language`. Its output is trusted HTML, so a plugin must escape what it prints. Link to the plugin's published assets rather than printing inline scripts or styles, which the Content Security Policy blocks.
+Theme hooks `theme.head` and `theme.body_end` let a plugin add HTML where a theme calls `{{ hook('head') }}` and `{{ hook('body_end') }}`, and `theme.card_meta` (`Filters::HOOK_CARD_META`, ADR-038) where a card in an archive or list calls `{{ hook('card_meta', {item: entry}) }}`: `item` is the card's item (`uuid`, `type`, `url`, `fields`, `published_at`), and a theme shows non-empty output in place of the publish date, so a handler returns `''` for items that are not its own. The handler receives the variables the theme passes plus `language`. Its output is trusted HTML, so a plugin must escape what it prints. Link to the plugin's published assets rather than printing inline scripts or styles, which the Content Security Policy blocks.
 
 Events that are designed but not delivered yet (for example `*.saving`, `user.created`, `system.updated`, `schedule.run`) are not part of this version's API.
 
@@ -444,6 +446,8 @@ A content item:
 
 Blocks use the stored block format: `{"type": "paragraph", "attrs": {"text": "…"}}`. `status` is `published` (the default) or `draft`.
 
+Content for a module's type names the module with `"plugin": "events"` (ADR-038). When that plugin is not active the item is skipped and the report notes it once, so the pack still applies; nothing in the pack may reference such an item. A field value may be a date counted from the day the pack is applied, in the site's time zone, `{"$date": "+21 days 10:00"}` (`+` or `-`, up to 999 days, an optional 24-hour time), so sample events stay in the future.
+
 ### 9.2 Rules
 
 - **Data only.** A pack contains JSON and images. Every file it names must be a regular file inside the pack: absolute paths, `..` and symbolic links are refused. Unknown properties are refused, and nothing in a pack runs as code.
@@ -500,8 +504,10 @@ Plugins and themes are distributed the same way (ADR-029).
 | `['data', 'web']` | any of the values (at most 50) |
 | `['gte' => 'now', 'lt' => '2027-01-01']` | a range; operators `gte`, `gt`, `lte`, `lt` |
 
-Dates and times are ISO 8601 (a time without an offset is UTC) or `"now"`. A condition matches when any of a multi-value field's values does; at most 10 conditions. `$sort` is `published`, `title` or an indexed field key, with `-` in front for descending; items without a value come last. Themes have the same in `query()` (THEME_DEVELOPMENT.md) and the content API in `filter[field.key]` and `sort` (API_DOCUMENTATION.md).
+A range may add `'or_none' => true` to also match items that have no value for the field, such as vacancies without a closing date (`['closes' => ['gte' => 'now', 'or_none' => true]]`). Dates and times are ISO 8601 (a time without an offset is UTC) or `"now"`. A condition matches when any of a multi-value field's values does; at most 10 conditions. `$sort` is `published`, `title` or an indexed field key, with `-` in front for descending; items without a value come last. Themes have the same in `query()` (THEME_DEVELOPMENT.md) and the content API in `filter[field.key]` and `sort` (API_DOCUMENTATION.md).
 
 ```php
 $upcoming = $context->content()->query('event', 'en', ['end' => ['gte' => 'now']], 'start', 5);
 ```
+
+The first-party `events` and `jobs` modules (`extensions/plugins/events/`, `extensions/plugins/jobs/`) are worked examples: a content type with field groups and archive views (THEME_DEVELOPMENT.md), blocks that call `query()`, the `content.render.blocks` and `seo.structured_data` filters, the `theme.card_meta` hook, a transition guard (`events`) and a public route that returns iCalendar files.
