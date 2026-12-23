@@ -34,11 +34,23 @@ final readonly class ContentGateway implements ContentGatewayInterface
         return $this->resource->many($this->public->list($language, [$type], null, '', $limit, 0)['items']);
     }
 
-    public function query(string $type, string $language, array $where, string $sort, int $limit, int $offset): array
+    public function query(string $type, string $language, array $where, string $sort, int $limit, int $offset, string $search = ''): array
     {
-        $result = $this->public->list($language, [$type], null, '', $limit, $offset, $this->public->filter([$type], $where, $sort), $sort);
+        $result = $this->public->list($language, [$type], null, $search, $limit, $offset, $this->public->filter([$type], $where, $sort), $sort);
 
         return ['items' => $this->resource->many($result['items']), 'total' => $result['total']];
+    }
+
+    public function tree(string $type, string $language, ?string $root, int $depth): array
+    {
+        $tree = $this->public->tree($language, $type, $root, $depth);
+        $items = $this->resource->many(array_column($tree, 'item'));
+        $result = [];
+        foreach ($tree as $i => $entry) {
+            $result[] = $items[$i] + ['parent' => $entry['item']->parentUuid, 'depth' => $entry['depth']];
+        }
+
+        return $result;
     }
 
     public function create(string $type, string $language, array $input): array

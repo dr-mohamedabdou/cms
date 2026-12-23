@@ -31,7 +31,15 @@ interface ContentGatewayInterface
      *
      * @throws \Cms\Contracts\Validation\ValidationException
      */
-    public function query(string $type, string $language, array $where, string $sort, int $limit, int $offset): array;
+    public function query(string $type, string $language, array $where, string $sort, int $limit, int $offset, string $search = ''): array;
+
+    /**
+     * Live, public items of a hierarchical type in tree order, each with
+     * "parent" (UUID or null) and "depth".
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function tree(string $type, string $language, ?string $root, int $depth): array;
 
     /**
      * @param array<string, mixed> $input

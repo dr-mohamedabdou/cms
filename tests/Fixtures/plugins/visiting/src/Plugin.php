@@ -34,6 +34,8 @@ final class Plugin implements PluginInterface
             'token' => $visitor->csrfToken(),
             'kept' => $visitor->pull('message'),
             'again' => $visitor->get('message'),
+            'q' => $visitor->query('q'),
+            'letter' => $visitor->query('letter'),
         ]);
     }
 

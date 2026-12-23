@@ -31,6 +31,15 @@ interface Visitor
     public function path(): string;
 
     /**
+     * A query-string parameter of the current request (ADR-039), for blocks
+     * that offer a GET search form: the value as text, without control
+     * characters, at most 200 characters; "" when it is absent, not a single
+     * value, not UTF-8, or outside a request. Names match
+     * /^[a-z0-9_.-]{1,64}$/D. Print it escaped, like any visitor input.
+     */
+    public function query(string $name): string;
+
+    /**
      * The address of a site path ("/forms/submit/…") as a link or form
      * action: the path with the directory the site is served from.
      */

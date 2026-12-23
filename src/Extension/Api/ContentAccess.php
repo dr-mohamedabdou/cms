@@ -34,7 +34,9 @@ interface ContentAccess
      * value (equal), null (no value), a list (any of them, at most 50) or
      * operators: ["gte" => ..., "lt" => ...]. Dates and times are ISO 8601
      * strings or "now". $sort is "published", "title" or an indexed field
-     * key, with "-" in front for descending. $limit is 1 to 50.
+     * key, with "-" in front for descending. $limit is 1 to 50. $search
+     * (ADR-039), when not empty, keeps items whose title or summary
+     * contains it (at most 100 characters are used).
      *
      * @param array<string, mixed> $where
      *
@@ -42,7 +44,20 @@ interface ContentAccess
      *
      * @throws \Cms\Contracts\Validation\ValidationException a field that is not indexed, or a value of the wrong kind
      */
-    public function query(string $type, string $language, array $where = [], string $sort = '-published', int $limit = 10, int $offset = 0): array;
+    public function query(string $type, string $language, array $where = [], string $sort = '-published', int $limit = 10, int $offset = 0, string $search = ''): array;
+
+    /**
+     * Live, public items of a hierarchical type in a language, in tree
+     * order (ADR-039): each item in the representation of find(), plus
+     * "parent" (its parent's UUID, or null) and "depth" (0 for $root, or for
+     * top-level items when $root is null). Children follow their parent by
+     * menu order and title. An item whose parent is not live and public is
+     * left out with what lies under it. At most 500 items, $depth 0 to 10;
+     * an unknown or hidden $root gives an empty list.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function tree(string $type, string $language, ?string $root = null, int $depth = 6): array;
 
     /**
      * The content types (ADR-035): key, name by locale, whether items form a

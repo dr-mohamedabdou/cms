@@ -43,6 +43,24 @@ final class PluginVisitorTest extends ExtensionTestCase
         self::assertSame(419, $client->post('/visiting/keep', ['text' => 'x'], false)->getStatusCode(), 'The core CSRF check applies');
     }
 
+    public function testAVisitorReadsTheQueryString(): void
+    {
+        $this->activate();
+        $client = $this->client();
+
+        $shown = $this->json($client->get('/visiting?q=' . rawurlencode("نادية\t<b>") . '&letter[]=a'));
+        self::assertSame('نادية<b>', $shown['q'], 'Control characters are dropped; escaping is left to the template.');
+        self::assertSame('', $shown['letter'], 'A list is not a single value.');
+        $shown = $this->json($client->get('/visiting?q=' . str_repeat('ب', 300)));
+        self::assertIsString($shown['q']);
+        self::assertSame(200, mb_strlen($shown['q']));
+        self::assertSame('', $this->json($client->get('/visiting?q=%FF'))['q'], 'Not UTF-8.');
+        self::assertSame('', $this->json($client->get('/visiting'))['q']);
+
+        $this->expectException(\InvalidArgumentException::class);
+        (new \Cms\Extension\Runtime\Services\VisitorService('visiting', $this->app))->query('Bad Name');
+    }
+
     public function testTheVisitorNeedsThePublicRoutesCapability(): void
     {
         $this->placePlugin(self::FIXTURES . '/patterned');

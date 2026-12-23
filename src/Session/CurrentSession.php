@@ -16,11 +16,29 @@ final class CurrentSession
     private string $path = '';
     private string $basePath = '';
 
-    public function set(?Session $session, string $path = '', string $basePath = ''): void
+    /** @var array<array-key, mixed> */
+    private array $query = [];
+
+    /**
+     * @param array<array-key, mixed> $query the request's query parameters
+     */
+    public function set(?Session $session, string $path = '', string $basePath = '', array $query = []): void
     {
         $this->session = $session;
         $this->path = $session === null ? '' : $path;
         $this->basePath = $session === null ? '' : $basePath;
+        $this->query = $session === null ? [] : $query;
+    }
+
+    /**
+     * A query parameter of the request (ADR-039): its value when it is a
+     * single string, otherwise "".
+     */
+    public function query(string $name): string
+    {
+        $value = $this->query[$name] ?? '';
+
+        return is_string($value) ? $value : '';
     }
 
     public function session(): ?Session

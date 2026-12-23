@@ -17,6 +17,7 @@ final readonly class VisitorService implements Visitor
 {
     private const string KEY = '/^[a-z0-9_.-]{1,64}$/D';
     private const int MAX_VALUE_BYTES = 65_536;
+    private const int MAX_QUERY_LENGTH = 200;
 
     public function __construct(private string $slug, private Application $app) {}
 
@@ -33,6 +34,18 @@ final readonly class VisitorService implements Visitor
     public function path(): string
     {
         return $this->current()->path();
+    }
+
+    public function query(string $name): string
+    {
+        if (preg_match(self::KEY, $name) !== 1) {
+            throw new \InvalidArgumentException('Query parameter names match /^[a-z0-9_.-]{1,64}$/D.');
+        }
+        $value = $this->current()->query($name);
+        // Control characters never belong in a search box; the length is bounded.
+        $value = (string) preg_replace('/[\x00-\x1F\x7F]/u', '', $value);
+
+        return mb_check_encoding($value, 'UTF-8') ? mb_substr($value, 0, self::MAX_QUERY_LENGTH) : '';
     }
 
     public function url(string $path): string

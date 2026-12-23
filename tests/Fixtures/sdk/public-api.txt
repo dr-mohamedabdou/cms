@@ -244,7 +244,8 @@ interface Cms\Extension\Api\ContentAccess
     public function find(string $uuid): ?array
     public function latest(string $type, string $language, int $limit = 10): array
     public function outline(string $type, string $language, int $limit = 200): array
-    public function query(string $type, string $language, array $where = [], string $sort = '-published', int $limit = 10, int $offset = 0): array
+    public function query(string $type, string $language, array $where = [], string $sort = '-published', int $limit = 10, int $offset = 0, string $search = ''): array
+    public function tree(string $type, string $language, ?string $root = null, int $depth = 6): array
     public function types(): array
     public function update(string $uuid, array $input): array
 interface Cms\Extension\Api\ContentModel
@@ -345,6 +346,7 @@ interface Cms\Extension\Api\Http\Visitor
     public function path(): string
     public function pull(string $key): mixed
     public function put(string $key, mixed $value): void
+    public function query(string $name): string
     public function url(string $path): string
 interface Cms\Extension\Api\InstallablePluginInterface
     public function install(Cms\Extension\Api\PluginContext $context): void

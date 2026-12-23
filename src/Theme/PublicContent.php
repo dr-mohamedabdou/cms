@@ -24,6 +24,11 @@ final readonly class PublicContent
 {
     public const int MAX_LIMIT = 50;
 
+    /** Items in one tree() answer, and its deepest level (ADR-039). */
+    public const int MAX_TREE = 500;
+
+    public const int MAX_DEPTH = 10;
+
     /** Orders by a core column; any other sort names an indexed field. */
     public const array SORTS = ['published' => 'COALESCE(i.`published_at`, i.`publish_at`, i.`created_at`) ASC', '-published' => 'COALESCE(i.`published_at`, i.`publish_at`, i.`created_at`) DESC', 'title' => 'i.`title` ASC', '-title' => 'i.`title` DESC'];
 
@@ -99,5 +104,89 @@ final readonly class PublicContent
         $ids = array_map(static fn(array $row): int => Row::int($row, 'id'), $rows);
 
         return ['items' => $this->items->findManyById($ids), 'total' => $total];
+    }
+
+    /**
+     * The live, public items of a hierarchical type in one language, in
+     * tree order (ADR-039): children follow their parent, by menu order
+     * and title. An item whose parent is not live and public is left out
+     * with its descendants. With a root, only that item and what lies
+     * under it; depth counts from 0 at the root, or at the top-level items.
+     *
+     * @return list<array{item: ContentItem, depth: int}>
+     */
+    public function tree(string $language, string $type, ?string $rootUuid, int $depth, int $limit = self::MAX_TREE): array
+    {
+        $items = $this->db->quoteTable('content_items');
+        $types = $this->db->quoteTable('content_types');
+        $rows = $this->db->select(
+            "SELECT i.`id`, i.`parent_id` FROM {$items} i JOIN {$types} t ON t.`id` = i.`content_type_id`"
+            . " WHERE t.`key` = ? AND t.`is_hierarchical` = 1 AND i.`language_code` = ? AND i.`visibility` = 'public' AND " . LiveCondition::sql('i')
+            . ' ORDER BY i.`menu_order` ASC, i.`title` ASC, i.`id` ASC LIMIT ' . (self::MAX_TREE * 4),
+            [$type, $language, ...LiveCondition::bindings($this->clock)],
+        );
+        $children = [];
+        $present = [];
+        foreach ($rows as $row) {
+            $present[Row::int($row, 'id')] = true;
+        }
+        foreach ($rows as $row) {
+            $parent = Row::nullableInt($row, 'parent_id');
+            $children[$parent ?? 0][] = Row::int($row, 'id');
+        }
+        $roots = $children[0] ?? [];
+        if ($rootUuid !== null) {
+            $root = $this->items->findByUuid($rootUuid);
+            if ($root === null || !isset($present[$root->id]) || $root->language !== $language) {
+                return [];
+            }
+            $roots = [$root->id];
+        }
+        $depth = max(0, min(self::MAX_DEPTH, $depth));
+        $limit = max(1, min(self::MAX_TREE, $limit));
+        $ordered = $this->walk($roots, $children, $depth, $limit);
+        $byId = [];
+        foreach ($this->items->findManyById(array_keys($ordered)) as $item) {
+            $byId[$item->id] = $item;
+        }
+        $tree = [];
+        foreach ($ordered as $id => $level) {
+            if (isset($byId[$id])) {
+                $tree[] = ['item' => $byId[$id], 'depth' => $level];
+            }
+        }
+
+        return $tree;
+    }
+
+    /**
+     * Depth-first order from the roots, down to $depth, at most $limit items.
+     *
+     * @param list<int> $roots
+     * @param array<int, list<int>> $children
+     *
+     * @return array<int, int> item id => depth
+     */
+    private function walk(array $roots, array $children, int $depth, int $limit): array
+    {
+        $ordered = [];
+        $stack = [];
+        foreach (array_reverse($roots) as $root) {
+            $stack[] = [$root, 0];
+        }
+        while ($stack !== [] && count($ordered) < $limit) {
+            [$id, $level] = array_pop($stack);
+            if (isset($ordered[$id])) {
+                continue;
+            }
+            $ordered[$id] = $level;
+            if ($level < $depth) {
+                foreach (array_reverse($children[$id] ?? []) as $child) {
+                    $stack[] = [$child, $level + 1];
+                }
+            }
+        }
+
+        return $ordered;
     }
 }
