@@ -5,8 +5,9 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-23_
 
 ## Current phase
-**Phase 20 (Release 2): Staff directory and organization chart. Approved on 2026-12-23.** The next Release 2 phase waits for the owner's choice.
+**Phase 21 (Release 2): Document management. In progress.**
 - Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, Phases 10, 11 and 12 on 2026-12-13, Phases 13, 14, 15 and 16 on 2026-12-21, and Phases 17, 18, 19 and 20 on 2026-12-23 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
+- Phase 21 scope, choices and exit criteria: [ADR-040](DECISIONS.md#adr-040-phase-21-document-management-scope-and-implementation-choices). The owner approved Phase 20 and chose document management on 2026-12-23: one first-party module with documents as a content type (reference, issue date, version, status and replacement), a filterable library block, with term listing, filtering by term and read-only public media added to the plugin API.
 - Phase 20 scope, choices and exit criteria: [ADR-039](DECISIONS.md#adr-039-phase-20-staff-directory-and-organization-chart-scope-and-implementation-choices). The owner approved Phase 19 and chose the staff directory and organization chart on 2026-12-23: one first-party module with people and departments as content types, a searchable people block and an organization chart, with GET input for blocks, text search in `query()` and public trees added to the plugin API.
 - Phase 19 scope, choices and exit criteria: [ADR-038](DECISIONS.md#adr-038-phase-19-events-and-jobs-scope-and-implementation-choices). The owner approved Phase 18 and chose events and jobs on 2026-12-23: two first-party modules on content types, with listing by field, item context for plugin filters and structured data added to the plugin API.
 - Phase 18 scope, choices and exit criteria: [ADR-037](DECISIONS.md#adr-037-phase-18-developer-sdk-scope-and-implementation-choices). The owner approved Phase 17 and chose the developer SDK on 2026-12-23: the `cms/testing` kit for plugin tests, the `make:plugin`, `make:theme`, `make:block` and `make:migration` commands (development only), a generated API reference and a guard on the public API.
@@ -40,6 +41,20 @@ _Last updated: 2026-12-23_
 | 18. Developer SDK (Release 2) | **In progress** (owner-approved) | All five ADR-037 exit criteria met and CI green (9071646, 15 jobs). Approved 2026-12-23. Not marked Complete: the Arabic strings the generators write are not natively reviewed, and a plugin kept in its own repository (a Composer path repository to a CMS checkout) is documented but not tested. |
 | 19. Events and jobs (Release 2) | Approved | ADR-038. See the Phase 19 checklist |
 | 20. Staff directory and organization chart (Release 2) | Approved | ADR-039. See the Phase 20 checklist |
+| 21. Document management (Release 2) | **In progress** | Scope recorded in ADR-040. See the Phase 21 checklist |
+
+## Phase 21 checklist
+
+| Item | Status | Evidence |
+|---|---|---|
+| ADR-040 scope | Done | DECISIONS.md |
+| Plugin API: `ContentAccess::terms()`, `taxonomy:{key}` in `query()`, `PluginContext::media()` | Not started | |
+| Documents module: type, categories, details, statuses and replacements, structured data, settings | Not started | |
+| Library block (text, reference, category, year, status, paging) | Not started | |
+| Starter-pack samples | Not started | |
+| Tests, E2E, performance | Not started | |
+| Documentation | Not started | |
+| Exit criteria 1 to 5 (ADR-040) | Not met | |
 
 ## Phase 20 checklist
 
