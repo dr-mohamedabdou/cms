@@ -40,13 +40,13 @@ _Last updated: 2026-12-23_
 | Item | Status | Evidence / notes |
 |---|---|---|
 | ADR-036: scope, decisions, exit criteria | Done | Owner approved Phase 16 and chose reporting on 2026-12-21 |
-| Core: report framework, time buckets, SVG charts, streamed CSV and JSON Lines exports, `report:export` | Not started | |
-| Core reports: content overview, content activity, user activity, audit, media; `audit.export` | Not started | |
-| Plugin seam `reports`; workflows *Review times* | Not started | |
-| Tests (integration, authorization, performance) | Not started | |
-| E2E (keyboard, no JavaScript, ar and en), axe | Not started | |
-| Documentation | Not started | |
-| Exit criteria 1 to 5 (ADR-036) | Not met | |
+| Core: report framework, time buckets, SVG charts, streamed CSV and JSON Lines exports, `report:export` | Done | `Cms\Report` (`ReportRegistry`, `ReportService`, `FilterParser`, `TimeBuckets`, `QueryRows`, `Export\CsvWriter`, `Export\GeneratorStream`, `Command\ReportExportCommand`), contract `Cms\Contracts\Report\`, `Admin\Http\Report\ReportController`, `Admin\Report\ReportPresenter`; migration `2026_12_23_100000` (indexes) |
+| Core reports: content overview, content activity, user activity, audit, media; `audit.export` | Done | `Report\Reports\*`; permissions `reports.content`, `reports.users`, `audit.export` (dangerous) |
+| Plugin seam `reports`; workflows *Review times* | Done | `PluginRegistrar::report()`, capability `reports`; workflows module 1.1.0 (`ReviewTimesReport`, level log table `p_workflows_levels`, permission `workflows.reports`) |
+| Tests (integration, authorization, performance) | Done | `ContentReportsTest` (5), `AuditAndUsersReportTest` (3, including offline re-verification of the hash chain from a JSON Lines export), `TimeBucketsTest` (5: daylight-saving start and end, a :30 offset, weeks by locale, months), `ReportRegistryTest` (3), `WorkflowsModuleTest` (+2: review times, seam refusals), `AuthorizationMatrixTest`, `ReportPerformanceTest` (`performance` group: overview 273 ms, activity 290 ms and 328 ms with 50,000 items; a 100,000-row audit export with 3.2 MB extra peak memory). Regressions found and fixed while testing: binary UUIDs in report rows, an export containing its own audit entry, and a missing translation for the roles screen's new permission group |
+| E2E (keyboard, no JavaScript, ar and en), axe | Done | `specs/reports.spec.js` (keyboard filters and a CSV download, the audit JSON Lines export through sudo, an editor's Arabic report without JavaScript, axe), every report screen in the `admin.spec.js` sweep, `editor.spec.js` menu; full suite 47 passed locally. axe found the figures' definition list nested too deep (fixed) |
+| Documentation | Done | ADMIN_GUIDE §9d and §12, SECURITY §7 (verifying an export), ARCHITECTURE §6.12b, DATABASE_SCHEMA (indexes, workflows level log), PLUGIN_DEVELOPMENT §3 and §6c, CHANGELOG, ADR-036 amendments, CLAUDE.md |
+| Exit criteria 1 to 5 (ADR-036) | Met locally; CI pending | `composer check` and the full E2E suite green locally. Not verified by a person: Arabic texts (native review) and a screen-reader pass over the report screens and the chart |
 
 ## Phase 16 checklist
 

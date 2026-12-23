@@ -1,0 +1,117 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+<p>{{ i18n.t(report.description) }}</p>
+{{ f.errors(i18n, errors, {from: 'reports.filter.from', to: 'reports.filter.to', group: 'reports.filter.group', type: 'reports.filter.type', language: 'reports.filter.language', days: 'reports.filter.days', action: 'audit.field.action', actor_type: 'reports.column.actor_type', actor: 'audit.field.actor', subject_type: 'reports.column.subject_type'}) }}
+{% if filters is not empty %}
+<form method="get" action="{{ base_path }}{{ report.path }}" class="card card-body mb-4" aria-labelledby="filters-title">
+    <h2 class="h6" id="filters-title">{{ i18n.t('reports.filters') }}</h2>
+    <div class="row g-3">
+        {% if 'period' in filters %}
+        <div class="col-sm-6 col-lg-3">{{ f.field(i18n, values, errors, 'from', 'reports.filter.from', 'date', {required: 'required'}) }}</div>
+        <div class="col-sm-6 col-lg-3">{{ f.field(i18n, values, errors, 'to', 'reports.filter.to', 'date', {required: 'required'}) }}</div>
+        {% endif %}
+        {% if 'group' in filters %}
+        <div class="col-sm-6 col-lg-3">{{ f.select(i18n, values, errors, 'group', 'reports.filter.group', options.group) }}</div>
+        {% endif %}
+        {% if 'type' in filters %}
+        <div class="col-sm-6 col-lg-3">{{ f.select(i18n, values, errors, 'type', 'reports.filter.type', options.type) }}</div>
+        {% endif %}
+        {% if 'language' in filters %}
+        <div class="col-sm-6 col-lg-3">{{ f.select(i18n, values, errors, 'language', 'reports.filter.language', options.language) }}</div>
+        {% endif %}
+        {% if 'days' in filters %}
+        <div class="col-sm-6 col-lg-3">{{ f.field(i18n, values, errors, 'days', 'reports.filter.days', 'number', {min: 1, max: 3650, inputmode: 'numeric'}, 'reports.filter.days_hint') }}</div>
+        {% endif %}
+        {% if 'audit' in filters %}
+        <div class="col-sm-6 col-lg-3">{{ f.field(i18n, values, errors, 'action', 'audit.field.action', 'text', {dir: 'ltr', maxlength: 128}, 'audit.hint.action') }}</div>
+        <div class="col-sm-6 col-lg-3">{{ f.select(i18n, values, errors, 'actor_type', 'reports.column.actor_type', options.actor_type) }}</div>
+        <div class="col-sm-6 col-lg-3">{{ f.field(i18n, values, errors, 'actor', 'audit.field.actor', 'text', {maxlength: 128}) }}</div>
+        <div class="col-sm-6 col-lg-3">{{ f.field(i18n, values, errors, 'subject_type', 'reports.column.subject_type', 'text', {dir: 'ltr', maxlength: 64}) }}</div>
+        {% endif %}
+    </div>
+    <div><button type="submit" class="btn btn-primary">{{ i18n.t('reports.apply') }}</button></div>
+</form>
+{% endif %}
+
+{% if view.figures is not empty %}
+<h2 class="visually-hidden">{{ i18n.t('reports.summary') }}</h2>
+<dl class="d-flex flex-wrap gap-3 mb-4">
+    {% for figure in view.figures %}
+    <div class="border rounded p-3 bg-body flex-fill">
+        <dt class="small text-body-secondary fw-normal">{{ figure.label }}</dt>
+        <dd class="fs-4 fw-semibold mb-0">{{ figure.value }}</dd>
+    </div>
+    {% endfor %}
+</dl>
+{% endif %}
+
+{% if view.chart %}
+<figure class="mb-4">
+    <svg class="report-chart w-100 text-primary" viewBox="0 0 {{ view.chart.width }} {{ view.chart.height + 24 }}" role="img" aria-labelledby="chart-title chart-note" focusable="false">
+        <title id="chart-title">{{ view.chart.title }}</title>
+        <line x1="0" y1="{{ view.chart.height }}" x2="{{ view.chart.width }}" y2="{{ view.chart.height }}" stroke="currentColor" stroke-opacity="0.4"/>
+        {% for bar in view.chart.bars %}
+        <rect x="{{ bar.x }}" y="{{ bar.y }}" width="{{ bar.width }}" height="{{ bar.height }}" fill="currentColor"><title>{{ bar.title }}</title></rect>
+        {% endfor %}
+        {% for tick in view.chart.axis %}
+        <text x="{{ tick.x }}" y="{{ view.chart.height + 18 }}" text-anchor="middle" font-size="12" fill="currentColor">{{ tick.text }}</text>
+        {% endfor %}
+    </svg>
+    <figcaption class="small text-body-secondary" id="chart-note">{{ i18n.t('reports.chart.note', {max: view.chart.max}) }}</figcaption>
+</figure>
+{% endif %}
+
+{% for table in view.tables %}
+<section class="mb-5" aria-labelledby="table-{{ table.key }}">
+    <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-2">
+        <h2 class="h5 mb-0" id="table-{{ table.key }}">{{ table.title }}</h2>
+        {% if report.can_export and table.total > 0 %}
+        <p class="mb-0 small">
+            <span class="visually-hidden">{{ table.title }}: </span>
+            <a href="{{ base_path }}{{ report.path }}/export?{{ query|merge({table: table.key, format: 'csv'})|url_encode }}">{{ i18n.t('reports.export.csv') }}</a>
+            · <a href="{{ base_path }}{{ report.path }}/export?{{ query|merge({table: table.key, format: 'jsonl'})|url_encode }}">{{ i18n.t('reports.export.jsonl') }}</a>
+            {% if report.export_sudo %}<span class="text-body-secondary">({{ i18n.t('reports.export.sudo') }})</span>{% endif %}
+        </p>
+        {% endif %}
+    </div>
+    {% if table.total == 0 %}
+    <p>{{ table.empty }}</p>
+    {% else %}
+    <p class="small text-body-secondary">{{ i18n.t('reports.rows', {count: table.total}) }}</p>
+    <div class="table-responsive">
+    <table class="table table-sm align-top bg-body">
+        <caption class="visually-hidden">{{ table.title }}</caption>
+        <thead>
+            <tr>
+                {% for column in table.columns %}
+                <th scope="col"{% if column.numeric %} class="text-end"{% endif %}>{{ column.label }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in table.rows %}
+            <tr>
+                {% for cell in row %}
+                {% if loop.first %}<th scope="row" class="fw-normal{% if cell.numeric %} text-end{% endif %}">{% else %}<td{% if cell.numeric %} class="text-end"{% endif %}>{% endif %}
+                {% if cell.href %}<a href="{{ base_path }}{{ cell.href }}">{{ cell.text }}</a>{% else %}{{ cell.text }}{% endif %}
+                {% if loop.first %}</th>{% else %}</td>{% endif %}
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% if table.pages > 1 %}
+    <nav aria-label="{{ i18n.t('reports.pages', {table: table.title}) }}">
+        <ul class="pagination flex-wrap">
+            {% if table.page > 1 %}<li class="page-item"><a class="page-link" href="{{ base_path }}{{ report.path }}?{{ query|merge({(table.key ~ '_page'): table.page - 1})|url_encode }}">{{ i18n.t('reports.previous') }}</a></li>{% endif %}
+            <li class="page-item disabled"><span class="page-link">{{ i18n.t('reports.page_of', {page: table.page, pages: table.pages}) }}</span></li>
+            {% if table.page < table.pages %}<li class="page-item"><a class="page-link" href="{{ base_path }}{{ report.path }}?{{ query|merge({(table.key ~ '_page'): table.page + 1})|url_encode }}">{{ i18n.t('reports.next') }}</a></li>{% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

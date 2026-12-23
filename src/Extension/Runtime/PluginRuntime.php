@@ -178,6 +178,16 @@ final class PluginRuntime
     }
 
     /**
+     * A plugin's report, built like a search backend.
+     *
+     * @param class-string<\Cms\Contracts\Report\ReportInterface> $class
+     */
+    public function report(string $slug, string $class): \Cms\Contracts\Report\ReportInterface
+    {
+        return $this->contextual($slug, $class, 'report');
+    }
+
+    /**
      * @template T of object
      *
      * @param class-string<T> $class

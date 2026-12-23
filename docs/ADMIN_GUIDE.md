@@ -122,6 +122,20 @@ The Approval workflows module (a plugin shipped with the CMS, ADR-035) makes ite
 - **Publishing around a review:** an item a plan covers cannot be published straight from a draft, except by holders of *Publish without the review*. Changes to an item that is already published are not reviewed again.
 - **Turning it off:** deactivating the module removes the control at once (the extensions screen says so before you confirm): items in review can then be approved by anyone with the publish permission. Plans and reviews in progress are kept until the module is uninstalled.
 
+## 9d. Reports
+
+*Reports* (a section of the admin menu, Phase 17, ADR-036) summarises what the site holds, what changed and who signed in. Every report is one screen: filters at the top, a summary, a bar chart where it helps, and tables. Each chart has a text title and sits next to a table with the same numbers. Dates are shown in the site's time zone, and weeks start on the first day of the week of your language.
+
+- **Who sees what:** *View content reports* (`reports.content`, Administrators and Editors) opens *Content overview*, *Content activity* and *Media*. *View user reports* (`reports.users`, Administrators) opens *User activity*. *Read the audit log* (`audit.read`) opens *Audit*. Item titles are listed only to people who may view content; others still see the counts. People are shown by name, never by e-mail address.
+- **Content overview:** items by type and status and by language (trash left out), translation coverage per type and language, published items not updated for a number of days (365 unless you set *Days*), items due to be unpublished within 30 days, and items with no owner.
+- **Content activity:** over a period of at most 366 days (the last 30 days by default), items created, revisions saved, items published and review steps (submitted, approved, rejected), by day, week or month and by type, and the 20 people who saved the most revisions. Items trashed since still count.
+- **User activity:** sign-ins, failed sign-ins and lockouts in the period; accounts by role and status; active accounts with no sign-in for a number of days (90 by default), without two-step verification, and locked now.
+- **Audit:** counts by action and by day, and the matching entries, newest first. Filter by action (`content` matches `content` and everything under it, such as `content.updated`), actor type, actor and subject type. The *Audit log* screen and *Verify* are unchanged.
+- **Media:** files and space used by kind and by disk, the 50 largest files and the files no content uses.
+- **Review times** (with the Approval workflows module, *View the review times report*, `workflows.reports`, Administrators): per plan and level, the reviews started in the period and how they ended (approved, rejected, restarted by an edit, or still open), the median time to approve a level and the time within which 90% were approved, and the reminders and escalations sent; per plan, the reviews started and the time from submission to publication. Reviews begun before the module was updated to 1.1.0 are not counted.
+- **Exports:** every table has *Export CSV* and *Export JSON Lines*. CSV opens in spreadsheet programs with Arabic intact; a cell that a spreadsheet would run as a formula starts with an apostrophe. Exports are streamed, so large ones do not slow the site, but the browser stops at 100,000 rows: narrow the filters, or use `php bin/cms report:export` (§12), which has no limit. Every export is recorded in the audit log (`report.exported`). Exporting audit entries needs *Export the audit log* (`audit.export`, Administrators, marked dangerous) and asks for your password; the export holds each entry's hashes, so an auditor can check it against the chain (SECURITY.md §7).
+- **Keyboard and without JavaScript:** filters are a plain form; press *Show report*. Long tables are paged, each on its own.
+
 ## 10. Keeping the site healthy
 
 - **Health** (*System → Health*): PHP and its extensions, the database and pending migrations, writable storage folders, cron, disk space, recent errors in the log, the installation identity, whether private folders can be reached from the web, backups, updates and the integrity of the core files, with what to do about each warning. `php bin/cms health` gives the same answer from a shell. Only a web request can see the web server's document root, so the web-root check runs when you open *System → Health*, and from the dashboard once a day or as soon as the document root changes; the shell, the hourly snapshot and the management API report its last result.
@@ -184,6 +198,7 @@ Where the host gives you a shell (or a cron job, for one-off commands), `php bin
 | `plugin:uninstall` | Uninstall an inactive plugin (its data too, unless --keep-data) |
 | `plugin:upgrade` | Upgrade a plugin to the newer version on disk |
 | `rbac:sync` | Register permissions and system roles defined in code |
+| `report:export` | Export a report table as CSV or JSON Lines, with the report's filters as options and no row limit (`php bin/cms report:export audit entries --format=jsonl --from=2026-01-01 --to=2026-03-31 --output=audit.jsonl`) |
 | `route:list` | List HTTP routes with the permission each requires |
 | `search:rebuild` | Rebuild the search index in batches through scheduled tasks; `--now` rebuilds at once |
 | `search:status` | Show the state of the search index and the engine in use |

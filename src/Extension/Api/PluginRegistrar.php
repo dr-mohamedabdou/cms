@@ -162,4 +162,18 @@ interface PluginRegistrar
      * @param class-string<\Cms\Contracts\Workflow\TransitionGuardInterface> $class
      */
     public function transitionGuard(string $class): void;
+
+    /**
+     * A report under Reports (capability reports, ADR-036). The core renders
+     * it, pages and exports its tables and audits exports; its key becomes
+     * "{slug}-{key}" (the slug with underscores) and it gets a menu entry in the Reports section. The
+     * permission must be one this plugin defined with permission() before.
+     * The class needs a constructor without required arguments, or one whose
+     * only required argument is the PluginContext, and may accept only the
+     * public filters (period, group, type, language).
+     *
+     * @param string $titleKey a translation key of the plugin
+     * @param class-string<\Cms\Contracts\Report\ReportInterface> $class
+     */
+    public function report(string $key, string $titleKey, string $class, string $permission): void;
 }

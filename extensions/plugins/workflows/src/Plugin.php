@@ -20,6 +20,7 @@ final class Plugin implements PluginInterface
     public function register(PluginRegistrar $plugin): void
     {
         $plugin->permission('workflows.manage', ['en' => 'Manage review plans', 'ar' => 'إدارة خطط المراجعة'], false, ['administrator']);
+        $plugin->permission('workflows.reports', ['en' => 'View the review times report', 'ar' => 'عرض تقرير أوقات المراجعة'], false, ['administrator']);
         $plugin->permission('workflows.bypass', ['en' => 'Publish without the review a plan requires', 'ar' => 'النشر دون المراجعة التي تشترطها الخطة'], true, ['administrator']);
 
         $plugin->transitionGuard(ApprovalGuard::class);
@@ -27,6 +28,7 @@ final class Plugin implements PluginInterface
         $plugin->listen(Events::CONTENT_TRANSITION_HELD, [Listeners::class, 'stepped']);
         $plugin->listen(Events::CONTENT_SAVED, [Listeners::class, 'saved']);
         $plugin->task('reminders', 'hourly', [Reminders::class, 'run']);
+        $plugin->report('review_times', 'workflows.report.title', ReviewTimesReport::class, 'workflows.reports');
 
         // Static paths first: a placeholder route must not shadow them.
         $plugin->adminRoute(['GET'], '', [PlansPage::class, 'index'], 'workflows.manage');

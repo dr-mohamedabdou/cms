@@ -75,6 +75,7 @@ The plugin folder is outside the web root, so its PHP files cannot be requested 
 | `search.backend` | `$registrar->searchBackend()`: a search engine administrators can choose in *System → Search* (§6a, since Phase 15) |
 | `workflow.guard` | `$registrar->transitionGuard()`: allow, refuse or hold content workflow steps (§6b, since Phase 16) |
 | `notifications` | `$context->notifications()`: admin notifications to users, optionally by e-mail (§6b, since Phase 16) |
+| `reports` | `$registrar->report()`: a report under *Reports*, with the core's screen, chart, exports and audit (§6c, since Phase 17) |
 
 Administrators review the requested capabilities at activation and grant them as a whole. A method that needs a capability the plugin does not hold throws `CapabilityNotGrantedException`. **These are API boundaries, not a sandbox** (SECURITY.md §8.1).
 
@@ -258,6 +259,21 @@ The class implements `Cms\Contracts\Workflow\TransitionGuardInterface` and has a
 **Choosing people** (capability `users.read`): `$context->users()->search($text, $limit)` lists active users whose display name contains the text (an empty text lists them all, at most 500), as `uuid`, `display_name` and `locale`; e-mail addresses are never searched or returned. `holds($userUuid, $permission)` says whether an active user holds a permission (a super administrator holds every one).
 
 **Content outline** (capability `content.read`, and the acting user needs `content.view`): `$context->content()->types()` lists the content types as `key`, `name` (by language), `hierarchical` and `review` (whether its workflow has an `in_review` state). `outline($type, $language, $limit = 200)` lists the type's items in that language in tree order, as `uuid`, `group` (translation group), `title` and `depth`, for pickers such as "a section of the site".
+
+## 6c. Reports (Phase 17, ADR-036)
+
+A plugin with the `reports` capability adds a report to the admin's *Reports* section. The core draws the screen (filters, figures, an SVG chart beside its table, paged tables), checks the permission, exports every table as CSV or JSON Lines (with the 100,000-row browser limit) and audits each export. The Approval workflows module's *Review times* (`extensions/plugins/workflows/src/ReviewTimesReport.php`) is a worked example.
+
+```php
+$plugin->permission('acme.reports', ['en' => 'View the Acme report', 'ar' => '…'], false, ['administrator']);
+$plugin->report('bookings', 'acme.report.title', BookingsReport::class, 'acme.reports');
+```
+
+- `report($key, $titleKey, $class, $permission)`: `$key` is lower-case letters, digits and `_`; the report's address is `/admin/reports/{slug_with_underscores}-{key}` and it gets a menu entry under *Reports* shown to holders of the permission. `$titleKey` is one of your translation keys (`{slug}.…`). `$permission` must be one the plugin defines with `permission()` before this call; a core permission is refused. `$class` is a class of the plugin's own namespace implementing `Cms\Contracts\Report\ReportInterface`, with a constructor taking nothing or only `PluginContext`.
+- `filters()` returns the filters the report accepts, from `ReportFilter::PUBLIC`: `PERIOD` (from and to dates, at most 366 days, the last 30 by default), `GROUP` (day, week or month), `TYPE` and `LANGUAGE`. A plugin report that asks for another filter, or cannot be built, is left out and logged; the rest of *Reports* still works.
+- `description()` returns a translation key shown under the title.
+- `run(ReportQuery $query): ReportResult` gets the parsed filters: `from` and `to` (UTC instants of local midnights, `to` exclusive), `group`, `type`, `language` (null for all), the site `timezone`, the viewer's `locale` and `contentTitles` (whether the viewer may see item titles; list titles only when it is true). Return `ReportFigure`s (label key, value, type), `ReportTable`s (key, title key, `ReportColumn`s, rows) and optionally one `ReportSeries` for the chart (label and value pairs, which must also be in a table). Column types are text, number, duration (seconds), date-time and date (UTC strings), label (a translation key prefix plus the value) and bytes; a column may link each cell to an admin path with `{column}` placeholders, such as `/admin/content/{type}/{uuid}`, and may be `hidden` from the screen while still exported. Rows are arrays of scalars keyed by column; for large tables implement `ReportRows` (count, slice, iterate) instead of building an array.
+- Read your own tables through `$context->database()` and core data through the public API only. Put the times your report measures into your own tables when you need them (the workflows module 1.1.0 added a level log for this).
 
 ## 7. Database access
 

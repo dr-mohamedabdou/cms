@@ -63,7 +63,8 @@ final class TestClient
             }
         }
 
-        if (preg_match('/name="_csrf" value="([a-f0-9]{64})"/', (string) $response->getBody(), $m) === 1) {
+        // Only pages carry the token; reading a streamed export here would drain it.
+        if (str_contains($response->getHeaderLine('Content-Type'), 'html') && preg_match('/name="_csrf" value="([a-f0-9]{64})"/', (string) $response->getBody(), $m) === 1) {
             $this->token = $m[1];
         }
 

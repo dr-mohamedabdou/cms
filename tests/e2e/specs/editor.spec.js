@@ -8,7 +8,9 @@ test('an editor sees an Arabic admin limited to their permissions', async ({ pag
     // The dashboard, the content screens, the media library, menus, widgets,
     // forms and the review queue; no user, settings, theme, content-model or
     // review-plan screens.
-    await expect(page.locator('#admin-nav a')).toHaveCount(12);
+    await expect(page.locator('#admin-nav a')).toHaveCount(15);
+    await expect(page.locator('#admin-nav a[href="/admin/reports/content_overview"]')).toHaveCount(1);
+    await expect(page.locator('#admin-nav a[href="/admin/reports/audit"]')).toHaveCount(0);
     await expect(page.locator('#admin-nav a[href="/admin/ext/forms"]')).toHaveCount(1);
     await expect(page.locator('#admin-nav a[href="/admin/ext/workflows/queue"]')).toHaveCount(1);
     await expect(page.locator('#admin-nav a[href="/admin/ext/workflows"]')).toHaveCount(0);

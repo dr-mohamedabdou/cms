@@ -1,0 +1,19 @@
+{% extends 'admin/layout.html.twig' %}
+{% block content %}
+{% if reports is empty %}
+<p>{{ i18n.t('reports.none') }}</p>
+{% else %}
+<ul class="list-unstyled row g-3">
+    {% for report in reports %}
+    <li class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title"><a href="{{ base_path }}/admin/reports/{{ report.key }}">{{ i18n.t(report.title) }}</a></h2>
+                {% if report.description %}<p class="card-text mb-0">{{ i18n.t(report.description) }}</p>{% endif %}
+            </div>
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

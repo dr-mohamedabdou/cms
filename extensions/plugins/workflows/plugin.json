@@ -5,11 +5,11 @@
         "en": "Multi-level approvals before content is published: review plans per content type, section and language, named reviewers at each level, a review queue, and reminders when a review is late.",
         "ar": "اعتماد متعدد المستويات قبل نشر المحتوى: خطط مراجعة لكل نوع محتوى وقسم ولغة، ومراجعون محددون في كل مستوى، وقائمة مراجعات، وتذكيرات عند تأخر المراجعة."
     },
-    "version": "1.0.0",
+    "version": "1.1.0",
     "requires": {"cms": ">=0.1", "php": ">=8.3"},
     "autoload": {"psr-4": {"CmsWorkflows\\": "src/"}},
     "entry": "CmsWorkflows\\Plugin",
-    "permissions": ["database", "admin.pages", "workflow.guard", "notifications", "users.read", "content.read", "audit.write", "scheduler"],
+    "permissions": ["database", "admin.pages", "workflow.guard", "notifications", "users.read", "content.read", "audit.write", "scheduler", "reports"],
     "license": "proprietary",
     "author": {"name": "CMS project"}
 }

@@ -20,6 +20,8 @@ use Cms\Foundation\Container\SignedProviderInterface;
 use Cms\Http\Routing\RouteCollector;
 use Cms\Http\Routing\RouteProviderInterface;
 use Cms\I18n\TranslationCatalogProviderInterface;
+use Cms\Report\ReportDefinition;
+use Cms\Report\ReportProviderInterface;
 use Cms\Scheduler\ScheduledTask;
 use Cms\Scheduler\TaskProviderInterface;
 use Cms\Search\SearchBackendProviderInterface;
@@ -50,7 +52,8 @@ final class PluginServiceProvider implements
     TaskProviderInterface,
     PatternProviderInterface,
     SearchBackendProviderInterface,
-    TransitionGuardProviderInterface
+    TransitionGuardProviderInterface,
+    ReportProviderInterface
 {
     private ?Application $app = null;
 
@@ -299,5 +302,24 @@ final class PluginServiceProvider implements
         }
 
         return $factories;
+    }
+
+    public function reports(Application $app): array
+    {
+        $definitions = [];
+        foreach ($this->plugins as $slug => $plugin) {
+            foreach ($plugin->registration->reports as $report) {
+                $class = $report['class'];
+                $definitions[] = new ReportDefinition(
+                    $report['key'],
+                    $report['title'],
+                    $report['permission'],
+                    fn(): \Cms\Contracts\Report\ReportInterface => ($this->app ?? throw new \LogicException('The plugins are not booted.'))->make(PluginRuntime::class)->report($slug, $class),
+                    plugin: $slug,
+                );
+            }
+        }
+
+        return $definitions;
     }
 }

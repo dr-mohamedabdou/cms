@@ -9,7 +9,8 @@ use Cms\Extension\Api\PluginContext;
 
 /**
  * The module's tables: review plans, review rounds (one per submission,
- * with a copy of the plan's levels) and approvals.
+ * with a copy of the plan's levels), approvals, and the log of the levels
+ * each round passed through (for the review times report, ADR-036).
  *
  * Times are stored as UTC "Y-m-d H:i:s.u" strings.
  *
@@ -24,6 +25,7 @@ final readonly class Store
     public const string APPROVED = 'approved';
     public const string REJECTED = 'rejected';
     public const string CLOSED = 'closed';
+    public const string RESTARTED = 'restarted';
 
     private PluginDatabase $db;
 
@@ -163,7 +165,7 @@ final readonly class Store
         $this->closeOpen($item, self::CLOSED);
         $now = $this->now();
 
-        return $this->db->table('rounds')->insert([
+        $id = $this->db->table('rounds')->insert([
             'uuid' => self::uuid(),
             'item_uuid' => $item,
             'item_title' => mb_substr($title, 0, 512),
@@ -186,11 +188,20 @@ final readonly class Store
             'created_at' => $now,
             'updated_at' => $now,
         ]);
+        $this->startLevel($id, 0, $now);
+
+        return $id;
     }
 
     public function closeOpen(string $item, string $status): void
     {
-        $this->db->table('rounds')->where('item_uuid', $item)->where('status', self::OPEN)->update(['status' => $status, 'updated_at' => $this->now()]);
+        $ids = array_map(static fn(array $row): int => self::int($row, 'id'), $this->db->table('rounds')->select('id')->where('item_uuid', $item)->where('status', self::OPEN)->get());
+        if ($ids === []) {
+            return;
+        }
+        $now = $this->now();
+        $this->db->table('rounds')->whereIn('id', $ids)->update(['status' => $status, 'updated_at' => $now]);
+        $this->db->table('levels')->whereIn('round_id', $ids)->where('outcome', self::OPEN)->update(['ended_at' => $now, 'outcome' => $status]);
     }
 
     /**
@@ -199,7 +210,11 @@ final readonly class Store
      */
     public function moveTo(int $round, int $level, ?string $revision, int $revisionNumber, ?string $title = null): void
     {
-        $values = ['level' => $level, 'level_started_at' => $this->now(), 'reminders' => 0, 'escalated' => false, 'notify' => true, 'revision_uuid' => $revision, 'revision_number' => $revisionNumber, 'updated_at' => $this->now()];
+        $now = $this->now();
+        $current = $this->db->table('levels')->where('round_id', $round)->where('outcome', self::OPEN)->orderBy('id', 'desc')->first();
+        $this->db->table('levels')->where('round_id', $round)->where('outcome', self::OPEN)->update(['ended_at' => $now, 'outcome' => $current !== null && $level > self::int($current, 'level') ? self::APPROVED : self::RESTARTED]);
+        $this->startLevel($round, $level, $now);
+        $values = ['level' => $level, 'level_started_at' => $now, 'reminders' => 0, 'escalated' => false, 'notify' => true, 'revision_uuid' => $revision, 'revision_number' => $revisionNumber, 'updated_at' => $this->now()];
         if ($title !== null) {
             $values['item_title'] = mb_substr($title, 0, 512);
         }
@@ -225,6 +240,12 @@ final readonly class Store
     public function reminded(int $round, int $count, bool $escalated): void
     {
         $this->db->table('rounds')->where('id', $round)->update(['reminders' => $count, 'escalated' => $escalated, 'updated_at' => $this->now()]);
+        $this->db->table('levels')->where('round_id', $round)->where('outcome', self::OPEN)->update(['reminders' => $count, 'escalated' => $escalated]);
+    }
+
+    private function startLevel(int $round, int $level, string $now): void
+    {
+        $this->db->table('levels')->insert(['round_id' => $round, 'level' => $level, 'started_at' => $now, 'outcome' => self::OPEN, 'reminders' => 0, 'escalated' => false]);
     }
 
     // Approvals
@@ -256,6 +277,44 @@ final readonly class Store
         }
 
         return $approvals;
+    }
+
+    // Level log
+
+    /**
+     * The levels that started in a period, with their round, oldest first.
+     *
+     * @return list<array{level: int, started_at: string, ended_at: ?string, outcome: string, reminders: int, escalated: bool, round: Round}>
+     */
+    public function levelLog(\DateTimeImmutable $from, \DateTimeImmutable $to): array
+    {
+        $rows = $this->db->table('levels')->where('started_at', '>=', self::stamp($from))->where('started_at', '<', self::stamp($to))->orderBy('id')->get();
+        $ids = array_values(array_unique(array_map(static fn(array $row): int => self::int($row, 'round_id'), $rows)));
+        $rounds = [];
+        foreach (array_chunk($ids, 500) as $chunk) {
+            foreach ($this->db->table('rounds')->whereIn('id', $chunk)->get() as $row) {
+                $round = self::roundRow($row);
+                $rounds[$round['id']] = $round;
+            }
+        }
+        $log = [];
+        foreach ($rows as $row) {
+            $round = $rounds[self::int($row, 'round_id')] ?? null;
+            if ($round === null) {
+                continue;
+            }
+            $log[] = [
+                'level' => self::int($row, 'level'),
+                'started_at' => self::string($row, 'started_at'),
+                'ended_at' => self::nullable($row, 'ended_at'),
+                'outcome' => self::string($row, 'outcome'),
+                'reminders' => self::int($row, 'reminders'),
+                'escalated' => self::bool($row, 'escalated'),
+                'round' => $round,
+            ];
+        }
+
+        return $log;
     }
 
     /**

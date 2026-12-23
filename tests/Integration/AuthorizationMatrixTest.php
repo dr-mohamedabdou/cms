@@ -269,6 +269,7 @@ final class AuthorizationMatrixTest extends AuthTestCase
             'token' => str_repeat('ab', 32),
             'type' => 'nonexistent_type',
             'key' => 'nonexistent_key',
+            'report' => 'nonexistent_report',
             'revision' => '00000000-0000-4000-8000-000000000001',
             'variant' => 'thumb',
             'path' => 'nonexistent-page',

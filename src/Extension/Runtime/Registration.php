@@ -32,6 +32,9 @@ final class Registration implements PluginRegistrar
     /** @var list<PermissionDefinition> */
     public array $permissions = [];
 
+    /** @var list<array{key: string, title: string, class: class-string<\Cms\Contracts\Report\ReportInterface>, permission: string}> */
+    public array $reports = [];
+
     /** @var list<SettingDefinition> */
     public array $settings = [];
 
@@ -197,6 +200,37 @@ final class Registration implements PluginRegistrar
             throw new \InvalidArgumentException(sprintf('"%s" is not a transition guard.', $class));
         }
         $this->transitionGuards[] = $class;
+    }
+
+    /**
+     * @param string $class checked here: a class of the plugin that implements ReportInterface
+     */
+    public function report(string $key, string $titleKey, string $class, string $permission): void
+    {
+        $this->require(Capability::REPORTS);
+        if (preg_match(self::LOCAL_NAME, $key) !== 1) {
+            throw new \InvalidArgumentException(sprintf('Invalid report key "%s".', $key));
+        }
+        if (!str_starts_with($titleKey, $this->slug . '.')) {
+            throw new \InvalidArgumentException(sprintf('Report title "%s" must be a key of the plugin ("%s.…").', $titleKey, $this->slug));
+        }
+        $class = $this->ownClass($class);
+        if (!is_subclass_of($class, \Cms\Contracts\Report\ReportInterface::class)) {
+            throw new \InvalidArgumentException(sprintf('"%s" is not a report.', $class));
+        }
+        $permission = str_replace('-', '_', $permission);
+        $own = array_map(static fn(PermissionDefinition $p): string => $p->key, $this->permissions);
+        if (!in_array($permission, $own, true)) {
+            throw new \InvalidArgumentException(sprintf('Report permission "%s" must be one the plugin defines (call permission() first).', $permission));
+        }
+        $full = PluginManifest::underscored($this->slug) . '-' . $key;
+        foreach ($this->reports as $existing) {
+            if ($existing['key'] === $full) {
+                throw new \InvalidArgumentException(sprintf('Report "%s" is registered twice.', $key));
+            }
+        }
+        $this->reports[] = ['key' => $full, 'title' => $titleKey, 'class' => $class, 'permission' => $permission];
+        $this->menu[] = new AdminMenuItem('ext.' . $this->slug . '.report.' . $key, $titleKey, '/admin/reports/' . $full, $permission, AdminMenuItem::SECTION_REPORTS, 100);
     }
 
     public function listen(string $event, array $handler): void
