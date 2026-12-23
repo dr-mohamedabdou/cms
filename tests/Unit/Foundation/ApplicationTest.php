@@ -10,7 +10,7 @@ use Cms\Foundation\Config\ConfigException;
 use Cms\Foundation\Environment;
 use Cms\Foundation\Uid\IdGenerator;
 use Cms\Http\HttpKernel;
-use Cms\Tests\Support\TestApplication;
+use Cms\Testing\Support\TestApplication;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;

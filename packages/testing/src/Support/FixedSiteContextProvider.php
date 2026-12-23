@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cms\Tests\Support;
+namespace Cms\Testing\Support;
 
 use Cms\Contracts\Site\SiteContext;
 use Cms\Contracts\Site\SiteContextResolverInterface;

@@ -1,0 +1,15 @@
+{
+    "name": "cms/testing",
+    "description": "Test kit for CMS plugins: a disposable installed site, an HTTP client, users, content, tasks and contract checks.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.3",
+        "phpunit/phpunit": "^11.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Cms\\Testing\\": "src/"
+        }
+    }
+}

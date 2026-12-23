@@ -12,7 +12,7 @@ use Cms\Foundation\Config\Config;
 use Cms\Foundation\Paths;
 use Cms\Platform\Identity\IdentityRepository;
 use Cms\Platform\License\LocalLicenseProvider;
-use Cms\Tests\Support\TestApplication;
+use Cms\Testing\Support\TestApplication;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

@@ -10,7 +10,7 @@ use Cms\Console\Command\MigrateStatusCommand;
 use Cms\Console\Command\RouteListCommand;
 use Cms\Console\ConsoleKernel;
 use Cms\Tests\Support\DatabaseTestCase;
-use Cms\Tests\Support\TestApplication;
+use Cms\Testing\Support\TestApplication;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;

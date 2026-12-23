@@ -10,7 +10,7 @@ use Cms\Http\Routing\BasePath;
 use Cms\Http\Routing\Route;
 use Cms\Http\Routing\RouteCollector;
 use Cms\Http\Routing\Router;
-use Cms\Tests\Support\TestApplication;
+use Cms\Testing\Support\TestApplication;
 use Nyholm\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;

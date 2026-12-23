@@ -11,7 +11,7 @@ use Cms\Foundation\Config\ConfigException;
 use Cms\Mail\LogMailer;
 use Cms\Mail\MailerFactory;
 use Cms\Mail\SymfonyMailer;
-use Cms\Tests\Support\TestApplication;
+use Cms\Testing\Support\TestApplication;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

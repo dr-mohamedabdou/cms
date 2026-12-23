@@ -43,12 +43,16 @@ interface Query
     public function count(): int;
 
     /**
-     * @param array<string, scalar|null> $row
+     * Inserts one row and returns its id. A date-time value is stored in UTC.
+     *
+     * @param array<string, scalar|\DateTimeInterface|null> $row
      */
     public function insert(array $row): int;
 
     /**
-     * @param array<string, scalar|null> $values
+     * Updates the matching rows. A date-time value is stored in UTC.
+     *
+     * @param array<string, scalar|\DateTimeInterface|null> $values
      *
      * @return int affected rows; a where() is required
      */

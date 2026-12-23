@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cms\Tests\Support;
+namespace Cms\Testing\Support;
 
 use Cms\Bootstrap\AppFactory;
 use Cms\Foundation\Application;
@@ -25,7 +25,7 @@ final class TestApplication
             file_put_contents($siteRoot . '/storage/installed.lock', '{}');
             $providers[] = FixedSiteContextProvider::class;
         }
-        $paths = Paths::detect(dirname(__DIR__, 2), $siteRoot . '/public', $siteRoot);
+        $paths = Paths::detect(dirname(__DIR__, 4), $siteRoot . '/public', $siteRoot);
 
         $defaults = [
             'app' => ['env' => 'testing', 'debug' => false],

@@ -19,7 +19,7 @@ use Cms\Database\Row;
 use Cms\Http\Routing\Router;
 use Cms\Security\ActorContext;
 use Cms\Tests\Support\AuthTestCase;
-use Cms\Tests\Support\TestClient;
+use Cms\Testing\TestClient;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Http\Message\ResponseInterface;
 

@@ -10,7 +10,7 @@ use Cms\Foundation\RequestContext;
 use Cms\Logging\LoggerFactory;
 use Cms\Logging\RedactionProcessor;
 use Cms\Logging\RequestIdProcessor;
-use Cms\Tests\Support\TestApplication;
+use Cms\Testing\Support\TestApplication;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

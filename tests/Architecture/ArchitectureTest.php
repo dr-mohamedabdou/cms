@@ -6,7 +6,7 @@ namespace Cms\Tests\Architecture;
 
 use Cms\Contracts\Auth\PermissionCheckerInterface;
 use Cms\Http\Routing\Router;
-use Cms\Tests\Support\TestApplication;
+use Cms\Testing\Support\TestApplication;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 

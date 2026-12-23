@@ -12,7 +12,7 @@ use Cms\Extension\Package\PackageChecksum;
 use Cms\Extension\Package\PackageUploader;
 use Cms\Extension\Package\SignatureStatus;
 use Cms\Foundation\Paths;
-use Cms\Tests\Support\TestClient;
+use Cms\Testing\TestClient;
 use Cms\Tests\Support\ThemeFixtures;
 use Cms\Theme\ThemeRegistry;
 use Nyholm\Psr7\UploadedFile;
@@ -109,7 +109,7 @@ final class PackageUploadTest extends ExtensionTestCase
         $this->policy('any');
         $this->placePlugin(self::SAMPLES . '/sample-notes');
         $this->plugins()->install('sample-notes');
-        \Cms\Tests\Support\TestApplication::removeDirectory($this->paths()->extensions('plugins/sample-notes'));
+        \Cms\Testing\Support\TestApplication::removeDirectory($this->paths()->extensions('plugins/sample-notes'));
 
         $this->expectRefusal('extensions.error.upload_exists', fn() => $this->upload($this->zipOf(self::SAMPLES . '/sample-notes'), 'plugin'));
     }

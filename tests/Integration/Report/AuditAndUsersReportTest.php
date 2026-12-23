@@ -16,7 +16,7 @@ use Cms\Report\Command\ReportExportCommand;
 use Cms\Report\Export\CsvWriter;
 use Cms\Report\Reports\AuditReport;
 use Cms\Report\Reports\UserActivityReport;
-use Cms\Tests\Support\TestClient;
+use Cms\Testing\TestClient;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;

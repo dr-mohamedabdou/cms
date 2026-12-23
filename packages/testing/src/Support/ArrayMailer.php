@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cms\Tests\Support;
+namespace Cms\Testing\Support;
 
 use Cms\Contracts\Mail\MailerInterface;
 use Cms\Contracts\Mail\MailMessage;

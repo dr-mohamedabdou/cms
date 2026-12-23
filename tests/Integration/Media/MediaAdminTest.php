@@ -8,7 +8,7 @@ use Cms\Auth\Rbac\SystemRoles;
 use Cms\Media\MediaQuery;
 use Cms\Media\MediaRepository;
 use Cms\Tests\Support\MediaFixtures;
-use Cms\Tests\Support\TestClient;
+use Cms\Testing\TestClient;
 use Nyholm\Psr7\UploadedFile;
 use PHPUnit\Framework\Attributes\Group;
 use Psr\Http\Message\ResponseInterface;

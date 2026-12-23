@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cms\Tests\Support;
+namespace Cms\Testing\Support;
 
 use Cms\Contracts\Mail\MailerInterface;
 use Cms\Foundation\Clock\FrozenClock;
@@ -16,7 +16,7 @@ use function DI\get;
  * Test doubles for authentication tests: a clock the test can move and a
  * mailer that keeps messages in memory.
  */
-final class AuthTestProvider implements ServiceProviderInterface
+final class TestServicesProvider implements ServiceProviderInterface
 {
     public const string START = '2026-12-07 09:00:00';
 

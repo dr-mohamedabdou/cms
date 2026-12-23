@@ -12,7 +12,7 @@ use Cms\Install\InstallRequest;
 use Cms\Install\Requirements\RequirementsChecker;
 use Cms\Install\Requirements\RequirementStatus;
 use Cms\Install\Requirements\WebRootExposureCheck;
-use Cms\Tests\Support\TestApplication;
+use Cms\Testing\Support\TestApplication;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

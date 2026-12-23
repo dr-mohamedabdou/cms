@@ -6,7 +6,7 @@ namespace Cms\Tests\Unit\Update;
 
 use Cms\Foundation\Config\Config;
 use Cms\Foundation\Paths;
-use Cms\Tests\Support\TestApplication;
+use Cms\Testing\Support\TestApplication;
 use Cms\Tests\Support\UpdatePackageBuilder;
 use Cms\Update\PackageVerifier;
 use Cms\Update\ReleaseKeys;

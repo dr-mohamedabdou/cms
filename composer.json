@@ -50,6 +50,7 @@
     "autoload-dev": {
         "psr-4": {
             "Cms\\Tests\\": "tests/",
+            "Cms\\Testing\\": "packages/testing/src/",
             "Cms\\Tools\\Release\\": "tools/release/lib/"
         }
     },
@@ -63,7 +64,10 @@
         "allow-plugins": {}
     },
     "scripts": {
-        "test": "phpunit",
+        "test": [
+            "phpunit",
+            "phpunit -c examples/plugins/sample-notes/phpunit.xml.dist"
+        ],
         "test:unit": "phpunit --testsuite unit,architecture,http",
         "test:integration": "phpunit --testsuite integration",
         "stan": "phpstan analyse --memory-limit=1G",

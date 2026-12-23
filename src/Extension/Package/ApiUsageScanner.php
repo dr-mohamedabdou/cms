@@ -7,7 +7,7 @@ namespace Cms\Extension\Package;
 /**
  * Finds references to core classes outside the public API in a plugin's PHP
  * files (PLUGIN_DEVELOPMENT.md §1): only Cms\Contracts\* and
- * Cms\Extension\Api\* may be used. This is a review aid and a contract test,
+ * Cms\Extension\Api\* may be used, and the test kit Cms\Testing\* in tests/. This is a review aid and a contract test,
  * not a sandbox (SECURITY.md §8.1).
  *
  * @internal
@@ -15,6 +15,8 @@ namespace Cms\Extension\Package;
 final class ApiUsageScanner
 {
     private const array ALLOWED = ['Cms\\Contracts\\', 'Cms\\Extension\\Api\\'];
+    /** The test kit (ADR-037), allowed only in a plugin's tests/ directory, which the loader never loads. */
+    private const string TESTING = 'Cms\\Testing\\';
 
     private function __construct() {}
 
@@ -38,12 +40,13 @@ final class ApiUsageScanner
                 if (!str_starts_with($name, 'Cms\\')) {
                     continue;
                 }
-                $allowed = false;
+                $relative = substr($file->getPathname(), strlen(rtrim($directory, '/')) + 1);
+                $allowed = str_starts_with($relative, 'tests/') && str_starts_with($name, self::TESTING);
                 foreach (self::ALLOWED as $prefix) {
                     $allowed = $allowed || str_starts_with($name, $prefix);
                 }
                 if (!$allowed) {
-                    $problems[] = ['file' => substr($file->getPathname(), strlen(rtrim($directory, '/')) + 1), 'line' => $line, 'name' => $name];
+                    $problems[] = ['file' => $relative, 'line' => $line, 'name' => $name];
                 }
             }
         }

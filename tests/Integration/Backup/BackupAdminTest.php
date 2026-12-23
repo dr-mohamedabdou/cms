@@ -12,7 +12,7 @@ use Cms\Backup\BackupService;
 use Cms\Backup\BackupSettings;
 use Cms\Foundation\Paths;
 use Cms\Tests\Integration\Content\ContentTestCase;
-use Cms\Tests\Support\TestClient;
+use Cms\Testing\TestClient;
 
 /**
  * System → Backups over HTTP: who may use it, sudo for the dangerous

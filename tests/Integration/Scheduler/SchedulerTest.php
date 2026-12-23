@@ -22,10 +22,10 @@ use Cms\Scheduler\SchedulerLock;
 use Cms\Scheduler\TaskRun;
 use Cms\Scheduler\TaskStateRepository;
 use Cms\Tests\Support\AuthTestCase;
-use Cms\Tests\Support\AuthTestProvider;
+use Cms\Testing\Support\TestServicesProvider;
 use Cms\Tests\Support\SchedulerTestLog;
 use Cms\Tests\Support\SchedulerTestProvider;
-use Cms\Tests\Support\TestApplication;
+use Cms\Testing\Support\TestApplication;
 use Nyholm\Psr7\Response;
 use Nyholm\Psr7\ServerRequest;
 use Symfony\Component\Console\Command\Command;
@@ -36,7 +36,7 @@ final class SchedulerTest extends AuthTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->app = TestApplication::create($this->appConfig, dirname($this->app->paths->storage()), [AuthTestProvider::class, SchedulerTestProvider::class]);
+        $this->app = TestApplication::create($this->appConfig, dirname($this->app->paths->storage()), [TestServicesProvider::class, SchedulerTestProvider::class]);
     }
 
     public function testDueTasksRunAsTheSystemActorAndTheirStateIsRecorded(): void
@@ -61,7 +61,7 @@ final class SchedulerTest extends AuthTestCase
         $beat = $this->lock()->heartbeat();
         self::assertNotNull($beat);
         self::assertSame(TaskRun::CRON, $beat['trigger']);
-        self::assertSame(AuthTestProvider::START, $beat['at']->format('Y-m-d H:i:s'));
+        self::assertSame(TestServicesProvider::START, $beat['at']->format('Y-m-d H:i:s'));
     }
 
     public function testTasksRunAgainOnlyWhenDue(): void
@@ -303,7 +303,7 @@ final class SchedulerTest extends AuthTestCase
 
         $config = $this->appConfig;
         $config['scheduler'] = ['pseudo_cron' => false];
-        $this->app = TestApplication::create($config, dirname($this->app->paths->storage()), [AuthTestProvider::class, SchedulerTestProvider::class]);
+        $this->app = TestApplication::create($config, dirname($this->app->paths->storage()), [TestServicesProvider::class, SchedulerTestProvider::class]);
         self::assertFalse($this->app->make(PseudoCron::class)->shouldRun($request, $response), 'Switched off in config.');
     }
 

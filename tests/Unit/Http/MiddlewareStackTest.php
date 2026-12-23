@@ -17,7 +17,7 @@ use Cms\Maintenance\MaintenanceMiddleware;
 use Cms\Session\CsrfMiddleware;
 use Cms\Session\SessionMiddleware;
 use Cms\Site\SiteContextMiddleware;
-use Cms\Tests\Support\TestApplication;
+use Cms\Testing\Support\TestApplication;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;

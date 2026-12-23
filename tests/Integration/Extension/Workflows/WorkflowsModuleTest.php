@@ -18,7 +18,7 @@ use Cms\Report\ReportService;
 use Cms\Scheduler\Scheduler;
 use Cms\Scheduler\TaskRun;
 use Cms\Tests\Integration\Extension\ExtensionTestCase;
-use Cms\Tests\Support\TestClient;
+use Cms\Testing\TestClient;
 use CmsWorkflows\ReviewTimesReport;
 use CmsWorkflows\Store;
 use PHPUnit\Framework\Attributes\CoversNothing;

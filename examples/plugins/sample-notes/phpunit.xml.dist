@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The plugin's tests, run with the CMS's PHPUnit from the checkout root:
+     vendor/bin/phpunit -c examples/plugins/sample-notes/phpunit.xml.dist -->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="../../../vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="../../../vendor/autoload.php"
+         cacheDirectory="../../../.phpunit.cache/plugin-sample-notes"
+         colors="true"
+         failOnRisky="true"
+         failOnWarning="true">
+    <testsuites>
+        <testsuite name="sample-notes">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

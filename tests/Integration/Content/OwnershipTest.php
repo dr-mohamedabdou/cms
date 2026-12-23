@@ -14,7 +14,7 @@ use Cms\Content\Item\ContentItemRepository;
 use Cms\Content\OwnershipService;
 use Cms\Contracts\Auth\AuthorizationException;
 use Cms\Contracts\Validation\ValidationException;
-use Cms\Tests\Support\TestClient;
+use Cms\Testing\TestClient;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;

@@ -17,7 +17,7 @@ use Cms\Content\Item\ContentItemRepository;
 use Cms\Content\Item\ContentStatus;
 use Cms\Content\Taxonomy\TaxonomyRepository;
 use Cms\Foundation\Uid\IdGenerator;
-use Cms\Tests\Support\TestClient;
+use Cms\Testing\TestClient;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Http\Message\ResponseInterface;
 

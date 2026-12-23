@@ -8,7 +8,7 @@ use Cms\Database\Migrations\MigrationSource;
 use Cms\Database\Migrations\Migrator;
 use Cms\Foundation\Paths;
 use Cms\Tests\Integration\Content\ContentTestCase;
-use Cms\Tests\Support\TestApplication;
+use Cms\Testing\Support\TestApplication;
 use Cms\Tests\Support\UpdatePackageBuilder;
 use Cms\Update\DirectorySwapper;
 use Cms\Update\Updater;

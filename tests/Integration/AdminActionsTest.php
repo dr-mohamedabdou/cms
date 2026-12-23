@@ -24,7 +24,7 @@ use Cms\I18n\LanguageService;
 use Cms\Notification\DatabaseNotifier;
 use Cms\Notification\NotificationRepository;
 use Cms\Tests\Support\AuthTestCase;
-use Cms\Tests\Support\TestClient;
+use Cms\Testing\TestClient;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**

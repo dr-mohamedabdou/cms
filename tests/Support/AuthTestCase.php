@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Cms\Tests\Support;
 
+use Cms\Testing\Support\TestApplication;
+use Cms\Testing\Support\ArrayMailer;
+use Cms\Testing\Support\TestServicesProvider;
+use Cms\Testing\TestClient;
 use Cms\Auth\AuthenticationService;
 use Cms\Auth\Password\PasswordHasher;
 use Cms\Auth\Rbac\RbacSynchronizer;
@@ -41,7 +45,7 @@ abstract class AuthTestCase extends DatabaseTestCase
                 'username' => $config->username, 'password' => $config->password, 'prefix' => $config->prefix,
             ],
         ];
-        $this->app = TestApplication::create($this->appConfig, null, [AuthTestProvider::class]);
+        $this->app = TestApplication::create($this->appConfig, null, [TestServicesProvider::class]);
         $this->app->make(Migrator::class)->migrate();
         $this->app->make(RbacSynchronizer::class)->sync();
     }
@@ -59,7 +63,7 @@ abstract class AuthTestCase extends DatabaseTestCase
         foreach ($config as $key => $value) {
             $merged[$key] = is_array($value) && is_array($merged[$key] ?? null) ? array_replace_recursive($merged[$key], $value) : $value;
         }
-        $this->app = TestApplication::create($merged, $siteRoot, [AuthTestProvider::class]);
+        $this->app = TestApplication::create($merged, $siteRoot, [TestServicesProvider::class]);
     }
 
     protected function clock(): FrozenClock

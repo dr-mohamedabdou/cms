@@ -8,7 +8,7 @@ use Cms\Foundation\Config\Config;
 use Cms\Foundation\Config\ConfigException;
 use Cms\Foundation\Config\ConfigLoader;
 use Cms\Foundation\Paths;
-use Cms\Tests\Support\TestApplication;
+use Cms\Testing\Support\TestApplication;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

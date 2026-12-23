@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cms\Tests\Support;
+namespace Cms\Testing;
 
 use Cms\Foundation\Application;
 use Cms\Http\HttpKernel;

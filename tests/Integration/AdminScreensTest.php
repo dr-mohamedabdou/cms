@@ -22,7 +22,7 @@ use Cms\Media\MediaStorage;
 use Cms\Security\ActorContext;
 use Cms\Tests\Support\AuthTestCase;
 use Cms\Tests\Support\MediaFixtures;
-use Cms\Tests\Support\TestClient;
+use Cms\Testing\TestClient;
 use Cms\View\PageRenderer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Http\Message\ResponseInterface;

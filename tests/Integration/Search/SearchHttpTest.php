@@ -10,7 +10,7 @@ use Cms\Auth\User\User;
 use Cms\Console\ConsoleKernel;
 use Cms\Foundation\Paths;
 use Cms\Search\SearchState;
-use Cms\Tests\Support\TestClient;
+use Cms\Testing\TestClient;
 use Cms\Tests\Support\ThemeFixtures;
 use Cms\Theme\ThemeRegistry;
 use PHPUnit\Framework\Attributes\CoversNothing;

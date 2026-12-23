@@ -73,6 +73,8 @@ jobs:
           echo "Database did not become ready" >&2
           exit 1
       - run: vendor/bin/phpunit --fail-on-skipped
+      - name: The sample plugin's own tests, on the test kit
+        run: vendor/bin/phpunit -c examples/plugins/sample-notes/phpunit.xml.dist --fail-on-skipped
       - name: Console smoke test
         run: php bin/cms about && php bin/cms route:list
 

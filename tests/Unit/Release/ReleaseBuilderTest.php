@@ -6,7 +6,7 @@ namespace Cms\Tests\Unit\Release;
 
 use Cms\Foundation\Config\Config;
 use Cms\Foundation\Paths;
-use Cms\Tests\Support\TestApplication;
+use Cms\Testing\Support\TestApplication;
 use Cms\Tools\Release\KeyFile;
 use Cms\Tools\Release\ReleaseBuilder;
 use Cms\Tools\Release\ReleaseVerifier;

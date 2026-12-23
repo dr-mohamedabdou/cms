@@ -12,7 +12,7 @@ use Cms\I18n\LanguageRepository;
 use Cms\Scheduler\Scheduler;
 use Cms\Scheduler\TaskRun;
 use Cms\Tests\Integration\Extension\ExtensionTestCase;
-use Cms\Tests\Support\TestClient;
+use Cms\Testing\TestClient;
 use Cms\Tests\Support\ThemeFixtures;
 use Psr\Http\Message\ResponseInterface;
 

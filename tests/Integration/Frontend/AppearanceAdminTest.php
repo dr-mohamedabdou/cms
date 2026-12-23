@@ -19,7 +19,7 @@ use Cms\Routing\ReadingSettingsService;
 use Cms\Routing\RoutingSettings;
 use Cms\Settings\SettingsService;
 use Cms\Tests\Integration\Content\ContentTestCase;
-use Cms\Tests\Support\TestClient;
+use Cms\Testing\TestClient;
 use Cms\Tests\Support\ThemeFixtures;
 use Cms\Theme\ThemeRegistry;
 use Cms\Theme\ThemeSettingsService;

@@ -8,7 +8,7 @@ use Cms\Events\EventDispatcher;
 use Cms\Events\FilterRegistry;
 use Cms\Events\ListenerProvider;
 use Cms\Events\NamedEventInterface;
-use Cms\Tests\Support\TestApplication;
+use Cms\Testing\Support\TestApplication;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;

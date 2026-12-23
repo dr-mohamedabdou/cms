@@ -20,9 +20,9 @@ use Cms\Scheduler\Scheduler;
 use Cms\Scheduler\TaskRun;
 use Cms\Security\ActorContext;
 use Cms\Tests\Support\AuthTestCase;
-use Cms\Tests\Support\AuthTestProvider;
+use Cms\Testing\Support\TestServicesProvider;
 use Cms\Tests\Support\HealthTestProvider;
-use Cms\Tests\Support\TestApplication;
+use Cms\Testing\Support\TestApplication;
 use Nyholm\Psr7\ServerRequest;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -106,7 +106,7 @@ final class HealthTest extends AuthTestCase
 
     public function testAThrowingCheckFailsWithoutStoppingTheOthers(): void
     {
-        $this->app = TestApplication::create($this->appConfig, dirname($this->app->paths->storage()), [AuthTestProvider::class, HealthTestProvider::class]);
+        $this->app = TestApplication::create($this->appConfig, dirname($this->app->paths->storage()), [TestServicesProvider::class, HealthTestProvider::class]);
         $report = $this->health()->run();
 
         self::assertSame('fail:error', $this->summary('broken'));
@@ -126,7 +126,7 @@ final class HealthTest extends AuthTestCase
         $snapshot = $this->health()->snapshot();
         self::assertNotNull($snapshot);
         self::assertSame(HealthStatus::Fail, $snapshot->status());
-        self::assertSame(AuthTestProvider::START, $snapshot->checkedAt->format('Y-m-d H:i:s'));
+        self::assertSame(TestServicesProvider::START, $snapshot->checkedAt->format('Y-m-d H:i:s'));
 
         $db = $this->app->make(Connection::class);
         $notified = static fn(int $userId): int => $db->table('notifications')->where('user_id', $userId)->where('type', 'health.failed')->count();

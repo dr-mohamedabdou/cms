@@ -9,7 +9,7 @@ use Cms\Extension\ExtensionRepository;
 use Cms\Extension\Lifecycle\PluginManager;
 use Cms\Foundation\Paths;
 use Cms\Tests\Integration\Content\ContentTestCase;
-use Cms\Tests\Support\TestApplication;
+use Cms\Testing\Support\TestApplication;
 
 /**
  * Plugins on a real database. Plugins are copied into the test site's

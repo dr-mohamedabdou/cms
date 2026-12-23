@@ -12,7 +12,7 @@ use Cms\Frontend\PageCache;
 use Cms\I18n\LanguageRepository;
 use Cms\Routing\UrlGenerator;
 use Cms\Tests\Integration\Content\ContentTestCase;
-use Cms\Tests\Support\TestClient;
+use Cms\Testing\TestClient;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
