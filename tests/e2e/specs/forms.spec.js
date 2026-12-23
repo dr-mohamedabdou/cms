@@ -118,6 +118,8 @@ test('an administrator builds a form with every field type without JavaScript, a
 
 test('the builder, the public form and the submissions are accessible in English', async ({ page }) => {
     await signInWithKeyboard(page, 'admin@example.test', '/admin/ext/forms');
+    await expect(page).toHaveURL(/\/admin\/ext\/forms$/);
+    await expect(page.locator('h1')).toBeVisible();
     await expectAccessible(page, 'en forms list');
     await tabTo(page, page.getByRole('link', { name: 'New form' }));
     await page.keyboard.press('Enter');

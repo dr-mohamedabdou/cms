@@ -85,6 +85,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Dependencies updated for the advisories published on 2026-12-16 and 2026-12-21: `symfony/html-sanitizer` 7.4.27 (among them CVE-2026-151736, memory exhaustion on unclosed formatting elements under PHP 8.4, and an incomplete URL policy for `xlink:href`), `symfony/mime` and `symfony/mailer` 7.4.27, and `twig/twig` 3.32.1 (among them a sandbox issue with interleaved `include()`). `composer audit` is clean again. `HtmlSanitizerTest` gains a memory-bound regression test for unclosed formatting elements.
 
 ### Fixed
+- Development: `composer test` and `composer check` no longer stop at Composer's default 300-second process timeout (`process-timeout: 0`); the full suite with the performance group takes about seven minutes. Two E2E tests ran axe before the sign-in redirect had finished and could fail on slow machines; they now wait for the page.
 - Tests: the test client no longer reads non-HTML response bodies to look for a CSRF token, which drained streamed responses.
 - The extensions screen showed raw keys for the capabilities `scheduler` and `search.backend`; every capability now has a label in Arabic and English (regression test `CapabilityLabelsTest`).
 - Admin: field error text used Bootstrap's red, 4.29:1 on the page background, below WCAG AA; it now uses the darker red of the danger buttons (found by axe-core on the form builder).

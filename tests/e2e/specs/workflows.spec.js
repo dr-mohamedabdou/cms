@@ -113,6 +113,8 @@ test('a page passes a two-level review plan before it is published', async ({ br
 
 test('the plan screens are accessible, and the form reports its errors and links to each field', async ({ page }) => {
     await signInWithKeyboard(page, 'admin@example.test', '/admin/ext/workflows/new');
+    await expect(page).toHaveURL(/\/admin\/ext\/workflows\/new$/);
+    await expect(page.locator('#type')).toBeVisible();
     await expectAccessible(page, 'workflows plan form (en)');
     await page.locator('#type').selectOption('post');
     await page.getByRole('button', { name: 'Save plan' }).first().click();
