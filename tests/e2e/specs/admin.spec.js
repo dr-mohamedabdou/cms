@@ -64,6 +64,7 @@ const SCREENS = [
     '/admin/extensions',
     '/admin/extensions/upload',
     '/admin/ext/events',
+    '/admin/ext/directory',
     '/admin/ext/workflows',
     '/admin/ext/workflows/new',
     '/admin/ext/workflows/queue',

@@ -2,7 +2,7 @@
 <li class="directory-chart-node">
     <div class="directory-chart-box">
         <a class="fw-semibold" href="{{ node.url }}">{{ node.name }}</a>{% if node.short %} <span class="text-body-secondary small">({{ node.short }})</span>{% endif %}
-        {% for head in node.heads %}<span class="d-block small"><span class="visually-hidden">{{ text.head }}: </span><a class="link-secondary" href="{{ head.url }}">{{ head.name }}</a>{% if head.position %}, {{ head.position }}{% endif %}</span>{% endfor %}
+        {% for head in node.heads %}<span class="d-block small"><span class="visually-hidden">{{ text.head }}: </span><a class="link-secondary" href="{{ head.url }}">{{ head.name }}</a>{% if head.position %}{{ text.comma }}{{ head.position }}{% endif %}</span>{% endfor %}
     </div>
     {% if node.children is not empty %}
     <ul class="directory-chart-level">

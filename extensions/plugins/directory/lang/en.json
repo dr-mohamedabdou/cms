@@ -45,5 +45,6 @@
     "directory.unit.people": "People",
     "directory.unit.more": "{count, plural, one {# more person is} other {# more people are}} in the directory.",
     "directory.chart.label": "Organization chart",
-    "directory.chart.empty": "No departments have been published yet."
+    "directory.chart.empty": "No departments have been published yet.",
+    "directory.chart.comma": ", "
 }

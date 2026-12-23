@@ -18,7 +18,7 @@ final class PackState
     public const string TERM = 'term';
     public const string MEDIA = 'media';
 
-    /** Content shown only with a plugin: it may not be referenced. */
+    /** Content shown only with a plugin: only entries of the same plugin may refer to it. */
     public const string OPTIONAL = 'optional';
 
     /** `{"$date": "+14 days 10:00"}`: days from the day the pack is applied, and a local time. */
@@ -26,6 +26,9 @@ final class PackState
 
     /** @var array<string, string> key => kind */
     private array $keys = [];
+
+    /** @var array<string, string> optional key => plugin slug */
+    private array $plugins = [];
 
     /**
      * @param non-empty-list<string> $languages
@@ -38,9 +41,12 @@ final class PackState
         return is_array($value) && count($value) === 1 && is_string($value['$ref'] ?? null) ? $value['$ref'] : null;
     }
 
-    public function define(string $key, string $kind): void
+    public function define(string $key, string $kind, ?string $plugin = null): void
     {
         $this->keys[$key] = $kind;
+        if ($kind === self::OPTIONAL && $plugin !== null) {
+            $this->plugins[$key] = $plugin;
+        }
     }
 
     public function kind(string $key): ?string
@@ -53,10 +59,10 @@ final class PackState
      *
      * @throws ExtensionException
      */
-    public function requireRef(mixed $value, string $where, string $kind): string
+    public function requireRef(mixed $value, string $where, string $kind, ?string $plugin = null): string
     {
         $key = self::ref($value);
-        if ($key === null || $this->kind($key) !== $kind) {
+        if ($key === null || ($this->kind($key) !== $kind && !$this->sharesPlugin($key, $kind, $plugin))) {
             throw new ExtensionException('packs.error.ref', ['key' => $where, 'ref' => $key ?? '']);
         }
 
@@ -68,7 +74,7 @@ final class PackState
      *
      * @throws ExtensionException
      */
-    public function checkRefs(mixed $value, string $where, int $depth = 0): void
+    public function checkRefs(mixed $value, string $where, int $depth = 0, ?string $plugin = null): void
     {
         if (!is_array($value)) {
             return;
@@ -85,14 +91,23 @@ final class PackState
         }
         if (array_key_exists('$ref', $value)) {
             $key = self::ref($value);
-            if ($key === null || $this->kind($key) === null || $this->kind($key) === self::OPTIONAL) {
+            if ($key === null || $this->kind($key) === null || ($this->kind($key) === self::OPTIONAL && !$this->sharesPlugin($key, self::CONTENT, $plugin))) {
                 throw new ExtensionException('packs.error.ref', ['key' => $where, 'ref' => $key ?? '']);
             }
 
             return;
         }
         foreach ($value as $child) {
-            $this->checkRefs($child, $where, $depth + 1);
+            $this->checkRefs($child, $where, $depth + 1, $plugin);
         }
+    }
+
+    /**
+     * Whether an optional entry may be referenced as content by an entry of
+     * a plugin: both are skipped together when the plugin is not active.
+     */
+    private function sharesPlugin(string $key, string $kind, ?string $plugin): bool
+    {
+        return $kind === self::CONTENT && $plugin !== null && $this->kind($key) === self::OPTIONAL && ($this->plugins[$key] ?? null) === $plugin;
     }
 }

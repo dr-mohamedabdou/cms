@@ -46,13 +46,15 @@ _Last updated: 2026-12-23_
 | Item | Status | Evidence |
 |---|---|---|
 | ADR-039 scope | Done | DECISIONS.md |
-| Plugin API: `Visitor::query()`, `query()` search, `ContentAccess::tree()` | Not started | |
-| Directory module: people, departments, profile and unit pages, vCard, structured data, settings | Not started | |
-| Blocks: people (search, letters, department, paging) and organization chart | Not started | |
-| Starter-pack samples | Not started | |
-| Tests, E2E, performance | Not started | |
-| Documentation | Not started | |
-| Exit criteria 1 to 5 (ADR-039) | Not met | |
+| Plugin API: `Visitor::query()`, `query()` search, `ContentAccess::tree()` | Done | `Session\CurrentSession::query()`, `VisitorService::query()` (KEY names, control characters removed, invalid UTF-8 refused, 200 characters), `PublicContent::tree()` (live, public, one language, at most 500, depth 0 to 10, root checks), `ContentGateway::query()` `$search`. `PluginVisitorTest::testAVisitorReadsTheQueryString`, `PublicTreeTest` (2: order, drafts, restricted, subtree, depth, hidden or other-language root, unknown UUID, non-hierarchical type; a literal `%` search). Snapshot regenerated (463 lines) |
+| Core: fields kept out of search | Done | `DocumentBuilder` skips fields with `"search": false`; `SearchIndexTest::testAFieldCanBeLeftOutOfTheIndex` |
+| Directory module: people, departments, profile and unit pages, vCard, structured data, settings | Done | `extensions/plugins/directory/` (types `person` and hierarchical `unit`, field groups `person_details` and `unit_details`, blocks `directory/profile` and `directory/unit` placed automatically, vCard 4.0 at `/directory/vcard/{uuid}`, `Person` and `Organization` JSON-LD, `api.content.resource` filter for hidden details, the `theme.card_meta` position, settings behind `directory.manage`). `DirectoryModuleTest` (11), `DirectoryAuthorizationTest` (2 routes, every role), the module's own kit tests (4) |
+| Blocks: people (search, letters, department, paging) and organization chart | Done | `People` (GET form via `visitor()->query()`, department with its sub-units, English and Arabic letters with alef forms, paging), `OrgChart` (nested lists, depth 1 to 6, heads 50 departments a query). Tested in `DirectoryModuleTest` (escaping of echoed input, ignored bad input, Arabic alef, scope and paging) |
+| Starter-pack samples | Done | Entries may refer to earlier entries of the same plugin (`PackState`); corporate, government-portal and university packs recommend the module and ship departments, people and a directory page in Arabic and English. `StarterPackEngineTest` (same-plugin references skipped together; 2 new refused packs), `Directory\StarterPackSamplesTest` (3 packs, both languages render the chart and people) |
+| Performance | Done | `DirectoryPerformanceTest` (`performance` group): 300 departments in three levels and 5,000 people; the people block (first page, page 200, a letter, a name, a department with sub-units), the full chart with heads and a department page, best of three under 250 ms (locally 25 to 139 ms on MariaDB) |
+| E2E | Done | `specs/directory.spec.js` (3: search, department and letters by keyboard without JavaScript, Arabic alef; chart, directory page, profile with vCard and JSON-LD and a department page in English and Arabic with axe-core; no overflow at 320 px in both directions with axe); `/admin/ext/directory` in the admin sweep; installed and seeded by `server/prepare.php` and `seed.php`; the E2E router serves plugin assets from the site's `public/` |
+| Documentation | Done | ADR-039 amendments; PLUGIN_DEVELOPMENT §9, §11; THEME_DEVELOPMENT; ADMIN_GUIDE §9f; CHANGELOG; CLAUDE.md |
+| Exit criteria 1 to 5 (ADR-039) | Not met | Awaiting CI on the pushed commit |
 
 ## Phase 19 checklist
 

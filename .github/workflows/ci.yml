@@ -97,10 +97,11 @@ jobs:
       - run: vendor/bin/phpunit --fail-on-skipped
       - name: The sample plugin's own tests, on the test kit
         run: vendor/bin/phpunit -c examples/plugins/sample-notes/phpunit.xml.dist --fail-on-skipped
-      - name: The events and jobs modules' own tests, on the test kit
+      - name: The events, jobs and directory modules' own tests, on the test kit
         run: |
           vendor/bin/phpunit -c extensions/plugins/events/phpunit.xml.dist --fail-on-skipped
           vendor/bin/phpunit -c extensions/plugins/jobs/phpunit.xml.dist --fail-on-skipped
+          vendor/bin/phpunit -c extensions/plugins/directory/phpunit.xml.dist --fail-on-skipped
       - name: Console smoke test
         run: php bin/cms about && php bin/cms route:list
 

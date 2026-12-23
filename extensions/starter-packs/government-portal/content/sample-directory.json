@@ -1,0 +1,366 @@
+[
+  {
+    "key": "unit:minister",
+    "type": "unit",
+    "plugin": "directory",
+    "menu_order": 1,
+    "translations": {
+      "en": {
+        "title": "Office of the Minister",
+        "slug": "office-of-the-minister",
+        "excerpt": "Supports the minister and coordinates the ministry.",
+        "fields": {
+          "email": "minister@example.gov",
+          "phone": "+20 2 5550 0200",
+          "location": "Government district, building 3"
+        }
+      },
+      "ar": {
+        "title": "مكتب الوزير",
+        "slug": "مكتب-الوزير",
+        "excerpt": "يدعم الوزير وينسق أعمال الوزارة.",
+        "fields": {
+          "email": "minister@example.gov",
+          "phone": "+20 2 5550 0200",
+          "location": "الحي الحكومي، المبنى 3"
+        }
+      }
+    }
+  },
+  {
+    "key": "unit:services",
+    "type": "unit",
+    "plugin": "directory",
+    "parent": {
+      "$ref": "unit:minister"
+    },
+    "menu_order": 1,
+    "translations": {
+      "en": {
+        "title": "Citizen services",
+        "slug": "citizen-services",
+        "excerpt": "Service centres, enquiries and complaints.",
+        "fields": {
+          "email": "services@example.gov",
+          "phone": "+20 2 5550 0210"
+        }
+      },
+      "ar": {
+        "title": "خدمات المواطنين",
+        "slug": "خدمات-المواطنين",
+        "excerpt": "مراكز الخدمة والاستفسارات والشكاوى.",
+        "fields": {
+          "email": "services@example.gov",
+          "phone": "+20 2 5550 0210"
+        }
+      }
+    }
+  },
+  {
+    "key": "unit:licensing",
+    "type": "unit",
+    "plugin": "directory",
+    "parent": {
+      "$ref": "unit:services"
+    },
+    "menu_order": 0,
+    "translations": {
+      "en": {
+        "title": "Licensing",
+        "slug": "licensing",
+        "excerpt": "Permits and licences for residents and businesses.",
+        "fields": {}
+      },
+      "ar": {
+        "title": "التراخيص",
+        "slug": "التراخيص",
+        "excerpt": "التصاريح والتراخيص للمقيمين والمنشآت.",
+        "fields": {}
+      }
+    }
+  },
+  {
+    "key": "unit:digital",
+    "type": "unit",
+    "plugin": "directory",
+    "parent": {
+      "$ref": "unit:minister"
+    },
+    "menu_order": 2,
+    "translations": {
+      "en": {
+        "title": "Digital transformation",
+        "slug": "digital-transformation",
+        "excerpt": "Online services and data.",
+        "fields": {}
+      },
+      "ar": {
+        "title": "التحول الرقمي",
+        "slug": "التحول-الرقمي",
+        "excerpt": "الخدمات الإلكترونية والبيانات.",
+        "fields": {}
+      }
+    }
+  },
+  {
+    "key": "person:minister",
+    "type": "person",
+    "plugin": "directory",
+    "translations": {
+      "en": {
+        "title": "Dr. Hassan Ali",
+        "slug": "hassan-ali",
+        "excerpt": "Minister",
+        "fields": {
+          "sort_name": "Ali, Hassan",
+          "position": "Minister",
+          "unit": {
+            "$ref": "unit:minister"
+          },
+          "head": true
+        },
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "The minister leads the ministry's work on public services."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "د. حسن علي",
+        "slug": "حسن-علي",
+        "excerpt": "الوزير",
+        "fields": {
+          "sort_name": "علي، حسن",
+          "position": "الوزير",
+          "unit": {
+            "$ref": "unit:minister"
+          },
+          "head": true
+        },
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "يقود الوزير عمل الوزارة في مجال الخدمات العامة."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "person:services",
+    "type": "person",
+    "plugin": "directory",
+    "translations": {
+      "en": {
+        "title": "Rania Samir",
+        "slug": "rania-samir",
+        "excerpt": "Director of citizen services",
+        "fields": {
+          "sort_name": "Samir, Rania",
+          "position": "Director of citizen services",
+          "unit": {
+            "$ref": "unit:services"
+          },
+          "head": true,
+          "email": "rania.samir@example.gov",
+          "manager": {
+            "$ref": "person:minister"
+          }
+        },
+        "blocks": []
+      },
+      "ar": {
+        "title": "رانيا سمير",
+        "slug": "رانيا-سمير",
+        "excerpt": "مديرة خدمات المواطنين",
+        "fields": {
+          "sort_name": "سمير، رانيا",
+          "position": "مديرة خدمات المواطنين",
+          "unit": {
+            "$ref": "unit:services"
+          },
+          "head": true,
+          "email": "rania.samir@example.gov",
+          "manager": {
+            "$ref": "person:minister"
+          }
+        },
+        "blocks": []
+      }
+    }
+  },
+  {
+    "key": "person:licensing",
+    "type": "person",
+    "plugin": "directory",
+    "translations": {
+      "en": {
+        "title": "Tarek Fawzy",
+        "slug": "tarek-fawzy",
+        "excerpt": "Licensing manager",
+        "fields": {
+          "sort_name": "Fawzy, Tarek",
+          "position": "Licensing manager",
+          "unit": {
+            "$ref": "unit:licensing"
+          },
+          "head": true,
+          "manager": {
+            "$ref": "person:services"
+          }
+        },
+        "blocks": []
+      },
+      "ar": {
+        "title": "طارق فوزي",
+        "slug": "طارق-فوزي",
+        "excerpt": "مدير التراخيص",
+        "fields": {
+          "sort_name": "فوزي، طارق",
+          "position": "مدير التراخيص",
+          "unit": {
+            "$ref": "unit:licensing"
+          },
+          "head": true,
+          "manager": {
+            "$ref": "person:services"
+          }
+        },
+        "blocks": []
+      }
+    }
+  },
+  {
+    "key": "person:digital",
+    "type": "person",
+    "plugin": "directory",
+    "translations": {
+      "en": {
+        "title": "Nour El-Din Kamal",
+        "slug": "nour-el-din-kamal",
+        "excerpt": "Chief digital officer",
+        "fields": {
+          "sort_name": "Kamal, Nour El-Din",
+          "position": "Chief digital officer",
+          "unit": {
+            "$ref": "unit:digital"
+          },
+          "head": true,
+          "email": "digital@example.gov",
+          "manager": {
+            "$ref": "person:minister"
+          }
+        },
+        "blocks": []
+      },
+      "ar": {
+        "title": "نور الدين كمال",
+        "slug": "نور-الدين-كمال",
+        "excerpt": "رئيس التحول الرقمي",
+        "fields": {
+          "sort_name": "كمال، نور الدين",
+          "position": "رئيس التحول الرقمي",
+          "unit": {
+            "$ref": "unit:digital"
+          },
+          "head": true,
+          "email": "digital@example.gov",
+          "manager": {
+            "$ref": "person:minister"
+          }
+        },
+        "blocks": []
+      }
+    }
+  },
+  {
+    "key": "page:directory",
+    "type": "page",
+    "plugin": "directory",
+    "translations": {
+      "en": {
+        "title": "Who we are",
+        "slug": "who-we-are",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "The ministry's departments and the people who lead them."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "Organization chart",
+              "level": "2"
+            }
+          },
+          {
+            "type": "directory/org_chart",
+            "attrs": {
+              "depth": 3,
+              "show_heads": true
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "Find a colleague",
+              "level": "2"
+            }
+          },
+          {
+            "type": "directory/people",
+            "attrs": {
+              "count": 20
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "من نحن",
+        "slug": "من-نحن",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "إدارات الوزارة ومن يقودونها."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "الهيكل التنظيمي",
+              "level": "2"
+            }
+          },
+          {
+            "type": "directory/org_chart",
+            "attrs": {
+              "depth": 3,
+              "show_heads": true
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "ابحث عن زميل",
+              "level": "2"
+            }
+          },
+          {
+            "type": "directory/people",
+            "attrs": {
+              "count": 20
+            }
+          }
+        ]
+      }
+    }
+  }
+]

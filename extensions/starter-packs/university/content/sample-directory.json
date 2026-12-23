@@ -1,0 +1,401 @@
+[
+  {
+    "key": "unit:engineering",
+    "type": "unit",
+    "plugin": "directory",
+    "menu_order": 1,
+    "translations": {
+      "en": {
+        "title": "Faculty of Engineering",
+        "slug": "faculty-of-engineering",
+        "excerpt": "Undergraduate and graduate engineering programmes.",
+        "fields": {
+          "email": "engineering@example.edu",
+          "phone": "+20 2 5550 0300",
+          "location": "North campus, building E"
+        }
+      },
+      "ar": {
+        "title": "كلية الهندسة",
+        "slug": "كلية-الهندسة",
+        "excerpt": "برامج البكالوريوس والدراسات العليا في الهندسة.",
+        "fields": {
+          "email": "engineering@example.edu",
+          "phone": "+20 2 5550 0300",
+          "location": "الحرم الشمالي، المبنى E"
+        }
+      }
+    }
+  },
+  {
+    "key": "unit:civil",
+    "type": "unit",
+    "plugin": "directory",
+    "parent": {
+      "$ref": "unit:engineering"
+    },
+    "menu_order": 0,
+    "translations": {
+      "en": {
+        "title": "Department of Civil Engineering",
+        "slug": "civil-engineering",
+        "excerpt": "Structures, water and transport.",
+        "fields": {}
+      },
+      "ar": {
+        "title": "قسم الهندسة المدنية",
+        "slug": "الهندسة-المدنية",
+        "excerpt": "المنشآت والمياه والنقل.",
+        "fields": {}
+      }
+    }
+  },
+  {
+    "key": "unit:science",
+    "type": "unit",
+    "plugin": "directory",
+    "menu_order": 2,
+    "translations": {
+      "en": {
+        "title": "Faculty of Science",
+        "slug": "faculty-of-science",
+        "excerpt": "Physics, chemistry, biology and mathematics.",
+        "fields": {
+          "email": "science@example.edu"
+        }
+      },
+      "ar": {
+        "title": "كلية العلوم",
+        "slug": "كلية-العلوم",
+        "excerpt": "الفيزياء والكيمياء والأحياء والرياضيات.",
+        "fields": {
+          "email": "science@example.edu"
+        }
+      }
+    }
+  },
+  {
+    "key": "unit:registrar",
+    "type": "unit",
+    "plugin": "directory",
+    "menu_order": 3,
+    "translations": {
+      "en": {
+        "title": "Registrar's office",
+        "slug": "registrars-office",
+        "excerpt": "Admissions, enrolment and transcripts.",
+        "fields": {
+          "email": "registrar@example.edu",
+          "phone": "+20 2 5550 0330"
+        }
+      },
+      "ar": {
+        "title": "مكتب التسجيل",
+        "slug": "مكتب-التسجيل",
+        "excerpt": "القبول والتسجيل وكشوف الدرجات.",
+        "fields": {
+          "email": "registrar@example.edu",
+          "phone": "+20 2 5550 0330"
+        }
+      }
+    }
+  },
+  {
+    "key": "person:dean",
+    "type": "person",
+    "plugin": "directory",
+    "translations": {
+      "en": {
+        "title": "Prof. Amira Zaki",
+        "slug": "amira-zaki",
+        "excerpt": "Dean of Engineering",
+        "fields": {
+          "sort_name": "Zaki, Amira",
+          "position": "Dean of Engineering",
+          "unit": {
+            "$ref": "unit:engineering"
+          },
+          "head": true,
+          "email": "amira.zaki@example.edu",
+          "office": "Building E, room 101"
+        },
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Professor of structural engineering."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "أ.د. أميرة زكي",
+        "slug": "أميرة-زكي",
+        "excerpt": "عميدة كلية الهندسة",
+        "fields": {
+          "sort_name": "زكي، أميرة",
+          "position": "عميدة كلية الهندسة",
+          "unit": {
+            "$ref": "unit:engineering"
+          },
+          "head": true,
+          "email": "amira.zaki@example.edu",
+          "office": "المبنى E، الغرفة 101"
+        },
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "أستاذة الهندسة الإنشائية."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "person:civil",
+    "type": "person",
+    "plugin": "directory",
+    "translations": {
+      "en": {
+        "title": "Dr. Omar Lotfy",
+        "slug": "omar-lotfy",
+        "excerpt": "Head of Civil Engineering",
+        "fields": {
+          "sort_name": "Lotfy, Omar",
+          "position": "Head of Civil Engineering",
+          "unit": {
+            "$ref": "unit:civil"
+          },
+          "head": true,
+          "manager": {
+            "$ref": "person:dean"
+          }
+        },
+        "blocks": []
+      },
+      "ar": {
+        "title": "د. عمر لطفي",
+        "slug": "عمر-لطفي",
+        "excerpt": "رئيس قسم الهندسة المدنية",
+        "fields": {
+          "sort_name": "لطفي، عمر",
+          "position": "رئيس قسم الهندسة المدنية",
+          "unit": {
+            "$ref": "unit:civil"
+          },
+          "head": true,
+          "manager": {
+            "$ref": "person:dean"
+          }
+        },
+        "blocks": []
+      }
+    }
+  },
+  {
+    "key": "person:lecturer",
+    "type": "person",
+    "plugin": "directory",
+    "translations": {
+      "en": {
+        "title": "Dr. Heba Mostafa",
+        "slug": "heba-mostafa",
+        "excerpt": "Lecturer in transport engineering",
+        "fields": {
+          "sort_name": "Mostafa, Heba",
+          "position": "Lecturer in transport engineering",
+          "unit": {
+            "$ref": "unit:civil"
+          },
+          "head": false,
+          "email": "heba.mostafa@example.edu",
+          "office": "Building E, room 214",
+          "manager": {
+            "$ref": "person:civil"
+          }
+        },
+        "blocks": []
+      },
+      "ar": {
+        "title": "د. هبة مصطفى",
+        "slug": "هبة-مصطفى",
+        "excerpt": "محاضرة في هندسة النقل",
+        "fields": {
+          "sort_name": "مصطفى، هبة",
+          "position": "محاضرة في هندسة النقل",
+          "unit": {
+            "$ref": "unit:civil"
+          },
+          "head": false,
+          "email": "heba.mostafa@example.edu",
+          "office": "المبنى E، الغرفة 214",
+          "manager": {
+            "$ref": "person:civil"
+          }
+        },
+        "blocks": []
+      }
+    }
+  },
+  {
+    "key": "person:sciencedean",
+    "type": "person",
+    "plugin": "directory",
+    "translations": {
+      "en": {
+        "title": "Prof. Adel Ibrahim",
+        "slug": "adel-ibrahim",
+        "excerpt": "Dean of Science",
+        "fields": {
+          "sort_name": "Ibrahim, Adel",
+          "position": "Dean of Science",
+          "unit": {
+            "$ref": "unit:science"
+          },
+          "head": true
+        },
+        "blocks": []
+      },
+      "ar": {
+        "title": "أ.د. عادل إبراهيم",
+        "slug": "عادل-إبراهيم",
+        "excerpt": "عميد كلية العلوم",
+        "fields": {
+          "sort_name": "إبراهيم، عادل",
+          "position": "عميد كلية العلوم",
+          "unit": {
+            "$ref": "unit:science"
+          },
+          "head": true
+        },
+        "blocks": []
+      }
+    }
+  },
+  {
+    "key": "person:registrar",
+    "type": "person",
+    "plugin": "directory",
+    "translations": {
+      "en": {
+        "title": "Laila Mansour",
+        "slug": "laila-mansour",
+        "excerpt": "University registrar",
+        "fields": {
+          "sort_name": "Mansour, Laila",
+          "position": "University registrar",
+          "unit": {
+            "$ref": "unit:registrar"
+          },
+          "head": true,
+          "email": "registrar@example.edu",
+          "phone": "+20 2 5550 0330"
+        },
+        "blocks": []
+      },
+      "ar": {
+        "title": "ليلى منصور",
+        "slug": "ليلى-منصور",
+        "excerpt": "مسجلة الجامعة",
+        "fields": {
+          "sort_name": "منصور، ليلى",
+          "position": "مسجلة الجامعة",
+          "unit": {
+            "$ref": "unit:registrar"
+          },
+          "head": true,
+          "email": "registrar@example.edu",
+          "phone": "+20 2 5550 0330"
+        },
+        "blocks": []
+      }
+    }
+  },
+  {
+    "key": "page:directory",
+    "type": "page",
+    "plugin": "directory",
+    "translations": {
+      "en": {
+        "title": "Staff directory",
+        "slug": "staff-directory",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Find faculty and staff, and see how the university is organized."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "Organization chart",
+              "level": "2"
+            }
+          },
+          {
+            "type": "directory/org_chart",
+            "attrs": {
+              "depth": 3,
+              "show_heads": true
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "Find a colleague",
+              "level": "2"
+            }
+          },
+          {
+            "type": "directory/people",
+            "attrs": {
+              "count": 20
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "دليل العاملين",
+        "slug": "دليل-العاملين",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "ابحث عن أعضاء هيئة التدريس والعاملين، وتعرّف إلى تنظيم الجامعة."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "الهيكل التنظيمي",
+              "level": "2"
+            }
+          },
+          {
+            "type": "directory/org_chart",
+            "attrs": {
+              "depth": 3,
+              "show_heads": true
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "ابحث عن زميل",
+              "level": "2"
+            }
+          },
+          {
+            "type": "directory/people",
+            "attrs": {
+              "count": 20
+            }
+          }
+        ]
+      }
+    }
+  }
+]

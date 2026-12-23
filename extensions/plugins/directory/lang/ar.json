@@ -45,5 +45,6 @@
     "directory.unit.people": "الموظفون",
     "directory.unit.more": "{count, plural, one {يوجد موظف آخر} two {يوجد موظفان آخران} few {يوجد # موظفين آخرين} many {يوجد # موظفًا آخر} other {يوجد # موظف آخر}} في الدليل.",
     "directory.chart.label": "الهيكل التنظيمي",
-    "directory.chart.empty": "لم تُنشر أي إدارة بعد."
+    "directory.chart.empty": "لم تُنشر أي إدارة بعد.",
+    "directory.chart.comma": "، "
 }

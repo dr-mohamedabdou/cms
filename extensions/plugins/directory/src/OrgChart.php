@@ -41,6 +41,7 @@ final class OrgChart
             'text' => [
                 'label' => $context->translate('directory.chart.label', [], $language),
                 'head' => $context->translate('directory.unit.head', [], $language),
+                'comma' => $context->translate('directory.chart.comma', [], $language),
                 'empty' => $context->translate('directory.chart.empty', [], $language),
             ],
         ];

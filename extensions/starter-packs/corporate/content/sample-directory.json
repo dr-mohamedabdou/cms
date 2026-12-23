@@ -1,0 +1,378 @@
+[
+  {
+    "key": "unit:executive",
+    "type": "unit",
+    "plugin": "directory",
+    "menu_order": 1,
+    "translations": {
+      "en": {
+        "title": "Executive office",
+        "slug": "executive-office",
+        "excerpt": "Leads the group and sets its strategy.",
+        "fields": {
+          "email": "office@example.com",
+          "phone": "+20 2 5550 0100",
+          "location": "Head office, floor 12"
+        }
+      },
+      "ar": {
+        "title": "المكتب التنفيذي",
+        "slug": "المكتب-التنفيذي",
+        "excerpt": "يقود المجموعة ويضع استراتيجيتها.",
+        "fields": {
+          "email": "office@example.com",
+          "phone": "+20 2 5550 0100",
+          "location": "المقر الرئيسي، الطابق 12"
+        }
+      }
+    }
+  },
+  {
+    "key": "unit:finance",
+    "type": "unit",
+    "plugin": "directory",
+    "parent": {
+      "$ref": "unit:executive"
+    },
+    "menu_order": 1,
+    "translations": {
+      "en": {
+        "title": "Finance",
+        "slug": "finance",
+        "excerpt": "Budgets, reporting and payments.",
+        "fields": {
+          "short_name": "FIN",
+          "email": "finance@example.com"
+        }
+      },
+      "ar": {
+        "title": "المالية",
+        "slug": "المالية",
+        "excerpt": "الموازنات والتقارير والمدفوعات.",
+        "fields": {
+          "short_name": "م.م",
+          "email": "finance@example.com"
+        }
+      }
+    }
+  },
+  {
+    "key": "unit:payroll",
+    "type": "unit",
+    "plugin": "directory",
+    "parent": {
+      "$ref": "unit:finance"
+    },
+    "menu_order": 0,
+    "translations": {
+      "en": {
+        "title": "Payroll",
+        "slug": "payroll",
+        "excerpt": "Salaries and benefits.",
+        "fields": {}
+      },
+      "ar": {
+        "title": "الرواتب",
+        "slug": "الرواتب",
+        "excerpt": "الرواتب والمزايا.",
+        "fields": {}
+      }
+    }
+  },
+  {
+    "key": "unit:people",
+    "type": "unit",
+    "plugin": "directory",
+    "parent": {
+      "$ref": "unit:executive"
+    },
+    "menu_order": 2,
+    "translations": {
+      "en": {
+        "title": "Human resources",
+        "slug": "human-resources",
+        "excerpt": "Hiring, training and staff support.",
+        "fields": {
+          "short_name": "HR",
+          "email": "hr@example.com"
+        }
+      },
+      "ar": {
+        "title": "الموارد البشرية",
+        "slug": "الموارد-البشرية",
+        "excerpt": "التوظيف والتدريب ودعم الموظفين.",
+        "fields": {
+          "short_name": "م.ب",
+          "email": "hr@example.com"
+        }
+      }
+    }
+  },
+  {
+    "key": "person:ceo",
+    "type": "person",
+    "plugin": "directory",
+    "translations": {
+      "en": {
+        "title": "Mona Farid",
+        "slug": "mona-farid",
+        "excerpt": "Chief executive",
+        "fields": {
+          "sort_name": "Farid, Mona",
+          "position": "Chief executive",
+          "unit": {
+            "$ref": "unit:executive"
+          },
+          "head": true,
+          "email": "mona.farid@example.com",
+          "office": "Head office, floor 12"
+        },
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Mona has led the group since 2019."
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "منى فريد",
+        "slug": "منى-فريد",
+        "excerpt": "الرئيسة التنفيذية",
+        "fields": {
+          "sort_name": "فريد، منى",
+          "position": "الرئيسة التنفيذية",
+          "unit": {
+            "$ref": "unit:executive"
+          },
+          "head": true,
+          "email": "mona.farid@example.com",
+          "office": "المقر الرئيسي، الطابق 12"
+        },
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "تقود منى المجموعة منذ عام 2019."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "person:cfo",
+    "type": "person",
+    "plugin": "directory",
+    "translations": {
+      "en": {
+        "title": "Karim Nabil",
+        "slug": "karim-nabil",
+        "excerpt": "Chief financial officer",
+        "fields": {
+          "sort_name": "Nabil, Karim",
+          "position": "Chief financial officer",
+          "unit": {
+            "$ref": "unit:finance"
+          },
+          "head": true,
+          "email": "karim.nabil@example.com",
+          "phone": "+20 2 5550 0110",
+          "manager": {
+            "$ref": "person:ceo"
+          }
+        },
+        "blocks": []
+      },
+      "ar": {
+        "title": "كريم نبيل",
+        "slug": "كريم-نبيل",
+        "excerpt": "المدير المالي",
+        "fields": {
+          "sort_name": "نبيل، كريم",
+          "position": "المدير المالي",
+          "unit": {
+            "$ref": "unit:finance"
+          },
+          "head": true,
+          "email": "karim.nabil@example.com",
+          "phone": "+20 2 5550 0110",
+          "manager": {
+            "$ref": "person:ceo"
+          }
+        },
+        "blocks": []
+      }
+    }
+  },
+  {
+    "key": "person:payroll",
+    "type": "person",
+    "plugin": "directory",
+    "translations": {
+      "en": {
+        "title": "Salma Adel",
+        "slug": "salma-adel",
+        "excerpt": "Payroll specialist",
+        "fields": {
+          "sort_name": "Adel, Salma",
+          "position": "Payroll specialist",
+          "unit": {
+            "$ref": "unit:payroll"
+          },
+          "head": false,
+          "manager": {
+            "$ref": "person:cfo"
+          }
+        },
+        "blocks": []
+      },
+      "ar": {
+        "title": "سلمى عادل",
+        "slug": "سلمى-عادل",
+        "excerpt": "أخصائية رواتب",
+        "fields": {
+          "sort_name": "عادل، سلمى",
+          "position": "أخصائية رواتب",
+          "unit": {
+            "$ref": "unit:payroll"
+          },
+          "head": false,
+          "manager": {
+            "$ref": "person:cfo"
+          }
+        },
+        "blocks": []
+      }
+    }
+  },
+  {
+    "key": "person:hr",
+    "type": "person",
+    "plugin": "directory",
+    "translations": {
+      "en": {
+        "title": "Yousef Hamdi",
+        "slug": "yousef-hamdi",
+        "excerpt": "Head of human resources",
+        "fields": {
+          "sort_name": "Hamdi, Yousef",
+          "position": "Head of human resources",
+          "unit": {
+            "$ref": "unit:people"
+          },
+          "head": true,
+          "email": "yousef.hamdi@example.com",
+          "manager": {
+            "$ref": "person:ceo"
+          }
+        },
+        "blocks": []
+      },
+      "ar": {
+        "title": "يوسف حمدي",
+        "slug": "يوسف-حمدي",
+        "excerpt": "رئيس الموارد البشرية",
+        "fields": {
+          "sort_name": "حمدي، يوسف",
+          "position": "رئيس الموارد البشرية",
+          "unit": {
+            "$ref": "unit:people"
+          },
+          "head": true,
+          "email": "yousef.hamdi@example.com",
+          "manager": {
+            "$ref": "person:ceo"
+          }
+        },
+        "blocks": []
+      }
+    }
+  },
+  {
+    "key": "page:directory",
+    "type": "page",
+    "plugin": "directory",
+    "translations": {
+      "en": {
+        "title": "Our people",
+        "slug": "our-people",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Meet the teams behind our work."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "Organization chart",
+              "level": "2"
+            }
+          },
+          {
+            "type": "directory/org_chart",
+            "attrs": {
+              "depth": 3,
+              "show_heads": true
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "Find a colleague",
+              "level": "2"
+            }
+          },
+          {
+            "type": "directory/people",
+            "attrs": {
+              "count": 20
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "فريقنا",
+        "slug": "فريقنا",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "تعرّف إلى الفرق التي تقف وراء عملنا."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "الهيكل التنظيمي",
+              "level": "2"
+            }
+          },
+          {
+            "type": "directory/org_chart",
+            "attrs": {
+              "depth": 3,
+              "show_heads": true
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "text": "ابحث عن زميل",
+              "level": "2"
+            }
+          },
+          {
+            "type": "directory/people",
+            "attrs": {
+              "count": 20
+            }
+          }
+        ]
+      }
+    }
+  }
+]

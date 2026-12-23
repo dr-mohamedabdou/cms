@@ -25,3 +25,6 @@
 @media print {
     .directory-search, .directory-letters { display: none; }
 }
+
+/* Links stacked in lists and chart boxes keep a 24 px target (WCAG 2.2, 2.5.8). */
+.directory-person a, .directory-chart-box a, .directory-unit li > a { display: inline-block; min-block-size: 1.5rem; padding-block: 0.125rem; }

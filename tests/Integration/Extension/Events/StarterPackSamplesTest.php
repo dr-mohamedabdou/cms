@@ -49,7 +49,9 @@ final class StarterPackSamplesTest extends ExtensionTestCase
 
         $report = $this->service(StarterPackService::class)->apply($slug, true);
 
-        self::assertSame([], $report->notes, (string) json_encode($report->notes));
+        // Modules this test leaves out are noted as missing, and their samples skipped.
+        $notes = array_values(array_filter($report->notes, static fn(array $n): bool => !in_array($n['key'], ['packs.note.plugin_content_skipped', 'packs.note.plugin_missing'], true) || in_array($n['params']['plugin'] ?? null, ['events', 'jobs'], true)));
+        self::assertSame([], $notes, (string) json_encode($notes));
         $items = $this->service(ContentItemRepository::class);
         $content = $this->service(ContentService::class);
         $now = $this->clock()->now();

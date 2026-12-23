@@ -77,6 +77,8 @@ final class StarterPackEngineTest extends StarterPackTestCase
                 ['key' => 'post:a', 'type' => 'post', 'translations' => ['en' => ['title' => 'Dated', 'fields' => ['when' => ['$date' => '+3 days 10:30']]]]],
                 ['key' => 'event:b', 'type' => 'event', 'plugin' => 'events', 'translations' => ['en' => ['title' => 'Event']]],
                 ['key' => 'job:c', 'type' => 'job', 'plugin' => 'events', 'translations' => ['en' => ['title' => 'Job']]],
+                // An entry of the same plugin may refer to it: both are skipped together (ADR-039).
+                ['key' => 'event:d', 'type' => 'event', 'plugin' => 'events', 'parent' => ['$ref' => 'event:b'], 'translations' => ['en' => ['title' => 'Child', 'fields' => ['x' => ['$ref' => 'job:c']]]]],
             ],
         ]);
 
@@ -210,6 +212,14 @@ final class StarterPackEngineTest extends StarterPackTestCase
         yield 'reference to content shown only with a plugin' => [['pack.json' => self::manifest('bad', ['content' => ['c.json']]), 'c.json' => [
             ['key' => 'event:a', 'type' => 'event', 'plugin' => 'events', 'translations' => ['en' => ['title' => 'A']]],
             ['key' => 'page:b', 'type' => 'page', 'translations' => ['en' => ['title' => 'B', 'blocks' => [['type' => 'button', 'attrs' => ['target' => ['$ref' => 'event:a']]]]]]],
+        ]], 'packs.error.ref'];
+        yield 'reference to content of another plugin' => [['pack.json' => self::manifest('bad', ['content' => ['c.json']]), 'c.json' => [
+            ['key' => 'event:a', 'type' => 'event', 'plugin' => 'events', 'translations' => ['en' => ['title' => 'A']]],
+            ['key' => 'person:b', 'type' => 'person', 'plugin' => 'directory', 'translations' => ['en' => ['title' => 'B', 'fields' => ['x' => ['$ref' => 'event:a']]]]],
+        ]], 'packs.error.ref'];
+        yield 'parent shown only with another plugin' => [['pack.json' => self::manifest('bad', ['content' => ['c.json']]), 'c.json' => [
+            ['key' => 'event:a', 'type' => 'event', 'plugin' => 'events', 'translations' => ['en' => ['title' => 'A']]],
+            ['key' => 'page:b', 'type' => 'page', 'parent' => ['$ref' => 'event:a'], 'translations' => ['en' => ['title' => 'B']]],
         ]], 'packs.error.ref'];
         yield 'bad plugin slug' => [['pack.json' => self::manifest('bad', ['content' => ['c.json']]), 'c.json' => [
             ['key' => 'event:a', 'type' => 'event', 'plugin' => 'Events!', 'translations' => ['en' => ['title' => 'A']]],

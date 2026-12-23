@@ -146,6 +146,48 @@ $publish($content->create('page', 'en', ['title' => 'What is on', 'slug' => 'wha
     ['type' => 'jobs/openings', 'attrs' => ['count' => 5]],
 ]]));
 
+// Departments and people for specs/directory.spec.js (ADR-039), in English
+// and Arabic; an Arabic item refers to Arabic departments and people.
+$person = static function (string $title, string $sortName, string $slug, array $fields) use ($content, $publish): ContentItem {
+    return $publish($content->create('person', 'en', ['title' => $title, 'slug' => $slug, 'excerpt' => is_string($fields['position'] ?? null) ? $fields['position'] : '', 'fields' => ['sort_name' => $sortName] + $fields]));
+};
+$arabic = static function (ContentItem $item, string $title, string $slug, array $fields, ?string $parent = null) use ($content, $publish): ContentItem {
+    $translation = $content->translate($item->uuid, 'ar');
+    $input = ['revision' => $translation->revisionCount, 'title' => $title, 'slug' => $slug, 'fields' => $fields];
+    if ($parent !== null) {
+        $input['parent'] = $parent;
+    }
+
+    return $publish($content->save($translation->uuid, $input));
+};
+$city = $publish($content->create('unit', 'en', ['title' => 'City administration', 'slug' => 'city-administration', 'menu_order' => 1, 'fields' => ['email' => 'city@example.test', 'phone' => '+966 11 555 0100', 'location' => "City hall\nFloor 2"]]));
+$works = $publish($content->create('unit', 'en', ['title' => 'Public works', 'slug' => 'public-works', 'parent' => $city->uuid, 'menu_order' => 1, 'fields' => ['short_name' => 'PW']]));
+$libraries = $publish($content->create('unit', 'en', ['title' => 'Libraries', 'slug' => 'libraries', 'parent' => $city->uuid, 'menu_order' => 2]));
+$cityAr = $arabic($city, 'الإدارة العامة', 'الادارة-العامة', ['email' => 'city@example.test', 'location' => 'مبنى البلدية']);
+$worksAr = $arabic($works, 'الأشغال العامة', 'الاشغال-العامة', ['short_name' => 'أ.ع'], $cityAr->uuid);
+$librariesAr = $arabic($libraries, 'المكتبات', 'المكتبات', [], $cityAr->uuid);
+$huda = $person('Huda Mansour', 'Mansour, Huda', 'huda-mansour', ['position' => 'City manager', 'unit' => [$city->uuid], 'head' => '1', 'email' => 'huda.mansour@example.test', 'phone' => '+966 11 555 0101', 'office' => 'City hall, room 201']);
+$omar = $person('Omar Fathy', 'Fathy, Omar', 'omar-fathy', ['position' => 'Director of public works', 'unit' => [$works->uuid], 'head' => '1', 'manager' => [$huda->uuid]]);
+$lina = $person('Lina Saeed', 'Saeed, Lina', 'lina-saeed', ['position' => 'Librarian', 'unit' => [$libraries->uuid], 'head' => '1', 'email' => 'lina.saeed@example.test']);
+$adel = $person('Adel Nasr', 'Nasr, Adel', 'adel-nasr', ['position' => 'Site engineer', 'unit' => [$works->uuid], 'manager' => [$omar->uuid]]);
+$hudaAr = $arabic($huda, 'هدى منصور', 'هدى-منصور', ['sort_name' => 'منصور، هدى', 'position' => 'مديرة المدينة', 'unit' => [$cityAr->uuid], 'head' => '1', 'email' => 'huda.mansour@example.test', 'phone' => '+966 11 555 0101']);
+$omarAr = $arabic($omar, 'عمر فتحي', 'عمر-فتحي', ['sort_name' => 'فتحي، عمر', 'position' => 'مدير الأشغال العامة', 'unit' => [$worksAr->uuid], 'head' => '1', 'manager' => [$hudaAr->uuid]]);
+$arabic($lina, 'لينا سعيد', 'لينا-سعيد', ['sort_name' => 'سعيد، لينا', 'position' => 'أمينة مكتبة', 'unit' => [$librariesAr->uuid], 'head' => '1']);
+$arabic($adel, 'عادل نصر', 'عادل-نصر', ['sort_name' => 'أبو نصر، عادل', 'position' => 'مهندس موقع', 'unit' => [$worksAr->uuid], 'manager' => [$omarAr->uuid]]);
+$staff = $publish($content->create('page', 'en', ['title' => 'Our staff', 'slug' => 'our-staff', 'blocks' => [
+    $heading('Organization chart'),
+    ['type' => 'directory/org_chart', 'attrs' => ['depth' => 3, 'show_heads' => true]],
+    $heading('Find a colleague'),
+    ['type' => 'directory/people', 'attrs' => ['count' => 20]],
+]]));
+$translation = $content->translate($staff->uuid, 'ar');
+$publish($content->save($translation->uuid, ['revision' => $translation->revisionCount, 'title' => 'فريق العمل', 'slug' => 'فريق-العمل', 'blocks' => [
+    $heading('الهيكل التنظيمي'),
+    ['type' => 'directory/org_chart', 'attrs' => ['depth' => 3, 'show_heads' => true]],
+    $heading('ابحث عن زميل'),
+    ['type' => 'directory/people', 'attrs' => ['count' => 20]],
+]]));
+
 $redirects = $app->make(RedirectService::class);
 $redirects->create(['source' => '/old-about', 'target' => '/about', 'status' => '301']);
 $redirects->create(['source' => '/old-notices', 'status' => '410']);

@@ -411,8 +411,8 @@ final readonly class PackLoader
                 if ($plugin !== null && (!is_string($plugin) || preg_match('/^[a-z][a-z0-9-]{1,63}$/D', $plugin) !== 1)) {
                     throw new ExtensionException('packs.error.entry', ['key' => is_string($entry['key'] ?? null) ? $entry['key'] : '', 'field' => 'plugin']);
                 }
-                // Content shown only with a plugin may be skipped, so nothing may refer to it.
-                $key = $this->defineKey($entry['key'] ?? null, $plugin === null ? PackState::CONTENT : PackState::OPTIONAL, $state);
+                // Content shown only with a plugin may be skipped, so only entries of the same plugin may refer to it.
+                $key = $this->defineKey($entry['key'] ?? null, $plugin === null ? PackState::CONTENT : PackState::OPTIONAL, $state, is_string($plugin) ? $plugin : null);
                 if (!is_string($entry['type'] ?? null) || preg_match('/^[a-z][a-z0-9_]{0,63}$/D', $entry['type']) !== 1) {
                     throw new ExtensionException('packs.error.entry', ['key' => $key, 'field' => 'type']);
                 }
@@ -420,7 +420,7 @@ final readonly class PackLoader
                     throw new ExtensionException('packs.error.entry', ['key' => $key, 'field' => 'status']);
                 }
                 if (array_key_exists('parent', $entry)) {
-                    $state->requireRef($entry['parent'], $key, PackState::CONTENT);
+                    $state->requireRef($entry['parent'], $key, PackState::CONTENT, is_string($plugin) ? $plugin : null);
                 }
                 $terms = $entry['terms'] ?? [];
                 if (!is_array($terms) || ($terms !== [] && array_is_list($terms))) {
@@ -434,7 +434,7 @@ final readonly class PackLoader
                         $state->requireRef($ref, $key, PackState::TERM);
                     }
                 }
-                $this->translations($entry, $key, self::TRANSLATION_KEYS, $state);
+                $this->translations($entry, $key, self::TRANSLATION_KEYS, $state, is_string($plugin) ? $plugin : null);
                 $items[] = $entry;
                 if (count($items) > self::MAX_ENTRIES) {
                     throw new ExtensionException('packs.error.field', ['field' => $section]);
@@ -454,7 +454,7 @@ final readonly class PackLoader
      *
      * @throws ExtensionException
      */
-    private function translations(array $entry, string $key, array $allowed, PackState $state): void
+    private function translations(array $entry, string $key, array $allowed, PackState $state, ?string $plugin = null): void
     {
         $translations = $entry['translations'] ?? null;
         if (!is_array($translations) || $translations === [] || array_is_list($translations)) {
@@ -468,7 +468,7 @@ final readonly class PackLoader
                 throw new ExtensionException('packs.error.entry', ['key' => $key, 'field' => 'translations.' . $language]);
             }
             $this->allowKeys($values, $allowed, $key . '.' . $language);
-            $state->checkRefs($values, $key);
+            $state->checkRefs($values, $key, 0, $plugin);
         }
     }
 
@@ -597,12 +597,12 @@ final readonly class PackLoader
     /**
      * @throws ExtensionException
      */
-    private function defineKey(mixed $key, string $kind, PackState $state): string
+    private function defineKey(mixed $key, string $kind, PackState $state, ?string $plugin = null): string
     {
         if (!is_string($key) || preg_match(self::KEY, $key) !== 1 || strlen($key) > 96 || $state->kind($key) !== null) {
             throw new ExtensionException('packs.error.key', ['key' => is_string($key) ? $key : '']);
         }
-        $state->define($key, $kind);
+        $state->define($key, $kind, $plugin);
 
         return $key;
     }

@@ -446,7 +446,7 @@ A content item:
 
 Blocks use the stored block format: `{"type": "paragraph", "attrs": {"text": "…"}}`. `status` is `published` (the default) or `draft`.
 
-Content for a module's type names the module with `"plugin": "events"` (ADR-038). When that plugin is not active the item is skipped and the report notes it once, so the pack still applies; nothing in the pack may reference such an item. A field value may be a date counted from the day the pack is applied, in the site's time zone, `{"$date": "+21 days 10:00"}` (`+` or `-`, up to 999 days, an optional 24-hour time), so sample events stay in the future.
+Content for a module's type names the module with `"plugin": "events"` (ADR-038). When that plugin is not active the item is skipped and the report notes it once, so the pack still applies. Only entries of the same plugin may reference such an item (a department's parent, a person's department, ADR-039), since they are skipped together; a core entry or another plugin's entry may not. A field value may be a date counted from the day the pack is applied, in the site's time zone, `{"$date": "+21 days 10:00"}` (`+` or `-`, up to 999 days, an optional 24-hour time), so sample events stay in the future.
 
 ### 9.2 Rules
 
@@ -510,4 +510,12 @@ A range may add `'or_none' => true` to also match items that have no value for t
 $upcoming = $context->content()->query('event', 'en', ['end' => ['gte' => 'now']], 'start', 5);
 ```
 
-The first-party `events` and `jobs` modules (`extensions/plugins/events/`, `extensions/plugins/jobs/`) are worked examples: a content type with field groups and archive views (THEME_DEVELOPMENT.md), blocks that call `query()`, the `content.render.blocks` and `seo.structured_data` filters, the `theme.card_meta` hook, a transition guard (`events`) and a public route that returns iCalendar files.
+`query()` takes an eighth argument, `$search` (ADR-039): text matched against the title and summary, as the public archive search does (at most 100 characters; `%` and `_` are literal).
+
+**Trees.** `tree($type, $language, $root = null, $depth = 6)` (capability `content.read`, ADR-039) returns the live, public items of a hierarchical type in one language in tree order, each in the content API representation plus `parent` (the parent's UUID, or null at the top) and `depth` (0 for the root, or for top-level items). With `$root` it starts at that item; a root that is not live and public, or in another language, gives `[]`. `$depth` is 0 to 10; at most 500 items. Items under a restricted or draft parent are left out with it.
+
+**Visitor input by GET.** A block can offer a search form sent by GET, which works without JavaScript: `$context->visitor()->query($name)` (capability `routes.public`) returns a query-string parameter of the current request as a string, `''` when absent or not a string (a list such as `?q[]=x`), with control characters removed, invalid UTF-8 refused and at most 200 characters kept. Names match `/^[a-z0-9_.-]{1,64}$/D`. Check the value against the choices it may take before using it, and print it back only escaped (Twig does). A response to a request with query parameters other than `page` is not stored in the page cache.
+
+**Keeping a field out of search.** A field whose `config` has `"search": false` is not added to the site search index (ADR-039), for values such as contact details that a site may choose to hide.
+
+The first-party `events`, `jobs` and `directory` modules (`extensions/plugins/events/`, `extensions/plugins/jobs/`, `extensions/plugins/directory/`) are worked examples: a content type with field groups and archive views (THEME_DEVELOPMENT.md), blocks that call `query()`, the `content.render.blocks` and `seo.structured_data` filters, the `theme.card_meta` hook, a transition guard (`events`) and a public route that returns iCalendar files. `directory` adds a hierarchical type read with `tree()`, a people block with a GET search form (`visitor()->query()`, `query()` with `$search`), an `api.content.resource` filter that removes hidden fields, and a stylesheet linked from the `theme.head` hook.
