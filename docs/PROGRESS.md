@@ -48,13 +48,13 @@ _Last updated: 2026-12-23_
 | Item | Status | Evidence |
 |---|---|---|
 | ADR-040 scope | Done | DECISIONS.md |
-| Plugin API: `ContentAccess::terms()`, `taxonomy:{key}` in `query()`, `PluginContext::media()` | Not started | |
-| Documents module: type, categories, details, statuses and replacements, structured data, settings | Not started | |
-| Library block (text, reference, category, year, status, paging) | Not started | |
-| Starter-pack samples | Not started | |
-| Tests, E2E, performance | Not started | |
-| Documentation | Not started | |
-| Exit criteria 1 to 5 (ADR-040) | Not met | |
+| Plugin API: `ContentAccess::terms()`, `taxonomy:{key}` in `query()`, `PluginContext::media()` | Done | `ContentGateway::terms()` (tree order, at most 500), `PublicContent::termSets()` (UUIDs of that taxonomy and language, a taxonomy of the type, at most 50 terms and 5 taxonomies), `MediaAccessService` (public items only), capability `media.read`. `PluginTermsTest` (2: tree order; any-of within a taxonomy, all across taxonomies, drafts and restricted items left out, 9 refusals), `PluginMediaAccessTest`. Snapshot regenerated (468 lines) |
+| Documents module: type, categories, details, statuses and replacements, structured data, settings | Done | `extensions/plugins/documents/` (type `document` with `current` and `all` archive views, hierarchical `document_category`, group `document_details`, the `documents/details` block placed automatically, `DigitalDocument` JSON-LD, the `theme.card_meta` reference, date and status, settings behind `documents.manage`). `DocumentsModuleTest` (8), `DocumentsAuthorizationTest` (1 route, every role), the module's own kit tests (4) |
+| Library block (text, reference, category, year, status, paging) | Done | `Library` (GET form via `visitor()->query()`; a whole reference first, then title and summary; a category with its subcategories; a typed four-digit year; statuses when old documents are included; paging). Tested in `DocumentsModuleTest` (escaping, ignored bad input, scope by slug, Arabic, paging) |
+| Starter-pack samples | Done | Terms may name a plugin (`PackLoader`, `PackState`, `PackApplier`; notes given once); corporate, government-portal and university packs recommend the module and ship categories, documents (one superseded) and a library page in Arabic and English. `StarterPackEngineTest` (a plugin's terms skipped; 3 new refused packs), `Documents\StarterPackSamplesTest` (3 packs, both languages list the documents) |
+| Tests, E2E, performance | Done | `DocumentsPerformanceTest` (`performance` group): 20,000 documents in 100 categories; first page, page 500, a category with its subcategories, a year, in force, a whole reference, a text search, every filter and a document page, best of three under 250 ms (locally 7 to 89 ms on MariaDB). `specs/documents.spec.js` (3: reference, status, category and year by keyboard without JavaScript; library, document with download and JSON-LD, superseded notice and the Arabic library and document with axe-core; no overflow at 320 px with axe); `/admin/ext/documents` in the admin sweep (full suite: 58 passed locally) |
+| Documentation | Done | ADR-040 amendments; PLUGIN_DEVELOPMENT §9, §11; THEME_DEVELOPMENT; ADMIN_GUIDE §9g; CHANGELOG; CLAUDE.md |
+| Exit criteria 1 to 5 (ADR-040) | Not met | Waiting for the full gates and CI on the pushed commit |
 
 ## Phase 20 checklist
 

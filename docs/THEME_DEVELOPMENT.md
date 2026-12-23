@@ -133,7 +133,7 @@ Available in every template:
 | `format_date(dt, 'medium')`, `format_number(n)` | Locale-aware (digits and calendar per language) |
 | `csp_nonce()` | Nonce for inline scripts |
 | `hook('theme.footer')` | Output slot where plugins can inject escaped markup |
-| `hook('card_meta', {item: entry})` | In a card of an archive or list: what plugins show for the item, such as an event's date and venue (ADR-038) or a person's position (ADR-039). Show it in place of the publish date when `meta|trim` is not empty, as the default theme's `cards.html.twig` does. |
+| `hook('card_meta', {item: entry})` | In a card of an archive or list: what plugins show for the item, such as an event's date and venue (ADR-038) a person's position (ADR-039) or a document's reference, issue date and status (ADR-040). Show it in place of the publish date when `meta|trim` is not empty, as the default theme's `cards.html.twig` does. |
 
 `base.html.twig` **must** output `<html lang="{{ site.language.code }}" dir="{{ site.language.dir }}">`, `{{ seo_head() }}` in `<head>`, a skip link, `<main id="main">` and `{{ hook('theme.body_end') }}`.
 

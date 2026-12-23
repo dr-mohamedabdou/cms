@@ -82,6 +82,7 @@ final class DocumentsModuleTest extends ExtensionTestCase
         self::assertSame('2026-03-01', $node['datePublished']);
         self::assertSame('2.1', $node['version']);
         self::assertSame('application/pdf', $node['encodingFormat']);
+        self::assertIsString($node['contentUrl']);
         self::assertStringEndsWith('.pdf', $node['contentUrl']);
         self::assertSame('en', $node['inLanguage']);
         self::assertSame(['@type' => 'Organization', 'name' => $this->service(SiteContext::class)->name], $node['publisher']);

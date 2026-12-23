@@ -58,13 +58,12 @@ final class PluginTermsTest extends ContentTestCase
         $this->post('Uncategorised');
         $this->content()->create('post', 'en', ['title' => 'Draft policy', 'terms' => ['category' => [$policies->uuid]]]);
         $access = new ContentAccessService('tester', true, false, $this->app);
-        $titles = static fn(array $where): array => array_column($access->query('post', 'en', $where, 'title', 10)['items'], 'title');
 
-        self::assertSame(['Code of conduct'], $titles(['taxonomy:category' => $policies->uuid]), 'One term; the draft is left out.');
-        self::assertSame(['Code of conduct', 'Leave policy'], $titles(['taxonomy:category' => [$policies->uuid, strtoupper($hr->uuid)]]), 'Any of a list.');
-        self::assertSame(['Annual report', 'Leave policy'], $titles(['taxonomy:category' => [$reports->uuid, $hr->uuid], 'taxonomy:tag' => $tag->uuid]), 'Taxonomies combine with AND.');
-        self::assertSame(['Annual report'], $titles(['taxonomy:category' => [$reports->uuid, $policies->uuid], 'taxonomy:tag' => $tag->uuid]));
-        self::assertSame(['Leave policy'], $titles(['taxonomy:category' => $hr->uuid]), 'A parent term does not include its children by itself.');
+        self::assertSame(['Code of conduct'], self::titles($access, ['taxonomy:category' => $policies->uuid]), 'One term; the draft is left out.');
+        self::assertSame(['Code of conduct', 'Leave policy'], self::titles($access, ['taxonomy:category' => [$policies->uuid, strtoupper($hr->uuid)]]), 'Any of a list.');
+        self::assertSame(['Annual report', 'Leave policy'], self::titles($access, ['taxonomy:category' => [$reports->uuid, $hr->uuid], 'taxonomy:tag' => $tag->uuid]), 'Taxonomies combine with AND.');
+        self::assertSame(['Annual report'], self::titles($access, ['taxonomy:category' => [$reports->uuid, $policies->uuid], 'taxonomy:tag' => $tag->uuid]));
+        self::assertSame(['Leave policy'], self::titles($access, ['taxonomy:category' => $hr->uuid]), 'A parent term does not include its children by itself.');
 
         foreach ([
             'unknown taxonomy' => ['post', ['taxonomy:missing' => $policies->uuid]],
@@ -93,5 +92,15 @@ final class PluginTermsTest extends ContentTestCase
     {
         $item = $this->content()->create('post', 'en', ['title' => $title, 'terms' => $terms]);
         $this->service(WorkflowService::class)->apply($item->uuid, 'publish');
+    }
+
+    /**
+     * @param array<string, mixed> $where
+     *
+     * @return list<mixed>
+     */
+    private static function titles(ContentAccessService $access, array $where): array
+    {
+        return array_column($access->query('post', 'en', $where, 'title', 10)['items'], 'title');
     }
 }

@@ -34,7 +34,7 @@ final class LibraryBlock implements BlockTypeInterface
     public function attributes(): array
     {
         return [
-            new FieldDefinition('category', 'text', ['en' => 'Category', 'ar' => 'التصنيف'], ['en' => 'The category\'s slug, such as "policies": only its documents and those of its subcategories. Leave empty for all.', 'ar' => 'الاسم اللطيف للتصنيف، مثل «siyasat»: وثائقه ووثائق تصنيفاته الفرعية فقط. اتركه فارغًا لعرض الكل.'], ['max_length' => 191], false),
+            new FieldDefinition('category', 'text', ['en' => 'Category', 'ar' => 'التصنيف'], ['en' => 'The category\'s slug, such as "policies": only its documents and those of its subcategories. Leave empty for all.', 'ar' => 'الاسم اللطيف للتصنيف، مثل «السياسات»: وثائقه ووثائق تصنيفاته الفرعية فقط. اتركه فارغًا لعرض الكل.'], ['max_length' => 191], false),
             new FieldDefinition('include_old', 'boolean', ['en' => 'Include superseded and withdrawn documents', 'ar' => 'تضمين الوثائق المستبدلة والملغاة'], ['en' => 'Visitors can then choose a status.', 'ar' => 'يستطيع الزوار حينها اختيار الحالة.'], [], false),
             new FieldDefinition('count', 'number', ['en' => 'Documents per page', 'ar' => 'عدد الوثائق في الصفحة'], ['en' => '5 to 50.', 'ar' => 'من 5 إلى 50.'], ['integer' => true, 'min' => 5, 'max' => 50], true),
             new FieldDefinition('hide_search', 'boolean', ['en' => 'Hide the search form', 'ar' => 'إخفاء نموذج البحث'], [], [], false),

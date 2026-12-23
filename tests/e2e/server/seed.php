@@ -12,9 +12,11 @@ declare(strict_types=1);
 
 use Cms\Content\ContentService;
 use Cms\Content\Item\ContentItem;
+use Cms\Content\Taxonomy\TermService;
 use Cms\Content\Workflow\WorkflowService;
 use Cms\Contracts\Auth\Actor;
 use Cms\Foundation\Application;
+use Cms\Media\MediaService;
 use Cms\Menus\MenuRepository;
 use Cms\Menus\MenuService;
 use Cms\Menus\RegionService;
@@ -186,6 +188,34 @@ $publish($content->save($translation->uuid, ['revision' => $translation->revisio
     ['type' => 'directory/org_chart', 'attrs' => ['depth' => 3, 'show_heads' => true]],
     $heading('ابحث عن زميل'),
     ['type' => 'directory/people', 'attrs' => ['count' => 20]],
+]]));
+
+// Documents for specs/documents.spec.js (ADR-040): categories, a file, a
+// document replaced by a newer one, in English and Arabic.
+$terms = $app->make(TermService::class);
+$policies = $terms->create('document_category', 'en', ['name' => 'Policies', 'slug' => 'policies']);
+$hr = $terms->create('document_category', 'en', ['name' => 'Human resources', 'slug' => 'human-resources', 'parent' => $policies->uuid]);
+$forms = $terms->create('document_category', 'en', ['name' => 'Forms', 'slug' => 'forms']);
+$policiesAr = $terms->create('document_category', 'ar', ['name' => 'السياسات', 'slug' => 'السياسات'], $policies->uuid);
+$hrAr = $terms->create('document_category', 'ar', ['name' => 'الموارد البشرية', 'slug' => 'الموارد-البشرية', 'parent' => $policiesAr->uuid], $hr->uuid);
+$pdf = tempnam(sys_get_temp_dir(), 'e2e-doc');
+file_put_contents($pdf, "%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [] /Count 0 >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n");
+$file = $app->make(MediaService::class)->upload($pdf, 'leave-policy.pdf')->uuid;
+$document = static function (string $title, string $slug, string $excerpt, array $fields, array $categories) use ($content, $publish): ContentItem {
+    return $publish($content->create('document', 'en', ['title' => $title, 'slug' => $slug, 'excerpt' => $excerpt, 'fields' => $fields, 'terms' => ['document_category' => $categories]]));
+};
+$leave = $document('Leave policy', 'leave-policy', 'Annual, sick and family leave for all staff.', ['file' => $file, 'reference' => 'HR-POL-012', 'issued' => '2026-01-01', 'version' => '2.0', 'owner' => 'Human resources'], [$hr->uuid]);
+$document('Leave policy (2022)', 'leave-policy-2022', 'The previous leave policy.', ['reference' => 'HR-POL-012', 'issued' => '2022-03-01', 'version' => '1.0', 'status' => 'superseded', 'replaced_by' => [$leave->uuid]], [$hr->uuid]);
+$document('Code of conduct', 'code-of-conduct', 'How we work with each other and the public.', ['reference' => 'GOV-POL-001', 'issued' => '2025-01-15'], [$policies->uuid]);
+$document('Building permit form', 'building-permit-form', 'Apply for a building permit.', ['reference' => 'F-BP-01', 'issued' => '2025-09-01'], [$forms->uuid]);
+$translation = $content->translate($leave->uuid, 'ar');
+$publish($content->save($translation->uuid, ['revision' => $translation->revisionCount, 'title' => 'سياسة الإجازات', 'slug' => 'سياسة-الاجازات', 'excerpt' => 'الإجازات السنوية والمرضية والعائلية لجميع الموظفين.', 'fields' => ['file' => $file, 'reference' => 'HR-POL-012', 'issued' => '2026-01-01', 'version' => '2.0', 'owner' => 'الموارد البشرية'], 'terms' => ['document_category' => [$hrAr->uuid]]]));
+$library = $publish($content->create('page', 'en', ['title' => 'Document library', 'slug' => 'document-library', 'blocks' => [
+    ['type' => 'documents/library', 'attrs' => ['count' => 20, 'include_old' => true]],
+]]));
+$translation = $content->translate($library->uuid, 'ar');
+$publish($content->save($translation->uuid, ['revision' => $translation->revisionCount, 'title' => 'مكتبة الوثائق', 'slug' => 'مكتبة-الوثائق', 'blocks' => [
+    ['type' => 'documents/library', 'attrs' => ['count' => 20, 'include_old' => true]],
 ]]));
 
 $redirects = $app->make(RedirectService::class);
