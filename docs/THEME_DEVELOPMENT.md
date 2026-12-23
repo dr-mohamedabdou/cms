@@ -126,7 +126,7 @@ Available in every template:
 | `menu('primary')` | Menu tree for the current language (accessible markup via `{% include '@core/menu.html.twig' %}` or custom) |
 | `region('sidebar')` | Renders the blocks placed in a region |
 | `media(uuid, 'card')` | Image object (`url`, `width`, `height`, `alt` in the current language, `srcset`) |
-| `query({type:'news', limit:3, filter:{...}})` | Read-only content query (published, visibility-aware) |
+| `query({type:'post', limit:3, offset:0, where:{...}, sort:'-published'})` | Live, public items. `where` compares indexed fields (a value, `null` for none, a list, or `{gte:'now', lt:'2027-01-01'}`), and `sort` is `published`, `title` or an indexed field key, `-` for descending; both need `type` (ADR-038, PLUGIN_DEVELOPMENT.md §11). A query the fields cannot answer is logged and returns an empty list. |
 | `language_switcher()` | Links to translations of the current item (falls back to the language home) |
 | `seo_head()` | Title, meta, canonical, hreflang, Open Graph, JSON-LD |
 | `format_date(dt, 'medium')`, `format_number(n)` | Locale-aware (digits and calendar per language) |

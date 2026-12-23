@@ -23,6 +23,17 @@ interface ContentGatewayInterface
     public function latest(string $type, string $language, int $limit): array;
 
     /**
+     * Live, public items of a type, narrowed and ordered by indexed fields.
+     *
+     * @param array<array-key, mixed> $where
+     *
+     * @return array{items: list<array<string, mixed>>, total: int}
+     *
+     * @throws \Cms\Contracts\Validation\ValidationException
+     */
+    public function query(string $type, string $language, array $where, string $sort, int $limit, int $offset): array;
+
+    /**
      * @param array<string, mixed> $input
      *
      * @return array<string, mixed>

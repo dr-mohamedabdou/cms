@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Cms\Extension\Runtime\Services;
 
+use Cms\Content\Field\FieldGroupRepository;
 use Cms\Content\Schema\ContentTypeService;
+use Cms\Content\Schema\FieldGroupService;
 use Cms\Content\Schema\TaxonomyService;
 use Cms\Content\Taxonomy\TaxonomyRepository;
 use Cms\Content\Type\ContentTypeRepository;
@@ -59,6 +61,28 @@ final readonly class ContentModelService implements ContentModel
         }
     }
 
+    public function defineFieldGroup(array $definition): void
+    {
+        $key = is_string($definition['key'] ?? null) ? $definition['key'] : '';
+        $types = $this->app->make(ContentTypeRepository::class);
+        foreach (is_array($definition['types'] ?? null) ? $definition['types'] : [] as $type) {
+            $found = is_string($type) ? $types->find($type) : null;
+            if ($found !== null && $found->source !== $this->source()) {
+                throw ValidationException::single('types', 'validation.content.type');
+            }
+        }
+        $existing = $this->app->make(FieldGroupRepository::class)->find($key);
+        $service = $this->app->make(FieldGroupService::class);
+        if ($existing === null) {
+            $service->create($definition, $this->source());
+        } elseif ($existing->source === $this->source()) {
+            unset($definition['key']);
+            $service->update($key, $definition);
+        } else {
+            throw ValidationException::single('key', 'validation.content.key_taken');
+        }
+    }
+
     public function removeUnused(): array
     {
         $kept = [];
@@ -82,6 +106,16 @@ final readonly class ContentModelService implements ContentModel
                 $kept[] = $type->key;
             } else {
                 $this->app->make(ContentTypeService::class)->delete($type->key);
+            }
+        }
+
+        foreach ($this->app->make(FieldGroupRepository::class)->all() as $group) {
+            if ($group->source !== $this->source()) {
+                continue;
+            }
+            $left = array_filter($group->contentTypes, static fn(string $key): bool => $types->find($key) !== null);
+            if ($left === []) {
+                $this->app->make(FieldGroupService::class)->delete($group->key);
             }
         }
 

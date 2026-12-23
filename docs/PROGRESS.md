@@ -44,8 +44,8 @@ _Last updated: 2026-12-23_
 | Item | Status | Evidence |
 |---|---|---|
 | ADR-038 scope | Done | DECISIONS.md |
-| Plugin API: field groups, listing by field, item context, structured data | Not started | |
-| Content API `filter[field.x]` and `sort` | Not started | |
+| Plugin API: field groups, listing by field, item context, structured data | Done | `ContentModel::defineFieldGroup()`, `ContentAccess::query()`, `Content\Item\FieldFilter`, `PublicContent::filter()`, theme `query()` `where`/`sort`, filter `seo.structured_data` and the item argument of `content.render.blocks`. `FieldListingTest` (4: public lists, refusals, plugin query, content API including editors' drafts) and `PluginItemContextTest` (2, fixture `item-aware`: plugin-owned field groups refused on other types and removed with their type; item passed only for the item's own body; plugin JSON-LD escaped and non-nodes dropped). Snapshot regenerated |
+| Content API `filter[field.x]` and `sort` | Done | `FieldListingTest::testTheContentApiFiltersAndSortsByField`; API_DOCUMENTATION §2.3 |
 | Events module | Not started | |
 | Jobs module | Not started | |
 | Starter-pack samples | Not started | |

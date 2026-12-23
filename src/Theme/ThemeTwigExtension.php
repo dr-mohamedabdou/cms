@@ -10,6 +10,7 @@ use Cms\Content\Block\ReusableBlockSource;
 use Cms\Content\Item\ContentItem;
 use Cms\Content\Item\ContentItemRepository;
 use Cms\Contracts\Site\SiteContext;
+use Cms\Contracts\Validation\ValidationException;
 use Cms\Events\FilterRegistry;
 use Cms\Foundation\Application;
 use Cms\I18n\LocaleFormatter;
@@ -134,9 +135,12 @@ final class ThemeTwigExtension extends AbstractExtension
         if (!is_array($blocks)) {
             return '';
         }
-        // Plugins may adjust the blocks before rendering (filter "content.render.blocks", ADR-029).
+        // Plugins may adjust the blocks before rendering (filter "content.render.blocks", ADR-029),
+        // told which item they belong to when they are its body (ADR-038).
         if ($this->filters->has('content.render.blocks')) {
-            $filtered = $this->filters->apply('content.render.blocks', $blocks, $this->context->languageCode());
+            $item = $this->context->item;
+            $owner = $item !== null && $this->context->itemBlocks === $blocks ? ['uuid' => $item->uuid, 'type' => $item->typeKey, 'language' => $item->language] : null;
+            $filtered = $this->filters->apply('content.render.blocks', $blocks, $this->context->languageCode(), $owner);
             $blocks = is_array($filtered) ? $filtered : $blocks;
         }
 
@@ -144,7 +148,13 @@ final class ThemeTwigExtension extends AbstractExtension
     }
 
     /**
-     * @param array<string, mixed> $parameters type (key or list), limit, offset
+     * Live, public items for a theme (ADR-027, ADR-038). Parameters: type (a
+     * key or a list), limit, offset, where (conditions on indexed fields,
+     * see FieldFilter) and sort ("published", "title" or an indexed field
+     * key, "-" in front for descending). A query the types' fields cannot
+     * answer is logged and returns nothing.
+     *
+     * @param array<string, mixed> $parameters
      *
      * @return list<array<string, mixed>>
      */
@@ -154,7 +164,16 @@ final class ThemeTwigExtension extends AbstractExtension
         $types = is_string($types) ? [$types] : (is_array($types) ? array_values(array_filter($types, 'is_string')) : []);
         $limit = is_int($parameters['limit'] ?? null) ? $parameters['limit'] : 10;
         $offset = is_int($parameters['offset'] ?? null) ? $parameters['offset'] : 0;
-        $result = $this->content->list($this->context->languageCode(), $types, null, '', $limit, $offset);
+        $where = is_array($parameters['where'] ?? null) ? $parameters['where'] : [];
+        $sort = is_string($parameters['sort'] ?? null) ? $parameters['sort'] : '-published';
+        try {
+            $filter = $this->content->filter($types, $where, $sort);
+        } catch (ValidationException $e) {
+            $this->logger->warning('A theme query was refused.', ['errors' => $e->errors]);
+
+            return [];
+        }
+        $result = $this->content->list($this->context->languageCode(), $types, null, '', $limit, $offset, $filter, $sort);
 
         return $this->presenter->list($result['items'], $this->context->languageCode());
     }

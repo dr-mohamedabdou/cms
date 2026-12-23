@@ -95,13 +95,18 @@ final readonly class ContentItemRepository
             'created' => 'i.`created_at` DESC, i.`id` DESC',
             default => 'i.`updated_at` DESC, i.`id` DESC',
         };
-        $rows = $this->db->select(
-            $this->select() . " WHERE {$where} ORDER BY {$order} LIMIT " . max(1, min(100, $query->limit)) . ' OFFSET ' . max(0, $query->offset),
-            $bindings,
+        $fields = ($query->fields ?? FieldFilter::none())->sql($this->db, 'i');
+        if ($fields['order'] !== '') {
+            $order = $fields['order'] . ', ' . $order;
+        }
+        $ids = $this->db->select(
+            'SELECT i.`id` FROM ' . $this->db->quoteTable(self::TABLE) . ' i' . $fields['join'] . " WHERE {$where} ORDER BY {$order} LIMIT " . max(1, min(100, $query->limit)) . ' OFFSET ' . max(0, $query->offset),
+            [...$fields['join_bindings'], ...$bindings],
         );
+        $items = $this->findManyById(array_map(static fn(array $row): int => Row::int($row, 'id'), $ids));
         $total = Row::scalarInt($this->db->scalar('SELECT COUNT(*) FROM ' . $this->db->quoteTable(self::TABLE) . " i WHERE {$where}", $bindings));
 
-        return ['items' => array_map(ContentItem::fromRow(...), $rows), 'total' => $total];
+        return ['items' => $items, 'total' => $total];
     }
 
     /**
@@ -372,6 +377,9 @@ final readonly class ContentItemRepository
             $where[] = 'i.`owner_id` = ?';
             $bindings[] = $query->ownerId;
         }
+        $fields = ($query->fields ?? FieldFilter::none())->sql($this->db, 'i');
+        array_push($where, ...$fields['where']);
+        array_push($bindings, ...$fields['bindings']);
 
         return [implode(' AND ', $where), $bindings];
     }

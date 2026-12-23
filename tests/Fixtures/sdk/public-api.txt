@@ -244,9 +244,11 @@ interface Cms\Extension\Api\ContentAccess
     public function find(string $uuid): ?array
     public function latest(string $type, string $language, int $limit = 10): array
     public function outline(string $type, string $language, int $limit = 200): array
+    public function query(string $type, string $language, array $where = [], string $sort = '-published', int $limit = 10, int $offset = 0): array
     public function types(): array
     public function update(string $uuid, array $input): array
 interface Cms\Extension\Api\ContentModel
+    public function defineFieldGroup(array $definition): void
     public function defineTaxonomy(array $definition): void
     public function defineType(array $definition): void
     public function removeUnused(): array
@@ -312,12 +314,13 @@ final class Cms\Extension\Api\Event\Events
     const string SETTINGS_CHANGED = 'settings.changed'
     const string USER_LOGIN = 'user.login'
 final class Cms\Extension\Api\Event\Filters
-    const array ALL = ['sitemap.entries', 'api.content.resource', 'content.render.blocks']
+    const array ALL = ['sitemap.entries', 'api.content.resource', 'content.render.blocks', 'seo.structured_data']
     const string API_CONTENT_RESOURCE = 'api.content.resource'
     const string CONTENT_RENDER_BLOCKS = 'content.render.blocks'
     const array HOOKS = ['theme.head', 'theme.body_end']
     const string HOOK_BODY_END = 'theme.body_end'
     const string HOOK_HEAD = 'theme.head'
+    const string SEO_STRUCTURED_DATA = 'seo.structured_data'
     const string SITEMAP_ENTRIES = 'sitemap.entries'
 final readonly class Cms\Extension\Api\Event\PluginEvent
     public function __construct(public readonly string $name, public readonly array $payload)

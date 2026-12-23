@@ -40,6 +40,13 @@ final readonly class ContentAccessService implements ContentAccess
         return $this->gateway()->latest($type, $language, max(1, min($limit, 100)));
     }
 
+    public function query(string $type, string $language, array $where = [], string $sort = '-published', int $limit = 10, int $offset = 0): array
+    {
+        $this->require($this->read, Capability::CONTENT_READ);
+
+        return $this->gateway()->query($type, $language, $where, $sort, max(1, min($limit, 50)), max(0, $offset));
+    }
+
     public function types(): array
     {
         $this->require($this->read, Capability::CONTENT_READ);

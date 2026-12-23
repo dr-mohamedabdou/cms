@@ -29,6 +29,22 @@ interface ContentAccess
     public function latest(string $type, string $language, int $limit = 10): array;
 
     /**
+     * Live, public items of a type in a language, narrowed and ordered by
+     * the type's indexed fields (ADR-038). $where maps a field key to a
+     * value (equal), null (no value), a list (any of them, at most 50) or
+     * operators: ["gte" => ..., "lt" => ...]. Dates and times are ISO 8601
+     * strings or "now". $sort is "published", "title" or an indexed field
+     * key, with "-" in front for descending. $limit is 1 to 50.
+     *
+     * @param array<string, mixed> $where
+     *
+     * @return array{items: list<array<string, mixed>>, total: int}
+     *
+     * @throws \Cms\Contracts\Validation\ValidationException a field that is not indexed, or a value of the wrong kind
+     */
+    public function query(string $type, string $language, array $where = [], string $sort = '-published', int $limit = 10, int $offset = 0): array;
+
+    /**
      * The content types (ADR-035): key, name by locale, whether items form a
      * tree, and whether the type's workflow has a review step ("in_review").
      * Needs the acting user's content.view.

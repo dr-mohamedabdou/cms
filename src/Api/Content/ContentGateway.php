@@ -34,6 +34,13 @@ final readonly class ContentGateway implements ContentGatewayInterface
         return $this->resource->many($this->public->list($language, [$type], null, '', $limit, 0)['items']);
     }
 
+    public function query(string $type, string $language, array $where, string $sort, int $limit, int $offset): array
+    {
+        $result = $this->public->list($language, [$type], null, '', $limit, $offset, $this->public->filter([$type], $where, $sort), $sort);
+
+        return ['items' => $this->resource->many($result['items']), 'total' => $result['total']];
+    }
+
     public function create(string $type, string $language, array $input): array
     {
         return $this->resource->present($this->content->create($type, $language, $input, new \DateTimeZone('UTC')));

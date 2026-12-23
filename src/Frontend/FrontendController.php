@@ -11,6 +11,7 @@ use Cms\Content\Taxonomy\TaxonomyRepository;
 use Cms\Content\Type\ContentType;
 use Cms\Content\Type\ContentTypeRepository;
 use Cms\Contracts\Site\SiteContext;
+use Cms\Events\FilterRegistry;
 use Cms\Foundation\RequestContext;
 use Cms\Http\Error\ErrorResponder;
 use Cms\Http\Exception\NotFoundHttpException;
@@ -71,6 +72,7 @@ final readonly class FrontendController
         private SiteContext $site,
         private ContentTypeRepository $types,
         private SearchService $searcher,
+        private FilterRegistry $filters,
     ) {}
 
     public function __invoke(ServerRequestInterface $request): ResponseInterface
@@ -156,6 +158,7 @@ final readonly class FrontendController
         }
 
         $view = $this->presenter->present($item, $item->language);
+        $context->itemBlocks = is_array($view['blocks'] ?? null) ? $view['blocks'] : null;
         $context->title = $frontPage ? '' : (is_string($view['title']) ? $view['title'] : $item->title);
         $context->description = is_string($view['excerpt']) ? $view['excerpt'] : '';
         $context->canonical = $this->urls->item($item);
@@ -467,6 +470,17 @@ final readonly class FrontendController
                     'language' => $item->language,
                     'image' => $context->image['url'] ?? null,
                 ]);
+            }
+        }
+        if ($url !== null && $this->filters->has('seo.structured_data')) {
+            $added = $this->filters->apply('seo.structured_data', $nodes, ['uuid' => $item->uuid, 'type' => $item->typeKey, 'language' => $item->language, 'url' => $url]);
+            if (is_array($added)) {
+                $nodes = [];
+                foreach ($added as $node) {
+                    if (is_array($node) && $node !== [] && !array_is_list($node)) {
+                        $nodes[] = array_filter($node, static fn(mixed $value, int|string $key): bool => is_string($key), ARRAY_FILTER_USE_BOTH);
+                    }
+                }
             }
         }
         $this->structuredData($context, $nodes, $frontPage);

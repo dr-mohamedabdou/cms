@@ -18,10 +18,21 @@ final class Filters
     public const string SITEMAP_ENTRIES = 'sitemap.entries';
     /** Value: the API representation of an item (array); args: none. */
     public const string API_CONTENT_RESOURCE = 'api.content.resource';
-    /** Value: the rendered HTML of an item's blocks (string, trusted); args: item uuid. */
+    /**
+     * Value: the blocks about to be rendered (the stored block array); args:
+     * the language code, and the item when the blocks are the body of the
+     * item whose page is shown ({uuid, type, language}), otherwise null.
+     * Blocks a plugin adds are rendered like stored blocks, by their types.
+     */
     public const string CONTENT_RENDER_BLOCKS = 'content.render.blocks';
+    /**
+     * Value: the schema.org nodes for an item's page (list of arrays), after
+     * the core's breadcrumbs and article; args: the item ({uuid, type,
+     * language, url}, url absolute). Printed escaped by seo_head().
+     */
+    public const string SEO_STRUCTURED_DATA = 'seo.structured_data';
 
-    public const array ALL = [self::SITEMAP_ENTRIES, self::API_CONTENT_RESOURCE, self::CONTENT_RENDER_BLOCKS];
+    public const array ALL = [self::SITEMAP_ENTRIES, self::API_CONTENT_RESOURCE, self::CONTENT_RENDER_BLOCKS, self::SEO_STRUCTURED_DATA];
 
     /** In the page's <head>: {{ hook('head') }}. */
     public const string HOOK_HEAD = 'theme.head';

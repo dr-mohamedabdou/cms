@@ -1,0 +1,8 @@
+{
+    "slug": "item-aware",
+    "name": {"en": "Item aware"},
+    "version": "1.0.0",
+    "autoload": {"psr-4": {"Fixture\\ItemAware\\": "src/"}},
+    "entry": "Fixture\\ItemAware\\Plugin",
+    "permissions": ["content.types"]
+}

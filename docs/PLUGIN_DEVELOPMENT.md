@@ -60,7 +60,7 @@ The plugin folder is outside the web root, so its PHP files cannot be requested 
 | Capability | Grants |
 |---|---|
 | `database` | Own tables through `$context->database()` and migrations (§7) |
-| `content.types` | `$context->contentModel()`: own content types and taxonomies |
+| `content.types` | `$context->contentModel()`: own content types, taxonomies and field groups (`defineFieldGroup()`, ADR-038; a plugin's groups apply to its own types only) |
 | `content.read` / `content.write` | `$context->content()`: items in the REST API representation, still subject to the acting user's permissions; with `content.read` also `types()` and `outline()` (§6b) |
 | `blocks` / `fields` | `$registrar->block()`, `$registrar->pattern()` and `$registrar->field()` (§6) |
 | `routes.public` / `routes.api` | Public routes under `/{slug}…`, REST routes under `/api/v1/ext/{slug}…`; `routes.public` also grants `$context->visitor()` |
@@ -180,7 +180,10 @@ Events are delivered after the core has made the change, as `Cms\Extension\Api\E
 |---|---|
 | `sitemap.entries` | List of `{loc, lastmod, alternates}`; argument: the language. Entries must be URLs of this site. |
 | `api.content.resource` | The REST representation of an item (array) |
-| `content.render.blocks` | The rendered HTML of an item's blocks (trusted); argument: the item UUID |
+| `content.render.blocks` | The blocks about to be rendered (the stored block array); arguments: the language, and the item (`{uuid, type, language}`) when the blocks are the body of the item whose page is shown, otherwise `null` (ADR-038). Blocks a plugin adds are rendered by their block types, like stored blocks. |
+| `seo.structured_data` | The schema.org nodes of an item's page (a list of arrays, after the core's breadcrumbs and article); argument: the item (`{uuid, type, language, url}`, `url` absolute). Values that are not nodes are dropped; `seo_head()` prints the graph escaped (ADR-038). |
+
+A filter handler receives the value, the plugin's `PluginContext`, then the arguments: `blocks(array $blocks, PluginContext $context, string $language, ?array $item)`.
 
 Filters with a higher priority run first; equal priorities run in registration order. A filter that throws is skipped (the value passes through unchanged) and logged.
 
@@ -485,3 +488,20 @@ Plugins and themes are distributed the same way (ADR-029).
 - **Uploading:** *System → Extensions → Upload a package* (Super Administrators, a recent password). The zip is extracted into a private folder under `storage/`. The manifest is then checked (a theme may contain no PHP or server files), the folder name must equal the slug, and the signature is checked against the policy. Only then is the package copied into `extensions/plugins/` or `extensions/themes/`. An upload never replaces an existing folder, nor a plugin that is still installed. To ship a new version, the operator replaces the files on the server and uses *Upgrade*.
 - **After an upload:** a plugin still has to be installed and activated, and those steps check it again. A theme appears under *Appearance → Themes*. Each upload is audited (`extension.plugin.uploaded` or `extension.theme.uploaded`) with its checksum, signature status and the policy in force.
 - **Server requirement:** uploads need the PHP `zip` extension. Without it the screen says so, and packages can still be placed on the server.
+
+## 11. Listing content by field (ADR-038)
+
+`$context->content()->query($type, $language, $where, $sort, $limit, $offset)` (capability `content.read`) returns live, public items of one type in the content API representation, with the `total`. Only fields marked *indexed* in a field group can be used; any other key, or a value of the wrong kind, throws `ValidationException`.
+
+| `$where` value | Matches |
+|---|---|
+| `'web'`, `42`, `true` | the field has that value |
+| `null` | the field has no value |
+| `['data', 'web']` | any of the values (at most 50) |
+| `['gte' => 'now', 'lt' => '2027-01-01']` | a range; operators `gte`, `gt`, `lte`, `lt` |
+
+Dates and times are ISO 8601 (a time without an offset is UTC) or `"now"`. A condition matches when any of a multi-value field's values does; at most 10 conditions. `$sort` is `published`, `title` or an indexed field key, with `-` in front for descending; items without a value come last. Themes have the same in `query()` (THEME_DEVELOPMENT.md) and the content API in `filter[field.key]` and `sort` (API_DOCUMENTATION.md).
+
+```php
+$upcoming = $context->content()->query('event', 'en', ['end' => ['gte' => 'now']], 'start', 5);
+```

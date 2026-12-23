@@ -764,6 +764,10 @@ Format: context → decision → consequences. The status is one of **Proposed**
   4. Accessibility: keyboard E2E with axe-core in Arabic and English on the event and job pages, the archives and the blocks; dates use `<time datetime>`; the pages work without JavaScript.
   5. The modules use only the public API, the core-only job passes without them, the public API snapshot and CHANGELOG list the additions, ADMIN_GUIDE, PLUGIN_DEVELOPMENT, THEME_DEVELOPMENT and API_DOCUMENTATION are updated, and CI is green.
 - **Consequences:** sites get events and vacancies that behave like the rest of their content, and every plugin and theme gains listing by field, which later modules (directories, documents) also need. Plugins can now see the item they render and add structured data, so the plugin review must cover those two filters.
+- **Amendments during implementation (2026-12-23):**
+  - The item given to `content.render.blocks` and `seo.structured_data` is a reference, `{uuid, type, language}` (plus the absolute `url` for structured data), not the full content API representation: the theme layer does not depend on the API layer, and a plugin that needs the fields reads them with `content()->find()`. It is passed to `content.render.blocks` only for the blocks of the item's own body, so a theme that renders other blocks on the page does not repeat what a plugin adds.
+  - The documentation of `content.render.blocks` described the value as rendered HTML; the code has always passed the block array and the language. The documentation now matches the code.
+  - "No value" (`null`) is the absence of any index row for the field; the content API spells it `filter[field.x]=`.
 
 ## Approval record
 

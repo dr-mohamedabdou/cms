@@ -58,6 +58,12 @@ final readonly class ContentController
         $type = $this->type($request);
         $language = $this->api->language($request);
         $page = $this->api->page($request);
+        [$where, $sort] = $this->fieldFilters($request);
+        try {
+            $fields = $this->public->filter([$type->key], $where, $sort, 'filter');
+        } catch (ValidationException $e) {
+            throw new HttpException(400, 'Unknown or unindexed field, or a value of the wrong kind, in filter or sort: ' . implode(', ', array_keys($e->errors)) . '.');
+        }
         if ($this->resource->privileged()) {
             $status = $this->filter($request, 'status');
             if ($status !== null && !in_array($status, ContentStatus::ALL, true)) {
@@ -69,14 +75,16 @@ final readonly class ContentController
                 $status === ContentStatus::TRASH ? null : $status,
                 trash: $status === ContentStatus::TRASH,
                 search: mb_substr($this->api->query($request, 'q'), 0, 100),
+                sort: $sort === 'title' ? 'title' : 'updated',
                 limit: $page['limit'],
                 offset: $page['offset'],
+                fields: $fields,
             ));
         } else {
             if (!$type->isRoutable) {
                 throw new NotFoundHttpException();
             }
-            $result = $this->public->list($language, [$type->key], null, mb_substr($this->api->query($request, 'q'), 0, 100), $page['limit'], $page['offset']);
+            $result = $this->public->list($language, [$type->key], null, mb_substr($this->api->query($request, 'q'), 0, 100), $page['limit'], $page['offset'], $fields, $sort);
         }
 
         return $this->responses->json([
@@ -242,6 +250,34 @@ final readonly class ContentController
         $this->access->assertEdit($type, $item);
 
         return $item;
+    }
+
+    /**
+     * filter[field.{key}] (a value, "" for none, a list, or gte/gt/lte/lt)
+     * and sort ("published", "title" or "field.{key}", "-" for descending).
+     *
+     * @return array{0: array<string, mixed>, 1: string}
+     */
+    private function fieldFilters(ServerRequestInterface $request): array
+    {
+        $filter = $request->getQueryParams()['filter'] ?? [];
+        $where = [];
+        foreach (is_array($filter) ? $filter : [] as $name => $value) {
+            if (is_string($name) && str_starts_with($name, 'field.')) {
+                $where[substr($name, 6)] = $value === '' ? null : $value;
+            }
+        }
+        $sort = $this->api->query($request, 'sort');
+        $sort = $sort === '' ? '-published' : $sort;
+        $descending = str_starts_with($sort, '-') ? '-' : '';
+        $name = ltrim($sort, '-');
+        if (str_starts_with($name, 'field.')) {
+            $sort = $descending . substr($name, 6);
+        } elseif (!in_array($name, ['published', 'title'], true)) {
+            throw new HttpException(400, 'Unknown sort.');
+        }
+
+        return [$where, $sort];
     }
 
     private function filter(ServerRequestInterface $request, string $name): ?string

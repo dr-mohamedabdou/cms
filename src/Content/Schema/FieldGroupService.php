@@ -44,9 +44,11 @@ final readonly class FieldGroupService
     /**
      * @param array<string, mixed> $input
      *
+     * @param string $source "admin", or "plugin:{slug}" for a group a plugin owns
+     *
      * @throws ValidationException
      */
-    public function create(array $input): FieldGroup
+    public function create(array $input, string $source = 'admin'): FieldGroup
     {
         $this->authorizer->authorize(ContentPermissions::TYPES_MANAGE);
         $key = SchemaInput::key($input['key'] ?? null);
@@ -58,8 +60,8 @@ final readonly class FieldGroupService
         }
         [$values, $fields] = $this->normalize($input, $errors);
         $now = $this->clock->now();
-        $this->db->transaction(function () use ($key, $values, $fields, $now): void {
-            $id = $this->groups->insertGroup($values + ['key' => $key, 'source' => 'admin', 'created_at' => $now, 'updated_at' => $now]);
+        $this->db->transaction(function () use ($key, $values, $fields, $now, $source): void {
+            $id = $this->groups->insertGroup($values + ['key' => $key, 'source' => $source, 'created_at' => $now, 'updated_at' => $now]);
             $this->groups->replaceFields($id, self::rows($fields, $now));
         });
         $this->audit->record('field_group.created', 'field_group', $key, ['fields' => array_column($fields, 'key')]);

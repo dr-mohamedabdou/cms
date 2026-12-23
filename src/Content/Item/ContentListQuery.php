@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Cms\Content\Item;
 
 /**
- * Filters for the admin content list.
+ * Filters for the admin content list and the privileged content API list;
+ * $fields narrows and orders by indexed fields (ADR-038).
  */
 final readonly class ContentListQuery
 {
@@ -21,5 +22,6 @@ final readonly class ContentListQuery
         public string $sort = 'updated',
         public int $limit = 20,
         public int $offset = 0,
+        public ?FieldFilter $fields = null,
     ) {}
 }

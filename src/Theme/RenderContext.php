@@ -40,6 +40,9 @@ final class RenderContext
     /** @var array{url: string, width: ?int, height: ?int, alt: string, mime: string}|null absolute social image */
     public ?array $image = null;
 
+    /** @var array<mixed>|null the blocks of the item's body, so render_blocks() can tell them apart */
+    public ?array $itemBlocks = null;
+
     /** @var list<array<string, mixed>> schema.org nodes for the page's JSON-LD graph */
     public array $structuredData = [];
 
