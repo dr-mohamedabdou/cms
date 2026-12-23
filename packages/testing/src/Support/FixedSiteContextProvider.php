@@ -13,6 +13,8 @@ use function DI\value;
 
 /**
  * Test double: a fixed SiteContext, so HTTP tests of an "installed" site need no database.
+ *
+ * @internal the core's own test support; a plugin's tests use PluginTestCase
  */
 final class FixedSiteContextProvider implements ServiceProviderInterface
 {

@@ -11,6 +11,7 @@ namespace Cms\Extension\Api;
  */
 interface PluginSettings
 {
+    /** A setting's value, or its default. */
     public function get(string $key): mixed;
 
     /**

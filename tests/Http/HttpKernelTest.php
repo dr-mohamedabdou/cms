@@ -6,9 +6,9 @@ namespace Cms\Tests\Http;
 
 use Cms\Foundation\Application;
 use Cms\Http\HttpKernel;
-use Cms\Tests\Fixtures\TestRoutesProvider;
 use Cms\Testing\Support\TestApplication;
 use Cms\Testing\TestClient;
+use Cms\Tests\Fixtures\TestRoutesProvider;
 use Nyholm\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;

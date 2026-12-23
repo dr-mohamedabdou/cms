@@ -14,9 +14,12 @@ namespace Cms\Contracts\Auth;
 interface AuthorizerInterface
 {
     /**
+     * Throws AuthorizationException unless the current actor holds the permission.
+     *
      * @throws AuthorizationException when the current actor lacks the permission
      */
     public function authorize(string $permission): void;
 
+    /** Whether the current actor holds the permission. */
     public function isAllowed(string $permission): bool;
 }

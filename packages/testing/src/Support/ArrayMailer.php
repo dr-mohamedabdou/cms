@@ -9,6 +9,8 @@ use Cms\Contracts\Mail\MailMessage;
 
 /**
  * Test double: keeps sent messages in memory.
+ *
+ * @internal the core's own test support; a plugin's tests use PluginTestCase
  */
 final class ArrayMailer implements MailerInterface
 {

@@ -192,11 +192,13 @@ Events that are designed but not delivered yet (for example `*.saving`, `user.cr
 
 A plugin with the `blocks` capability registers classes implementing `Cms\Contracts\Content\BlockTypeInterface`:
 
-- `name()`: `"{slug}/…"`. `label()`: a translation key. `version()`: the attribute format version.
+- `name()`: `"{slug with underscores}/{name}"`, such as `acme_events/event_card` for the plugin `acme-events`; the name is lower-case letters, digits and `_`, at most 64 characters, and unique within the plugin. `label()`: a translation key. `version()`: the attribute format version.
 - `attributes()`: a list of `FieldDefinition`s, edited and validated by the field types.
 - `children()`, `childLimits()` and `parents()`: nesting rules.
 - `validate(array $attrs)`: extra checks, returning attribute key → translation key.
 - `template()`: the Twig template in the plugin's `views/`, rendered as `@{slug}/…` with auto-escaping.
+
+A block class that cannot be built (it does not implement the interface or needs constructor arguments), or whose name is outside the plugin's prefix or repeated, makes the plugin fail: it is disabled and reported like a plugin that fails to boot, and the site's own blocks keep working (Phase 18 fix: before, such a block stopped every page from rendering). `php bin/cms make:block {slug} {name}` writes a correct block to start from (§8a).
 
 The `blocks` capability also lets a plugin offer block patterns (Phase 13, ADR-032), which editors insert as a copy:
 
@@ -308,11 +310,69 @@ $rows = $context->database()->table('registrations')->where('event_uuid', $uuid)
 - Migration files are linted before they run: a migration that names core classes is refused. Migrations run in file-name order and are recorded per plugin (`plugin:{slug}`). Uninstalling without keeping data runs every `down()`.
 - Public identifiers are UUIDs and timestamps are UTC, as in the core (CLAUDE.md rules 4 and 5).
 
-## 8. Testing plugins
+## 8. Testing plugins (`cms/testing`, ADR-037)
 
-- The plugins that ship with the CMS are tested by `PluginContractTest`: a valid manifest, only public API classes (`ApiUsageScanner`), translations in both languages, a clean install, activation and boot, and an uninstall that leaves no tables, migrations, permissions, settings, private files or published assets. `PluginLifecycleTest` and `PluginIsolationTest` cover the engine.
-- A third-party plugin can follow the same pattern: an integration test extending `Tests\Integration\Extension\ExtensionTestCase` copies the plugin into a disposable site (`placePlugin()`), then drives it through `PluginManager` and the HTTP client.
-- A public testing package (`cms/testing`) is planned for Release 2 (the SDK).
+The test kit in `packages/testing/` (namespace `Cms\Testing\`) runs a plugin's tests on a disposable site. A plugin is developed in a development checkout of the CMS (`git clone`, `composer install`), in `extensions/plugins/{slug}`, and its tests run with the CMS's PHPUnit:
+
+```bash
+vendor/bin/phpunit -c extensions/plugins/acme-events/phpunit.xml.dist
+```
+
+They need a test database: set `CMS_TEST_DB_HOST`, `CMS_TEST_DB_PORT`, `CMS_TEST_DB_DATABASE`, `CMS_TEST_DB_USERNAME` and `CMS_TEST_DB_PASSWORD` (MySQL 8+ or MariaDB 10.6+). Without them the tests are skipped. Each test uses a random table prefix and drops its tables afterwards.
+
+```php
+namespace AcmeEvents\Tests;
+
+use Cms\Testing\PluginTestCase;
+
+final class EventsTest extends PluginTestCase
+{
+    public function testItKeepsThePluginContract(): void
+    {
+        $this->assertPluginContract();
+    }
+
+    public function testAnEditorAddsAnEvent(): void
+    {
+        $client = $this->signIn($this->createUser('editor@example.com', 'editor'));
+        $response = $client->post('/admin/ext/acme-events', ['title' => 'Open day']);
+
+        self::assertRedirectsTo('/admin/ext/acme-events', $response);
+        $this->assertAudited('acme_events.event_added', ['title' => 'Open day']);
+    }
+}
+```
+
+`PluginTestCase` finds the plugin from the test file (the nearest `plugin.json` above it), copies it into a temporary site with Arabic and English enabled, installs and activates it with the capabilities it requests, and fails if it does not boot. It offers:
+
+| Helper | Does |
+|---|---|
+| `client()`, `signIn(TestUser, ?client)` | An HTTP client that keeps cookies and adds the CSRF token to unsafe requests (`TestClient`: `get()`, `post()`, `send()`) |
+| `createUser(email, ...roles)`, `actingAs(?TestUser)` | Users of the core roles (`TestUser::PASSWORD`); acting as a user, or as the system with `null` |
+| `createItem(type, title, lang, input, published)` | Content through the public services |
+| `now()`, `travel('+2 days')` | The frozen clock (it starts at `PluginTestCase::START`, UTC) |
+| `runTask(name)`, `runJobs()` | The plugin's scheduled task `plugin.{slug}.{name}`, and queued jobs |
+| `sentMail()`, `auditEntries(action)`, `reboot()` | Captured mail, audit entries, and the next "request" |
+| `assertPluginContract()` | A valid manifest, the public API only, the same translation keys in English and Arabic, and an uninstall that leaves no tables, migrations, permissions, settings, private files or published assets |
+| `assertAudited()`, `assertMailSent()`, `assertForbidden()`, `assertStatus()`, `assertRedirectsTo()`, `assertSeeText()` | Assertions |
+
+A plugin's tests use only `Cms\Testing\*` and the public plugin API. The scanner allows `Cms\Testing\*` in the plugin's `tests/` directory only; anywhere else it is refused, and the plugin loader never loads `tests/`. The kit needs PHPUnit, so it is not part of the release package, and it is not published on Packagist: a plugin kept in its own repository can point a Composer path repository at a CMS checkout.
+
+The core uses the kit too: `PluginContractTest` checks the sample plugin and the forms and workflows modules with `assertPluginContract()`, and `examples/plugins/sample-notes/tests/` shows the kit in use.
+
+## 8a. Scaffolding commands and the API reference (ADR-037)
+
+In a development checkout (`app.env` `development` or `testing`; the commands refuse on a production or staging site):
+
+| Command | Writes |
+|---|---|
+| `php bin/cms make:plugin acme-events --name="Acme events" --name-ar="فعاليات أكمي" [--capabilities=database,blocks] [--author=NAME]` | `extensions/plugins/acme-events/`: `plugin.json`, `src/Plugin.php` (a permission, an admin page and its menu entry), `src/AdminPage.php`, `views/admin.html.twig`, `lang/en.json` and `lang/ar.json`, a README, `phpunit.xml.dist` and `tests/PluginTest.php`. Its tests pass unchanged. |
+| `php bin/cms make:block acme-events event_card --label="Event card" --label-ar="بطاقة فعالية"` | `src/Blocks/EventCardBlock.php` (the block `acme_events/event_card`), `views/blocks/event_card.html.twig` and its label in both languages; adds the `blocks` capability to the manifest if missing, and registers the block where `make:plugin` left its marker comment (otherwise it prints the line to add) |
+| `php bin/cms make:migration acme-events create_events` | `migrations/{UTC date and time}_create_events.php`; a name starting with `create_` gets a table to start from |
+
+They never overwrite a file and write nothing when they refuse (an invalid slug, name or capability, or an existing target). A plugin that gains a capability must be activated again (or upgraded) for it to be granted. Generators for other seams (fields, reports, search backends, guards) are not provided: start from §6 to §6c.
+
+The API reference is built from the code: `php tools/sdk/api-reference.php --output=build/api-reference` writes static HTML pages for every public class and interface in `Cms\Contracts`, `Cms\Extension\Api` and `Cms\Testing`, plus the capabilities, events, filters and theme hooks. CI keeps it as the `api-reference` workflow artifact. Everything outside those namespaces (and anything marked `@internal`) may change without notice; a change to the public API shows in `tests/Fixtures/sdk/public-api.txt` and the CHANGELOG.
 
 ## 9. Starter packs
 

@@ -18,8 +18,8 @@ use Cms\Contracts\Auth\Actor;
 use Cms\Database\Row;
 use Cms\Http\Routing\Router;
 use Cms\Security\ActorContext;
-use Cms\Tests\Support\AuthTestCase;
 use Cms\Testing\TestClient;
+use Cms\Tests\Support\AuthTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Http\Message\ResponseInterface;
 

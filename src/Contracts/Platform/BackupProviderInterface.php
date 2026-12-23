@@ -12,6 +12,7 @@ namespace Cms\Contracts\Platform;
  */
 interface BackupProviderInterface
 {
+    /** The provider's name, for logs and screens. */
     public function name(): string;
 
     /** False until a backup implementation is configured. */

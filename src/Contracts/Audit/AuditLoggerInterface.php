@@ -13,6 +13,8 @@ namespace Cms\Contracts\Audit;
 interface AuditLoggerInterface
 {
     /**
+     * Records an action of the current actor in the audit log.
+     *
      * @param string $action dotted event name, e.g. "auth.login.failed"
      * @param array<string, mixed> $context details; secrets are redacted automatically
      */

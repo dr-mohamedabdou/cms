@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Cms\Tests\Support;
 
-use Cms\Testing\TestClient;
 use Cms\Management\Signature\SignatureProfile;
+use Cms\Testing\TestClient;
 use Nyholm\Psr7\Stream;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;

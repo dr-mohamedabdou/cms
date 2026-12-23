@@ -1,0 +1,456 @@
+# The public API (ADR-037). Regenerate with: php tools/sdk/api-snapshot.php
+
+final readonly class Cms\Contracts\Admin\AdminMenuItem
+    const string SECTION_APPEARANCE = 'appearance'
+    const string SECTION_CONTENT = 'content'
+    const string SECTION_MAIN = 'main'
+    const string SECTION_REPORTS = 'reports'
+    const string SECTION_SETTINGS = 'settings'
+    const string SECTION_SYSTEM = 'system'
+    const string SECTION_USERS = 'users'
+    public function __construct(public readonly string $id, public readonly string $labelKey, public readonly string $path, public readonly string $permission, public readonly string $section = self::SECTION_MAIN, public readonly int $order = 100, public readonly array $activePrefixes = [])
+interface Cms\Contracts\Admin\AdminMenuProviderInterface
+    public function adminMenu(): array
+interface Cms\Contracts\Admin\DashboardWidgetInterface
+    public function data(Psr\Http\Message\ServerRequestInterface $request): array
+    public function id(): string
+    public function order(): int
+    public function permission(): string
+    public function template(): string
+    public function titleKey(): string
+interface Cms\Contracts\Admin\DashboardWidgetProviderInterface
+    public function dashboardWidgets(): array
+interface Cms\Contracts\Audit\AuditLoggerInterface
+    public function record(string $action, ?string $subjectType = null, ?string $subjectId = null, array $context = []): void
+final readonly class Cms\Contracts\Auth\Actor
+    public static function anonymous(): self
+    public function describe(): string
+    public static function management(string $peerUuid, string $label = ''): self
+    public static function system(string $label = 'system'): self
+    public static function user(string $uuid, string $label = ''): self
+enum Cms\Contracts\Auth\ActorType: string
+    case Anonymous = 'anonymous'
+    case Management = 'management'
+    case System = 'system'
+    case User = 'user'
+final class Cms\Contracts\Auth\AuthorizationException extends RuntimeException
+    public function __construct(public readonly string $permission)
+interface Cms\Contracts\Auth\AuthorizerInterface
+    public function authorize(string $permission): void
+    public function isAllowed(string $permission): bool
+interface Cms\Contracts\Auth\PermissionCheckerInterface
+    const string AUTHENTICATED = 'authenticated'
+    const string PUBLIC = 'public'
+    public function isAllowed(Psr\Http\Message\ServerRequestInterface $request, string $permission): bool
+    public function isAuthenticated(Psr\Http\Message\ServerRequestInterface $request): bool
+final readonly class Cms\Contracts\Auth\PermissionDefinition
+    public function __construct(public readonly string $key, public readonly array $description, public readonly bool $dangerous = false, public readonly array $defaultRoles = [])
+interface Cms\Contracts\Auth\PermissionProviderInterface
+    public function permissions(): array
+interface Cms\Contracts\Auth\PermissionRegistrarInterface
+    public function register(array $definitions, string $source): array
+    public function unregister(array $keys, string $source): void
+interface Cms\Contracts\Content\BlockTypeInterface
+    public function attributes(): array
+    public function childLimits(): array
+    public function children(): ?array
+    public function label(): string
+    public function name(): string
+    public function parents(): ?array
+    public function template(): string
+    public function validate(array $attrs): array
+    public function version(): int
+interface Cms\Contracts\Content\BlockTypeProviderInterface
+    public function blockTypes(): array
+final readonly class Cms\Contracts\Content\FieldContext
+    public function __construct(public readonly string $language, public readonly DateTimeZone $timezone, private readonly Closure $nested, public readonly int $depth = 0)
+    public function normalizeNested(Cms\Contracts\Content\FieldDefinition $field, mixed $input): mixed
+final readonly class Cms\Contracts\Content\FieldDefinition
+    const string KEY_PATTERN = '/^[a-z][a-z0-9_]{0,63}$/D'
+    public function __construct(public readonly string $key, public readonly string $type, public readonly array $label = [], public readonly array $help = [], public readonly array $config = [], public readonly bool $required = false, public readonly bool $translatable = true, public readonly bool $indexed = false)
+    public function help(string $locale): string
+    public function label(string $locale): string
+interface Cms\Contracts\Content\FieldTypeInterface
+    public function indexValues(mixed $value, Cms\Contracts\Content\FieldDefinition $field): array
+    public function isEmpty(mixed $value): bool
+    public function label(): string
+    public function name(): string
+    public function normalize(mixed $input, Cms\Contracts\Content\FieldDefinition $field, Cms\Contracts\Content\FieldContext $context): mixed
+    public function template(): string
+    public function validateConfig(array $config): array
+interface Cms\Contracts\Content\FieldTypeProviderInterface
+    public function fieldTypes(): array
+final readonly class Cms\Contracts\Content\IndexValue
+    public static function datetime(DateTimeImmutable $value): self
+    public static function number(int|float $value): self
+    public static function reference(string $uuid): self
+    public static function string(string $value): self
+final readonly class Cms\Contracts\Event\DomainEvent
+    public function __construct(public readonly string $name, public readonly array $payload = [])
+interface Cms\Contracts\I18n\TranslatorInterface
+    public function available(): array
+    public function supports(string $locale): bool
+    public function translate(string $key, array $parameters, string $locale): string
+final class Cms\Contracts\Mail\MailException extends RuntimeException
+final readonly class Cms\Contracts\Mail\MailMessage
+    public function __construct(public readonly string $to, public readonly string $subject, public readonly string $text, public readonly ?string $toName = null)
+interface Cms\Contracts\Mail\MailerInterface
+    public function send(Cms\Contracts\Mail\MailMessage $message): void
+final readonly class Cms\Contracts\Notification\Notification
+    const string DANGER = 'danger'
+    const string INFO = 'info'
+    const string SUCCESS = 'success'
+    const string WARNING = 'warning'
+    public function __construct(public readonly string $type, public readonly string $level = self::INFO, public readonly array $parameters = [], public readonly ?string $link = null)
+interface Cms\Contracts\Notification\NotifierInterface
+    public function notifyPermission(string $permission, Cms\Contracts\Notification\Notification $notification): void
+    public function notifyUser(string $userUuid, Cms\Contracts\Notification\Notification $notification): void
+final readonly class Cms\Contracts\Platform\AvailableUpdate
+    public function __construct(public readonly string $component, public readonly string $version, public readonly string $channel = 'stable', public readonly bool $security = false)
+interface Cms\Contracts\Platform\BackupProviderInterface
+    public function isAvailable(): bool
+    public function name(): string
+interface Cms\Contracts\Platform\LicenseProviderInterface
+    public function status(): Cms\Contracts\Platform\LicenseStatus
+enum Cms\Contracts\Platform\LicenseState: string
+    case Community = 'community'
+    case Expired = 'expired'
+    case Invalid = 'invalid'
+    case Valid = 'valid'
+final readonly class Cms\Contracts\Platform\LicenseStatus
+    public function __construct(public readonly Cms\Contracts\Platform\LicenseState $state, public readonly string $edition = 'community', public readonly ?string $licenseId = null, public readonly ?string $licensee = null, public readonly array $features = [], public readonly ?DateTimeImmutable $validUntil = null, public readonly ?string $reason = null)
+    public static function community(?string $reason = null): self
+    public function hasFeature(string $feature): bool
+interface Cms\Contracts\Platform\ManagementClientInterface
+    public function heartbeat(array $report): void
+    public function isConfigured(): bool
+interface Cms\Contracts\Platform\UpdateProviderInterface
+    public function availableUpdates(): array
+    public function name(): string
+final readonly class Cms\Contracts\Report\ArrayRows implements Cms\Contracts\Report\ReportRows
+    public function __construct(private readonly array $rows)
+    public function all(): iterable
+    public function count(): int
+    public function slice(int $offset, int $limit): array
+final readonly class Cms\Contracts\Report\ReportColumn
+    const string BYTES = 'bytes'
+    const string DATE = 'date'
+    const string DATETIME = 'datetime'
+    const string DURATION = 'duration'
+    const string LABEL = 'label'
+    const string NUMBER = 'number'
+    const string TEXT = 'text'
+    const array TYPES = ['text', 'number', 'duration', 'datetime', 'date', 'label', 'bytes']
+    public function __construct(public readonly string $key, public readonly string $label, public readonly string $type = self::TEXT, public readonly string $prefix = '', public readonly ?string $href = null, public readonly bool $hidden = false)
+final readonly class Cms\Contracts\Report\ReportFigure
+    public function __construct(public readonly string $label, public readonly int|float|null $value, public readonly string $type = Cms\Contracts\Report\ReportColumn::NUMBER)
+final class Cms\Contracts\Report\ReportFilter
+    const array ALL = ['period', 'group', 'type', 'language', 'days', 'audit']
+    const string AUDIT = 'audit'
+    const string DAYS = 'days'
+    const string GROUP = 'group'
+    const string LANGUAGE = 'language'
+    const string PERIOD = 'period'
+    const array PUBLIC = ['period', 'group', 'type', 'language']
+    const string TYPE = 'type'
+interface Cms\Contracts\Report\ReportInterface
+    public function description(): string
+    public function filters(): array
+    public function run(Cms\Contracts\Report\ReportQuery $query): Cms\Contracts\Report\ReportResult
+final readonly class Cms\Contracts\Report\ReportQuery
+    const string DAY = 'day'
+    const string MONTH = 'month'
+    const string WEEK = 'week'
+    public function __construct(public readonly DateTimeImmutable $from, public readonly DateTimeImmutable $to, public readonly string $group, public readonly ?string $type, public readonly ?string $language, public readonly string $timezone, public readonly string $locale, public readonly bool $contentTitles, public readonly int $days = 0, public readonly array $audit = ['action' => '', 'actor_type' => '', 'actor' => '', 'subject_type' => ''])
+final readonly class Cms\Contracts\Report\ReportResult
+    public function __construct(public readonly array $figures = [], public readonly array $tables = [], public readonly ?Cms\Contracts\Report\ReportSeries $series = null)
+    public function table(string $key): ?Cms\Contracts\Report\ReportTable
+interface Cms\Contracts\Report\ReportRows
+    public function all(): iterable
+    public function count(): int
+    public function slice(int $offset, int $limit): array
+final readonly class Cms\Contracts\Report\ReportSeries
+    public function __construct(public readonly string $title, public readonly array $points, public readonly string $labelType = Cms\Contracts\Report\ReportColumn::DATE, public readonly string $prefix = '')
+final readonly class Cms\Contracts\Report\ReportTable
+    public readonly Cms\Contracts\Report\ReportRows $rows
+    public function __construct(public readonly string $key, public readonly string $title, public readonly array $columns, Cms\Contracts\Report\ReportRows|array $rows, public readonly string $empty = 'reports.empty')
+interface Cms\Contracts\Search\SearchBackendInterface
+    public function clear(): void
+    public function index(Cms\Contracts\Search\SearchDocument $document): void
+    public function key(): string
+    public function label(): array
+    public function remove(string $uuid): void
+    public function search(Cms\Contracts\Search\SearchQuery $query): array
+final readonly class Cms\Contracts\Search\SearchDocument
+    public function __construct(public readonly string $uuid, public readonly string $language, public readonly string $type, public readonly string $title, public readonly string $excerpt, public readonly string $body, public readonly array $terms, public readonly DateTimeImmutable $date)
+final readonly class Cms\Contracts\Search\SearchQuery
+    public function __construct(public readonly string $text, public readonly string $language, public readonly array $words, public readonly bool $prefix, public readonly array $types = [], public readonly int $limit = 1000)
+final readonly class Cms\Contracts\Site\SiteContext
+    public function __construct(public readonly string $name, public readonly string $baseUrl, public readonly string $defaultLanguage, public readonly array $languages, public readonly string $timezone, public readonly string $activeTheme, public readonly ?string $installationId, public readonly string $environment)
+    public function supportsLanguage(string $code): bool
+    public function url(string $path = '/'): string
+interface Cms\Contracts\Site\SiteContextResolverInterface
+    public function resolve(?Psr\Http\Message\ServerRequestInterface $request = null): Cms\Contracts\Site\SiteContext
+final class Cms\Contracts\Validation\ValidationException extends InvalidArgumentException
+    public function __construct(public readonly array $errors)
+    public static function single(string $field, string $error): self
+interface Cms\Contracts\View\ViewContextInterface
+    public function context(Psr\Http\Message\ServerRequestInterface $request): array
+interface Cms\Contracts\View\ViewContextProviderInterface
+    public function viewContexts(): array
+final readonly class Cms\Contracts\Workflow\TransitionContext
+    public function __construct(public readonly string $itemUuid, public readonly string $translationGroup, public readonly string $typeKey, public readonly string $language, public readonly string $title, public readonly string $transition, public readonly string $from, public readonly string $to, public readonly ?string $revisionUuid, public readonly array $ancestorUuids, public readonly array $ancestorGroups, public readonly ?string $ownerUuid, public readonly ?string $actorUuid, public readonly string $comment = '', public readonly bool $preview = false, public readonly int $revisionNumber = 0)
+    public function publishes(): bool
+final readonly class Cms\Contracts\Workflow\TransitionDecision
+    const string ALLOW = 'allow'
+    const string HOLD = 'hold'
+    const string REFUSE = 'refuse'
+    public static function allow(): self
+    public static function hold(string $labelKey, array $parameters = []): self
+    public function isAllowed(): bool
+    public function isHeld(): bool
+    public function isRefused(): bool
+    public static function refuse(string $messageKey): self
+interface Cms\Contracts\Workflow\TransitionGuardInterface
+    public function decide(Cms\Contracts\Workflow\TransitionContext $context): Cms\Contracts\Workflow\TransitionDecision
+    public function record(Cms\Contracts\Workflow\TransitionContext $context, Cms\Contracts\Workflow\TransitionDecision $outcome): void
+final class Cms\Extension\Api\Capability
+    const string ADMIN_PAGES = 'admin.pages'
+    const string AUDIT_WRITE = 'audit.write'
+    const array AVAILABLE = ['database', 'content.types', 'content.read', 'content.write', 'blocks', 'fields', 'routes.public', 'routes.api', 'admin.pages', 'settings', 'users.read', 'mail.send', 'filesystem.private', 'audit.write', 'twig.extensions', 'scheduler', 'search.backend', 'workflow.guard', 'notifications', 'reports']
+    const string BLOCKS = 'blocks'
+    const string CONTENT_READ = 'content.read'
+    const string CONTENT_TYPES = 'content.types'
+    const string CONTENT_WRITE = 'content.write'
+    const string DATABASE = 'database'
+    const string FIELDS = 'fields'
+    const string FILESYSTEM_PRIVATE = 'filesystem.private'
+    const string MAIL_SEND = 'mail.send'
+    const string NOTIFICATIONS = 'notifications'
+    const array NOT_YET_AVAILABLE = ['http.outbound', 'audit.read']
+    const string REPORTS = 'reports'
+    const string ROUTES_API = 'routes.api'
+    const string ROUTES_PUBLIC = 'routes.public'
+    const string SCHEDULER = 'scheduler'
+    const string SEARCH_BACKEND = 'search.backend'
+    const string SETTINGS = 'settings'
+    const string TWIG_EXTENSIONS = 'twig.extensions'
+    const string USERS_READ = 'users.read'
+    const string WORKFLOW_GUARD = 'workflow.guard'
+final class Cms\Extension\Api\CapabilityNotGrantedException extends RuntimeException
+    public function __construct(public readonly string $plugin, public readonly string $capability)
+interface Cms\Extension\Api\ContentAccess
+    public function create(string $type, string $language, array $input): array
+    public function find(string $uuid): ?array
+    public function latest(string $type, string $language, int $limit = 10): array
+    public function outline(string $type, string $language, int $limit = 200): array
+    public function types(): array
+    public function update(string $uuid, array $input): array
+interface Cms\Extension\Api\ContentModel
+    public function defineTaxonomy(array $definition): void
+    public function defineType(array $definition): void
+    public function removeUnused(): array
+interface Cms\Extension\Api\Database\Column
+    public function default(string|int|float|bool|null $value): self
+    public function nullable(bool $nullable = true): self
+    public function unsigned(): self
+interface Cms\Extension\Api\Database\PluginDatabase
+    public function table(string $name): Cms\Extension\Api\Database\Query
+    public function transaction(callable $callback): mixed
+abstract class Cms\Extension\Api\Database\PluginMigration
+    public function down(Cms\Extension\Api\Database\Schema $schema): void
+    final public function isReversible(): bool
+    abstract public function up(Cms\Extension\Api\Database\Schema $schema): void
+interface Cms\Extension\Api\Database\Query
+    public function count(): int
+    public function delete(): int
+    public function first(): ?array
+    public function get(): array
+    public function insert(array $row): int
+    public function limit(int $limit): self
+    public function offset(int $offset): self
+    public function orderBy(string $column, string $direction = 'asc'): self
+    public function select(string ...$columns): self
+    public function update(array $values): int
+    public function where(string $column, mixed $operatorOrValue, mixed $value = null): self
+    public function whereIn(string $column, array $values): self
+    public function whereNull(string $column): self
+interface Cms\Extension\Api\Database\Schema
+    public function alter(string $table, callable $definition): void
+    public function create(string $table, callable $definition): void
+    public function drop(string $table): void
+    public function hasTable(string $table): bool
+interface Cms\Extension\Api\Database\Table
+    public function bigInteger(string $name): Cms\Extension\Api\Database\Column
+    public function boolean(string $name): Cms\Extension\Api\Database\Column
+    public function date(string $name): Cms\Extension\Api\Database\Column
+    public function dateTime(string $name): Cms\Extension\Api\Database\Column
+    public function decimal(string $name, int $precision = 20, int $scale = 6): Cms\Extension\Api\Database\Column
+    public function dropColumn(string $name): void
+    public function id(string $name = 'id'): Cms\Extension\Api\Database\Column
+    public function index(array $columns): void
+    public function integer(string $name): Cms\Extension\Api\Database\Column
+    public function json(string $name): Cms\Extension\Api\Database\Column
+    public function string(string $name, int $length = 191): Cms\Extension\Api\Database\Column
+    public function text(string $name): Cms\Extension\Api\Database\Column
+    public function timestamps(): void
+    public function unique(array $columns): void
+    public function uuid(string $name = 'uuid'): Cms\Extension\Api\Database\Column
+final class Cms\Extension\Api\Event\Events
+    const array ALL = ['content.item.saved', 'content.item.transitioned', 'content.item.transition_held', 'content.item.published', 'content.item.unpublished', 'content.item.deleted', 'content.item.restored', 'media.uploaded', 'media.deleted', 'user.login', 'settings.changed', 'extension.activated', 'extension.deactivated']
+    const string CONTENT_DELETED = 'content.item.deleted'
+    const string CONTENT_PUBLISHED = 'content.item.published'
+    const string CONTENT_RESTORED = 'content.item.restored'
+    const string CONTENT_SAVED = 'content.item.saved'
+    const string CONTENT_TRANSITIONED = 'content.item.transitioned'
+    const string CONTENT_TRANSITION_HELD = 'content.item.transition_held'
+    const string CONTENT_UNPUBLISHED = 'content.item.unpublished'
+    const string EXTENSION_ACTIVATED = 'extension.activated'
+    const string EXTENSION_DEACTIVATED = 'extension.deactivated'
+    const string MEDIA_DELETED = 'media.deleted'
+    const string MEDIA_UPLOADED = 'media.uploaded'
+    const string SETTINGS_CHANGED = 'settings.changed'
+    const string USER_LOGIN = 'user.login'
+final class Cms\Extension\Api\Event\Filters
+    const array ALL = ['sitemap.entries', 'api.content.resource', 'content.render.blocks']
+    const string API_CONTENT_RESOURCE = 'api.content.resource'
+    const string CONTENT_RENDER_BLOCKS = 'content.render.blocks'
+    const array HOOKS = ['theme.head', 'theme.body_end']
+    const string HOOK_BODY_END = 'theme.body_end'
+    const string HOOK_HEAD = 'theme.head'
+    const string SITEMAP_ENTRIES = 'sitemap.entries'
+final readonly class Cms\Extension\Api\Event\PluginEvent
+    public function __construct(public readonly string $name, public readonly array $payload)
+    public function string(string $key): string
+interface Cms\Extension\Api\Http\Responder
+    public function admin(Psr\Http\Message\ServerRequestInterface $request, string $template, array $context = [], int $status = 200): Psr\Http\Message\ResponseInterface
+    public function download(string $filename, string $contentType, string $body): Psr\Http\Message\ResponseInterface
+    public function flash(Psr\Http\Message\ServerRequestInterface $request, string $level, string $key): void
+    public function html(string $html, int $status = 200): Psr\Http\Message\ResponseInterface
+    public function input(Psr\Http\Message\ServerRequestInterface $request, string $name): string
+    public function inputList(Psr\Http\Message\ServerRequestInterface $request, string $name): array
+    public function json(array $data, int $status = 200): Psr\Http\Message\ResponseInterface
+    public function parameter(Psr\Http\Message\ServerRequestInterface $request, string $name): string
+    public function redirect(Psr\Http\Message\ServerRequestInterface $request, string $path, int $status = 303): Psr\Http\Message\ResponseInterface
+    public function render(string $template, array $context = []): string
+interface Cms\Extension\Api\Http\Visitor
+    public function active(): bool
+    public function attempt(string $name, int $max, int $seconds): bool
+    public function csrfToken(): string
+    public function get(string $key): mixed
+    public function path(): string
+    public function pull(string $key): mixed
+    public function put(string $key, mixed $value): void
+    public function url(string $path): string
+interface Cms\Extension\Api\InstallablePluginInterface
+    public function install(Cms\Extension\Api\PluginContext $context): void
+    public function uninstall(Cms\Extension\Api\PluginContext $context, bool $keepData): void
+    public function upgrade(Cms\Extension\Api\PluginContext $context, string $fromVersion): void
+interface Cms\Extension\Api\PluginAudit
+    public function record(string $action, ?string $subjectType = null, ?string $subjectId = null, array $context = []): void
+interface Cms\Extension\Api\PluginContext
+    public function audit(): Cms\Extension\Api\PluginAudit
+    public function clock(): Psr\Clock\ClockInterface
+    public function content(): Cms\Extension\Api\ContentAccess
+    public function contentModel(): Cms\Extension\Api\ContentModel
+    public function database(): Cms\Extension\Api\Database\PluginDatabase
+    public function files(): Cms\Extension\Api\PluginFiles
+    public function http(): Cms\Extension\Api\Http\Responder
+    public function logger(): Psr\Log\LoggerInterface
+    public function mailer(): Cms\Contracts\Mail\MailerInterface
+    public function notifications(): Cms\Extension\Api\PluginNotifier
+    public function path(): string
+    public function settings(): Cms\Extension\Api\PluginSettings
+    public function site(): Cms\Contracts\Site\SiteContext
+    public function slug(): string
+    public function translate(string $key, array $parameters = [], ?string $locale = null): string
+    public function users(): Cms\Extension\Api\UserDirectory
+    public function version(): string
+    public function visitor(): Cms\Extension\Api\Http\Visitor
+interface Cms\Extension\Api\PluginFiles
+    public function delete(string $path): void
+    public function exists(string $path): bool
+    public function list(string $directory = ''): array
+    public function read(string $path): ?string
+    public function write(string $path, string $contents): void
+interface Cms\Extension\Api\PluginInterface
+    public function boot(Cms\Extension\Api\PluginContext $context): void
+    public function register(Cms\Extension\Api\PluginRegistrar $registrar): void
+interface Cms\Extension\Api\PluginNotifier
+    const string DANGER = 'danger'
+    const string INFO = 'info'
+    const string SUCCESS = 'success'
+    const string WARNING = 'warning'
+    public function notify(string $userUuid, string $key, array $parameters = [], ?string $link = null, bool $email = false, string $level = self::INFO): bool
+interface Cms\Extension\Api\PluginRegistrar
+    public function adminMenu(string $id, string $labelKey, string $path, string $permission, string $section = 'main', int $order = 100): void
+    public function adminRoute(array $methods, string $path, array $handler, string $permission): void
+    public function apiRoute(array $methods, string $path, array $handler, string $permission): void
+    public function block(string $class): void
+    public function field(string $class): void
+    public function filter(string $filter, array $handler, int $priority = 0): void
+    public function hook(string $hook, array $handler): void
+    public function listen(string $event, array $handler): void
+    public function pattern(string $key, array $title, array $blocks): void
+    public function permission(string $key, array $description, bool $dangerous = false, array $defaultRoles = []): void
+    public function publicRoute(array $methods, string $path, array $handler, string $permission = 'public'): void
+    public function report(string $key, string $titleKey, string $class, string $permission): void
+    public function searchBackend(string $class): void
+    public function setting(string $key, string $type, mixed $default = null, int $maxLength = 191): void
+    public function slug(): string
+    public function task(string $name, string $frequency, array $handler): void
+    public function transitionGuard(string $class): void
+    public function twigFunction(string $name, array $handler): void
+interface Cms\Extension\Api\PluginSettings
+    public function get(string $key): mixed
+    public function save(array $values): void
+interface Cms\Extension\Api\UserDirectory
+    public function can(string $permission): bool
+    public function current(): ?array
+    public function find(string $uuid): ?array
+    public function holds(string $uuid, string $permission): bool
+    public function search(string $text, int $limit = 20): array
+final class Cms\Testing\PluginChecks
+    public static function all(string $directory): array
+    public static function apiUsage(string $directory): array
+    public static function manifest(string $directory): array
+    public static function slug(string $directory): string
+    public static function translations(string $directory): array
+abstract class Cms\Testing\PluginTestCase extends PHPUnit\Framework\TestCase
+    const string START = '2026-12-07 09:00:00'
+    protected function actingAs(?Cms\Testing\TestUser $user): void
+    protected function assertAudited(string $action, array $context = []): void
+    protected static function assertForbidden(Psr\Http\Message\ResponseInterface $response): void
+    protected function assertMailSent(string $address, ?string $subject = null): void
+    protected function assertPluginContract(): void
+    protected static function assertRedirectsTo(string $path, Psr\Http\Message\ResponseInterface $response): void
+    protected static function assertSeeText(string $text, Psr\Http\Message\ResponseInterface $response): void
+    protected static function assertStatus(int $expected, Psr\Http\Message\ResponseInterface $response): void
+    protected function auditEntries(string $action): array
+    protected function client(): Cms\Testing\TestClient
+    protected function context(): Cms\Extension\Api\PluginContext
+    protected function createItem(string $type, string $title, string $language = 'en', array $input = [], bool $published = false): string
+    protected function createUser(string $email, string ...$roles): Cms\Testing\TestUser
+    protected function now(): DateTimeImmutable
+    protected function pluginDirectory(): string
+    protected function reboot(): void
+    protected function runJobs(int $max = 100): int
+    protected function runTask(string $name): string
+    protected function sentMail(): array
+    protected function setUp(): void
+    protected function signIn(Cms\Testing\TestUser $user, ?Cms\Testing\TestClient $client = null): Cms\Testing\TestClient
+    protected function slug(): string
+    protected function tearDown(): void
+    protected function travel(string $modifier): void
+final class Cms\Testing\TestClient
+    public function __construct(private readonly Cms\Foundation\Application $app, private readonly array $server = [])
+    public function cookies(): array
+    public function csrfToken(): string
+    public function forgetCookies(): void
+    public function get(string $uri, array $server = []): Psr\Http\Message\ResponseInterface
+    public function post(string $uri, array $body = [], bool $withCsrf = true, array $server = []): Psr\Http\Message\ResponseInterface
+    public function request(string $method, string $uri, array $server = []): Psr\Http\Message\ServerRequestInterface
+    public function send(Psr\Http\Message\ServerRequestInterface $request): Psr\Http\Message\ResponseInterface
+    public function startSession(array $data = [], string $cookie = 'cms_session'): string
+final readonly class Cms\Testing\TestUser
+    const string PASSWORD = 'quiet lantern orchard 42'

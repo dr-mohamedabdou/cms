@@ -18,13 +18,16 @@ namespace Cms\Extension\Api\Database;
  */
 abstract class PluginMigration
 {
+    /** Applies the migration. */
     abstract public function up(Schema $schema): void;
 
+    /** Reverses the migration; without an override it cannot be rolled back. */
     public function down(Schema $schema): void
     {
         throw new \LogicException(static::class . ' cannot be rolled back.');
     }
 
+    /** Whether the migration defines down(). */
     final public function isReversible(): bool
     {
         return (new \ReflectionMethod($this, 'down'))->getDeclaringClass()->getName() !== self::class;

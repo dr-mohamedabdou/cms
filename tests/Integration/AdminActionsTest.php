@@ -23,8 +23,8 @@ use Cms\I18n\LanguageRepository;
 use Cms\I18n\LanguageService;
 use Cms\Notification\DatabaseNotifier;
 use Cms\Notification\NotificationRepository;
-use Cms\Tests\Support\AuthTestCase;
 use Cms\Testing\TestClient;
+use Cms\Tests\Support\AuthTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**

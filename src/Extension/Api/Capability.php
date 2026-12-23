@@ -12,25 +12,45 @@ namespace Cms\Extension\Api;
  */
 final class Capability
 {
+    /** Own tables through PluginContext::database() and migrations. */
     public const string DATABASE = 'database';
+    /** PluginContext::contentModel(): own content types and taxonomies. */
     public const string CONTENT_TYPES = 'content.types';
+    /** PluginContext::content(): reading items in the REST API representation, plus types() and outline(), subject to the acting user's permissions. */
     public const string CONTENT_READ = 'content.read';
+    /** PluginContext::content(): creating and changing items, subject to the acting user's permissions. */
     public const string CONTENT_WRITE = 'content.write';
+    /** PluginRegistrar::block() and PluginRegistrar::pattern(): block types and patterns. */
     public const string BLOCKS = 'blocks';
+    /** PluginRegistrar::field(): field types. */
     public const string FIELDS = 'fields';
+    /** Public routes under /{slug}, and PluginContext::visitor(). */
     public const string ROUTES_PUBLIC = 'routes.public';
+    /** REST routes under /api/v1/ext/{slug}. */
     public const string ROUTES_API = 'routes.api';
+    /** Admin pages under /admin/ext/{slug} and admin menu entries. */
     public const string ADMIN_PAGES = 'admin.pages';
+    /** The plugin's own settings namespace, plugin.{slug} (always granted). */
     public const string SETTINGS = 'settings';
+    /** PluginContext::users(): public profiles and permission checks, never hashes or secrets. */
     public const string USERS_READ = 'users.read';
+    /** PluginContext::mailer(): sending mail. */
     public const string MAIL_SEND = 'mail.send';
+    /** PluginContext::files(): private files in storage/private/plugins/{slug}. */
     public const string FILESYSTEM_PRIVATE = 'filesystem.private';
+    /** PluginContext::audit(): audit entries named {slug_with_underscores}.{action}. */
     public const string AUDIT_WRITE = 'audit.write';
+    /** PluginRegistrar::twigFunction(): functions for themes. */
     public const string TWIG_EXTENSIONS = 'twig.extensions';
+    /** PluginRegistrar::task(): scheduled tasks named plugin.{slug}.{name}. */
     public const string SCHEDULER = 'scheduler';
+    /** PluginRegistrar::searchBackend(): a search engine administrators can choose. */
     public const string SEARCH_BACKEND = 'search.backend';
+    /** PluginRegistrar::transitionGuard(): allowing, refusing or holding content workflow steps. */
     public const string WORKFLOW_GUARD = 'workflow.guard';
+    /** PluginContext::notifications(): admin notifications to users, optionally by e-mail. */
     public const string NOTIFICATIONS = 'notifications';
+    /** PluginRegistrar::report(): a report under Reports, with the core's screen, chart, exports and audit. */
     public const string REPORTS = 'reports';
 
     /** Capabilities this version of the CMS provides. */

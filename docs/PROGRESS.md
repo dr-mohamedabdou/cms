@@ -42,13 +42,13 @@ _Last updated: 2026-12-23_
 | Item | Status | Evidence / notes |
 |---|---|---|
 | ADR-037: scope, decisions, exit criteria | Done | Owner approved Phase 17 and chose the developer SDK on 2026-12-23 |
-| `cms/testing`: `PluginTestCase`, assertions, scanner rule for `tests/` | Not started | |
-| Scaffolding: `make:plugin`, `make:theme`, `make:block`, `make:migration` | Not started | |
-| API reference generator and CI artifact | Not started | |
-| Public API snapshot and documentation guard | Not started | |
-| Dogfooding: core contract tests, modules, `sample-notes` tests | Not started | |
-| Documentation | Not started | |
-| Exit criteria 1 to 5 (ADR-037) | Not met | |
+| `cms/testing`: `PluginTestCase`, assertions, scanner rule for `tests/` | Done | `packages/testing/` (`PluginTestCase`, `TestClient`, `TestUser`, `PluginChecks`; `Support\` internal); `ApiUsageScanner` allows `Cms\Testing\` under `tests/` only (`ApiUsageScannerTest`, 3, with the `kit-user` fixture) |
+| Scaffolding: `make:plugin`, `make:theme`, `make:block`, `make:migration` | Done | `src/Sdk/` (`SdkServiceProvider`, `Scaffold`, four scaffolders and commands). `ScaffoldingTest` (4): a generated plugin with a block and a migration passes the contract checks, installs (table created), renders its admin page in English and Arabic and its block on a page, uninstalls (table dropped), and its own generated tests pass in a PHPUnit subprocess; child and standalone themes pass the validator and render home, an item, the news archive and 404 in Arabic (RTL) and English; refusals (bad slug, reserved slug, unknown capability, missing plugin or theme, existing target, bad block name, repeated block or migration) write nothing; production and staging are refused |
+| API reference generator and CI artifact | Done | `Sdk\Reference\ReferenceSite`, `tools/sdk/api-reference.php` (89 pages: one per public symbol plus capabilities, events, filters and theme hooks); CI job `api-reference` uploads it. `PublicApiTest` checks every page exists, every link resolves, no scripts, a skip link and one `h1`; axe (WCAG 2.2 AA) found no violations on seven pages after a target-size fix to the navigation |
+| Public API snapshot and documentation guard | Done | `Sdk\Reference\PublicApi` and `ApiSnapshot`, `tools/sdk/api-snapshot.php [--check]`, `tests/Fixtures/sdk/public-api.txt` (456 lines); `PublicApiTest` (5) fails on a difference or an undocumented symbol. 127 public symbols lacked a summary and were documented; the core's test support classes are marked `@internal` |
+| Dogfooding: core contract tests, modules, `sample-notes` tests | Done | `PluginContractTest` extends `PluginTestCase` for sample-notes, forms and workflows; `examples/plugins/sample-notes/tests/SampleNotesTest.php` (6) runs in `composer test` and as its own CI step. Found and fixed on the way: a misnamed or duplicate plugin block broke the whole block registry (`PluginBlockNameTest`), and a plugin met in a second directory in one process could not autoload its remaining classes, which failed the workflows tests in one random test order (`PluginAutoloadTest`) |
+| Documentation | Done | PLUGIN_DEVELOPMENT §6, §8, §8a; THEME_DEVELOPMENT §11; ARCHITECTURE §6.12c; CHANGELOG; ADR-037 amendments; CLAUDE.md |
+| Exit criteria 1 to 5 (ADR-037) | Not met | Met locally (MariaDB); CI on MySQL and MariaDB still to confirm |
 
 ## Phase 17 checklist
 

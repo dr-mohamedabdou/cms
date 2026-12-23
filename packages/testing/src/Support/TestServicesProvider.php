@@ -15,6 +15,8 @@ use function DI\get;
 /**
  * Test doubles for authentication tests: a clock the test can move and a
  * mailer that keeps messages in memory.
+ *
+ * @internal the core's own test support; a plugin's tests use PluginTestCase
  */
 final class TestServicesProvider implements ServiceProviderInterface
 {

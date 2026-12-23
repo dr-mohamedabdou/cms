@@ -106,6 +106,9 @@ deptrac:
     - name: Search
       collectors:
         - { type: classLike, value: '^Cms\\Search\\.*' }
+    - name: Sdk
+      collectors:
+        - { type: classLike, value: '^Cms\\Sdk\\.*' }
     - name: Report
       collectors:
         - { type: classLike, value: '^Cms\\Report\\.*' }
@@ -162,9 +165,10 @@ deptrac:
     Seo: [Foundation, Contracts, Database, Security, Http, I18n, Settings, Events, Auth, Audit, Content, Media, Routing]
     Search: [Foundation, Contracts, Database, Console, Settings, Events, Auth, Audit, Scheduler, Health, Content, Theme]
     Report: [Foundation, Contracts, Database, Console, Auth, Audit, Content, Media, I18n]
+    Sdk: [Foundation, Console, Extension, ExtensionApi, Theme, Contracts]
     Admin: [Report, Management, Update, Backup, Health, Scheduler, StarterPack, Api, Extension, Foundation, Contracts, Database, Security, Http, Session, I18n, View, Console, Auth, Audit, Settings, Platform, Notification, Site, Content, Media, Routing, Theme, Menus, Seo, Search]
     ExtensionApi: [Contracts]
     Extension: [Report, Health, Scheduler, Foundation, Contracts, Events, Logging, Database, Security, Http, Session, I18n, View, Console, Settings, Mail, Audit, Auth, Notification, Content, Media, Theme, Search, ExtensionApi]
     Api: [Scheduler, Extension, Foundation, Contracts, Events, Database, Security, Http, I18n, Console, Settings, Audit, Auth, Content, Media, Routing, Theme, Menus, Site, Search]
     StarterPack: [Extension, Foundation, Contracts, Events, Database, Security, Console, Settings, Audit, Auth, I18n, Content, Media, Routing, Theme, Menus]
-    Bootstrap: [Report, Management, Update, Backup, Health, Scheduler, StarterPack, Api, Extension, ExtensionApi, Contracts, Foundation, Events, Logging, Database, Security, Settings, Platform, I18n, View, Http, Site, Maintenance, Session, Mail, Audit, Auth, Console, Install, Frontend, Notification, Content, Media, Routing, Theme, Menus, Seo, Search, Admin]
+    Bootstrap: [Sdk, Report, Management, Update, Backup, Health, Scheduler, StarterPack, Api, Extension, ExtensionApi, Contracts, Foundation, Events, Logging, Database, Security, Settings, Platform, I18n, View, Http, Site, Maintenance, Session, Mail, Audit, Auth, Console, Install, Frontend, Notification, Content, Media, Routing, Theme, Menus, Seo, Search, Admin]

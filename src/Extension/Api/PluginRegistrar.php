@@ -24,6 +24,7 @@ use Cms\Contracts\Content\FieldTypeInterface;
  */
 interface PluginRegistrar
 {
+    /** The plugin's slug. */
     public function slug(): string;
 
     /**

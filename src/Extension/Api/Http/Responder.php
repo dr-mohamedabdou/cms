@@ -31,10 +31,13 @@ interface Responder
     public function render(string $template, array $context = []): string;
 
     /**
+     * A JSON response.
+     *
      * @param array<string, mixed>|list<mixed> $data
      */
     public function json(array $data, int $status = 200): ResponseInterface;
 
+    /** An HTML response; the HTML must already be escaped. */
     public function html(string $html, int $status = 200): ResponseInterface;
 
     /** Redirects to a site-relative path; the base path is added. */

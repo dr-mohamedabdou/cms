@@ -23,6 +23,8 @@ final readonly class FieldContext
     ) {}
 
     /**
+     * Normalizes a nested field's input with its own field type, one level deeper.
+     *
      * @throws ValidationException errors keyed by path relative to the nested field
      */
     public function normalizeNested(FieldDefinition $field, mixed $input): mixed

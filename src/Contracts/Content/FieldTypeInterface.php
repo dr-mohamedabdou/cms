@@ -20,6 +20,8 @@ interface FieldTypeInterface
     public function label(): string;
 
     /**
+     * Checks and normalizes input for the field, throwing ValidationException when it is not valid.
+     *
      * @throws ValidationException errors keyed by sub-path ('' for the field itself) => translation key
      */
     public function normalize(mixed $input, FieldDefinition $field, FieldContext $context): mixed;

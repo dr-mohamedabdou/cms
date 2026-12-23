@@ -23,11 +23,13 @@ final readonly class LicenseStatus
         public ?string $reason = null,
     ) {}
 
+    /** The community edition's status, optionally with the reason no licence applies. */
     public static function community(?string $reason = null): self
     {
         return new self(LicenseState::Community, reason: $reason);
     }
 
+    /** Whether a valid licence includes the feature. */
     public function hasFeature(string $feature): bool
     {
         return $this->state === LicenseState::Valid && in_array($feature, $this->features, true);

@@ -12,10 +12,13 @@ namespace Cms\Contracts\I18n;
 interface TranslatorInterface
 {
     /**
+     * The message for a key in a locale, with ICU parameters filled in.
+     *
      * @param array<string, string|int|float> $parameters
      */
     public function translate(string $key, array $parameters, string $locale): string;
 
+    /** Whether the translator has messages for the locale. */
     public function supports(string $locale): bool;
 
     /**

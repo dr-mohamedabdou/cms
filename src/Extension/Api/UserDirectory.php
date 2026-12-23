@@ -12,6 +12,8 @@ namespace Cms\Extension\Api;
 interface UserDirectory
 {
     /**
+     * A user's public profile, by UUID, or null.
+     *
      * @return array{uuid: string, display_name: string, locale: string|null}|null
      */
     public function find(string $uuid): ?array;

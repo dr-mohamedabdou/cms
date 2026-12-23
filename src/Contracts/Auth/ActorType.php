@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms\Contracts\Auth;
 
+/** Who is acting: the system, an anonymous visitor, a user or a paired platform. */
 enum ActorType: string
 {
     /** Trusted operator actions: the installer and the console. */

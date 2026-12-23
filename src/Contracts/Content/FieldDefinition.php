@@ -39,6 +39,7 @@ final readonly class FieldDefinition
         return self::pick($this->label, $locale) ?? $this->key;
     }
 
+    /** The help text in a locale, falling back to English. */
     public function help(string $locale): string
     {
         return self::pick($this->help, $locale) ?? '';

@@ -12,9 +12,12 @@ namespace Cms\Extension\Api;
  */
 interface InstallablePluginInterface
 {
+    /** Runs once when the plugin is installed, after its migrations. */
     public function install(PluginContext $context): void;
 
+    /** Runs when a newer version is installed over an older one, after its migrations. */
     public function upgrade(PluginContext $context, string $fromVersion): void;
 
+    /** Runs when the plugin is uninstalled, before its tables are dropped unless the data is kept. */
     public function uninstall(PluginContext $context, bool $keepData): void;
 }

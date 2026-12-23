@@ -22,6 +22,7 @@ final class ValidationException extends \InvalidArgumentException
         )));
     }
 
+    /** An exception with one error on one field. */
     public static function single(string $field, string $error): self
     {
         return new self([$field => $error]);

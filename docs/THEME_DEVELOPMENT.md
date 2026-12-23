@@ -182,3 +182,17 @@ Semantic landmarks, a skip link, a visible focus style (≥ 3:1), keyboard-opera
 ## 10. Packaging
 
 A theme is distributed as a zip with one top-level folder named after its slug, and an optional `signature.json`; the format, limits, signatures and install policy are in PLUGIN_DEVELOPMENT.md §10. Under the `signed_only` policy a Super Administrator can upload a signed theme in *System → Extensions → Upload a package*; it then appears under *Appearance → Themes*. An upload never replaces an existing theme. On activation, the theme's `assets/` are copied to `public/assets/ext/theme-{slug}/{version}/`.
+
+## 11. Starting a theme: `make:theme` (Phase 18, ADR-037)
+
+In a development checkout (`app.env` `development` or `testing`; the command refuses on a production or staging site):
+
+```bash
+php bin/cms make:theme acme-corporate --name="Acme corporate" --name-ar="أكمي المؤسسية"
+php bin/cms make:theme acme-solo --name="Acme solo" --standalone
+```
+
+- **A child theme** (the default; `--parent=SLUG` picks another parent than `default`) has `theme.json` naming its parent, a copy of the parent's front-page template in `templates/` to change, empty `lang/en.json` and `lang/ar.json`, and a README. Every template, asset, setting, menu location and region it does not have comes from the parent (§3). It has no stylesheet of its own: to change the styles, copy `layout.html.twig` from the parent and link the theme's own CSS with `asset()`, or make a standalone theme.
+- **A standalone theme** (`--standalone`) is a copy of the parent's templates, assets, patterns and translations, with the parent's manifest settings, under the new slug and name. A child theme cannot be copied this way; copy its parent.
+- Either is derived from its source, so it keeps the source's licence (the default theme's is `GPL-2.0-or-later`); the command prints it, and the README records it.
+- The command never overwrites anything and writes nothing when it refuses (an invalid slug, an existing theme or a missing source). Activate the new theme under *Appearance → Themes*.

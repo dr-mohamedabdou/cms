@@ -13,6 +13,8 @@ use Psr\Http\Message\ServerRequestInterface;
 interface ViewContextInterface
 {
     /**
+     * Variables added to every template rendered for the request.
+     *
      * @return array<string, mixed> variables; keys should be namespaced (e.g. "admin_menu")
      */
     public function context(ServerRequestInterface $request): array;

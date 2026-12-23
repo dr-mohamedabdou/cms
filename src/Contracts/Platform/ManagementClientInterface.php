@@ -12,9 +12,12 @@ namespace Cms\Contracts\Platform;
  */
 interface ManagementClientInterface
 {
+    /** Whether a central platform is configured. */
     public function isConfigured(): bool;
 
     /**
+     * Sends a status report to the central platform.
+     *
      * @param array<string, mixed> $report
      */
     public function heartbeat(array $report): void;

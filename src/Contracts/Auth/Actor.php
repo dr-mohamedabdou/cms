@@ -16,6 +16,8 @@ final readonly class Actor
     private function __construct(public ActorType $type, public ?string $id, public string $label) {}
 
     /**
+     * The system actor: the installer, the console and scheduled work.
+     *
      * @param string $label what is acting, e.g. "console" or "installer"
      */
     public static function system(string $label = 'system'): self
@@ -23,11 +25,13 @@ final readonly class Actor
         return new self(ActorType::System, null, $label);
     }
 
+    /** An anonymous visitor. */
     public static function anonymous(): self
     {
         return new self(ActorType::Anonymous, null, 'anonymous');
     }
 
+    /** A signed-in user, by UUID. */
     public static function user(string $uuid, string $label = ''): self
     {
         return new self(ActorType::User, $uuid, $label !== '' ? $label : $uuid);
@@ -41,6 +45,7 @@ final readonly class Actor
         return new self(ActorType::Management, $peerUuid, $label !== '' ? $label : $peerUuid);
     }
 
+    /** A short description for logs, such as "user:{uuid}". */
     public function describe(): string
     {
         return $this->id === null ? $this->type->value : $this->type->value . ':' . $this->id;

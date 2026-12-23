@@ -10,6 +10,8 @@ namespace Cms\Contracts\Admin;
 interface DashboardWidgetProviderInterface
 {
     /**
+     * The dashboard panels this provider adds.
+     *
      * @return list<class-string<DashboardWidgetInterface>> resolved from the container
      */
     public function dashboardWidgets(): array;

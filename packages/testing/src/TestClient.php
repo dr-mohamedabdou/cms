@@ -30,6 +30,8 @@ final class TestClient
     public function __construct(private readonly Application $app, private readonly array $server = []) {}
 
     /**
+     * Sends a GET request and returns the response.
+     *
      * @param array<string, string> $server
      */
     public function get(string $uri, array $server = []): ResponseInterface
@@ -38,6 +40,8 @@ final class TestClient
     }
 
     /**
+     * Sends a form POST, with the session's CSRF token unless $withCsrf is false.
+     *
      * @param array<string, mixed> $body
      * @param array<string, string> $server
      */
@@ -50,6 +54,7 @@ final class TestClient
         return $this->send($this->request('POST', $uri, $server)->withParsedBody($body));
     }
 
+    /** Sends a request through the application, with the client's cookies, and keeps the cookies it sets. */
     public function send(ServerRequestInterface $request): ResponseInterface
     {
         $response = $this->app->make(HttpKernel::class)->handle($request->withCookieParams($this->cookies + $request->getCookieParams()));
@@ -72,6 +77,8 @@ final class TestClient
     }
 
     /**
+     * Builds a request with the client's cookies, to change before send().
+     *
      * @param array<string, string> $server
      */
     public function request(string $method, string $uri, array $server = []): ServerRequestInterface
@@ -110,6 +117,8 @@ final class TestClient
     }
 
     /**
+     * The cookies the client holds, by name.
+     *
      * @return array<string, string>
      */
     public function cookies(): array
@@ -117,6 +126,7 @@ final class TestClient
         return $this->cookies;
     }
 
+    /** Drops every cookie: the next request starts a new session. */
     public function forgetCookies(): void
     {
         $this->cookies = [];

@@ -74,11 +74,8 @@ final class PluginLoader
     public static function instantiate(PluginState $state, string $directory): LoadedPlugin
     {
         $entry = $state->entry;
-        // Once the entry class is loaded, its autoloader is already registered in this process.
-        if (!class_exists($entry, false)) {
-            foreach ($state->autoload as $namespace => $relative) {
-                self::registerAutoloader($namespace, $directory . '/' . $relative);
-            }
+        foreach ($state->autoload as $namespace => $relative) {
+            self::registerAutoloader($namespace, $directory . '/' . $relative);
         }
         if (!class_exists($entry) || !is_subclass_of($entry, PluginInterface::class)) {
             throw new \RuntimeException(sprintf('The entry class "%s" does not implement PluginInterface.', $entry));
@@ -95,11 +92,26 @@ final class PluginLoader
         return new LoadedPlugin($state, $directory, $instance, $registration);
     }
 
+    /**
+     * Registers an autoloader once per namespace and directory in this
+     * process; the registered closures are checked, so no state is kept. A
+     * process that meets the same plugin in a second directory (a test after
+     * another test's site was removed) loads the classes it has not loaded
+     * yet from there.
+     */
     private static function registerAutoloader(string $namespace, string $directory): void
     {
         $base = realpath($directory);
         if ($base === false) {
             throw new \RuntimeException('The autoload directory is missing.');
+        }
+        foreach (spl_autoload_functions() as $loader) {
+            if ($loader instanceof \Closure) {
+                $used = (new \ReflectionFunction($loader))->getClosureUsedVariables();
+                if (($used['namespace'] ?? null) === $namespace && ($used['base'] ?? null) === $base) {
+                    return;
+                }
+            }
         }
         spl_autoload_register(static function (string $class) use ($namespace, $base): void {
             if (!str_starts_with($class, $namespace)) {

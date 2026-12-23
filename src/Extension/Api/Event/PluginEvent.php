@@ -17,6 +17,7 @@ final readonly class PluginEvent
      */
     public function __construct(public string $name, public array $payload) {}
 
+    /** A payload value as text, or "" when it is missing or not scalar. */
     public function string(string $key): string
     {
         $value = $this->payload[$key] ?? '';

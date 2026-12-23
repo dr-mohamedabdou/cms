@@ -28,6 +28,7 @@ final readonly class ReportResult
         }
     }
 
+    /** The table with this key, or null. */
     public function table(string $key): ?ReportTable
     {
         foreach ($this->tables as $table) {

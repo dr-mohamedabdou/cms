@@ -13,33 +13,46 @@ namespace Cms\Extension\Api\Database;
  */
 interface Query
 {
+    /** Chooses the columns to return (all by default). */
     public function select(string ...$columns): self;
 
+    /** Adds a condition: where(column, value) or where(column, operator, value). */
     public function where(string $column, mixed $operatorOrValue, mixed $value = null): self;
 
     /**
+     * Adds a condition that the column is one of the values.
+     *
      * @param list<scalar|null> $values
      */
     public function whereIn(string $column, array $values): self;
 
+    /** Adds a condition that the column is NULL. */
     public function whereNull(string $column): self;
 
+    /** Orders the rows by a column, "asc" or "desc". */
     public function orderBy(string $column, string $direction = 'asc'): self;
 
+    /** Returns at most this many rows. */
     public function limit(int $limit): self;
 
+    /** Skips this many rows. */
     public function offset(int $offset): self;
 
     /**
+     * The matching rows.
+     *
      * @return list<array<string, mixed>>
      */
     public function get(): array;
 
     /**
+     * The first matching row, or null.
+     *
      * @return array<string, mixed>|null
      */
     public function first(): ?array;
 
+    /** The number of matching rows. */
     public function count(): int;
 
     /**
@@ -58,6 +71,10 @@ interface Query
      */
     public function update(array $values): int;
 
-    /** @return int affected rows; a where() is required */
+    /**
+     * Deletes the matching rows.
+     *
+     * @return int affected rows; a where() is required
+     */
     public function delete(): int;
 }

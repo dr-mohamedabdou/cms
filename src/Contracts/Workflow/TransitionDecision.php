@@ -24,6 +24,7 @@ final readonly class TransitionDecision
         public array $parameters,
     ) {}
 
+    /** Lets the transition happen. */
     public static function allow(): self
     {
         return new self(self::ALLOW, '', []);
@@ -49,16 +50,19 @@ final readonly class TransitionDecision
         return new self(self::HOLD, self::key($labelKey), $parameters);
     }
 
+    /** Whether the transition may happen. */
     public function isAllowed(): bool
     {
         return $this->outcome === self::ALLOW;
     }
 
+    /** Whether the transition is refused. */
     public function isRefused(): bool
     {
         return $this->outcome === self::REFUSE;
     }
 
+    /** Whether the step is accepted but the item keeps its state. */
     public function isHeld(): bool
     {
         return $this->outcome === self::HOLD;

@@ -1,0 +1,8 @@
+{
+    "slug": "misnamed-block",
+    "name": {"en": "Misnamed block"},
+    "version": "1.0.0",
+    "autoload": {"psr-4": {"Fixture\\MisnamedBlock\\": "src/"}},
+    "entry": "Fixture\\MisnamedBlock\\Plugin",
+    "permissions": ["blocks"]
+}

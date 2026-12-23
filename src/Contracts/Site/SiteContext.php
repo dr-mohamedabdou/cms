@@ -28,6 +28,7 @@ final readonly class SiteContext
         }
     }
 
+    /** Whether the site has the language enabled. */
     public function supportsLanguage(string $code): bool
     {
         return in_array($code, $this->languages, true);

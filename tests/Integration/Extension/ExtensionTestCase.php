@@ -8,8 +8,8 @@ use Cms\Extension\ExtensionRecord;
 use Cms\Extension\ExtensionRepository;
 use Cms\Extension\Lifecycle\PluginManager;
 use Cms\Foundation\Paths;
-use Cms\Tests\Integration\Content\ContentTestCase;
 use Cms\Testing\Support\TestApplication;
+use Cms\Tests\Integration\Content\ContentTestCase;
 
 /**
  * Plugins on a real database. Plugins are copied into the test site's

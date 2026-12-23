@@ -11,14 +11,19 @@ namespace Cms\Contracts\Report;
  */
 interface ReportRows
 {
+    /** The number of rows. */
     public function count(): int;
 
     /**
+     * The rows from $offset, at most $limit of them.
+     *
      * @return list<array<string, string|int|float|bool|null>>
      */
     public function slice(int $offset, int $limit): array;
 
     /**
+     * Every row, in order (streamed for large tables).
+     *
      * @return iterable<array<string, string|int|float|bool|null>>
      */
     public function all(): iterable;

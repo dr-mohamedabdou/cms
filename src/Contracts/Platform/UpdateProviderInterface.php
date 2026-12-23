@@ -12,9 +12,12 @@ namespace Cms\Contracts\Platform;
  */
 interface UpdateProviderInterface
 {
+    /** The provider's name, for logs and screens. */
     public function name(): string;
 
     /**
+     * The updates on offer.
+     *
      * @return list<AvailableUpdate>
      */
     public function availableUpdates(): array;

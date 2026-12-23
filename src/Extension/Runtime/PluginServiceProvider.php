@@ -13,6 +13,7 @@ use Cms\Contracts\Auth\PermissionProviderInterface;
 use Cms\Contracts\Content\BlockTypeProviderInterface;
 use Cms\Contracts\Content\FieldTypeProviderInterface;
 use Cms\Extension\Http\PluginRouteHandler;
+use Cms\Extension\Plugin\PluginManifest;
 use Cms\Foundation\Application;
 use Cms\Foundation\Container\BootableProviderInterface;
 use Cms\Foundation\Container\ServiceProviderInterface;
@@ -173,15 +174,54 @@ final class PluginServiceProvider implements
         return $items;
     }
 
+    /**
+     * The plugins' block types. A plugin's block names must be
+     * "{slug with underscores}/{name}" and distinct; a plugin whose block
+     * cannot be built or is misnamed fails and is disabled (its blocks are
+     * left out), so one faulty plugin never breaks the block registry.
+     */
     public function blockTypes(): array
     {
         $types = [];
-        foreach ($this->plugins as $plugin) {
-            array_push($types, ...$plugin->registration->blocks);
+        foreach ($this->plugins as $slug => $plugin) {
+            try {
+                array_push($types, ...$this->checkedBlocks($slug, $plugin->registration->blocks));
+            } catch (\Throwable $e) {
+                $this->disable($slug, $e);
+                $this->app?->make(PluginRuntime::class)->fail($slug, $e);
+            }
         }
 
-        /** @var list<class-string<\Cms\Contracts\Content\BlockTypeInterface>> $types */
         return $types;
+    }
+
+    /**
+     * @param list<class-string> $classes
+     *
+     * @return list<class-string<\Cms\Contracts\Content\BlockTypeInterface>>
+     */
+    private function checkedBlocks(string $slug, array $classes): array
+    {
+        $pattern = '#^' . preg_quote(PluginManifest::underscored($slug), '#') . '/[a-z][a-z0-9_]{0,63}$#D';
+        $checked = [];
+        $names = [];
+        foreach ($classes as $class) {
+            $reflection = new \ReflectionClass($class);
+            $constructor = $reflection->getConstructor();
+            if (!$reflection->implementsInterface(\Cms\Contracts\Content\BlockTypeInterface::class) || !$reflection->isInstantiable() || ($constructor !== null && $constructor->getNumberOfRequiredParameters() > 0)) {
+                throw new \LogicException(sprintf('The block class "%s" must implement BlockTypeInterface and need no constructor arguments.', $class));
+            }
+            $block = $reflection->newInstance();
+            $name = $block instanceof \Cms\Contracts\Content\BlockTypeInterface ? $block->name() : '';
+            if (preg_match($pattern, $name) !== 1 || isset($names[$name])) {
+                throw new \LogicException(sprintf('The block name "%s" must be "%s/…" and unique.', $name, PluginManifest::underscored($slug)));
+            }
+            $names[$name] = true;
+            $checked[] = $class;
+        }
+
+        /** @var list<class-string<\Cms\Contracts\Content\BlockTypeInterface>> $checked */
+        return $checked;
     }
 
     public function patterns(Application $app, string $language): array

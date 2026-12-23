@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Cms\Extension\Api;
 
 /**
+ * Records the plugin's actions in the audit log.
+ *
  * @api
  */
 interface PluginAudit

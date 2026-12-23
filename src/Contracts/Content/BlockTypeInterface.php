@@ -21,6 +21,8 @@ interface BlockTypeInterface
     public function version(): int;
 
     /**
+     * The block's attributes, as field definitions edited and validated by the field types.
+     *
      * @return list<FieldDefinition>
      */
     public function attributes(): array;

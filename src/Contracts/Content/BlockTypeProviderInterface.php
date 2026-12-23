@@ -10,6 +10,8 @@ namespace Cms\Contracts\Content;
 interface BlockTypeProviderInterface
 {
     /**
+     * The block type classes this provider adds.
+     *
      * @return list<class-string<BlockTypeInterface>> built by the container
      */
     public function blockTypes(): array;

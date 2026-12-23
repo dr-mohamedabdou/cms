@@ -12,9 +12,12 @@ namespace Cms\Extension\Api\Database;
  */
 interface PluginDatabase
 {
+    /** A query on one of the plugin's tables, by its name without the prefix. */
     public function table(string $name): Query;
 
     /**
+     * Runs the callback in a transaction and returns its result; an exception rolls it back.
+     *
      * @template T
      *
      * @param callable(): T $callback

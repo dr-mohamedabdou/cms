@@ -12,11 +12,13 @@ use Psr\Http\Message\ServerRequestInterface;
  */
 interface DashboardWidgetInterface
 {
+    /** A unique identifier for the panel. */
     public function id(): string;
 
     /** Translation key of the panel heading. */
     public function titleKey(): string;
 
+    /** The permission a user needs to see the panel. */
     public function permission(): string;
 
     /** Lower numbers come first. */
@@ -26,6 +28,8 @@ interface DashboardWidgetInterface
     public function template(): string;
 
     /**
+     * The data the template receives as "widget", for this request.
+     *
      * @return array<string, mixed>
      */
     public function data(ServerRequestInterface $request): array;

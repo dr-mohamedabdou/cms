@@ -10,6 +10,8 @@ namespace Cms\Contracts\Admin;
 interface AdminMenuProviderInterface
 {
     /**
+     * The admin menu entries this provider adds.
+     *
      * @return list<AdminMenuItem>
      */
     public function adminMenu(): array;

@@ -21,12 +21,16 @@ interface SearchBackendInterface
     public function key(): string;
 
     /**
+     * The backend's name, by locale.
+     *
      * @return array<string, string> locale => name shown to administrators
      */
     public function label(): array;
 
+    /** Adds or replaces a document. */
     public function index(SearchDocument $document): void;
 
+    /** Removes an item's document, by UUID. */
     public function remove(string $uuid): void;
 
     /** Removes every document, before a full rebuild. */

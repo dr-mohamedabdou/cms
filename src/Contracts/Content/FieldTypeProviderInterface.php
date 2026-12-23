@@ -10,6 +10,8 @@ namespace Cms\Contracts\Content;
 interface FieldTypeProviderInterface
 {
     /**
+     * The field types this provider adds.
+     *
      * @return list<class-string<FieldTypeInterface>> built by the container
      */
     public function fieldTypes(): array;

@@ -10,6 +10,8 @@ namespace Cms\Contracts\View;
 interface ViewContextProviderInterface
 {
     /**
+     * The view contexts this provider adds.
+     *
      * @return list<class-string<ViewContextInterface>> resolved from the container
      */
     public function viewContexts(): array;

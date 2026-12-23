@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Cms\Tests\Support;
 
-use Cms\Testing\Support\TestApplication;
-use Cms\Testing\Support\ArrayMailer;
-use Cms\Testing\Support\TestServicesProvider;
-use Cms\Testing\TestClient;
 use Cms\Auth\AuthenticationService;
 use Cms\Auth\Password\PasswordHasher;
 use Cms\Auth\Rbac\RbacSynchronizer;
@@ -20,6 +16,10 @@ use Cms\Foundation\Application;
 use Cms\Foundation\Clock\FrozenClock;
 use Cms\Security\Crypto\AppKey;
 use Cms\Security\Crypto\Encrypter;
+use Cms\Testing\Support\ArrayMailer;
+use Cms\Testing\Support\TestApplication;
+use Cms\Testing\Support\TestServicesProvider;
+use Cms\Testing\TestClient;
 
 /**
  * An installed site on a real database, with migrations and RBAC applied,

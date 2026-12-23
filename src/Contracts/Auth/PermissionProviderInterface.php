@@ -10,6 +10,8 @@ namespace Cms\Contracts\Auth;
 interface PermissionProviderInterface
 {
     /**
+     * The permissions this provider declares.
+     *
      * @return list<PermissionDefinition>
      */
     public function permissions(): array;

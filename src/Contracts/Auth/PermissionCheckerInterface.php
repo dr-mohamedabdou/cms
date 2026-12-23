@@ -20,6 +20,7 @@ interface PermissionCheckerInterface
     public const string PUBLIC = 'public';
     public const string AUTHENTICATED = 'authenticated';
 
+    /** Whether the request's actor holds the permission (or it is PUBLIC or AUTHENTICATED and satisfied). */
     public function isAllowed(ServerRequestInterface $request, string $permission): bool;
 
     /** Whether the request carries an authenticated actor (decides 401 vs 403). */

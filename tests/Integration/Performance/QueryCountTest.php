@@ -11,8 +11,8 @@ use Cms\Database\Connection;
 use Cms\Frontend\PageCache;
 use Cms\I18n\LanguageRepository;
 use Cms\Routing\UrlGenerator;
-use Cms\Tests\Integration\Content\ContentTestCase;
 use Cms\Testing\TestClient;
+use Cms\Tests\Integration\Content\ContentTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**

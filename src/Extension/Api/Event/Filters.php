@@ -23,7 +23,9 @@ final class Filters
 
     public const array ALL = [self::SITEMAP_ENTRIES, self::API_CONTENT_RESOURCE, self::CONTENT_RENDER_BLOCKS];
 
+    /** In the page's <head>: {{ hook('head') }}. */
     public const string HOOK_HEAD = 'theme.head';
+    /** Before </body>: {{ hook('body_end') }}. */
     public const string HOOK_BODY_END = 'theme.body_end';
 
     public const array HOOKS = [self::HOOK_HEAD, self::HOOK_BODY_END];

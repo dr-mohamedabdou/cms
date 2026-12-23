@@ -18,15 +18,19 @@ use Psr\Log\LoggerInterface;
  */
 interface PluginContext
 {
+    /** The plugin's slug. */
     public function slug(): string;
 
+    /** The plugin's installed version. */
     public function version(): string;
 
     /** Absolute path of the plugin's directory (read-only use). */
     public function path(): string;
 
+    /** The current site. */
     public function site(): SiteContext;
 
+    /** The clock: use it, never time() or new DateTime(), so tests can move time. */
     public function clock(): ClockInterface;
 
     /** The plugin's own log channel ("plugin.{slug}"). */

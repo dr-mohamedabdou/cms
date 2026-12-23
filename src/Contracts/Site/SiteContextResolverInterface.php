@@ -13,5 +13,6 @@ use Psr\Http\Message\ServerRequestInterface;
  */
 interface SiteContextResolverInterface
 {
+    /** The site context for a request (or for the console when there is none). */
     public function resolve(?ServerRequestInterface $request = null): SiteContext;
 }

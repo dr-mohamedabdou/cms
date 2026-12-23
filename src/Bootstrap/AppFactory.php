@@ -45,6 +45,7 @@ final class AppFactory
         \Cms\Seo\SeoServiceProvider::class,
         \Cms\Search\SearchServiceProvider::class,
         \Cms\Report\ReportServiceProvider::class,
+        \Cms\Sdk\SdkServiceProvider::class,
         \Cms\Extension\ExtensionServiceProvider::class,
         \Cms\Api\ApiServiceProvider::class,
         \Cms\StarterPack\StarterPackServiceProvider::class,

@@ -10,5 +10,6 @@ namespace Cms\Contracts\Platform;
  */
 interface LicenseProviderInterface
 {
+    /** The site's licence status. */
     public function status(): LicenseStatus;
 }

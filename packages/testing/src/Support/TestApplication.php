@@ -10,6 +10,8 @@ use Cms\Foundation\Paths;
 
 /**
  * Builds an Application with an isolated, temporary site root.
+ *
+ * @internal the core's own test support; a plugin's tests use PluginTestCase
  */
 final class TestApplication
 {

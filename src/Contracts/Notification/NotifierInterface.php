@@ -11,6 +11,8 @@ namespace Cms\Contracts\Notification;
 interface NotifierInterface
 {
     /**
+     * Notifies one user, by UUID.
+     *
      * @param string $userUuid recipient
      */
     public function notifyUser(string $userUuid, Notification $notification): void;
