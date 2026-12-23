@@ -1,0 +1,39 @@
+{#- The directory/profile block (ADR-039): a person's details and contact card. -#}
+{%- set profile = directory_profile(attrs.item ?? '', language) -%}
+{%- if profile -%}
+{%- set photo = profile.photo ? media(profile.photo, language) : null -%}
+<section class="directory-profile card mb-4" aria-labelledby="{{ profile.id }}">
+    <div class="card-body d-flex flex-wrap gap-4">
+        {% if photo and photo.kind == 'image' %}
+        <img class="directory-photo rounded" src="{{ photo.url }}"{% if photo.srcset %} srcset="{{ photo.srcset }}" sizes="10rem"{% endif %} alt="{{ photo.alt }}" width="160" height="160" loading="lazy">
+        {% endif %}
+        <div class="flex-grow-1">
+            <h2 class="h5 card-title" id="{{ profile.id }}">{{ profile.text.heading }}</h2>
+            {% if profile.position %}<p class="lead mb-3">{{ profile.position }}</p>{% endif %}
+            <dl class="row mb-0">
+                {% if profile.unit %}
+                <dt class="col-sm-4">{{ profile.text.unit }}</dt>
+                <dd class="col-sm-8"><a href="{{ profile.unit.url }}">{{ profile.unit.name }}</a>{% if profile.unit.head %} <span class="badge text-bg-secondary">{{ profile.text.head }}</span>{% endif %}</dd>
+                {% endif %}
+                {% if profile.manager %}
+                <dt class="col-sm-4">{{ profile.text.manager }}</dt>
+                <dd class="col-sm-8"><a href="{{ profile.manager.url }}">{{ profile.manager.name }}</a>{% if profile.manager.position %}<span class="d-block small text-body-secondary">{{ profile.manager.position }}</span>{% endif %}</dd>
+                {% endif %}
+                {% if profile.email %}
+                <dt class="col-sm-4">{{ profile.text.email }}</dt>
+                <dd class="col-sm-8"><a href="mailto:{{ profile.email }}" dir="ltr">{{ profile.email }}</a></dd>
+                {% endif %}
+                {% if profile.phone %}
+                <dt class="col-sm-4">{{ profile.text.phone }}</dt>
+                <dd class="col-sm-8"><a href="tel:{{ profile.dial }}" dir="ltr">{{ profile.phone }}</a></dd>
+                {% endif %}
+                {% if profile.office %}
+                <dt class="col-sm-4">{{ profile.text.office }}</dt>
+                <dd class="col-sm-8">{{ profile.office }}</dd>
+                {% endif %}
+            </dl>
+            <p class="mt-3 mb-0"><a class="btn btn-outline-secondary" href="{{ profile.vcard }}" download>{{ profile.text.vcard }}</a></p>
+        </div>
+    </div>
+</section>
+{%- endif -%}

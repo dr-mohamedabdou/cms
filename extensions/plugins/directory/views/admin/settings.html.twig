@@ -1,0 +1,17 @@
+{#- The staff directory module's settings (ADR-039). -#}
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
+{% block content %}
+{{ ui.errors(i18n, errors, {}) }}
+<p>{{ i18n.t('directory.settings.intro') }}</p>
+<form method="post" action="{{ base_path }}/admin/ext/directory" novalidate>
+    {{ ui.csrf(csrf_field, csrf_token) }}
+    <fieldset class="mb-3">
+        <legend class="h6">{{ i18n.t('directory.settings.contact') }}</legend>
+        {{ ui.checkbox(i18n, values, 'show_email', 'directory.settings.show_email', 'directory.settings.show_email_hint') }}
+        {{ ui.checkbox(i18n, values, 'show_phone', 'directory.settings.show_phone', 'directory.settings.show_phone_hint') }}
+    </fieldset>
+    {{ ui.checkbox(i18n, values, 'auto_details', 'directory.settings.auto_details', 'directory.settings.auto_details_hint') }}
+    <button type="submit" class="btn btn-primary">{{ i18n.t('directory.save') }}</button>
+</form>
+{% endblock %}

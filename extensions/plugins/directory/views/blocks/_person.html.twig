@@ -1,0 +1,16 @@
+{#- One person in a list: photo, name, position, department and contact links. -#}
+{%- set photo = person.photo ? media(person.photo, language) : null -%}
+<li class="directory-person d-flex gap-3 py-3{% if not last %} border-bottom{% endif %}">
+    {% if photo and photo.kind == 'image' %}<img class="directory-thumb rounded" src="{{ photo.thumb ?? photo.url }}" alt="" width="64" height="64" loading="lazy">{% endif %}
+    <div>
+        <a class="fw-semibold" href="{{ person.url }}">{{ person.name }}</a>
+        {% if person.position %}<span class="d-block">{{ person.position }}</span>{% endif %}
+        {% if person.unit %}<span class="d-block small"><a class="link-secondary" href="{{ person.unit.url }}">{{ person.unit.name }}</a></span>{% endif %}
+        {% if person.email or person.phone %}
+        <span class="d-flex flex-wrap column-gap-3 small">
+            {% if person.email %}<a href="mailto:{{ person.email }}" dir="ltr"><span class="visually-hidden">{{ text.email }}: </span>{{ person.email }}</a>{% endif %}
+            {% if person.phone %}<a href="tel:{{ person.dial }}" dir="ltr"><span class="visually-hidden">{{ text.phone }}: </span>{{ person.phone }}</a>{% endif %}
+        </span>
+        {% endif %}
+    </div>
+</li>

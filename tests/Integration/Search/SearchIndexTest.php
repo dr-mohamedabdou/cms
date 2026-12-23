@@ -87,6 +87,23 @@ final class SearchIndexTest extends SearchTestCase
         self::assertSame([], $this->titles('example'));
     }
 
+    public function testAFieldCanBeLeftOutOfTheIndex(): void
+    {
+        $this->service(\Cms\Content\Schema\FieldGroupService::class)->create([
+            'key' => 'contact',
+            'name' => ['en' => 'Contact'],
+            'types' => ['post'],
+            'fields' => [
+                ['key' => 'office', 'type' => 'text', 'label' => ['en' => 'Office']],
+                ['key' => 'email', 'type' => 'text', 'label' => ['en' => 'E-mail'], 'config' => ['search' => false]],
+            ],
+        ]);
+        $item = $this->post('Records office', 'en', ['fields' => ['office' => 'Building seven', 'email' => 'quokka@example.test']]);
+
+        self::assertSame([$item->title], $this->titles('seven'));
+        self::assertSame([], $this->titles('quokka'), 'A field with "search": false is not indexed (ADR-039).');
+    }
+
     public function testOnlyLivePublicItemsInTheLanguageAreFound(): void
     {
         $this->content()->create('post', 'en', ['title' => 'Draft lighthouse']);

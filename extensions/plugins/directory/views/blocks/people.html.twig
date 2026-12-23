@@ -1,0 +1,48 @@
+{#- The directory/people block (ADR-039): search, letters, results and pages, all plain GET links. -#}
+{%- set directory = directory_people(attrs, language) -%}
+<div class="directory-people mb-4">
+    {% if directory.form %}
+    <form class="directory-search mb-3" method="get" action="{{ directory.form.action }}" role="search" aria-label="{{ directory.text.search }}">
+        <div class="row g-2 align-items-end">
+            <div class="col-sm-6 col-lg-5">
+                <label class="form-label" for="{{ directory.id }}-name">{{ directory.text.name }}</label>
+                <input class="form-control" type="search" id="{{ directory.id }}-name" name="q" value="{{ directory.form.name }}" maxlength="100" autocomplete="off">
+            </div>
+            {% if directory.form.units is not empty %}
+            <div class="col-sm-6 col-lg-4">
+                <label class="form-label" for="{{ directory.id }}-unit">{{ directory.text.unit }}</label>
+                <select class="form-select" id="{{ directory.id }}-unit" name="unit">
+                    <option value="">{{ directory.text.any_unit }}</option>
+                    {% for unit in directory.form.units %}<option value="{{ unit.uuid }}"{% if unit.uuid == directory.form.unit %} selected{% endif %}>{{ unit.label }}</option>{% endfor %}
+                </select>
+            </div>
+            {% endif %}
+            <div class="col-lg-3 d-flex gap-2 flex-wrap">
+                <button class="btn btn-primary" type="submit">{{ directory.text.submit }}</button>
+                {% if directory.form.filtered %}<a class="btn btn-link" href="{{ directory.form.action }}">{{ directory.text.clear }}</a>{% endif %}
+            </div>
+        </div>
+    </form>
+    <nav class="directory-letters mb-3" aria-label="{{ directory.text.letters }}">
+        <ul class="list-inline mb-0">
+            <li class="list-inline-item"><a href="{{ directory.form.all }}"{% if not directory.form.letter %} aria-current="true" class="fw-bold"{% endif %}>{{ directory.text.all }}</a></li>
+            {% for letter in directory.form.letters %}<li class="list-inline-item"><a href="{{ letter.url }}"{% if letter.current %} aria-current="true" class="fw-bold"{% endif %}>{{ letter.letter }}</a></li>{% endfor %}
+        </ul>
+    </nav>
+    {% endif %}
+    <p class="text-body-secondary" role="status">{{ directory.people is empty ? directory.text.empty : directory.text.results }}</p>
+    {% if directory.people is not empty %}
+    <ul class="list-unstyled mb-0" aria-label="{{ directory.text.list }}">
+        {% for person in directory.people %}{% include '@directory/blocks/_person.html.twig' with {person: person, last: loop.last, text: directory.text, language: language} only %}{% endfor %}
+    </ul>
+    {% endif %}
+    {% if directory.pages > 1 %}
+    <nav class="mt-3" aria-label="{{ directory.text.pages }}">
+        <ul class="pagination flex-wrap mb-0">
+            {% if directory.previous %}<li class="page-item"><a class="page-link" href="{{ directory.previous }}" rel="prev">{{ directory.text.previous }}</a></li>{% endif %}
+            <li class="page-item active" aria-current="page"><span class="page-link">{{ directory.text.page }}</span></li>
+            {% if directory.next %}<li class="page-item"><a class="page-link" href="{{ directory.next }}" rel="next">{{ directory.text.next }}</a></li>{% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>

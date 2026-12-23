@@ -19,7 +19,8 @@ use Cms\Search\Text\SearchText;
  * one routing uses, the published revision or the working one before the
  * first publication. Text comes from the title, the excerpt, text-like
  * block attributes (any block type, plugins' included) and text-like
- * custom fields, nested groups and repeaters included.
+ * custom fields, nested groups and repeaters included, except fields whose
+ * config has "search": false (ADR-039).
  *
  * @internal
  */
@@ -100,6 +101,10 @@ final readonly class DocumentBuilder
     {
         foreach ($definitions as $definition) {
             $value = $values[$definition->key] ?? null;
+            if (($definition->config['search'] ?? true) === false) {
+                // Left out on purpose (ADR-039), such as contact details a site may hide.
+                continue;
+            }
             if (in_array($definition->type, self::TEXT_TYPES, true) && is_string($value)) {
                 $texts[] = $this->text($definition, $value);
             } elseif ($definition->type === 'group' && is_array($value)) {

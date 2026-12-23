@@ -1,0 +1,34 @@
+{#- The directory/unit block (ADR-039): a department's head, contacts, sub-units and people. -#}
+{%- set unit = directory_unit(attrs.item ?? '', language) -%}
+{%- if unit -%}
+<section class="directory-unit mb-4" aria-labelledby="{{ unit.id }}">
+    <h2 class="visually-hidden" id="{{ unit.id }}">{{ unit.text.heading }}</h2>
+    {% if unit.heads is not empty %}
+    <h3 class="h5">{{ unit.text.head }}</h3>
+    <ul class="list-unstyled mb-4">
+        {% for person in unit.heads %}{% include '@directory/blocks/_person.html.twig' with {person: person, last: loop.last, text: unit.text, language: language} only %}{% endfor %}
+    </ul>
+    {% endif %}
+    {% if unit.email or unit.phone or unit.location is not empty %}
+    <h3 class="h5">{{ unit.text.contact }}</h3>
+    <dl class="row mb-4">
+        {% if unit.email %}<dt class="col-sm-3">{{ unit.text.email }}</dt><dd class="col-sm-9"><a href="mailto:{{ unit.email }}" dir="ltr">{{ unit.email }}</a></dd>{% endif %}
+        {% if unit.phone %}<dt class="col-sm-3">{{ unit.text.phone }}</dt><dd class="col-sm-9"><span dir="ltr">{{ unit.phone }}</span></dd>{% endif %}
+        {% if unit.location is not empty %}<dt class="col-sm-3">{{ unit.text.location }}</dt><dd class="col-sm-9">{% for line in unit.location %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</dd>{% endif %}
+    </dl>
+    {% endif %}
+    {% if unit.children is not empty %}
+    <h3 class="h5">{{ unit.text.children }}</h3>
+    <ul class="mb-4">
+        {% for child in unit.children %}<li><a href="{{ child.url }}">{{ child.name }}</a></li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% if unit.people is not empty %}
+    <h3 class="h5">{{ unit.text.people }}</h3>
+    <ul class="list-unstyled mb-2">
+        {% for person in unit.people %}{% include '@directory/blocks/_person.html.twig' with {person: person, last: loop.last, text: unit.text, language: language} only %}{% endfor %}
+    </ul>
+    {% if unit.more > 0 %}<p class="text-body-secondary small">{{ unit.text.more }}</p>{% endif %}
+    {% endif %}
+</section>
+{%- endif -%}

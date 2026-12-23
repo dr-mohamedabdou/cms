@@ -1,0 +1,13 @@
+{#- The directory/org_chart block (ADR-039): nested lists of departments, drawn as a chart by directory.css. -#}
+{%- set chart = directory_org_chart(attrs, language) -%}
+{%- if chart -%}
+<nav class="directory-chart mb-4" aria-label="{{ chart.text.label }}">
+    {% if chart.nodes is empty %}
+    <p class="text-body-secondary mb-0">{{ chart.text.empty }}</p>
+    {% else %}
+    <ul class="directory-chart-level directory-chart-root">
+        {% for node in chart.nodes %}{% include '@directory/blocks/_chart-node.html.twig' with {node: node, text: chart.text} only %}{% endfor %}
+    </ul>
+    {% endif %}
+</nav>
+{%- endif -%}
