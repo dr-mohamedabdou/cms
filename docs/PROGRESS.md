@@ -5,7 +5,7 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-23_
 
 ## Current phase
-**Phase 20 (Release 2): Staff directory and organization chart. In progress.**
+**Phase 20 (Release 2): Staff directory and organization chart. Built; awaiting the owner's approval.**
 - Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, Phases 10, 11 and 12 on 2026-12-13, Phases 13, 14, 15 and 16 on 2026-12-21, and Phases 17, 18 and 19 on 2026-12-23 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
 - Phase 20 scope, choices and exit criteria: [ADR-039](DECISIONS.md#adr-039-phase-20-staff-directory-and-organization-chart-scope-and-implementation-choices). The owner approved Phase 19 and chose the staff directory and organization chart on 2026-12-23: one first-party module with people and departments as content types, a searchable people block and an organization chart, with GET input for blocks, text search in `query()` and public trees added to the plugin API.
 - Phase 19 scope, choices and exit criteria: [ADR-038](DECISIONS.md#adr-038-phase-19-events-and-jobs-scope-and-implementation-choices). The owner approved Phase 18 and chose events and jobs on 2026-12-23: two first-party modules on content types, with listing by field, item context for plugin filters and structured data added to the plugin API.
@@ -39,7 +39,7 @@ _Last updated: 2026-12-23_
 | 17. Reporting (Release 2) | **In progress** (owner-approved) | All five ADR-036 exit criteria met and CI green (949faa4). Approved 2026-12-23. Not marked Complete: the Arabic texts are not natively reviewed and there is no manual screen-reader test of the report screens and the chart. |
 | 18. Developer SDK (Release 2) | **In progress** (owner-approved) | All five ADR-037 exit criteria met and CI green (9071646, 15 jobs). Approved 2026-12-23. Not marked Complete: the Arabic strings the generators write are not natively reviewed, and a plugin kept in its own repository (a Composer path repository to a CMS checkout) is documented but not tested. |
 | 19. Events and jobs (Release 2) | Approved | ADR-038. See the Phase 19 checklist |
-| 20. Staff directory and organization chart (Release 2) | **In progress** | Scope recorded in ADR-039. See the Phase 20 checklist |
+| 20. Staff directory and organization chart (Release 2) | **Awaiting approval** | Built to ADR-039; CI green on 9891ba9. See the Phase 20 checklist |
 
 ## Phase 20 checklist
 
@@ -54,7 +54,8 @@ _Last updated: 2026-12-23_
 | Performance | Done | `DirectoryPerformanceTest` (`performance` group): 300 departments in three levels and 5,000 people; the people block (first page, page 200, a letter, a name, a department with sub-units), the full chart with heads and a department page, best of three under 250 ms (locally 25 to 139 ms on MariaDB) |
 | E2E | Done | `specs/directory.spec.js` (3: search, department and letters by keyboard without JavaScript, Arabic alef; chart, directory page, profile with vCard and JSON-LD and a department page in English and Arabic with axe-core; no overflow at 320 px in both directions with axe); `/admin/ext/directory` in the admin sweep; installed and seeded by `server/prepare.php` and `seed.php`; the E2E router serves plugin assets from the site's `public/` |
 | Documentation | Done | ADR-039 amendments; PLUGIN_DEVELOPMENT §9, §11; THEME_DEVELOPMENT; ADMIN_GUIDE §9f; CHANGELOG; CLAUDE.md |
-| Exit criteria 1 to 5 (ADR-039) | Not met | Awaiting CI on the pushed commit |
+| Exit criteria 1 to 5 (ADR-039) | Met | CI green on 9891ba9: all 15 jobs, MySQL 8.0 and 8.4 and MariaDB 10.6 and 10.11 on PHP 8.3 and 8.4 (with the directory performance test), the core-only job, the modules' kit tests, E2E (55 passed locally) |
+| Owner approval | Pending | |
 
 ## Phase 19 checklist
 
