@@ -21,6 +21,12 @@ final class PackState
     /** Content shown only with a plugin: only entries of the same plugin may refer to it. */
     public const string OPTIONAL = 'optional';
 
+    /** A term created only with a plugin (ADR-040), under the same rule. */
+    public const string OPTIONAL_TERM = 'optional_term';
+
+    /** The kind an entry has when it needs a plugin. */
+    private const array OPTIONAL_KINDS = [self::CONTENT => self::OPTIONAL, self::TERM => self::OPTIONAL_TERM];
+
     /** `{"$date": "+14 days 10:00"}`: days from the day the pack is applied, and a local time. */
     public const string DATE = '/^[+-]\d{1,3} days?(?: (?:[01]\d|2[0-3]):[0-5]\d)?$/D';
 
@@ -44,7 +50,7 @@ final class PackState
     public function define(string $key, string $kind, ?string $plugin = null): void
     {
         $this->keys[$key] = $kind;
-        if ($kind === self::OPTIONAL && $plugin !== null) {
+        if (in_array($kind, self::OPTIONAL_KINDS, true) && $plugin !== null) {
             $this->plugins[$key] = $plugin;
         }
     }
@@ -91,7 +97,9 @@ final class PackState
         }
         if (array_key_exists('$ref', $value)) {
             $key = self::ref($value);
-            if ($key === null || $this->kind($key) === null || ($this->kind($key) === self::OPTIONAL && !$this->sharesPlugin($key, self::CONTENT, $plugin))) {
+            $kind = $key === null ? null : $this->kind($key);
+            $base = $kind === null ? null : array_search($kind, self::OPTIONAL_KINDS, true);
+            if ($key === null || $kind === null || (is_string($base) && !$this->sharesPlugin($key, $base, $plugin))) {
                 throw new ExtensionException('packs.error.ref', ['key' => $where, 'ref' => $key ?? '']);
             }
 
@@ -103,11 +111,14 @@ final class PackState
     }
 
     /**
-     * Whether an optional entry may be referenced as content by an entry of
-     * a plugin: both are skipped together when the plugin is not active.
+     * Whether an optional entry may be referenced as content or a term by
+     * an entry of a plugin: both are skipped together when the plugin is
+     * not active.
      */
     private function sharesPlugin(string $key, string $kind, ?string $plugin): bool
     {
-        return $kind === self::CONTENT && $plugin !== null && $this->kind($key) === self::OPTIONAL && ($this->plugins[$key] ?? null) === $plugin;
+        $optional = self::OPTIONAL_KINDS[$kind] ?? null;
+
+        return $optional !== null && $plugin !== null && $this->kind($key) === $optional && ($this->plugins[$key] ?? null) === $plugin;
     }
 }

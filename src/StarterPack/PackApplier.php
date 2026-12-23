@@ -245,8 +245,16 @@ final readonly class PackApplier
 
     private function createTerms(Pack $pack, PackReferences $refs, PackReport $report): void
     {
+        $active = array_keys(array_filter($this->extensions->all('plugin'), static fn($record): bool => $record->isActive()));
         foreach ($pack->terms as $taxonomy => $entries) {
             foreach ($entries as $entry) {
+                $plugin = $entry['plugin'] ?? null;
+                if (is_string($plugin) && !in_array($plugin, $active, true)) {
+                    // Categories of a module the site does not run (ADR-040).
+                    $report->note('packs.note.plugin_content_skipped', ['plugin' => $plugin]);
+
+                    continue;
+                }
                 $key = self::string($entry['key'] ?? null);
                 $first = null;
                 foreach ($this->ordered($pack, $entry) as $language => $values) {
@@ -270,17 +278,13 @@ final readonly class PackApplier
     private function createContent(Pack $pack, array $entries, bool $sample, PackReferences $refs, PackReport $report): void
     {
         $active = array_keys(array_filter($this->extensions->all('plugin'), static fn($record): bool => $record->isActive()));
-        $skipped = [];
         foreach ($entries as $entry) {
             $key = self::string($entry['key'] ?? null);
             $type = self::string($entry['type'] ?? null);
             $plugin = $entry['plugin'] ?? null;
             if (is_string($plugin) && !in_array($plugin, $active, true)) {
-                // Content for a module the site does not run (an event without the events module).
-                if (!in_array($plugin, $skipped, true)) {
-                    $report->note('packs.note.plugin_content_skipped', ['plugin' => $plugin]);
-                    $skipped[] = $plugin;
-                }
+                // Content for a module the site does not run (an event without the events module); the note is given once.
+                $report->note('packs.note.plugin_content_skipped', ['plugin' => $plugin]);
 
                 continue;
             }

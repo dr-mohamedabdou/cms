@@ -20,7 +20,9 @@
     "required": [],
     "recommended": [
       "events",
-      "jobs", "directory"
+      "jobs",
+      "directory",
+      "documents"
     ]
   },
   "languages": {
@@ -30,6 +32,7 @@
     ],
     "default": "en"
   },
+  "terms": "content/terms.json",
   "content": [
     "content/pages.json"
   ],
@@ -37,7 +40,8 @@
     "content/sample-news.json",
     "content/sample-events.json",
     "content/sample-jobs.json",
-    "content/sample-directory.json"
+    "content/sample-directory.json",
+    "content/sample-documents.json"
   ],
   "menus": "content/menus.json",
   "reading": {

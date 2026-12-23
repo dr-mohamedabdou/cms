@@ -1,0 +1,49 @@
+{
+  "document_category": [
+    {
+      "key": "term:doc-policies",
+      "plugin": "documents",
+      "translations": {
+        "en": {
+          "name": "Policies",
+          "slug": "policies"
+        },
+        "ar": {
+          "name": "السياسات",
+          "slug": "السياسات"
+        }
+      }
+    },
+    {
+      "key": "term:doc-hr",
+      "plugin": "documents",
+      "parent": {
+        "$ref": "term:doc-policies"
+      },
+      "translations": {
+        "en": {
+          "name": "Human resources",
+          "slug": "hr-policies"
+        },
+        "ar": {
+          "name": "الموارد البشرية",
+          "slug": "سياسات-الموارد-البشرية"
+        }
+      }
+    },
+    {
+      "key": "term:doc-reports",
+      "plugin": "documents",
+      "translations": {
+        "en": {
+          "name": "Annual reports",
+          "slug": "annual-reports"
+        },
+        "ar": {
+          "name": "التقارير السنوية",
+          "slug": "التقارير-السنوية"
+        }
+      }
+    }
+  ]
+}

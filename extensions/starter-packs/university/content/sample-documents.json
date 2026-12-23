@@ -1,0 +1,191 @@
+[
+  {
+    "key": "document:regs",
+    "type": "document",
+    "plugin": "documents",
+    "terms": {
+      "document_category": [
+        {
+          "$ref": "term:doc-regulations"
+        }
+      ]
+    },
+    "translations": {
+      "en": {
+        "title": "Undergraduate study regulations",
+        "slug": "undergraduate-regulations",
+        "excerpt": "Credit hours, grading and graduation requirements.",
+        "fields": {
+          "reference": "AR-UG-2025",
+          "issued": "2025-08-15",
+          "version": "2025",
+          "owner": "Office of the Registrar"
+        }
+      },
+      "ar": {
+        "title": "لائحة الدراسة لمرحلة البكالوريوس",
+        "slug": "لائحة-البكالوريوس",
+        "excerpt": "الساعات المعتمدة والتقديرات ومتطلبات التخرج.",
+        "fields": {
+          "reference": "AR-UG-2025",
+          "issued": "2025-08-15",
+          "version": "2025",
+          "owner": "عمادة القبول والتسجيل"
+        }
+      }
+    }
+  },
+  {
+    "key": "document:exam-rules",
+    "type": "document",
+    "plugin": "documents",
+    "terms": {
+      "document_category": [
+        {
+          "$ref": "term:doc-exams"
+        }
+      ]
+    },
+    "translations": {
+      "en": {
+        "title": "Examination rules",
+        "slug": "examination-rules",
+        "excerpt": "What to bring, conduct in the hall and missed exams.",
+        "fields": {
+          "reference": "AR-EX-3",
+          "issued": "2026-01-20",
+          "version": "3"
+        }
+      },
+      "ar": {
+        "title": "قواعد الامتحانات",
+        "slug": "قواعد-الامتحانات",
+        "excerpt": "ما تحضره، والسلوك في قاعة الامتحان، والامتحانات الفائتة.",
+        "fields": {
+          "reference": "AR-EX-3",
+          "issued": "2026-01-20",
+          "version": "3"
+        }
+      }
+    }
+  },
+  {
+    "key": "document:exam-rules-old",
+    "type": "document",
+    "plugin": "documents",
+    "terms": {
+      "document_category": [
+        {
+          "$ref": "term:doc-exams"
+        }
+      ]
+    },
+    "translations": {
+      "en": {
+        "title": "Examination rules (2019)",
+        "slug": "examination-rules-2019",
+        "excerpt": "The former examination rules.",
+        "fields": {
+          "reference": "AR-EX-2",
+          "issued": "2019-09-01",
+          "version": "2",
+          "status": "superseded",
+          "replaced_by": {
+            "$ref": "document:exam-rules"
+          }
+        }
+      },
+      "ar": {
+        "title": "قواعد الامتحانات (2019)",
+        "slug": "قواعد-الامتحانات-2019",
+        "excerpt": "قواعد الامتحانات السابقة.",
+        "fields": {
+          "reference": "AR-EX-2",
+          "issued": "2019-09-01",
+          "version": "2",
+          "status": "superseded",
+          "replaced_by": {
+            "$ref": "document:exam-rules"
+          }
+        }
+      }
+    }
+  },
+  {
+    "key": "document:withdrawal",
+    "type": "document",
+    "plugin": "documents",
+    "terms": {
+      "document_category": [
+        {
+          "$ref": "term:doc-student-forms"
+        }
+      ]
+    },
+    "translations": {
+      "en": {
+        "title": "Course withdrawal form",
+        "slug": "course-withdrawal-form",
+        "excerpt": "Ask to withdraw from a course before the deadline.",
+        "fields": {
+          "reference": "SF-07",
+          "issued": "2025-10-05"
+        }
+      },
+      "ar": {
+        "title": "نموذج الانسحاب من مقرر",
+        "slug": "نموذج-الانسحاب-من-مقرر",
+        "excerpt": "اطلب الانسحاب من مقرر قبل الموعد النهائي.",
+        "fields": {
+          "reference": "SF-07",
+          "issued": "2025-10-05"
+        }
+      }
+    }
+  },
+  {
+    "key": "page:documents",
+    "type": "page",
+    "plugin": "documents",
+    "translations": {
+      "en": {
+        "title": "Regulations and forms",
+        "slug": "document-library",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "University regulations and student forms. Sample documents have no file attached."
+            }
+          },
+          {
+            "type": "documents/library",
+            "attrs": {
+              "count": 20,
+              "include_old": true
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "اللوائح والنماذج",
+        "slug": "مكتبة-الوثائق",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "لوائح الجامعة ونماذج الطلاب. لا تحمل الوثائق النموذجية ملفات."
+            }
+          },
+          {
+            "type": "documents/library",
+            "attrs": {
+              "count": 20,
+              "include_old": true
+            }
+          }
+        ]
+      }
+    }
+  }
+]

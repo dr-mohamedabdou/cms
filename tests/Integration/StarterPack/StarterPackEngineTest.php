@@ -69,13 +69,18 @@ final class StarterPackEngineTest extends StarterPackTestCase
     public function testContentForAMissingPluginIsLeftOutAndDatesAreCountedFromToday(): void
     {
         $this->writePack('dated', [
-            'pack.json' => self::manifest('dated', ['field_groups' => 'groups.json', 'content' => ['c.json']]),
+            'pack.json' => self::manifest('dated', ['field_groups' => 'groups.json', 'terms' => 'terms.json', 'content' => ['c.json']]),
+            // Terms of a plugin's taxonomy are skipped with it, and only its entries may use them (ADR-040).
+            'terms.json' => ['event_category' => [
+                ['key' => 'term:talks', 'plugin' => 'events', 'translations' => ['en' => ['name' => 'Talks', 'slug' => 'talks']]],
+                ['key' => 'term:keynotes', 'plugin' => 'events', 'parent' => ['$ref' => 'term:talks'], 'translations' => ['en' => ['name' => 'Keynotes', 'slug' => 'keynotes']]],
+            ]],
             'groups.json' => [['key' => 'post_when', 'name' => ['en' => 'When', 'ar' => 'الموعد'], 'types' => ['post'], 'position' => 'main', 'fields' => [
                 ['key' => 'when', 'type' => 'datetime', 'label' => ['en' => 'When', 'ar' => 'الموعد']],
             ]]],
             'c.json' => [
                 ['key' => 'post:a', 'type' => 'post', 'translations' => ['en' => ['title' => 'Dated', 'fields' => ['when' => ['$date' => '+3 days 10:30']]]]],
-                ['key' => 'event:b', 'type' => 'event', 'plugin' => 'events', 'translations' => ['en' => ['title' => 'Event']]],
+                ['key' => 'event:b', 'type' => 'event', 'plugin' => 'events', 'terms' => ['event_category' => [['$ref' => 'term:keynotes']]], 'translations' => ['en' => ['title' => 'Event']]],
                 ['key' => 'job:c', 'type' => 'job', 'plugin' => 'events', 'translations' => ['en' => ['title' => 'Job']]],
                 // An entry of the same plugin may refer to it: both are skipped together (ADR-039).
                 ['key' => 'event:d', 'type' => 'event', 'plugin' => 'events', 'parent' => ['$ref' => 'event:b'], 'translations' => ['en' => ['title' => 'Child', 'fields' => ['x' => ['$ref' => 'job:c']]]]],
@@ -85,6 +90,7 @@ final class StarterPackEngineTest extends StarterPackTestCase
         $report = $this->packs()->apply('dated', false);
 
         self::assertSame(1, $report->created['content']);
+        self::assertSame(0, $report->created['terms'] ?? 0, 'The plugin\'s terms are skipped.');
         self::assertSame([['key' => 'packs.note.plugin_content_skipped', 'params' => ['plugin' => 'events']]], array_values(array_filter($report->notes, static fn(array $n): bool => $n['key'] === 'packs.note.plugin_content_skipped')));
         $items = $this->service(ContentItemRepository::class);
         $uuids = $items->uuidsWithSourceTag('starter-pack:dated');
@@ -221,6 +227,18 @@ final class StarterPackEngineTest extends StarterPackTestCase
             ['key' => 'event:a', 'type' => 'event', 'plugin' => 'events', 'translations' => ['en' => ['title' => 'A']]],
             ['key' => 'page:b', 'type' => 'page', 'parent' => ['$ref' => 'event:a'], 'translations' => ['en' => ['title' => 'B']]],
         ]], 'packs.error.ref'];
+        yield 'core content with a term shown only with a plugin' => [['pack.json' => self::manifest('bad', ['terms' => 't.json', 'content' => ['c.json']]), 't.json' => ['document_category' => [
+            ['key' => 'term:a', 'plugin' => 'documents', 'translations' => ['en' => ['name' => 'A', 'slug' => 'a']]],
+        ]], 'c.json' => [
+            ['key' => 'post:b', 'type' => 'post', 'terms' => ['category' => [['$ref' => 'term:a']]], 'translations' => ['en' => ['title' => 'B']]],
+        ]], 'packs.error.ref'];
+        yield 'term under a term of another plugin' => [['pack.json' => self::manifest('bad', ['terms' => 't.json']), 't.json' => [
+            'document_category' => [['key' => 'term:a', 'plugin' => 'documents', 'translations' => ['en' => ['name' => 'A', 'slug' => 'a']]]],
+            'event_category' => [['key' => 'term:b', 'plugin' => 'events', 'parent' => ['$ref' => 'term:a'], 'translations' => ['en' => ['name' => 'B', 'slug' => 'b']]]],
+        ]], 'packs.error.ref'];
+        yield 'bad plugin slug on a term' => [['pack.json' => self::manifest('bad', ['terms' => 't.json']), 't.json' => ['category' => [
+            ['key' => 'term:a', 'plugin' => 'Documents!', 'translations' => ['en' => ['name' => 'A', 'slug' => 'a']]],
+        ]]], 'packs.error.entry'];
         yield 'bad plugin slug' => [['pack.json' => self::manifest('bad', ['content' => ['c.json']]), 'c.json' => [
             ['key' => 'event:a', 'type' => 'event', 'plugin' => 'Events!', 'translations' => ['en' => ['title' => 'A']]],
         ]], 'packs.error.entry'];

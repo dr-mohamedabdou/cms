@@ -143,15 +143,16 @@ final class DocumentsModuleTest extends ExtensionTestCase
         self::assertSame(['Leave policy', 'Annual report 2025', 'Code of conduct'], $this->titles($html), 'In force, newest issued first; no drafts or restricted documents.');
         self::assertStringContainsString('<p class="text-body-secondary" role="status">3 documents</p>', $html);
         self::assertStringContainsString('<option value="' . $hr->uuid . '">— Human resources</option>', $html);
-        preg_match_all('#<option value="(20[0-9]{2})"#', $html, $years);
-        self::assertSame(['2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019'], $years[1], 'Years from the newest to the oldest issue date.');
+        self::assertStringContainsString('name="year" value="" inputmode="numeric" pattern="[1-9][0-9]{3}"', $html, 'The year is typed in.');
         self::assertStringNotContainsString('name="status"', $html, 'No status choice when old documents are not included.');
 
         self::assertSame(['Leave policy'], $this->titles($this->ok($this->client()->get('/library?q=hr-pol-012'))), 'A whole reference finds its document.');
         self::assertSame(['Leave policy'], $this->titles($this->ok($this->client()->get('/library?q=sick'))), 'The summary is searched.');
         self::assertSame(['Leave policy', 'Code of conduct'], $this->titles($this->ok($this->client()->get('/library?category=' . $policies->uuid))), 'A category includes its subcategories.');
         self::assertSame(['Annual report 2025', 'Code of conduct'], $this->titles($this->ok($this->client()->get('/library?year=2025'))));
-        self::assertSame(['Leave policy', 'Annual report 2025', 'Code of conduct'], $this->titles($this->ok($this->client()->get('/library?year=1999&category=nope&status=superseded'))), 'Values outside the choices are ignored.');
+        self::assertSame(['Leave policy', 'Annual report 2025', 'Code of conduct'], $this->titles($this->ok($this->client()->get('/library?year=99&category=nope&status=superseded'))), 'Values outside the choices are ignored.');
+        self::assertSame([], $this->titles($this->ok($this->client()->get('/library?year=1999'))), 'A year with no documents finds none.');
+        self::assertStringContainsString('name="year" value="2025"', (string) $this->client()->get('/library?year=2025')->getBody(), 'The year is printed back.');
         $html = $this->ok($this->client()->get('/library?q=%3Cscript%3Ealert(1)%3C/script%3E'));
         self::assertStringContainsString('value="&lt;script&gt;alert(1)&lt;/script&gt;"', $html);
         self::assertStringNotContainsString('<script>alert(1)', $html);

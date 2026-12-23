@@ -39,5 +39,66 @@
         }
       }
     }
+  ],
+  "document_category": [
+    {
+      "key": "term:doc-laws",
+      "plugin": "documents",
+      "translations": {
+        "en": {
+          "name": "Laws and regulations",
+          "slug": "laws-and-regulations"
+        },
+        "ar": {
+          "name": "القوانين واللوائح",
+          "slug": "القوانين-واللوائح"
+        }
+      }
+    },
+    {
+      "key": "term:doc-decrees",
+      "plugin": "documents",
+      "parent": {
+        "$ref": "term:doc-laws"
+      },
+      "translations": {
+        "en": {
+          "name": "Ministerial decrees",
+          "slug": "ministerial-decrees"
+        },
+        "ar": {
+          "name": "القرارات الوزارية",
+          "slug": "القرارات-الوزارية"
+        }
+      }
+    },
+    {
+      "key": "term:doc-forms",
+      "plugin": "documents",
+      "translations": {
+        "en": {
+          "name": "Forms",
+          "slug": "forms"
+        },
+        "ar": {
+          "name": "النماذج",
+          "slug": "النماذج"
+        }
+      }
+    },
+    {
+      "key": "term:doc-circulars",
+      "plugin": "documents",
+      "translations": {
+        "en": {
+          "name": "Circulars",
+          "slug": "circulars"
+        },
+        "ar": {
+          "name": "التعاميم",
+          "slug": "التعاميم"
+        }
+      }
+    }
   ]
 }

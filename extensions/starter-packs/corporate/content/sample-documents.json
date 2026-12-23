@@ -1,0 +1,193 @@
+[
+  {
+    "key": "document:conduct",
+    "type": "document",
+    "plugin": "documents",
+    "terms": {
+      "document_category": [
+        {
+          "$ref": "term:doc-policies"
+        }
+      ]
+    },
+    "translations": {
+      "en": {
+        "title": "Code of conduct",
+        "slug": "code-of-conduct",
+        "excerpt": "How we work with each other, our customers and our partners.",
+        "fields": {
+          "reference": "GOV-POL-001",
+          "issued": "2025-01-15",
+          "version": "3.0",
+          "owner": "Executive office"
+        }
+      },
+      "ar": {
+        "title": "مدونة السلوك",
+        "slug": "مدونة-السلوك",
+        "excerpt": "كيف نتعامل مع بعضنا ومع عملائنا وشركائنا.",
+        "fields": {
+          "reference": "GOV-POL-001",
+          "issued": "2025-01-15",
+          "version": "3.0",
+          "owner": "المكتب التنفيذي"
+        }
+      }
+    }
+  },
+  {
+    "key": "document:leave-2026",
+    "type": "document",
+    "plugin": "documents",
+    "terms": {
+      "document_category": [
+        {
+          "$ref": "term:doc-hr"
+        }
+      ]
+    },
+    "translations": {
+      "en": {
+        "title": "Leave policy",
+        "slug": "leave-policy",
+        "excerpt": "Annual, sick and family leave for all staff.",
+        "fields": {
+          "reference": "HR-POL-012",
+          "issued": "2026-01-01",
+          "version": "2.0",
+          "owner": "Human resources"
+        }
+      },
+      "ar": {
+        "title": "سياسة الإجازات",
+        "slug": "سياسة-الإجازات",
+        "excerpt": "الإجازات السنوية والمرضية والعائلية لجميع الموظفين.",
+        "fields": {
+          "reference": "HR-POL-012",
+          "issued": "2026-01-01",
+          "version": "2.0",
+          "owner": "الموارد البشرية"
+        }
+      }
+    }
+  },
+  {
+    "key": "document:leave-2022",
+    "type": "document",
+    "plugin": "documents",
+    "terms": {
+      "document_category": [
+        {
+          "$ref": "term:doc-hr"
+        }
+      ]
+    },
+    "translations": {
+      "en": {
+        "title": "Leave policy (2022)",
+        "slug": "leave-policy-2022",
+        "excerpt": "The previous leave policy.",
+        "fields": {
+          "reference": "HR-POL-012",
+          "issued": "2022-03-01",
+          "version": "1.0",
+          "status": "superseded",
+          "replaced_by": {
+            "$ref": "document:leave-2026"
+          },
+          "owner": "Human resources"
+        }
+      },
+      "ar": {
+        "title": "سياسة الإجازات (2022)",
+        "slug": "سياسة-الإجازات-2022",
+        "excerpt": "سياسة الإجازات السابقة.",
+        "fields": {
+          "reference": "HR-POL-012",
+          "issued": "2022-03-01",
+          "version": "1.0",
+          "status": "superseded",
+          "replaced_by": {
+            "$ref": "document:leave-2026"
+          },
+          "owner": "الموارد البشرية"
+        }
+      }
+    }
+  },
+  {
+    "key": "document:report-2025",
+    "type": "document",
+    "plugin": "documents",
+    "terms": {
+      "document_category": [
+        {
+          "$ref": "term:doc-reports"
+        }
+      ]
+    },
+    "translations": {
+      "en": {
+        "title": "Annual report 2025",
+        "slug": "annual-report-2025",
+        "excerpt": "Our results and highlights for 2025.",
+        "fields": {
+          "issued": "2026-03-31"
+        }
+      },
+      "ar": {
+        "title": "التقرير السنوي 2025",
+        "slug": "التقرير-السنوي-2025",
+        "excerpt": "نتائجنا وأبرز إنجازاتنا في عام 2025.",
+        "fields": {
+          "issued": "2026-03-31"
+        }
+      }
+    }
+  },
+  {
+    "key": "page:documents",
+    "type": "page",
+    "plugin": "documents",
+    "translations": {
+      "en": {
+        "title": "Documents",
+        "slug": "document-library",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Our policies and reports. Sample documents have no file attached: attach yours in the media library."
+            }
+          },
+          {
+            "type": "documents/library",
+            "attrs": {
+              "count": 20,
+              "include_old": true
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "الوثائق",
+        "slug": "مكتبة-الوثائق",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "سياساتنا وتقاريرنا. لا تحمل الوثائق النموذجية ملفات: أرفق ملفاتك من مكتبة الوسائط."
+            }
+          },
+          {
+            "type": "documents/library",
+            "attrs": {
+              "count": 20,
+              "include_old": true
+            }
+          }
+        ]
+      }
+    }
+  }
+]

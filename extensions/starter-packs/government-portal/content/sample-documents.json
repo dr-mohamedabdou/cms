@@ -1,0 +1,193 @@
+[
+  {
+    "key": "document:decree-14",
+    "type": "document",
+    "plugin": "documents",
+    "terms": {
+      "document_category": [
+        {
+          "$ref": "term:doc-decrees"
+        }
+      ]
+    },
+    "translations": {
+      "en": {
+        "title": "Decree 14 of 2026 on licence fees",
+        "slug": "decree-14-2026",
+        "excerpt": "Sets the fees for business licences from 1 July 2026.",
+        "fields": {
+          "reference": "MD-14/2026",
+          "issued": "2026-05-10",
+          "owner": "Office of the Minister"
+        }
+      },
+      "ar": {
+        "title": "القرار رقم 14 لسنة 2026 بشأن رسوم التراخيص",
+        "slug": "القرار-14-لسنة-2026",
+        "excerpt": "يحدد رسوم تراخيص المنشآت اعتبارًا من 1 يوليو 2026.",
+        "fields": {
+          "reference": "MD-14/2026",
+          "issued": "2026-05-10",
+          "owner": "مكتب الوزير"
+        }
+      }
+    }
+  },
+  {
+    "key": "document:decree-9",
+    "type": "document",
+    "plugin": "documents",
+    "terms": {
+      "document_category": [
+        {
+          "$ref": "term:doc-decrees"
+        }
+      ]
+    },
+    "translations": {
+      "en": {
+        "title": "Decree 9 of 2021 on licence fees",
+        "slug": "decree-9-2021",
+        "excerpt": "The former licence fees.",
+        "fields": {
+          "reference": "MD-9/2021",
+          "issued": "2021-02-01",
+          "status": "superseded",
+          "replaced_by": {
+            "$ref": "document:decree-14"
+          },
+          "owner": "Office of the Minister"
+        }
+      },
+      "ar": {
+        "title": "القرار رقم 9 لسنة 2021 بشأن رسوم التراخيص",
+        "slug": "القرار-9-لسنة-2021",
+        "excerpt": "رسوم التراخيص السابقة.",
+        "fields": {
+          "reference": "MD-9/2021",
+          "issued": "2021-02-01",
+          "status": "superseded",
+          "replaced_by": {
+            "$ref": "document:decree-14"
+          },
+          "owner": "مكتب الوزير"
+        }
+      }
+    }
+  },
+  {
+    "key": "document:permit-form",
+    "type": "document",
+    "plugin": "documents",
+    "terms": {
+      "document_category": [
+        {
+          "$ref": "term:doc-forms"
+        }
+      ]
+    },
+    "translations": {
+      "en": {
+        "title": "Building permit application form",
+        "slug": "building-permit-form",
+        "excerpt": "Fill in and bring to any service centre, or apply online.",
+        "fields": {
+          "reference": "F-BP-01",
+          "issued": "2025-09-01",
+          "version": "4",
+          "owner": "Licensing"
+        }
+      },
+      "ar": {
+        "title": "نموذج طلب رخصة البناء",
+        "slug": "نموذج-رخصة-البناء",
+        "excerpt": "املأه وقدّمه في أي مركز خدمة، أو قدّم طلبك إلكترونيًا.",
+        "fields": {
+          "reference": "F-BP-01",
+          "issued": "2025-09-01",
+          "version": "4",
+          "owner": "التراخيص"
+        }
+      }
+    }
+  },
+  {
+    "key": "document:circular-3",
+    "type": "document",
+    "plugin": "documents",
+    "terms": {
+      "document_category": [
+        {
+          "$ref": "term:doc-circulars"
+        }
+      ]
+    },
+    "translations": {
+      "en": {
+        "title": "Circular 3 of 2026: service centre hours",
+        "slug": "circular-3-2026",
+        "excerpt": "New opening hours during the summer.",
+        "fields": {
+          "reference": "C-3/2026",
+          "issued": "2026-06-01",
+          "owner": "Citizen services"
+        }
+      },
+      "ar": {
+        "title": "التعميم رقم 3 لسنة 2026: مواعيد مراكز الخدمة",
+        "slug": "التعميم-3-لسنة-2026",
+        "excerpt": "مواعيد العمل الجديدة خلال الصيف.",
+        "fields": {
+          "reference": "C-3/2026",
+          "issued": "2026-06-01",
+          "owner": "خدمات المواطنين"
+        }
+      }
+    }
+  },
+  {
+    "key": "page:documents",
+    "type": "page",
+    "plugin": "documents",
+    "translations": {
+      "en": {
+        "title": "Laws, decrees and forms",
+        "slug": "document-library",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Find the regulations in force and the forms you need. Sample documents have no file attached."
+            }
+          },
+          {
+            "type": "documents/library",
+            "attrs": {
+              "count": 20,
+              "include_old": true
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "القوانين والقرارات والنماذج",
+        "slug": "مكتبة-الوثائق",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "ابحث عن اللوائح السارية والنماذج التي تحتاجها. لا تحمل الوثائق النموذجية ملفات."
+            }
+          },
+          {
+            "type": "documents/library",
+            "attrs": {
+              "count": 20,
+              "include_old": true
+            }
+          }
+        ]
+      }
+    }
+  }
+]

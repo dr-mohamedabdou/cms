@@ -20,7 +20,9 @@
     "required": [],
     "recommended": [
       "events",
-      "jobs", "directory"
+      "jobs",
+      "directory",
+      "documents"
     ]
   },
   "languages": {
@@ -41,7 +43,8 @@
     "content/sample-services.json",
     "content/sample-events.json",
     "content/sample-jobs.json",
-    "content/sample-directory.json"
+    "content/sample-directory.json",
+    "content/sample-documents.json"
   ],
   "menus": "content/menus.json",
   "regions": "content/regions.json",

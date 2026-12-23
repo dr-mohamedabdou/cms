@@ -39,5 +39,52 @@
         }
       }
     }
+  ],
+  "document_category": [
+    {
+      "key": "term:doc-regulations",
+      "plugin": "documents",
+      "translations": {
+        "en": {
+          "name": "Academic regulations",
+          "slug": "academic-regulations"
+        },
+        "ar": {
+          "name": "اللوائح الأكاديمية",
+          "slug": "اللوائح-الأكاديمية"
+        }
+      }
+    },
+    {
+      "key": "term:doc-exams",
+      "plugin": "documents",
+      "parent": {
+        "$ref": "term:doc-regulations"
+      },
+      "translations": {
+        "en": {
+          "name": "Examinations",
+          "slug": "examinations"
+        },
+        "ar": {
+          "name": "الامتحانات",
+          "slug": "الامتحانات"
+        }
+      }
+    },
+    {
+      "key": "term:doc-student-forms",
+      "plugin": "documents",
+      "translations": {
+        "en": {
+          "name": "Student forms",
+          "slug": "student-forms"
+        },
+        "ar": {
+          "name": "نماذج الطلاب",
+          "slug": "نماذج-الطلاب"
+        }
+      }
+    }
   ]
 }

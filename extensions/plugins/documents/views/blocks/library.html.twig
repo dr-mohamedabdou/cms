@@ -18,15 +18,11 @@
                 </select>
             </div>
             {% endif %}
-            {% if library.form.years is not empty %}
             <div class="col-sm-6 col-lg-2">
                 <label class="form-label" for="{{ library.id }}-year">{{ library.text.year }}</label>
-                <select class="form-select" id="{{ library.id }}-year" name="year">
-                    <option value="">{{ library.text.any_year }}</option>
-                    {% for year in library.form.years %}<option value="{{ year }}"{% if year == library.form.year %} selected{% endif %}>{{ year }}</option>{% endfor %}
-                </select>
+                <input class="form-control" type="text" id="{{ library.id }}-year" name="year" value="{{ library.form.year }}" inputmode="numeric" pattern="[1-9][0-9]{3}" maxlength="4" autocomplete="off" aria-describedby="{{ library.id }}-year-hint">
+                <div class="form-text" id="{{ library.id }}-year-hint">{{ library.text.year_hint }}</div>
             </div>
-            {% endif %}
             {% if library.form.statuses is not empty %}
             <div class="col-sm-6 col-lg-3">
                 <label class="form-label" for="{{ library.id }}-status">{{ library.text.status }}</label>

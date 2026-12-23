@@ -30,8 +30,6 @@ final class Library
     public const int DEFAULT_COUNT = 20;
     public const int MAX_COUNT = 50;
 
-    /** Years offered in the form, counting back from the newest document. */
-    public const int YEARS = 30;
 
     /** A list condition takes at most 50 values (ADR-038). */
     private const int MAX_TERMS = 50;
@@ -68,9 +66,9 @@ final class Library
         $status = $withForm && $old ? $visitor->query(self::STATUS) : '';
         $statuses = $old ? [self::CURRENT, Schema::SUPERSEDED, Schema::WITHDRAWN, self::ANY] : [self::CURRENT];
         $status = in_array($status, $statuses, true) ? $status : ($old ? self::ANY : self::CURRENT);
-        $years = self::years($context, $language);
-        $year = $withForm ? $visitor->query(self::YEAR) : '';
-        $year = in_array($year, $years, true) ? $year : '';
+        // A four-digit year typed in: a list of the years present would cost two sorted queries on every page.
+        $year = $withForm ? trim($visitor->query(self::YEAR)) : '';
+        $year = preg_match('/^[1-9][0-9]{3}$/D', $year) === 1 ? $year : '';
 
         $where = [];
         $filter = $category !== '' ? self::subtree($terms, $category) : $scope;
@@ -117,7 +115,6 @@ final class Library
                 'category' => $category,
                 'categories' => array_map(static fn(array $term): array => ['uuid' => $term['uuid'], 'label' => str_repeat('— ', max(0, $term['depth'] - ($scope === null ? 0 : self::depthOf($terms, $root)))) . $term['name']], $offered),
                 'year' => $year,
-                'years' => $years,
                 'status' => $old ? $status : '',
                 'statuses' => $old ? array_map(static fn(string $s): array => ['value' => $s, 'label' => Display::t($context, $language, 'documents.filter.' . $s)], $statuses) : [],
                 'filtered' => $state !== [],
@@ -133,7 +130,7 @@ final class Library
                 'category' => Display::t($context, $language, 'documents.search.category'),
                 'any_category' => Display::t($context, $language, 'documents.search.any_category'),
                 'year' => Display::t($context, $language, 'documents.search.year'),
-                'any_year' => Display::t($context, $language, 'documents.search.any_year'),
+                'year_hint' => Display::t($context, $language, 'documents.search.year_hint'),
                 'status' => Display::t($context, $language, 'documents.search.status'),
                 'submit' => Display::t($context, $language, 'documents.search.submit'),
                 'clear' => Display::t($context, $language, 'documents.search.clear'),
@@ -168,30 +165,6 @@ final class Library
         }
 
         return array_keys($within);
-    }
-
-    /**
-     * The years offered: from the newest issue date back to the oldest, at
-     * most YEARS of them, newest first.
-     *
-     * @return list<string>
-     */
-    private static function years(PluginContext $context, string $language): array
-    {
-        $content = $context->content();
-        $newest = $content->query(Schema::TYPE, $language, ['issued' => ['gte' => '0001-01-01']], '-issued', 1)['items'][0] ?? null;
-        $oldest = $content->query(Schema::TYPE, $language, ['issued' => ['gte' => '0001-01-01']], 'issued', 1)['items'][0] ?? null;
-        if ($newest === null || $oldest === null) {
-            return [];
-        }
-        $last = (int) substr(DocumentView::from($newest)->issued, 0, 4);
-        $first = max((int) substr(DocumentView::from($oldest)->issued, 0, 4), $last - self::YEARS + 1);
-        $years = [];
-        for ($year = $last; $year >= $first && $year > 0; --$year) {
-            $years[] = (string) $year;
-        }
-
-        return $years;
     }
 
     /**

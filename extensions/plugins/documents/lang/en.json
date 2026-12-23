@@ -33,7 +33,7 @@
     "documents.search.category": "Category",
     "documents.search.any_category": "All categories",
     "documents.search.year": "Year issued",
-    "documents.search.any_year": "Any year",
+    "documents.search.year_hint": "Four digits, for example 2024.",
     "documents.search.status": "Status",
     "documents.search.submit": "Search",
     "documents.search.clear": "Clear the search",

@@ -33,7 +33,7 @@
     "documents.search.category": "التصنيف",
     "documents.search.any_category": "كل التصنيفات",
     "documents.search.year": "سنة الإصدار",
-    "documents.search.any_year": "أي سنة",
+    "documents.search.year_hint": "أربعة أرقام، مثل 2024.",
     "documents.search.status": "الحالة",
     "documents.search.submit": "بحث",
     "documents.search.clear": "مسح البحث",

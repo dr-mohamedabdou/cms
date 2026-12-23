@@ -347,12 +347,14 @@ final readonly class PackLoader
             }
             $terms[$taxonomy] = [];
             foreach ($this->entries($entries, 'terms.' . $taxonomy) as $entry) {
-                $this->allowKeys($entry, ['key', 'parent', 'translations'], 'terms.' . $taxonomy);
-                $key = $this->defineKey($entry['key'] ?? null, PackState::TERM, $state);
+                $this->allowKeys($entry, ['key', 'plugin', 'parent', 'translations'], 'terms.' . $taxonomy);
+                $plugin = $this->plugin($entry);
+                // A term created only with a plugin (ADR-040) is skipped with it; only that plugin's entries may use it.
+                $key = $this->defineKey($entry['key'] ?? null, $plugin === null ? PackState::TERM : PackState::OPTIONAL_TERM, $state, $plugin);
                 if (array_key_exists('parent', $entry)) {
-                    $state->requireRef($entry['parent'], $key, PackState::TERM);
+                    $state->requireRef($entry['parent'], $key, PackState::TERM, $plugin);
                 }
-                $this->translations($entry, $key, ['name', 'slug', 'description'], $state);
+                $this->translations($entry, $key, ['name', 'slug', 'description'], $state, $plugin);
                 $terms[$taxonomy][] = $entry;
             }
         }
@@ -407,12 +409,9 @@ final readonly class PackLoader
             }
             foreach ($this->entries($this->json($root, $file, self::MAX_FILE_BYTES), $file) as $entry) {
                 $this->allowKeys($entry, self::ITEM_KEYS, $file);
-                $plugin = $entry['plugin'] ?? null;
-                if ($plugin !== null && (!is_string($plugin) || preg_match('/^[a-z][a-z0-9-]{1,63}$/D', $plugin) !== 1)) {
-                    throw new ExtensionException('packs.error.entry', ['key' => is_string($entry['key'] ?? null) ? $entry['key'] : '', 'field' => 'plugin']);
-                }
+                $plugin = $this->plugin($entry);
                 // Content shown only with a plugin may be skipped, so only entries of the same plugin may refer to it.
-                $key = $this->defineKey($entry['key'] ?? null, $plugin === null ? PackState::CONTENT : PackState::OPTIONAL, $state, is_string($plugin) ? $plugin : null);
+                $key = $this->defineKey($entry['key'] ?? null, $plugin === null ? PackState::CONTENT : PackState::OPTIONAL, $state, $plugin);
                 if (!is_string($entry['type'] ?? null) || preg_match('/^[a-z][a-z0-9_]{0,63}$/D', $entry['type']) !== 1) {
                     throw new ExtensionException('packs.error.entry', ['key' => $key, 'field' => 'type']);
                 }
@@ -420,7 +419,7 @@ final readonly class PackLoader
                     throw new ExtensionException('packs.error.entry', ['key' => $key, 'field' => 'status']);
                 }
                 if (array_key_exists('parent', $entry)) {
-                    $state->requireRef($entry['parent'], $key, PackState::CONTENT, is_string($plugin) ? $plugin : null);
+                    $state->requireRef($entry['parent'], $key, PackState::CONTENT, $plugin);
                 }
                 $terms = $entry['terms'] ?? [];
                 if (!is_array($terms) || ($terms !== [] && array_is_list($terms))) {
@@ -431,10 +430,10 @@ final readonly class PackLoader
                         throw new ExtensionException('packs.error.entry', ['key' => $key, 'field' => 'terms']);
                     }
                     foreach ($refs as $ref) {
-                        $state->requireRef($ref, $key, PackState::TERM);
+                        $state->requireRef($ref, $key, PackState::TERM, $plugin);
                     }
                 }
-                $this->translations($entry, $key, self::TRANSLATION_KEYS, $state, is_string($plugin) ? $plugin : null);
+                $this->translations($entry, $key, self::TRANSLATION_KEYS, $state, $plugin);
                 $items[] = $entry;
                 if (count($items) > self::MAX_ENTRIES) {
                     throw new ExtensionException('packs.error.field', ['field' => $section]);
@@ -597,6 +596,23 @@ final readonly class PackLoader
     /**
      * @throws ExtensionException
      */
+    /**
+     * The plugin an entry needs ("plugin"), or null.
+     *
+     * @param array<mixed> $entry
+     *
+     * @throws ExtensionException
+     */
+    private function plugin(array $entry): ?string
+    {
+        $plugin = $entry['plugin'] ?? null;
+        if ($plugin !== null && (!is_string($plugin) || preg_match('/^[a-z][a-z0-9-]{1,63}$/D', $plugin) !== 1)) {
+            throw new ExtensionException('packs.error.entry', ['key' => is_string($entry['key'] ?? null) ? $entry['key'] : '', 'field' => 'plugin']);
+        }
+
+        return $plugin;
+    }
+
     private function defineKey(mixed $key, string $kind, PackState $state, ?string $plugin = null): string
     {
         if (!is_string($key) || preg_match(self::KEY, $key) !== 1 || strlen($key) > 96 || $state->kind($key) !== null) {

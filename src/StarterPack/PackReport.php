@@ -36,7 +36,11 @@ final class PackReport
      */
     public function note(string $key, array $params = []): void
     {
-        $this->notes[] = ['key' => $key, 'params' => $params];
+        $note = ['key' => $key, 'params' => $params];
+        if (in_array($note, $this->notes, true)) {
+            return;
+        }
+        $this->notes[] = $note;
     }
 
     /**
