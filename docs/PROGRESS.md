@@ -54,7 +54,8 @@ _Last updated: 2026-12-23_
 | Starter-pack samples | Done | Terms may name a plugin (`PackLoader`, `PackState`, `PackApplier`; notes given once); corporate, government-portal and university packs recommend the module and ship categories, documents (one superseded) and a library page in Arabic and English. `StarterPackEngineTest` (a plugin's terms skipped; 3 new refused packs), `Documents\StarterPackSamplesTest` (3 packs, both languages list the documents) |
 | Tests, E2E, performance | Done | `DocumentsPerformanceTest` (`performance` group): 20,000 documents in 100 categories; first page, page 500, a category with its subcategories, a year, in force, a whole reference, a text search, every filter and a document page, best of three under 250 ms (locally 7 to 89 ms on MariaDB). `specs/documents.spec.js` (3: reference, status, category and year by keyboard without JavaScript; library, document with download and JSON-LD, superseded notice and the Arabic library and document with axe-core; no overflow at 320 px with axe); `/admin/ext/documents` in the admin sweep (full suite: 58 passed locally) |
 | Documentation | Done | ADR-040 amendments; PLUGIN_DEVELOPMENT §9, §11; THEME_DEVELOPMENT; ADMIN_GUIDE §9g; CHANGELOG; CLAUDE.md |
-| Exit criteria 1 to 5 (ADR-040) | Not met | Waiting for the full gates and CI on the pushed commit |
+| Exit criteria 1 to 5 (ADR-040) | Met | CI green on 0d49798: all 15 jobs, MySQL 8.0 and 8.4 and MariaDB 10.6 and 10.11 on PHP 8.3 and 8.4 (with the documents performance test), the core-only job, the modules' kit tests, E2E (58 passed locally; the run on ddbc42e failed once on an unrelated axe-core timing race, fixed in 0d49798 by waiting for the page's load). `composer check`: 1,087 tests |
+| Owner approval | Pending | |
 
 ## Phase 20 checklist
 
