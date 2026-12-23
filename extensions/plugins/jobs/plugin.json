@@ -1,0 +1,15 @@
+{
+    "slug": "jobs",
+    "name": {"en": "Jobs", "ar": "الوظائف"},
+    "description": {
+        "en": "Vacancies with a closing date, type, place and a way to apply: open and closed lists, an openings block, and job-posting structured data for search engines while a vacancy is open.",
+        "ar": "وظائف شاغرة بتاريخ إغلاق ونوع ومكان وطريقة للتقديم: قوائم للمفتوحة والمغلقة وكتلة للوظائف المتاحة وبيانات منظمة لمحركات البحث ما دامت الوظيفة مفتوحة."
+    },
+    "version": "1.0.0",
+    "requires": {"cms": ">=0.1", "php": ">=8.3"},
+    "autoload": {"psr-4": {"CmsJobs\\": "src/"}},
+    "entry": "CmsJobs\\Plugin",
+    "permissions": ["content.types", "content.read", "blocks", "twig.extensions"],
+    "license": "proprietary",
+    "author": {"name": "CMS project"}
+}

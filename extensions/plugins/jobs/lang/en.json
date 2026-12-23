@@ -1,0 +1,23 @@
+{
+    "jobs.block.openings": "Open vacancies",
+    "jobs.block.details": "Vacancy details",
+    "jobs.openings.empty": "There are no open vacancies at the moment.",
+    "jobs.details.heading": "About this vacancy",
+    "jobs.details.closes": "Applications close",
+    "jobs.details.open_ended": "Open until filled",
+    "jobs.details.type": "Type",
+    "jobs.details.location": "Location",
+    "jobs.details.salary": "Salary",
+    "jobs.details.reference": "Reference",
+    "jobs.status.closed": "This vacancy is closed. Thank you for your interest.",
+    "jobs.apply": "Apply",
+    "jobs.remote": "Remote work possible",
+    "jobs.card.closes": "Closes",
+    "jobs.card.closed": "Closed",
+    "jobs.employment.full_time": "Full time",
+    "jobs.employment.part_time": "Part time",
+    "jobs.employment.contract": "Contract",
+    "jobs.employment.temporary": "Temporary",
+    "jobs.employment.internship": "Internship",
+    "jobs.employment.volunteer": "Volunteer"
+}

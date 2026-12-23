@@ -1,0 +1,23 @@
+{#- The jobs/openings block (ADR-038): open vacancies, as a list. -#}
+{%- set openings = jobs_openings(attrs, language) -%}
+{%- if openings -%}
+<div class="jobs-openings mb-4">
+    {% if openings.jobs is empty %}
+    <p class="text-body-secondary mb-0">{{ openings.text.empty }}</p>
+    {% else %}
+    <ul class="list-unstyled mb-0" aria-label="{{ openings.text.label }}">
+        {% for job in openings.jobs %}
+        <li class="py-2{% if not loop.last %} border-bottom{% endif %}">
+            <a class="fw-semibold" href="{{ job.url }}">{{ job.title }}</a>
+            {% if job.meta %}<span class="d-block small text-body-secondary">
+                {%- for part in job.meta -%}
+                {% if not loop.first %}<span aria-hidden="true"> · </span><span class="visually-hidden">, </span>{% endif %}
+                {%- if part.datetime %}<time datetime="{{ part.datetime }}">{{ part.text }}</time>{% else %}{{ part.text }}{% endif -%}
+                {%- endfor -%}
+            </span>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</div>
+{%- endif -%}

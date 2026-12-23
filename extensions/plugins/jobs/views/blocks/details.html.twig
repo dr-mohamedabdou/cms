@@ -1,0 +1,19 @@
+{#- The jobs/details block (ADR-038): terms, closing date and how to apply. -#}
+{%- set job = jobs_details(attrs.job ?? '', language) -%}
+{%- if job -%}
+<section class="jobs-details card mb-4" aria-labelledby="{{ job.id }}">
+    <div class="card-body">
+        <h2 class="h5 card-title" id="{{ job.id }}">{{ job.text.heading }}</h2>
+        {% if not job.open %}<p class="alert alert-secondary py-2">{{ job.text.closed }}</p>{% endif %}
+        <dl class="row mb-0">
+            <dt class="col-sm-4">{{ job.text.closes }}</dt>
+            <dd class="col-sm-8">{% if job.closes %}<time datetime="{{ job.closes.datetime }}">{{ job.closes.text }}</time>{% else %}{{ job.text.open_ended }}{% endif %}</dd>
+            {% for row in job.rows %}
+            <dt class="col-sm-4">{{ row.label }}</dt>
+            <dd class="col-sm-8">{{ row.value }}</dd>
+            {% endfor %}
+        </dl>
+        {% if job.apply %}<p class="mt-3 mb-0"><a class="btn btn-primary" href="{{ job.apply.url }}">{{ job.apply.text }}</a></p>{% endif %}
+    </div>
+</section>
+{%- endif -%}

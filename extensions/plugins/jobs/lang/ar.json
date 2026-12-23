@@ -1,0 +1,23 @@
+{
+    "jobs.block.openings": "الوظائف المتاحة",
+    "jobs.block.details": "تفاصيل الوظيفة",
+    "jobs.openings.empty": "لا توجد وظائف متاحة حاليًا.",
+    "jobs.details.heading": "عن هذه الوظيفة",
+    "jobs.details.closes": "آخر موعد للتقديم",
+    "jobs.details.open_ended": "متاحة حتى شغلها",
+    "jobs.details.type": "النوع",
+    "jobs.details.location": "مكان العمل",
+    "jobs.details.salary": "الراتب",
+    "jobs.details.reference": "الرقم المرجعي",
+    "jobs.status.closed": "أُغلق التقديم لهذه الوظيفة. شكرًا لاهتمامك.",
+    "jobs.apply": "قدّم الآن",
+    "jobs.remote": "يمكن العمل عن بُعد",
+    "jobs.card.closes": "يُغلق التقديم في",
+    "jobs.card.closed": "أُغلق في",
+    "jobs.employment.full_time": "دوام كامل",
+    "jobs.employment.part_time": "دوام جزئي",
+    "jobs.employment.contract": "عقد",
+    "jobs.employment.temporary": "مؤقت",
+    "jobs.employment.internship": "تدريب",
+    "jobs.employment.volunteer": "تطوع"
+}
