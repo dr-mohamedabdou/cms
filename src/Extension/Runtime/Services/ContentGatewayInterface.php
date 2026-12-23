@@ -42,6 +42,13 @@ interface ContentGatewayInterface
     public function tree(string $type, string $language, ?string $root, int $depth): array;
 
     /**
+     * A taxonomy's terms in a language, in tree order.
+     *
+     * @return list<array{uuid: string, name: string, slug: string, parent: ?string, depth: int}>
+     */
+    public function terms(string $taxonomy, string $language): array;
+
+    /**
      * @param array<string, mixed> $input
      *
      * @return array<string, mixed>

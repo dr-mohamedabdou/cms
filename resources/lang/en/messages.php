@@ -1281,6 +1281,7 @@ return [
     'extensions.capability.workflow_guard' => 'Allow, refuse or hold content workflow steps',
     'extensions.capability.notifications' => 'Send notifications to users',
     'extensions.capability.reports' => 'Add reports under Reports',
+    'extensions.capability.media_read' => 'Read public media files',
     'extensions.modified' => 'The files changed since installation. If you did not change them, treat the site as compromised.',
     'extensions.files_missing' => 'The plugin is recorded as installed, but its files are no longer on the server.',
     'extensions.last_error' => 'Last error',

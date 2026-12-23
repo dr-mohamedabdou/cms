@@ -36,13 +36,16 @@ interface ContentAccess
      * strings or "now". $sort is "published", "title" or an indexed field
      * key, with "-" in front for descending. $limit is 1 to 50. $search
      * (ADR-039), when not empty, keeps items whose title or summary
-     * contains it (at most 100 characters are used).
+     * contains it (at most 100 characters are used). A key
+     * "taxonomy:{key}" (ADR-040) keeps items with a term of that taxonomy:
+     * a term UUID or a list of at most 50, in $language; the taxonomy must
+     * apply to $type. At most 5 such keys.
      *
      * @param array<string, mixed> $where
      *
      * @return array{items: list<array<string, mixed>>, total: int}
      *
-     * @throws \Cms\Contracts\Validation\ValidationException a field that is not indexed, or a value of the wrong kind
+     * @throws \Cms\Contracts\Validation\ValidationException a field that is not indexed, a value of the wrong kind, or a term of another taxonomy or language
      */
     public function query(string $type, string $language, array $where = [], string $sort = '-published', int $limit = 10, int $offset = 0, string $search = ''): array;
 
@@ -58,6 +61,16 @@ interface ContentAccess
      * @return list<array<string, mixed>>
      */
     public function tree(string $type, string $language, ?string $root = null, int $depth = 6): array;
+
+    /**
+     * The terms of a taxonomy in a language, in tree order (ADR-040):
+     * "uuid", "name", "slug", "parent" (the parent term's UUID, or null) and
+     * "depth" (0 at the top). At most 500; an unknown taxonomy gives an
+     * empty list.
+     *
+     * @return list<array{uuid: string, name: string, slug: string, parent: ?string, depth: int}>
+     */
+    public function terms(string $taxonomy, string $language): array;
 
     /**
      * The content types (ADR-035): key, name by locale, whether items form a

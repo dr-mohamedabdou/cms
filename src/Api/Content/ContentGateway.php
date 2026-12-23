@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cms\Api\Content;
 
 use Cms\Content\ContentService;
+use Cms\Content\Taxonomy\TaxonomyRepository;
 use Cms\Extension\Runtime\Services\ContentGatewayInterface;
 use Cms\Theme\PublicContent;
 
@@ -16,10 +17,14 @@ use Cms\Theme\PublicContent;
  */
 final readonly class ContentGateway implements ContentGatewayInterface
 {
+    /** Terms in one terms() answer (ADR-040). */
+    public const int MAX_TERMS = 500;
+
     public function __construct(
         private ContentResource $resource,
         private ContentService $content,
         private PublicContent $public,
+        private TaxonomyRepository $taxonomies,
     ) {}
 
     public function find(string $uuid): ?array
@@ -36,7 +41,8 @@ final readonly class ContentGateway implements ContentGatewayInterface
 
     public function query(string $type, string $language, array $where, string $sort, int $limit, int $offset, string $search = ''): array
     {
-        $result = $this->public->list($language, [$type], null, $search, $limit, $offset, $this->public->filter([$type], $where, $sort), $sort);
+        $split = $this->public->termSets([$type], $language, $where);
+        $result = $this->public->list($language, [$type], null, $search, $limit, $offset, $this->public->filter([$type], $split['where'], $sort), $sort, $split['terms']);
 
         return ['items' => $this->resource->many($result['items']), 'total' => $result['total']];
     }
@@ -51,6 +57,20 @@ final readonly class ContentGateway implements ContentGatewayInterface
         }
 
         return $result;
+    }
+
+    public function terms(string $taxonomy, string $language): array
+    {
+        $model = $this->taxonomies->find($taxonomy);
+        if ($model === null) {
+            return [];
+        }
+        $terms = [];
+        foreach (array_slice($this->taxonomies->terms($model->id, $language), 0, self::MAX_TERMS) as $term) {
+            $terms[] = ['uuid' => $term->uuid, 'name' => $term->name, 'slug' => $term->slug, 'parent' => $term->parentUuid, 'depth' => $term->depth];
+        }
+
+        return $terms;
     }
 
     public function create(string $type, string $language, array $input): array

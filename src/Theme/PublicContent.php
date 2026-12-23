@@ -9,6 +9,7 @@ use Cms\Content\Item\ContentItem;
 use Cms\Content\Item\ContentItemRepository;
 use Cms\Content\Item\FieldFilter;
 use Cms\Content\Item\LiveCondition;
+use Cms\Content\Taxonomy\TaxonomyRepository;
 use Cms\Contracts\Validation\ValidationException;
 use Cms\Database\Connection;
 use Cms\Database\Row;
@@ -29,6 +30,13 @@ final readonly class PublicContent
 
     public const int MAX_DEPTH = 10;
 
+    /** A where key that filters by a taxonomy's terms (ADR-040). */
+    public const string TAXONOMY_PREFIX = 'taxonomy:';
+
+    public const int MAX_TERMS = 50;
+
+    public const int MAX_TAXONOMY_CONDITIONS = 5;
+
     /** Orders by a core column; any other sort names an indexed field. */
     public const array SORTS = ['published' => 'COALESCE(i.`published_at`, i.`publish_at`, i.`created_at`) ASC', '-published' => 'COALESCE(i.`published_at`, i.`publish_at`, i.`created_at`) DESC', 'title' => 'i.`title` ASC', '-title' => 'i.`title` DESC'];
 
@@ -37,6 +45,7 @@ final readonly class PublicContent
         private ContentItemRepository $items,
         private ClockInterface $clock,
         private FieldGroupRepository $fieldGroups,
+        private TaxonomyRepository $taxonomies,
     ) {}
 
     /**
@@ -67,11 +76,65 @@ final readonly class PublicContent
     }
 
     /**
+     * Takes the "taxonomy:{key}" conditions out of $where (ADR-040): each
+     * names a term UUID or a list of at most 50, of that taxonomy and
+     * language; the taxonomy must apply to every one of $types. Returns the
+     * remaining conditions and the term ID sets for list().
+     *
+     * @param list<string> $types
+     * @param array<array-key, mixed> $where
+     *
+     * @return array{where: array<array-key, mixed>, terms: list<list<int>>}
+     *
+     * @throws ValidationException
+     */
+    public function termSets(array $types, string $language, array $where, string $prefix = 'where'): array
+    {
+        $rest = [];
+        $sets = [];
+        foreach ($where as $key => $value) {
+            if (!is_string($key) || !str_starts_with($key, self::TAXONOMY_PREFIX)) {
+                $rest[$key] = $value;
+                continue;
+            }
+            $field = $prefix . '.' . $key;
+            $taxonomy = $this->taxonomies->find(substr($key, strlen(self::TAXONOMY_PREFIX)));
+            if ($taxonomy === null || $types === [] || array_filter($types, static fn(string $type): bool => !$taxonomy->appliesTo($type)) !== []) {
+                throw ValidationException::single($field, 'validation.content.filter_field');
+            }
+            $uuids = is_array($value) ? array_values($value) : [$value];
+            if ($uuids === [] || count($uuids) > self::MAX_TERMS || count($sets) >= self::MAX_TAXONOMY_CONDITIONS) {
+                throw ValidationException::single($field, 'validation.content.filter_value');
+            }
+            $wanted = [];
+            foreach ($uuids as $uuid) {
+                if (!is_string($uuid)) {
+                    throw ValidationException::single($field, 'validation.content.filter_value');
+                }
+                $wanted[strtolower($uuid)] = true;
+            }
+            $ids = [];
+            foreach ($this->taxonomies->termsByUuid(array_keys($wanted)) as $term) {
+                if ($term->taxonomyId === $taxonomy->id && $term->language === $language) {
+                    $ids[] = $term->id;
+                }
+            }
+            if (count($ids) !== count($wanted)) {
+                throw ValidationException::single($field, 'validation.content.filter_value');
+            }
+            $sets[] = $ids;
+        }
+
+        return ['where' => $rest, 'terms' => $sets];
+    }
+
+    /**
      * @param list<string> $types content type keys; [] for every routable type
+     * @param list<list<int>> $termSets each set keeps items with any of its term IDs (ADR-040)
      *
      * @return array{items: list<ContentItem>, total: int}
      */
-    public function list(string $language, array $types, ?int $termId, string $search, int $limit, int $offset, ?FieldFilter $filter = null, string $sort = '-published'): array
+    public function list(string $language, array $types, ?int $termId, string $search, int $limit, int $offset, ?FieldFilter $filter = null, string $sort = '-published', array $termSets = []): array
     {
         $fieldSql = ($filter ?? FieldFilter::none())->sql($this->db, 'i');
         $limit = max(1, min(self::MAX_LIMIT, $limit));
@@ -86,6 +149,13 @@ final readonly class PublicContent
         if ($termId !== null) {
             $where[] = 'EXISTS (SELECT 1 FROM ' . $this->db->quoteTable('content_terms') . ' ct WHERE ct.`content_item_id` = i.`id` AND ct.`term_id` = ?)';
             $bindings[] = $termId;
+        }
+        foreach ($termSets as $set) {
+            if ($set === []) {
+                continue;
+            }
+            $where[] = 'EXISTS (SELECT 1 FROM ' . $this->db->quoteTable('content_terms') . ' ct WHERE ct.`content_item_id` = i.`id` AND ct.`term_id` IN (' . implode(', ', array_fill(0, count($set), '?')) . '))';
+            array_push($bindings, ...$set);
         }
         $search = trim($search);
         if ($search !== '') {

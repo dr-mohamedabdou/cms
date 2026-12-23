@@ -14,6 +14,7 @@ use Cms\Extension\Api\ContentModel;
 use Cms\Extension\Api\Database\PluginDatabase;
 use Cms\Extension\Api\Http\Responder;
 use Cms\Extension\Api\Http\Visitor;
+use Cms\Extension\Api\MediaAccess;
 use Cms\Extension\Api\PluginAudit;
 use Cms\Extension\Api\PluginContext;
 use Cms\Extension\Api\PluginFiles;
@@ -22,6 +23,7 @@ use Cms\Extension\Api\PluginSettings;
 use Cms\Extension\Api\UserDirectory;
 use Cms\Extension\Runtime\Services\ContentAccessService;
 use Cms\Extension\Runtime\Services\ContentModelService;
+use Cms\Extension\Runtime\Services\MediaAccessService;
 use Cms\Extension\Runtime\Services\PluginAuditService;
 use Cms\Extension\Runtime\Services\PluginDatabaseService;
 use Cms\Extension\Runtime\Services\PluginFilesService;
@@ -187,6 +189,11 @@ final class PluginContextImpl implements PluginContext
     public function files(): PluginFiles
     {
         return $this->service(PluginFiles::class, Capability::FILESYSTEM_PRIVATE, fn(): PluginFiles => new PluginFilesService($this->slug(), $this->app));
+    }
+
+    public function media(): MediaAccess
+    {
+        return $this->service(MediaAccess::class, Capability::MEDIA_READ, fn(): MediaAccess => new MediaAccessService($this->app));
     }
 
     public function http(): Responder

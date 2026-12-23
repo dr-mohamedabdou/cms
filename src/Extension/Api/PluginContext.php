@@ -78,6 +78,9 @@ interface PluginContext
     /** The plugin's private directory, storage/private/plugins/{slug} (capability filesystem.private). */
     public function files(): PluginFiles;
 
+    /** Public media items: type, size, address and texts (capability media.read). */
+    public function media(): MediaAccess;
+
     /** Twig rendering and HTTP responses. */
     public function http(): Http\Responder;
 

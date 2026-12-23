@@ -61,7 +61,7 @@ The plugin folder is outside the web root, so its PHP files cannot be requested 
 |---|---|
 | `database` | Own tables through `$context->database()` and migrations (§7) |
 | `content.types` | `$context->contentModel()`: own content types, taxonomies and field groups (`defineFieldGroup()`, ADR-038; a plugin's groups apply to its own types only) |
-| `content.read` / `content.write` | `$context->content()`: items in the REST API representation, still subject to the acting user's permissions; with `content.read` also `types()` and `outline()` (§6b) |
+| `content.read` / `content.write` | `$context->content()`: items in the REST API representation, still subject to the acting user's permissions; with `content.read` also `types()`, `outline()` (§6b), `tree()` and `terms()` (§11) |
 | `blocks` / `fields` | `$registrar->block()`, `$registrar->pattern()` and `$registrar->field()` (§6) |
 | `routes.public` / `routes.api` | Public routes under `/{slug}…`, REST routes under `/api/v1/ext/{slug}…`; `routes.public` also grants `$context->visitor()` |
 | `admin.pages` | Admin pages under `/admin/ext/{slug}…` and admin menu entries |
@@ -76,6 +76,7 @@ The plugin folder is outside the web root, so its PHP files cannot be requested 
 | `workflow.guard` | `$registrar->transitionGuard()`: allow, refuse or hold content workflow steps (§6b, since Phase 16) |
 | `notifications` | `$context->notifications()`: admin notifications to users, optionally by e-mail (§6b, since Phase 16) |
 | `reports` | `$registrar->report()`: a report under *Reports*, with the core's screen, chart, exports and audit (§6c, since Phase 17) |
+| `media.read` | `$context->media()->find($uuid, $language)`: a **public** media item's `kind`, `extension`, `mime`, `size`, absolute `url`, `title`, `alt`, `width` and `height`; private and unknown items give `null` (§11, since Phase 21) |
 
 Administrators review the requested capabilities at activation and grant them as a whole. A method that needs a capability the plugin does not hold throws `CapabilityNotGrantedException`. **These are API boundaries, not a sandbox** (SECURITY.md §8.1).
 

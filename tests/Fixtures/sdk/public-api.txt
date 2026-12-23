@@ -217,7 +217,7 @@ interface Cms\Contracts\Workflow\TransitionGuardInterface
 final class Cms\Extension\Api\Capability
     const string ADMIN_PAGES = 'admin.pages'
     const string AUDIT_WRITE = 'audit.write'
-    const array AVAILABLE = ['database', 'content.types', 'content.read', 'content.write', 'blocks', 'fields', 'routes.public', 'routes.api', 'admin.pages', 'settings', 'users.read', 'mail.send', 'filesystem.private', 'audit.write', 'twig.extensions', 'scheduler', 'search.backend', 'workflow.guard', 'notifications', 'reports']
+    const array AVAILABLE = ['database', 'content.types', 'content.read', 'content.write', 'blocks', 'fields', 'routes.public', 'routes.api', 'admin.pages', 'settings', 'users.read', 'mail.send', 'filesystem.private', 'audit.write', 'twig.extensions', 'scheduler', 'search.backend', 'workflow.guard', 'notifications', 'reports', 'media.read']
     const string BLOCKS = 'blocks'
     const string CONTENT_READ = 'content.read'
     const string CONTENT_TYPES = 'content.types'
@@ -226,6 +226,7 @@ final class Cms\Extension\Api\Capability
     const string FIELDS = 'fields'
     const string FILESYSTEM_PRIVATE = 'filesystem.private'
     const string MAIL_SEND = 'mail.send'
+    const string MEDIA_READ = 'media.read'
     const string NOTIFICATIONS = 'notifications'
     const array NOT_YET_AVAILABLE = ['http.outbound', 'audit.read']
     const string REPORTS = 'reports'
@@ -245,6 +246,7 @@ interface Cms\Extension\Api\ContentAccess
     public function latest(string $type, string $language, int $limit = 10): array
     public function outline(string $type, string $language, int $limit = 200): array
     public function query(string $type, string $language, array $where = [], string $sort = '-published', int $limit = 10, int $offset = 0, string $search = ''): array
+    public function terms(string $taxonomy, string $language): array
     public function tree(string $type, string $language, ?string $root = null, int $depth = 6): array
     public function types(): array
     public function update(string $uuid, array $input): array
@@ -352,6 +354,8 @@ interface Cms\Extension\Api\InstallablePluginInterface
     public function install(Cms\Extension\Api\PluginContext $context): void
     public function uninstall(Cms\Extension\Api\PluginContext $context, bool $keepData): void
     public function upgrade(Cms\Extension\Api\PluginContext $context, string $fromVersion): void
+interface Cms\Extension\Api\MediaAccess
+    public function find(string $uuid, string $language): ?array
 interface Cms\Extension\Api\PluginAudit
     public function record(string $action, ?string $subjectType = null, ?string $subjectId = null, array $context = []): void
 interface Cms\Extension\Api\PluginContext
@@ -365,6 +369,7 @@ interface Cms\Extension\Api\PluginContext
     public function http(): Cms\Extension\Api\Http\Responder
     public function logger(): Psr\Log\LoggerInterface
     public function mailer(): Cms\Contracts\Mail\MailerInterface
+    public function media(): Cms\Extension\Api\MediaAccess
     public function notifications(): Cms\Extension\Api\PluginNotifier
     public function path(): string
     public function settings(): Cms\Extension\Api\PluginSettings

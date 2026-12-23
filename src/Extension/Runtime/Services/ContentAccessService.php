@@ -54,6 +54,13 @@ final readonly class ContentAccessService implements ContentAccess
         return $this->gateway()->tree($type, $language, $root, max(0, min($depth, 10)));
     }
 
+    public function terms(string $taxonomy, string $language): array
+    {
+        $this->require($this->read, Capability::CONTENT_READ);
+
+        return $this->gateway()->terms($taxonomy, $language);
+    }
+
     public function types(): array
     {
         $this->require($this->read, Capability::CONTENT_READ);

@@ -1281,6 +1281,7 @@ return [
     'extensions.capability.workflow_guard' => 'السماح بخطوات مسار المحتوى أو رفضها أو تعليقها',
     'extensions.capability.notifications' => 'إرسال إشعارات إلى المستخدمين',
     'extensions.capability.reports' => 'إضافة تقارير إلى قسم التقارير',
+    'extensions.capability.media_read' => 'قراءة ملفات الوسائط العامة',
     'extensions.modified' => 'تغيّرت الملفات منذ التثبيت. إن لم تغيّرها أنت، فتعامل مع الموقع على أنه مخترق.',
     'extensions.files_missing' => 'الإضافة مسجّلة على أنها مثبتة، لكن ملفاتها لم تعد على الخادم.',
     'extensions.last_error' => 'آخر خطأ',
