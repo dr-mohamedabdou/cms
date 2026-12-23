@@ -1,0 +1,21 @@
+{#- The events/upcoming block (ADR-038): the next events, as a list. -#}
+{%- set upcoming = events_upcoming(attrs, language) -%}
+{%- if upcoming -%}
+<div class="events-upcoming mb-4">
+    {% if upcoming.events is empty %}
+    <p class="text-body-secondary mb-0">{{ upcoming.text.empty }}</p>
+    {% else %}
+    <ul class="list-unstyled mb-0" aria-label="{{ upcoming.text.label }}">
+        {% for event in upcoming.events %}
+        <li class="py-2{% if not loop.last %} border-bottom{% endif %}">
+            <a class="fw-semibold" href="{{ event.url }}">{{ event.title }}</a>
+            <span class="d-block small text-body-secondary">
+                <time datetime="{{ event.datetime }}">{{ event.when }}</time>{% if event.venue %}<span aria-hidden="true"> · </span><span class="visually-hidden">, </span>{{ event.venue }}{% endif %}
+                {% if event.now %}<span class="badge text-bg-success ms-1">{{ upcoming.text.now }}</span>{% endif %}
+            </span>
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</div>
+{%- endif -%}

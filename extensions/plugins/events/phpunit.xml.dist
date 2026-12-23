@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Run from the CMS checkout: vendor/bin/phpunit -c extensions/plugins/events/phpunit.xml.dist -->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="../../..//vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="../../..//vendor/autoload.php"
+         cacheDirectory="../../..//.phpunit.cache/plugin-events"
+         colors="true"
+         failOnRisky="true"
+         failOnWarning="true">
+    <testsuites>
+        <testsuite name="events">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

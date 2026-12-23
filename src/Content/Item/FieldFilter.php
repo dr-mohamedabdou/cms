@@ -16,7 +16,8 @@ use Cms\Foundation\Uid\IdGenerator;
  *
  * A condition is keyed by field key. Its value is a scalar (equal), null
  * (the field has no value), a list (any of up to 50 values), or a map of
- * the operators gte, gt, lte and lt. Dates and times are ISO 8601 strings
+ * the operators gte, gt, lte and lt, where "or_none": true also lets items
+ * without a value match ("closes after now, or never"). Dates and times are ISO 8601 strings
  * with an offset, or "now". A condition matches when any of a field's
  * values matches. The sort is a field key, with "-" in front for
  * descending; items without a value come last either way.
@@ -30,7 +31,7 @@ final readonly class FieldFilter
     private const array OPERATORS = ['gte' => '>=', 'gt' => '>', 'lte' => '<=', 'lt' => '<'];
 
     /**
-     * @param list<array{key: string, column: string, sql: string, values: list<string|int|float>}> $conditions
+     * @param list<array{key: string, column: string, sql: string, values: list<string|int|float>, or_none: bool}> $conditions
      * @param array{key: string, column: string, descending: bool}|null $sort
      */
     private function __construct(private array $conditions, private ?array $sort) {}
@@ -116,8 +117,13 @@ final readonly class FieldFilter
                 $bindings[] = $condition['key'];
                 continue;
             }
-            $where[] = "EXISTS (SELECT 1 FROM {$index} fx WHERE fx.`content_item_id` = {$alias}.`id` AND fx.`field_key` = ? AND " . str_replace('{c}', 'fx.`' . $condition['column'] . '`', $condition['sql']) . ')';
+            $exists = "EXISTS (SELECT 1 FROM {$index} fx WHERE fx.`content_item_id` = {$alias}.`id` AND fx.`field_key` = ? AND " . str_replace('{c}', 'fx.`' . $condition['column'] . '`', $condition['sql']) . ')';
             array_push($bindings, $condition['key'], ...$condition['values']);
+            if ($condition['or_none']) {
+                $exists = "({$exists} OR NOT EXISTS (SELECT 1 FROM {$index} fn WHERE fn.`content_item_id` = {$alias}.`id` AND fn.`field_key` = ?))";
+                $bindings[] = $condition['key'];
+            }
+            $where[] = $exists;
         }
         if ($this->conditions === [] && $this->sort === null) {
             return ['join' => '', 'join_bindings' => [], 'where' => [], 'bindings' => [], 'order' => ''];
@@ -152,6 +158,9 @@ final readonly class FieldFilter
 
     private static function columnOf(mixed $condition): string
     {
+        if (is_array($condition)) {
+            unset($condition['or_none']);
+        }
         $sample = is_array($condition) ? (array_values($condition)[0] ?? null) : $condition;
         if (is_int($sample) || is_float($sample) || is_bool($sample)) {
             return 'value_number';
@@ -164,12 +173,12 @@ final readonly class FieldFilter
     }
 
     /**
-     * @return array{sql: string, values: list<string|int|float>}|null
+     * @return array{sql: string, values: list<string|int|float>, or_none: bool}|null
      */
     private static function condition(mixed $condition, string $column, \DateTimeImmutable $now): ?array
     {
         if ($condition === null) {
-            return ['sql' => '', 'values' => []];
+            return ['sql' => '', 'values' => [], 'or_none' => false];
         }
         if (is_array($condition) && array_is_list($condition)) {
             if ($condition === [] || count($condition) > self::MAX_LIST) {
@@ -184,10 +193,12 @@ final readonly class FieldFilter
                 $values[] = $value;
             }
 
-            return ['sql' => '{c} IN (' . implode(', ', array_fill(0, count($values), '?')) . ')', 'values' => $values];
+            return ['sql' => '{c} IN (' . implode(', ', array_fill(0, count($values), '?')) . ')', 'values' => $values, 'or_none' => false];
         }
         if (is_array($condition)) {
-            if (array_diff_key($condition, self::OPERATORS) !== []) {
+            $orNone = $condition['or_none'] ?? false;
+            unset($condition['or_none']);
+            if (!in_array($orNone, [true, false, '1', '0', 'true', 'false'], true) || $condition === [] || array_diff_key($condition, self::OPERATORS) !== []) {
                 return null;
             }
             $sql = [];
@@ -201,11 +212,11 @@ final readonly class FieldFilter
                 $values[] = $value;
             }
 
-            return ['sql' => implode(' AND ', $sql), 'values' => $values];
+            return ['sql' => implode(' AND ', $sql), 'values' => $values, 'or_none' => in_array($orNone, [true, '1', 'true'], true)];
         }
         $value = self::value($condition, $column, $now);
 
-        return $value === null ? null : ['sql' => '{c} = ?', 'values' => [$value]];
+        return $value === null ? null : ['sql' => '{c} = ?', 'values' => [$value], 'or_none' => false];
     }
 
     private static function value(mixed $value, string $column, \DateTimeImmutable $now): string|int|float|null

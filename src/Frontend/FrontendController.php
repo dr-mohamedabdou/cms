@@ -7,10 +7,12 @@ namespace Cms\Frontend;
 use Cms\Auth\RateLimit\RateLimiter;
 use Cms\Content\Item\ContentItem;
 use Cms\Content\Item\ContentReader;
+use Cms\Content\Item\FieldFilter;
 use Cms\Content\Taxonomy\TaxonomyRepository;
 use Cms\Content\Type\ContentType;
 use Cms\Content\Type\ContentTypeRepository;
 use Cms\Contracts\Site\SiteContext;
+use Cms\Contracts\Validation\ValidationException;
 use Cms\Events\FilterRegistry;
 use Cms\Foundation\RequestContext;
 use Cms\Http\Error\ErrorResponder;
@@ -38,6 +40,7 @@ use Cms\Theme\ThemeRenderer;
 use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Every public page (ADR-027): content items, the front page, archives,
@@ -73,6 +76,7 @@ final readonly class FrontendController
         private ContentTypeRepository $types,
         private SearchService $searcher,
         private FilterRegistry $filters,
+        private LoggerInterface $logger,
     ) {}
 
     public function __invoke(ServerRequestInterface $request): ResponseInterface
@@ -191,15 +195,54 @@ final readonly class FrontendController
                 $context->alternates[$language] = $url;
             }
         }
-        $list = $this->listing($request, $code, [$type->key], null, '', $this->pageNumber($request));
+        // Archive views (ADR-038): the type's first view is the default, the
+        // others are chosen with ?view=; an unknown view is not a page.
+        $views = $type->archiveViews();
+        $chosen = $request->getQueryParams()['view'] ?? null;
+        $view = $views[0] ?? null;
+        if ($chosen !== null) {
+            $view = null;
+            foreach ($views as $candidate) {
+                if ($candidate['key'] === $chosen && $candidate !== $views[0]) {
+                    $view = $candidate;
+                }
+            }
+            if ($view === null) {
+                return $this->notFound();
+            }
+        }
+        $filter = null;
+        $sort = '-published';
+        if ($view !== null) {
+            try {
+                $filter = $this->content->filter([$type->key], $view['where'], $view['sort']);
+                $sort = $view['sort'];
+            } catch (ValidationException $e) {
+                $this->logger->warning('The archive view {view} of {type} was refused.', ['view' => $view['key'], 'type' => $type->key, 'errors' => $e->errors]);
+            }
+            if ($view !== $views[0] && $context->canonical !== null) {
+                $context->canonical .= '?view=' . rawurlencode($view['key']);
+            }
+        }
+        $list = $this->listing($request, $code, [$type->key], null, '', $this->pageNumber($request), $filter, $sort, $view === null || $view === $views[0] ? null : $view['key']);
         if ($list === null) {
             return $this->notFound();
         }
         $this->structuredData($context, [$this->seo->breadcrumbs([$this->homeCrumb($code), ['name' => $context->title, 'url' => $this->absolute($context->canonical)]])]);
+        $archiveUrl = $context->basePath . $context->path;
+        $links = [];
+        foreach ($views as $i => $candidate) {
+            $links[] = [
+                'key' => $candidate['key'],
+                'label' => $candidate['label'][$code] ?? $candidate['label'][$this->languages->defaultLanguage()] ?? $candidate['key'],
+                'url' => $i === 0 ? $archiveUrl : $archiveUrl . '?view=' . rawurlencode($candidate['key']),
+                'current' => $candidate === $view,
+            ];
+        }
 
         return $this->renderer->render(
             TemplateResolver::archive($type->key),
-            $list + ['archive' => ['title' => $type->plural($code), 'type' => $type->key]],
+            $list + ['archive' => ['title' => $type->plural($code), 'type' => $type->key, 'views' => $links, 'view' => $view['key'] ?? null]],
             200,
             $this->cacheable($context),
         );
@@ -330,11 +373,11 @@ final readonly class FrontendController
      *
      * @return array{items: list<array<string, mixed>>, pagination: array{page: int, pages: int, total: int, prev_url: ?string, next_url: ?string}}|null null when the page number is past the end
      */
-    private function listing(ServerRequestInterface $request, string $language, array $types, ?int $termId, string $search, int $page): ?array
+    private function listing(ServerRequestInterface $request, string $language, array $types, ?int $termId, string $search, int $page, ?FieldFilter $filter = null, string $sort = '-published', ?string $view = null): ?array
     {
         $perPage = $this->settings->get(RoutingSettings::READING, 'per_page');
         $perPage = is_int($perPage) ? max(1, min(RoutingSettings::MAX_PER_PAGE, $perPage)) : 10;
-        $result = $this->content->list($language, $types, $termId, $search, $perPage, ($page - 1) * $perPage);
+        $result = $this->content->list($language, $types, $termId, $search, $perPage, ($page - 1) * $perPage, $filter, $sort);
         $pages = (int) ceil($result['total'] / $perPage);
         if ($page > 1 && $page > $pages) {
             return null;
@@ -342,15 +385,15 @@ final readonly class FrontendController
         $context = $this->renderer->context();
         $base = $context->basePath . $context->path;
         $query = $request->getQueryParams();
-        $link = static function (int $number) use ($base, $query): string {
-            $parameters = array_filter(['q' => is_string($query['q'] ?? null) ? $query['q'] : null, 'page' => $number > 1 ? $number : null], static fn(mixed $v): bool => $v !== null && $v !== '');
+        $link = static function (int $number) use ($base, $query, $view): string {
+            $parameters = array_filter(['q' => is_string($query['q'] ?? null) ? $query['q'] : null, 'view' => $view, 'page' => $number > 1 ? $number : null], static fn(mixed $v): bool => $v !== null && $v !== '');
 
             return $base . ($parameters === [] ? '' : '?' . http_build_query($parameters, '', '&', PHP_QUERY_RFC3986));
         };
         if ($page > 1) {
             $context->noindex = $context->noindex || $search !== '';
             if ($context->canonical !== null) {
-                $context->canonical .= '?page=' . $page;
+                $context->canonical .= (str_contains($context->canonical, '?') ? '&' : '?') . 'page=' . $page;
             }
         }
 

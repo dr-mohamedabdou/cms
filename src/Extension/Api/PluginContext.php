@@ -43,6 +43,14 @@ interface PluginContext
      */
     public function translate(string $key, array $parameters = [], ?string $locale = null): string;
 
+    /**
+     * A date, or a date and time, as the site shows it in that language: in
+     * the site's time zone, with the language's calendar and digits (ADR-038).
+     * Styles are none, short, medium, long and full; a time style of "none"
+     * gives the date only.
+     */
+    public function formatDate(\DateTimeInterface $value, string $language, string $dateStyle = 'medium', string $timeStyle = 'none'): string;
+
     /** The plugin's settings (namespace "plugin.{slug}"); always available. */
     public function settings(): PluginSettings;
 

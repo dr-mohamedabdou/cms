@@ -14,6 +14,8 @@ final readonly class ContentType
 {
     public const array FEATURES = ['title', 'excerpt', 'blocks', 'revisions', 'parent', 'menu_order', 'template', 'taxonomies'];
 
+    public const int MAX_ARCHIVE_VIEWS = 4;
+
     /**
      * @param array<string, string> $name
      * @param array<string, string> $namePlural
@@ -59,6 +61,37 @@ final readonly class ContentType
             Json::decodeArray($row['settings'] ?? null),
             Row::bool($row, 'is_system'),
         );
+    }
+
+    /**
+     * The archive's views (ADR-038), the default first; empty for the plain
+     * newest-first archive.
+     *
+     * @return list<array{key: string, label: array<string, string>, where: array<string, mixed>, sort: string}>
+     */
+    public function archiveViews(): array
+    {
+        $views = [];
+        foreach (is_array($this->settings['archive_views'] ?? null) ? $this->settings['archive_views'] : [] as $view) {
+            if (!is_array($view) || !is_string($view['key'] ?? null) || !is_string($view['sort'] ?? null)) {
+                continue;
+            }
+            $where = [];
+            foreach (is_array($view['where'] ?? null) ? $view['where'] : [] as $field => $condition) {
+                if (is_string($field)) {
+                    $where[$field] = $condition;
+                }
+            }
+            $label = [];
+            foreach (is_array($view['label'] ?? null) ? $view['label'] : [] as $locale => $text) {
+                if (is_string($locale) && is_string($text)) {
+                    $label[$locale] = $text;
+                }
+            }
+            $views[] = ['key' => $view['key'], 'label' => $label, 'where' => $where, 'sort' => $view['sort']];
+        }
+
+        return $views;
     }
 
     public function supports(string $feature): bool

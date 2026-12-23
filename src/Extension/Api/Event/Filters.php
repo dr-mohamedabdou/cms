@@ -39,7 +39,14 @@ final class Filters
     /** Before </body>: {{ hook('body_end') }}. */
     public const string HOOK_BODY_END = 'theme.body_end';
 
-    public const array HOOKS = [self::HOOK_HEAD, self::HOOK_BODY_END];
+    /**
+     * In a list card, in place of the publication date: {{ hook('card_meta', {item: entry}) }}.
+     * The variables hold the listed item as the theme sees it (title, url, fields, ...);
+     * a theme shows its own date when no plugin prints anything (ADR-038).
+     */
+    public const string HOOK_CARD_META = 'theme.card_meta';
+
+    public const array HOOKS = [self::HOOK_HEAD, self::HOOK_BODY_END, self::HOOK_CARD_META];
 
     private function __construct() {}
 }

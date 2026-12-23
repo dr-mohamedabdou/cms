@@ -31,6 +31,7 @@ use Cms\Extension\Runtime\Services\ResponderService;
 use Cms\Extension\Runtime\Services\UserDirectoryService;
 use Cms\Extension\Runtime\Services\VisitorService;
 use Cms\Foundation\Application;
+use Cms\I18n\LocaleFormatterFactory;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 
@@ -85,6 +86,13 @@ final class PluginContextImpl implements PluginContext
         }
 
         return $this->logger;
+    }
+
+    public function formatDate(\DateTimeInterface $value, string $language, string $dateStyle = 'medium', string $timeStyle = 'none'): string
+    {
+        $formatter = $this->app->make(LocaleFormatterFactory::class)->for($language, $this->site()->timezone);
+
+        return $timeStyle === 'none' ? $formatter->date($value, $dateStyle) : $formatter->dateTime($value, $dateStyle, $timeStyle);
     }
 
     public function translate(string $key, array $parameters = [], ?string $locale = null): string

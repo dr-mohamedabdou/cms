@@ -317,8 +317,9 @@ final class Cms\Extension\Api\Event\Filters
     const array ALL = ['sitemap.entries', 'api.content.resource', 'content.render.blocks', 'seo.structured_data']
     const string API_CONTENT_RESOURCE = 'api.content.resource'
     const string CONTENT_RENDER_BLOCKS = 'content.render.blocks'
-    const array HOOKS = ['theme.head', 'theme.body_end']
+    const array HOOKS = ['theme.head', 'theme.body_end', 'theme.card_meta']
     const string HOOK_BODY_END = 'theme.body_end'
+    const string HOOK_CARD_META = 'theme.card_meta'
     const string HOOK_HEAD = 'theme.head'
     const string SEO_STRUCTURED_DATA = 'seo.structured_data'
     const string SITEMAP_ENTRIES = 'sitemap.entries'
@@ -358,6 +359,7 @@ interface Cms\Extension\Api\PluginContext
     public function contentModel(): Cms\Extension\Api\ContentModel
     public function database(): Cms\Extension\Api\Database\PluginDatabase
     public function files(): Cms\Extension\Api\PluginFiles
+    public function formatDate(DateTimeInterface $value, string $language, string $dateStyle = 'medium', string $timeStyle = 'none'): string
     public function http(): Cms\Extension\Api\Http\Responder
     public function logger(): Psr\Log\LoggerInterface
     public function mailer(): Cms\Contracts\Mail\MailerInterface

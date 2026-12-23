@@ -1,5 +1,6 @@
 {
     "theme.sidebar": "Sidebar",
     "theme.latest": "Latest",
-    "theme.copyright": "© {year} {site}"
+    "theme.copyright": "© {year} {site}",
+    "theme.archive_views": "Show"
 }

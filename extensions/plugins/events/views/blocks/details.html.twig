@@ -1,0 +1,30 @@
+{#- The events/details block (ADR-038): when, where, links and the calendar file. -#}
+{%- set event = events_details(attrs.event ?? '', language) -%}
+{%- if event -%}
+<section class="events-details card mb-4" aria-labelledby="{{ event.id }}">
+    <div class="card-body">
+        <h2 class="h5 card-title" id="{{ event.id }}">{{ event.text.heading }}</h2>
+        {% if event.status == 'past' %}<p class="alert alert-secondary py-2">{{ event.text.past }}</p>{% elseif event.status == 'now' %}<p class="alert alert-success py-2">{{ event.text.now }}</p>{% endif %}
+        <dl class="row mb-0">
+            <dt class="col-sm-3">{{ event.text.when }}</dt>
+            <dd class="col-sm-9"><time datetime="{{ event.datetime }}">{{ event.when }}</time></dd>
+            {% if event.venue or event.address is not empty %}
+            <dt class="col-sm-3">{{ event.text.where }}</dt>
+            <dd class="col-sm-9">{% if event.venue %}{{ event.venue }}{% endif %}{% for line in event.address %}{% if event.venue or not loop.first %}<br>{% endif %}{{ line }}{% endfor %}</dd>
+            {% endif %}
+            {% if event.online %}
+            <dt class="col-sm-3">{{ event.text.online }}</dt>
+            <dd class="col-sm-9"><a href="{{ event.online.url }}">{{ event.online.text }}</a></dd>
+            {% endif %}
+            {% if event.cost %}
+            <dt class="col-sm-3">{{ event.text.cost }}</dt>
+            <dd class="col-sm-9">{{ event.cost }}</dd>
+            {% endif %}
+        </dl>
+        <p class="mt-3 mb-0 d-flex flex-wrap gap-2">
+            {% if event.registration and event.status != 'past' %}<a class="btn btn-primary" href="{{ event.registration.url }}">{{ event.registration.text }}</a>{% endif %}
+            {% if event.status != 'past' %}<a class="btn btn-outline-secondary" href="{{ event.calendar }}" download>{{ event.text.calendar }}</a>{% endif %}
+        </p>
+    </div>
+</section>
+{%- endif -%}

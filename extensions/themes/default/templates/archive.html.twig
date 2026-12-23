@@ -4,6 +4,15 @@
     <h1 class="display-6 fw-bold">{{ archive.title }}</h1>
     {% if term is defined and term and term.description %}<p class="lead mb-0">{{ term.description }}</p>{% endif %}
 </header>
+{% if archive.views is defined and archive.views is not empty %}
+<nav class="mb-4" aria-label="{{ t('theme.archive_views') }}">
+    <ul class="nav nav-pills">
+        {% for view in archive.views %}
+        <li class="nav-item"><a class="nav-link{% if view.current %} active{% endif %}" href="{{ view.url }}"{% if view.current %} aria-current="page"{% endif %}>{{ view.label }}</a></li>
+        {% endfor %}
+    </ul>
+</nav>
+{% endif %}
 {% if items is not empty %}
     {% include 'partials/cards.html.twig' %}
     {% include '@core/pagination.html.twig' %}

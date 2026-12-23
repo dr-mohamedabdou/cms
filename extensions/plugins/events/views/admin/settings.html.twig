@@ -1,0 +1,18 @@
+{#- The events module's settings (ADR-038). -#}
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
+{% block content %}
+{{ ui.errors(i18n, errors, {feed_limit: 'events.settings.feed_limit'}) }}
+<p>{{ i18n.t('events.settings.intro') }}</p>
+<form method="post" action="{{ base_path }}/admin/ext/events" novalidate>
+    {{ ui.csrf(csrf_field, csrf_token) }}
+    {{ ui.checkbox(i18n, values, 'auto_details', 'events.settings.auto_details', 'events.settings.auto_details_hint') }}
+    {{ ui.field(i18n, values, errors, 'feed_limit', 'events.settings.feed_limit', 'text', {inputmode: 'numeric', maxlength: 2, size: 4, autocomplete: 'off'}, 'events.settings.feed_limit_hint') }}
+    <button type="submit" class="btn btn-primary">{{ i18n.t('events.save') }}</button>
+</form>
+<h2 class="h5 mt-5">{{ i18n.t('events.settings.feeds') }}</h2>
+<p>{{ i18n.t('events.settings.feeds_hint') }}</p>
+<ul>
+    {% for feed in feeds %}<li><span class="text-body-secondary">{{ feed.language }}:</span> <code dir="ltr">{{ feed.url }}</code></li>{% endfor %}
+</ul>
+{% endblock %}

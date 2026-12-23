@@ -51,6 +51,9 @@ final class FieldListingTest extends ApiTestCase
         self::assertSame(['Soon'], $this->titles(['starts' => ['gte' => '2027-03-12', 'lt' => '2027-03-12T10:00:00+00:00']], 'starts'));
         self::assertSame(['Past'], $this->titles(['starts' => ['lt' => '2027-03-01T12:00:00+02:00']], 'starts'), 'Offsets are converted to UTC.');
         self::assertSame(['Later', 'Past', 'Soon', 'Undated'], $this->titles([], 'title'));
+        self::assertSame(['Soon', 'Later', 'Undated'], $this->titles(['starts' => ['gte' => 'now', 'or_none' => true]], 'starts'), 'or_none lets items without a value match too.');
+        self::assertSame(['Soon', 'Later'], $this->titles(['starts' => ['gte' => 'now', 'or_none' => false]], 'starts'));
+        self::assertSame(['Past', 'Undated'], $this->titles(['starts' => ['lt' => 'now', 'or_none' => '1']], 'starts'));
     }
 
     public function testBadQueriesAreRefused(): void
@@ -63,6 +66,8 @@ final class FieldListingTest extends ApiTestCase
             [['starts' => '2027-02-31'], 'where.starts', 'validation.content.filter_value'],
             [['seats' => 'many'], 'where.seats', 'validation.content.filter_value'],
             [['seats' => ['between' => 1]], 'where.seats', 'validation.content.filter_value'],
+            [['seats' => ['or_none' => true]], 'where.seats', 'validation.content.filter_value'],
+            [['seats' => ['lt' => 5, 'or_none' => 'maybe']], 'where.seats', 'validation.content.filter_value'],
             [['track' => []], 'where.track', 'validation.content.filter_value'],
             [['track' => array_fill(0, 51, 'web')], 'where.track', 'validation.content.filter_value'],
         ] as [$where, $key, $error]) {
