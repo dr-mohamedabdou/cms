@@ -220,6 +220,28 @@ final class QueryBuilder
         return Row::scalarInt($this->connection->scalar('SELECT COUNT(*) FROM ' . $this->connection->quoteTable($this->table) . $where, $bindings));
     }
 
+    /**
+     * The number of matching rows for each combination of the columns'
+     * values (GROUP BY), as rows of those columns and `count`, in the
+     * columns' order. At most 10 columns.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function countBy(string ...$columns): array
+    {
+        if ($columns === [] || count($columns) > 10 || in_array('count', $columns, true)) {
+            throw new \InvalidArgumentException('countBy() takes 1 to 10 columns, none named "count".');
+        }
+        $quoted = implode(', ', array_map(Identifier::quote(...), $columns));
+        [$where, $bindings] = $this->compileWheres();
+
+        return $this->connection->select(
+            'SELECT ' . $quoted . ', COUNT(*) AS `count` FROM ' . $this->connection->quoteTable($this->table) . $where
+            . ' GROUP BY ' . $quoted . ' ORDER BY ' . $quoted,
+            $bindings,
+        );
+    }
+
     public function exists(): bool
     {
         [$where, $bindings] = $this->compileWheres();

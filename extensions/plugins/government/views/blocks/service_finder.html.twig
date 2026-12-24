@@ -1,0 +1,68 @@
+{#- The government/service_finder block (ADR-042): search, results and pages, all plain GET links. -#}
+{%- set finder = government_finder(attrs, language) -%}
+<div class="government-finder mb-4">
+    <form class="government-finder-form mb-3" method="get" action="{{ finder.form.action }}" role="search" aria-label="{{ finder.text.search }}">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-6 col-lg-4">
+                <label class="form-label" for="{{ finder.id }}-text">{{ finder.text.text }}</label>
+                <input class="form-control" type="search" id="{{ finder.id }}-text" name="q" value="{{ finder.form.text }}" maxlength="100" autocomplete="off" aria-describedby="{{ finder.id }}-text-hint">
+                <div class="form-text" id="{{ finder.id }}-text-hint">{{ finder.text.text_hint }}</div>
+            </div>
+            {% if finder.form.categories is not empty %}
+            <div class="col-md-6 col-lg-3">
+                <label class="form-label" for="{{ finder.id }}-category">{{ finder.text.category }}</label>
+                <select class="form-select" id="{{ finder.id }}-category" name="category">
+                    <option value="">{{ finder.text.any_category }}</option>
+                    {% for category in finder.form.categories %}<option value="{{ category.uuid }}"{% if category.uuid == finder.form.category %} selected{% endif %}>{{ category.label }}</option>{% endfor %}
+                </select>
+            </div>
+            {% endif %}
+            {% if finder.form.audiences is not empty %}
+            <div class="col-sm-6 col-lg-2">
+                <label class="form-label" for="{{ finder.id }}-audience">{{ finder.text.audience }}</label>
+                <select class="form-select" id="{{ finder.id }}-audience" name="audience">
+                    <option value="">{{ finder.text.any_audience }}</option>
+                    {% for audience in finder.form.audiences %}<option value="{{ audience.uuid }}"{% if audience.uuid == finder.form.audience %} selected{% endif %}>{{ audience.label }}</option>{% endfor %}
+                </select>
+            </div>
+            {% endif %}
+            <div class="col-sm-6 col-lg-3">
+                <label class="form-label" for="{{ finder.id }}-channel">{{ finder.text.channel }}</label>
+                <select class="form-select" id="{{ finder.id }}-channel" name="channel">
+                    <option value="">{{ finder.text.any_channel }}</option>
+                    {% for channel in finder.form.channels %}<option value="{{ channel.value }}"{% if channel.value == finder.form.channel %} selected{% endif %}>{{ channel.label }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-12 d-flex gap-2 flex-wrap">
+                <button class="btn btn-primary" type="submit">{{ finder.text.submit }}</button>
+                {% if finder.form.filtered %}<a class="btn btn-link" href="{{ finder.form.action }}">{{ finder.text.clear }}</a>{% endif %}
+            </div>
+        </div>
+    </form>
+    <p class="text-body-secondary" role="status">{{ finder.services is empty ? finder.text.empty : finder.text.results }}</p>
+    {% if finder.services is not empty %}
+    <ul class="list-unstyled mb-0" aria-label="{{ finder.text.list }}">
+        {% for service in finder.services %}
+        <li class="government-finder-entry py-3{% if not loop.last %} border-bottom{% endif %}">
+            <a class="fw-semibold" href="{{ service.url }}">{{ service.title }}</a>
+            {% if service.online %} <span class="badge text-bg-success">{{ finder.text.online }}</span>{% endif %}
+            <ul class="list-inline small text-body-secondary mb-1">
+                {% if service.code %}<li class="list-inline-item"><span class="visually-hidden">{{ finder.text.code }}: </span><span dir="ltr">{{ service.code }}</span></li>{% endif %}
+                {% if service.duration %}<li class="list-inline-item"><span class="visually-hidden">{{ finder.text.duration }}: </span>{{ service.duration }}</li>{% endif %}
+                {% if service.free %}<li class="list-inline-item">{{ finder.text.free }}</li>{% endif %}
+            </ul>
+            {% if service.excerpt %}<p class="mb-0">{{ service.excerpt }}</p>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+    {% if finder.pages > 1 %}
+    <nav class="mt-3" aria-label="{{ finder.text.pages }}">
+        <ul class="pagination flex-wrap mb-0">
+            {% if finder.previous %}<li class="page-item"><a class="page-link" href="{{ finder.previous }}" rel="prev">{{ finder.text.previous }}</a></li>{% endif %}
+            <li class="page-item active" aria-current="page"><span class="page-link">{{ finder.text.page }}</span></li>
+            {% if finder.next %}<li class="page-item"><a class="page-link" href="{{ finder.next }}" rel="next">{{ finder.text.next }}</a></li>{% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>

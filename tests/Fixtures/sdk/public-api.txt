@@ -271,6 +271,7 @@ abstract class Cms\Extension\Api\Database\PluginMigration
     abstract public function up(Cms\Extension\Api\Database\Schema $schema): void
 interface Cms\Extension\Api\Database\Query
     public function count(): int
+    public function countBy(string ...$columns): array
     public function delete(): int
     public function first(): ?array
     public function get(): array

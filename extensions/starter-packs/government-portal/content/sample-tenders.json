@@ -1,0 +1,222 @@
+[
+  {
+    "key": "tender:roads",
+    "type": "tender",
+    "plugin": "government",
+    "translations": {
+      "en": {
+        "title": "Maintenance of municipal roads",
+        "slug": "road-maintenance",
+        "excerpt": "Resurfacing and repair of roads in the eastern district.",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "The authority invites qualified contractors to bid for the maintenance of municipal roads. Sample tender."
+            }
+          }
+        ],
+        "fields": {
+          "reference": "T-2026-014",
+          "issued": "2026-12-01",
+          "closes": {
+            "$date": "+21 days 12:00"
+          },
+          "opening": {
+            "$date": "+22 days 10:00"
+          },
+          "fee": 250
+        }
+      },
+      "ar": {
+        "title": "صيانة الطرق البلدية",
+        "slug": "صيانة-الطرق",
+        "excerpt": "إعادة سفلتة وإصلاح الطرق في الحي الشرقي.",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "تدعو الجهة المقاولين المؤهلين إلى تقديم عطاءاتهم لصيانة الطرق البلدية. مناقصة نموذجية."
+            }
+          }
+        ],
+        "fields": {
+          "reference": "T-2026-014",
+          "issued": "2026-12-01",
+          "closes": {
+            "$date": "+21 days 12:00"
+          },
+          "opening": {
+            "$date": "+22 days 10:00"
+          },
+          "fee": 250
+        }
+      }
+    }
+  },
+  {
+    "key": "tender:cleaning",
+    "type": "tender",
+    "plugin": "government",
+    "translations": {
+      "en": {
+        "title": "Cleaning of service centres",
+        "slug": "cleaning-service-centres",
+        "excerpt": "Daily cleaning of the four service centres for two years.",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "This tender has closed and was awarded. Sample tender."
+            }
+          }
+        ],
+        "fields": {
+          "reference": "T-2026-003",
+          "issued": "2026-02-15",
+          "closes": {
+            "$date": "-60 days 12:00"
+          },
+          "award": "Awarded to Example Facilities Ltd."
+        }
+      },
+      "ar": {
+        "title": "تنظيف مراكز الخدمة",
+        "slug": "تنظيف-مراكز-الخدمة",
+        "excerpt": "التنظيف اليومي لمراكز الخدمة الأربعة لمدة سنتين.",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "أُغلقت هذه المناقصة وتمت ترسيتها. مناقصة نموذجية."
+            }
+          }
+        ],
+        "fields": {
+          "reference": "T-2026-003",
+          "issued": "2026-02-15",
+          "closes": {
+            "$date": "-60 days 12:00"
+          },
+          "award": "رست على شركة المرافق النموذجية."
+        }
+      }
+    }
+  },
+  {
+    "key": "page:services",
+    "type": "page",
+    "plugin": "government",
+    "translations": {
+      "en": {
+        "title": "Services",
+        "slug": "services",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Find a service by its name or code, or narrow the list by category, audience and where you can apply."
+            }
+          },
+          {
+            "type": "government/service_finder",
+            "attrs": {
+              "count": 20
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "الخدمات",
+        "slug": "الخدمات",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "ابحث عن خدمة باسمها أو رمزها، أو ضيّق القائمة حسب التصنيف والفئة وقناة التقديم."
+            }
+          },
+          {
+            "type": "government/service_finder",
+            "attrs": {
+              "count": 20
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "key": "page:tenders",
+    "type": "page",
+    "plugin": "government",
+    "translations": {
+      "en": {
+        "title": "Tenders",
+        "slug": "tenders-and-bids",
+        "blocks": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2,
+              "text": "Open tenders"
+            }
+          },
+          {
+            "type": "government/tenders",
+            "attrs": {
+              "show": "open"
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2,
+              "text": "Closed tenders"
+            }
+          },
+          {
+            "type": "government/tenders",
+            "attrs": {
+              "show": "closed",
+              "count": 10
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "المناقصات",
+        "slug": "المناقصات-والعطاءات",
+        "blocks": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2,
+              "text": "المناقصات المفتوحة"
+            }
+          },
+          {
+            "type": "government/tenders",
+            "attrs": {
+              "show": "open"
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2,
+              "text": "المناقصات المغلقة"
+            }
+          },
+          {
+            "type": "government/tenders",
+            "attrs": {
+              "show": "closed",
+              "count": 10
+            }
+          }
+        ]
+      }
+    }
+  }
+]

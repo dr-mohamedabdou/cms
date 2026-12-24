@@ -4,8 +4,8 @@
     "ar": "بوابة حكومية (مبسطة)"
   },
   "description": {
-    "en": "A government portal in Arabic first: a service catalogue with fees, processing times and audiences, news, open data and an accessibility statement.",
-    "ar": "بوابة حكومية بالعربية أولًا: دليل خدمات بالرسوم ومدة الإنجاز والفئات المستفيدة، وأخبار، وبيانات مفتوحة، وبيان لإمكانية الوصول."
+    "en": "A government portal in Arabic first: a service catalogue with steps, documents, fees, processing times and audiences, a service finder, tenders, news, open data and an accessibility statement.",
+    "ar": "بوابة حكومية بالعربية أولًا: دليل خدمات بالخطوات والمستندات والرسوم ومدة الإنجاز والفئات المستفيدة، وأداة للبحث عن الخدمات، ومناقصات، وأخبار، وبيانات مفتوحة، وبيان لإمكانية الوصول."
   },
   "version": "1.0.0",
   "requires": {
@@ -19,6 +19,7 @@
   "plugins": {
     "required": [],
     "recommended": [
+      "government",
       "events",
       "jobs",
       "directory",
@@ -32,15 +33,13 @@
     ],
     "default": "ar"
   },
-  "content_types": "content/types.json",
-  "taxonomies": "content/taxonomies.json",
-  "field_groups": "content/fields.json",
   "terms": "content/terms.json",
   "content": [
     "content/pages.json"
   ],
   "sample_content": [
     "content/sample-services.json",
+    "content/sample-tenders.json",
     "content/sample-events.json",
     "content/sample-jobs.json",
     "content/sample-directory.json",

@@ -18,8 +18,11 @@
         }
       },
       {
-        "type": "archive",
-        "target": "service",
+        "type": "content",
+        "plugin": "government",
+        "target": {
+          "$ref": "page:services"
+        },
         "label": {
           "en": "Services",
           "ar": "الخدمات"
@@ -44,6 +47,17 @@
             }
           }
         ]
+      },
+      {
+        "type": "content",
+        "plugin": "government",
+        "target": {
+          "$ref": "page:tenders"
+        },
+        "label": {
+          "en": "Tenders",
+          "ar": "المناقصات"
+        }
       },
       {
         "type": "archive",

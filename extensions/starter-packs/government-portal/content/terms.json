@@ -1,5 +1,49 @@
 {
-  "audience": [
+  "service_category": [
+    {
+      "key": "term:svc-civil",
+      "plugin": "government",
+      "translations": {
+        "en": {
+          "name": "Civil records",
+          "slug": "civil-records"
+        },
+        "ar": {
+          "name": "الأحوال المدنية",
+          "slug": "الأحوال-المدنية"
+        }
+      }
+    },
+    {
+      "key": "term:svc-business",
+      "plugin": "government",
+      "translations": {
+        "en": {
+          "name": "Business and licences",
+          "slug": "business-and-licences"
+        },
+        "ar": {
+          "name": "الأعمال والتراخيص",
+          "slug": "الأعمال-والتراخيص"
+        }
+      }
+    },
+    {
+      "key": "term:svc-travel",
+      "plugin": "government",
+      "translations": {
+        "en": {
+          "name": "Travel and visits",
+          "slug": "travel-and-visits"
+        },
+        "ar": {
+          "name": "السفر والزيارات",
+          "slug": "السفر-والزيارات"
+        }
+      }
+    }
+  ],
+  "service_audience": [
     {
       "key": "term:residents",
       "translations": {
@@ -11,7 +55,8 @@
           "name": "المواطنون والمقيمون",
           "slug": "المقيمون"
         }
-      }
+      },
+      "plugin": "government"
     },
     {
       "key": "term:businesses",
@@ -24,7 +69,8 @@
           "name": "قطاع الأعمال",
           "slug": "الأعمال"
         }
-      }
+      },
+      "plugin": "government"
     },
     {
       "key": "term:visitors",
@@ -37,7 +83,8 @@
           "name": "الزوار",
           "slug": "الزوار"
         }
-      }
+      },
+      "plugin": "government"
     }
   ],
   "document_category": [

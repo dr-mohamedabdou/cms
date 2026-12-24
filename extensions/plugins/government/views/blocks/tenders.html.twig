@@ -1,0 +1,30 @@
+{#- The government/tenders block (ADR-042): open or closed tenders, paged with plain links. -#}
+{%- set list = government_tenders(attrs, language) -%}
+<div class="government-tenders mb-4">
+    {% if list.tenders is empty %}
+    <p class="text-body-secondary mb-0">{{ list.text.empty }}</p>
+    {% else %}
+    <ul class="list-unstyled mb-0" aria-label="{{ list.text.list }}">
+        {% for tender in list.tenders %}
+        <li class="py-3{% if not loop.last %} border-bottom{% endif %}">
+            <a class="fw-semibold" href="{{ tender.url }}">{{ tender.title }}</a>
+            {% if tender.status != 'open' %} <span class="badge text-bg-secondary">{{ tender.state }}</span>{% endif %}
+            <ul class="list-inline small text-body-secondary mb-1">
+                {% if tender.reference %}<li class="list-inline-item"><span class="visually-hidden">{{ list.text.reference }}: </span><span dir="ltr">{{ tender.reference }}</span></li>{% endif %}
+                {% if tender.closes %}<li class="list-inline-item">{{ list.closed ? list.text.closed_on : list.text.closes }}: <time datetime="{{ tender.closes.datetime }}">{{ tender.closes.text }}</time></li>{% endif %}
+            </ul>
+            {% if tender.excerpt %}<p class="mb-0">{{ tender.excerpt }}</p>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+    {% if list.pages > 1 %}
+    <nav class="mt-3" aria-label="{{ list.text.pages }}">
+        <ul class="pagination flex-wrap mb-0">
+            {% if list.previous %}<li class="page-item"><a class="page-link" href="{{ list.previous }}" rel="prev">{{ list.text.previous }}</a></li>{% endif %}
+            <li class="page-item active" aria-current="page"><span class="page-link">{{ list.text.page }}</span></li>
+            {% if list.next %}<li class="page-item"><a class="page-link" href="{{ list.next }}" rel="next">{{ list.text.next }}</a></li>{% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>

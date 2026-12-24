@@ -25,45 +25,68 @@ final class StarterPackEngineTest extends StarterPackTestCase
 {
     public function testItemsGetTheirFieldsTermsTranslationsAndSettings(): void
     {
+        $this->shipped('university');
+
+        $this->packs()->apply('university', true);
+
+        $items = $this->service(ContentItemRepository::class);
+        $programs = [];
+        foreach ($items->uuidsWithSourceTag('starter-pack:university:sample') as $uuid) {
+            $item = $items->findByUuid($uuid);
+            if ($item !== null && $item->typeKey === 'program') {
+                $programs[$item->language . ':' . $item->slug] = $item;
+            }
+        }
+        self::assertArrayHasKey('ar:الهندسة-المدنية', $programs);
+        self::assertArrayHasKey('en:civil-engineering', $programs);
+        $arabic = $programs['ar:الهندسة-المدنية'];
+        $english = $programs['en:civil-engineering'];
+        self::assertSame($arabic->translationGroup, $english->translationGroup);
+        $content = $this->service(ContentService::class);
+        self::assertSame('بكالوريوس العلوم', $content->currentRevision($arabic)?->fields['degree'] ?? null);
+        self::assertSame('Bachelor of Science', $content->currentRevision($english)?->fields['degree'] ?? null);
+
+        $taxonomies = $this->service(TaxonomyRepository::class);
+        $terms = $taxonomies->termIdsFor($arabic->id);
+        self::assertCount(1, $terms);
+    }
+
+    /**
+     * The government portal without its modules: Arabic is enabled but the
+     * site's default language is kept, the home page becomes the front page,
+     * and the services, tenders and their menu items are left out (ADR-042).
+     */
+    public function testAPackAppliesWithoutItsRecommendedModules(): void
+    {
         $this->shipped('government-portal');
 
-        $this->packs()->apply('government-portal', true);
+        $report = $this->packs()->apply('government-portal', true);
 
         $languages = $this->service(LanguageRepository::class);
         $languages->forget();
         self::assertSame('en', $languages->default()?->code, 'The site default is kept when the pack has content in it.');
         self::assertTrue($languages->find('ar')?->isEnabled);
         $items = $this->service(ContentItemRepository::class);
-        $services = [];
-        foreach ($items->uuidsWithSourceTag('starter-pack:government-portal:sample') as $uuid) {
-            $item = $items->findByUuid($uuid);
-            if ($item !== null && $item->typeKey === 'service') {
-                $services[$item->language . ':' . $item->slug] = $item;
-            }
-        }
-        self::assertArrayHasKey('ar:تجديد-الهوية', $services);
-        self::assertArrayHasKey('en:renew-identity-card', $services);
-        $arabic = $services['ar:تجديد-الهوية'];
-        $english = $services['en:renew-identity-card'];
-        self::assertSame($arabic->translationGroup, $english->translationGroup);
-        $content = $this->service(ContentService::class);
-        self::assertSame('مجانًا', $content->currentRevision($arabic)?->fields['fee'] ?? null);
-        self::assertSame('Free', $content->currentRevision($english)?->fields['fee'] ?? null);
-
-        $taxonomies = $this->service(TaxonomyRepository::class);
-        $terms = $taxonomies->termIdsFor($arabic->id);
-        self::assertCount(1, $terms);
-
         $front = $this->service(ReadingSettingsService::class)->current()['front_page'];
         $home = null;
-        foreach ($items->uuidsWithSourceTag('starter-pack:government-portal') as $uuid) {
+        $types = [];
+        foreach ([...$items->uuidsWithSourceTag('starter-pack:government-portal'), ...$items->uuidsWithSourceTag('starter-pack:government-portal:sample')] as $uuid) {
             $item = $items->findByUuid($uuid);
             if ($item !== null && $item->slug === 'home') {
                 $home = $item;
             }
+            if ($item !== null) {
+                $types[$item->typeKey] = true;
+            }
         }
         self::assertNotNull($home);
         self::assertSame($home->translationGroup, $front);
+        self::assertSame(['page', 'post'], array_values(array_intersect(['gov_service', 'page', 'post', 'tender'], array_keys($types))));
+        self::assertContains(['key' => 'packs.note.plugin_content_skipped', 'params' => ['plugin' => 'government']], $report->notes);
+        $labels = $this->db->table('menu_items')->select('label')->get();
+        self::assertNotContains('Services', array_column($labels, 'label'), 'A menu item that needs a missing module is left out, with its children.');
+        self::assertNotContains('Tenders', array_column($labels, 'label'));
+        self::assertContains('News', array_column($labels, 'label'));
     }
 
     public function testContentForAMissingPluginIsLeftOutAndDatesAreCountedFromToday(): void

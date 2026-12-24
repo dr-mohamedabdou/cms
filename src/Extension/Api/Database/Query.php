@@ -56,6 +56,17 @@ interface Query
     public function count(): int;
 
     /**
+     * The number of matching rows for each combination of the columns'
+     * values (SQL GROUP BY), ordered by those values: one row per
+     * combination with the columns and `count` (an int). Takes 1 to 10
+     * columns, none named "count"; limit(), offset() and orderBy() do not
+     * apply (since Phase 23).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function countBy(string ...$columns): array;
+
+    /**
      * Inserts one row and returns its id. A date-time value is stored in UTC.
      *
      * @param array<string, scalar|\DateTimeInterface|null> $row

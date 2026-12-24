@@ -1,0 +1,15 @@
+{
+    "slug": "government",
+    "name": {"en": "Government services", "ar": "الخدمات الحكومية"},
+    "description": {
+        "en": "A service catalogue for ministries and municipalities: each service's steps, required documents, fees, processing time and channels, a service finder, tenders that close by themselves, structured data for search engines and a private \"Was this page helpful?\" measure with a report.",
+        "ar": "دليل خدمات للوزارات والبلديات: خطوات كل خدمة ومستنداتها المطلوبة ورسومها ومدة إنجازها وقنوات تقديمها، مع أداة للبحث عن الخدمات، ومناقصات تُغلق تلقائيًا، وبيانات منظمة لمحركات البحث، وسؤال «هل كانت هذه الصفحة مفيدة؟» يحترم الخصوصية مع تقرير."
+    },
+    "version": "1.0.0",
+    "requires": {"cms": ">=0.1", "php": ">=8.3"},
+    "autoload": {"psr-4": {"CmsGovernment\\": "src/"}},
+    "entry": "CmsGovernment\\Plugin",
+    "permissions": ["database", "admin.pages", "content.types", "content.read", "blocks", "routes.public", "settings", "twig.extensions", "media.read", "scheduler", "reports"],
+    "license": "proprietary",
+    "author": {"name": "CMS project"}
+}

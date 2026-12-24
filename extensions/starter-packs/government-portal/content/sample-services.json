@@ -1,9 +1,15 @@
 [
   {
     "key": "service:id-renewal",
-    "type": "service",
+    "type": "gov_service",
+    "plugin": "government",
     "terms": {
-      "audience": [
+      "service_category": [
+        {
+          "$ref": "term:svc-civil"
+        }
+      ],
+      "service_audience": [
         {
           "$ref": "term:residents"
         }
@@ -13,48 +19,122 @@
       "en": {
         "title": "Renew an identity card",
         "slug": "renew-identity-card",
+        "excerpt": "Renew your identity card online before it expires.",
         "blocks": [
           {
             "type": "paragraph",
             "attrs": {
-              "text": "Renew your identity card online before it expires."
+              "text": "Renew your identity card online before it expires. Sample service: the application link goes to an example address."
             }
           }
         ],
-        "excerpt": "Renew your identity card online before it expires.",
         "fields": {
-          "fee": "Free",
-          "duration": "3 working days",
-          "requirements": "A recent photo\nThe current card",
-          "channels": "Online, service centres"
+          "code": "CIV-001",
+          "duration": 3,
+          "duration_unit": "working_days",
+          "channels": [
+            "online",
+            "centre"
+          ],
+          "apply_url": "https://services.example.gov/id-renewal",
+          "phone": "+000 800 000 000",
+          "email": "civil@example.gov",
+          "steps": [
+            {
+              "title": "Sign in to the services portal",
+              "description": "Use your national account."
+            },
+            {
+              "title": "Check your details and upload a photo"
+            },
+            {
+              "title": "Collect the new card",
+              "description": "From the service centre you chose, with the old card."
+            }
+          ],
+          "documents": [
+            {
+              "name": "The current identity card"
+            },
+            {
+              "name": "A recent photograph",
+              "note": "White background, taken in the last six months"
+            },
+            {
+              "name": "A police report",
+              "note": "Only if the card was lost",
+              "optional": true
+            }
+          ],
+          "fees": []
         }
       },
       "ar": {
         "title": "تجديد بطاقة الهوية",
         "slug": "تجديد-الهوية",
+        "excerpt": "جدّد بطاقة هويتك إلكترونيًا قبل انتهائها.",
         "blocks": [
           {
             "type": "paragraph",
             "attrs": {
-              "text": "جدّد بطاقة هويتك إلكترونيًا قبل انتهائها."
+              "text": "جدّد بطاقة هويتك إلكترونيًا قبل انتهائها. خدمة نموذجية: رابط التقديم يشير إلى عنوان تجريبي."
             }
           }
         ],
-        "excerpt": "جدّد بطاقة هويتك إلكترونيًا قبل انتهائها.",
         "fields": {
-          "fee": "مجانًا",
-          "duration": "3 أيام عمل",
-          "requirements": "صورة حديثة\nالبطاقة الحالية",
-          "channels": "إلكترونيًا، مراكز الخدمة"
+          "code": "CIV-001",
+          "duration": 3,
+          "duration_unit": "working_days",
+          "channels": [
+            "online",
+            "centre"
+          ],
+          "apply_url": "https://services.example.gov/id-renewal",
+          "phone": "+000 800 000 000",
+          "email": "civil@example.gov",
+          "steps": [
+            {
+              "title": "سجّل الدخول إلى بوابة الخدمات",
+              "description": "باستخدام حسابك الوطني."
+            },
+            {
+              "title": "راجع بياناتك وارفع صورة"
+            },
+            {
+              "title": "استلم البطاقة الجديدة",
+              "description": "من مركز الخدمة الذي اخترته، مع البطاقة القديمة."
+            }
+          ],
+          "documents": [
+            {
+              "name": "بطاقة الهوية الحالية"
+            },
+            {
+              "name": "صورة شخصية حديثة",
+              "note": "بخلفية بيضاء، التُقطت خلال الأشهر الستة الأخيرة"
+            },
+            {
+              "name": "محضر من الشرطة",
+              "note": "في حال فقدان البطاقة فقط",
+              "optional": true
+            }
+          ],
+          "fees": []
         }
       }
     }
   },
   {
     "key": "service:business-licence",
-    "type": "service",
+    "type": "gov_service",
+    "plugin": "government",
     "terms": {
-      "audience": [
+      "service_category": [
+        {
+          "$ref": "term:svc-business"
+        }
+      ],
+      "service_audience": [
         {
           "$ref": "term:businesses"
         }
@@ -64,6 +144,7 @@
       "en": {
         "title": "Apply for a business licence",
         "slug": "business-licence",
+        "excerpt": "Register a new business and receive its licence.",
         "blocks": [
           {
             "type": "paragraph",
@@ -72,17 +153,52 @@
             }
           }
         ],
-        "excerpt": "Register a new business and receive its licence.",
         "fields": {
-          "fee": "Depends on the activity",
-          "duration": "5 working days",
-          "requirements": "Commercial registration\nA lease contract",
-          "channels": "Online"
+          "code": "BUS-010",
+          "duration": 5,
+          "duration_unit": "working_days",
+          "channels": [
+            "online"
+          ],
+          "apply_url": "https://services.example.gov/business-licence",
+          "email": "licences@example.gov",
+          "steps": [
+            {
+              "title": "Reserve the trade name"
+            },
+            {
+              "title": "Submit the application with the documents"
+            },
+            {
+              "title": "Pay the fees",
+              "description": "The licence is issued once the fees are paid."
+            }
+          ],
+          "documents": [
+            {
+              "name": "Commercial registration"
+            },
+            {
+              "name": "A lease contract for the premises"
+            }
+          ],
+          "fees": [
+            {
+              "label": "Licence for one year",
+              "amount": 1000
+            },
+            {
+              "label": "Trade name reservation",
+              "amount": 200,
+              "note": "Refunded if the licence is refused"
+            }
+          ]
         }
       },
       "ar": {
         "title": "إصدار رخصة تجارية",
         "slug": "رخصة-تجارية",
+        "excerpt": "سجّل نشاطًا تجاريًا جديدًا واحصل على رخصته.",
         "blocks": [
           {
             "type": "paragraph",
@@ -91,21 +207,61 @@
             }
           }
         ],
-        "excerpt": "سجّل نشاطًا تجاريًا جديدًا واحصل على رخصته.",
         "fields": {
-          "fee": "حسب النشاط",
-          "duration": "5 أيام عمل",
-          "requirements": "السجل التجاري\nعقد الإيجار",
-          "channels": "إلكترونيًا"
+          "code": "BUS-010",
+          "duration": 5,
+          "duration_unit": "working_days",
+          "channels": [
+            "online"
+          ],
+          "apply_url": "https://services.example.gov/business-licence",
+          "email": "licences@example.gov",
+          "steps": [
+            {
+              "title": "احجز الاسم التجاري"
+            },
+            {
+              "title": "قدّم الطلب مع المستندات"
+            },
+            {
+              "title": "ادفع الرسوم",
+              "description": "تصدر الرخصة بعد سداد الرسوم."
+            }
+          ],
+          "documents": [
+            {
+              "name": "السجل التجاري"
+            },
+            {
+              "name": "عقد إيجار المقر"
+            }
+          ],
+          "fees": [
+            {
+              "label": "رخصة لمدة سنة",
+              "amount": 1000
+            },
+            {
+              "label": "حجز الاسم التجاري",
+              "amount": 200,
+              "note": "يُسترد إذا رُفضت الرخصة"
+            }
+          ]
         }
       }
     }
   },
   {
     "key": "service:visitor-permit",
-    "type": "service",
+    "type": "gov_service",
+    "plugin": "government",
     "terms": {
-      "audience": [
+      "service_category": [
+        {
+          "$ref": "term:svc-travel"
+        }
+      ],
+      "service_audience": [
         {
           "$ref": "term:visitors"
         }
@@ -115,6 +271,7 @@
       "en": {
         "title": "Request a visitor permit",
         "slug": "visitor-permit",
+        "excerpt": "Request a permit for a short visit.",
         "blocks": [
           {
             "type": "paragraph",
@@ -123,17 +280,46 @@
             }
           }
         ],
-        "excerpt": "Request a permit for a short visit.",
         "fields": {
-          "fee": "Free",
-          "duration": "1 working day",
-          "requirements": "A valid passport",
-          "channels": "Online, airport counters"
+          "code": "TRV-005",
+          "duration": 1,
+          "duration_unit": "working_days",
+          "channels": [
+            "online",
+            "centre"
+          ],
+          "apply_url": "https://services.example.gov/visitor-permit",
+          "phone": "+000 800 000 001",
+          "steps": [
+            {
+              "title": "Fill in the request"
+            },
+            {
+              "title": "Receive the permit by e-mail"
+            }
+          ],
+          "documents": [
+            {
+              "name": "A passport valid for six months"
+            },
+            {
+              "name": "An invitation letter",
+              "optional": true,
+              "note": "For family visits"
+            }
+          ],
+          "fees": [
+            {
+              "label": "Permit",
+              "amount": 50
+            }
+          ]
         }
       },
       "ar": {
         "title": "طلب تصريح زيارة",
         "slug": "تصريح-زيارة",
+        "excerpt": "اطلب تصريحًا لزيارة قصيرة.",
         "blocks": [
           {
             "type": "paragraph",
@@ -142,12 +328,40 @@
             }
           }
         ],
-        "excerpt": "اطلب تصريحًا لزيارة قصيرة.",
         "fields": {
-          "fee": "مجانًا",
-          "duration": "يوم عمل واحد",
-          "requirements": "جواز سفر ساري",
-          "channels": "إلكترونيًا، منافذ المطار"
+          "code": "TRV-005",
+          "duration": 1,
+          "duration_unit": "working_days",
+          "channels": [
+            "online",
+            "centre"
+          ],
+          "apply_url": "https://services.example.gov/visitor-permit",
+          "phone": "+000 800 000 001",
+          "steps": [
+            {
+              "title": "املأ الطلب"
+            },
+            {
+              "title": "استلم التصريح بالبريد الإلكتروني"
+            }
+          ],
+          "documents": [
+            {
+              "name": "جواز سفر ساري لستة أشهر"
+            },
+            {
+              "name": "خطاب دعوة",
+              "optional": true,
+              "note": "للزيارات العائلية"
+            }
+          ],
+          "fees": [
+            {
+              "label": "التصريح",
+              "amount": 50
+            }
+          ]
         }
       }
     }

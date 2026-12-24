@@ -1,0 +1,30 @@
+{#- The government/tender_details block (ADR-042): a tender's status, dates and documents. -#}
+{%- set tender = government_tender(attrs.item ?? '', language) -%}
+{%- if tender -%}
+<section class="government-tender card mb-4" aria-labelledby="{{ tender.id }}">
+    <div class="card-body">
+        <h2 class="h5 card-title" id="{{ tender.id }}">{{ tender.text.heading }}</h2>
+        <p class="alert {{ tender.status == 'open' ? 'alert-info' : 'alert-secondary' }} py-2" role="note">{{ tender.text.notice }}</p>
+        <dl class="row mb-0">
+            <dt class="col-sm-4">{{ tender.text.status }}</dt><dd class="col-sm-8">{{ tender.text.state }}</dd>
+            {% if tender.reference %}<dt class="col-sm-4">{{ tender.text.reference }}</dt><dd class="col-sm-8" dir="ltr">{{ tender.reference }}</dd>{% endif %}
+            {% if tender.issued %}<dt class="col-sm-4">{{ tender.text.issued }}</dt><dd class="col-sm-8">{{ tender.issued }}</dd>{% endif %}
+            {% if tender.closes %}<dt class="col-sm-4">{{ tender.text.closes }}</dt><dd class="col-sm-8"><time datetime="{{ tender.closes.datetime }}">{{ tender.closes.text }}</time></dd>{% endif %}
+            {% if tender.opening %}<dt class="col-sm-4">{{ tender.text.opening }}</dt><dd class="col-sm-8"><time datetime="{{ tender.opening.datetime }}">{{ tender.opening.text }}</time></dd>{% endif %}
+            <dt class="col-sm-4">{{ tender.text.fee }}</dt><dd class="col-sm-8">{{ tender.fee }}</dd>
+        </dl>
+        <h3 class="h6 mt-4">{{ tender.text.files }}</h3>
+        {% if tender.files is empty %}
+        <p class="text-body-secondary mb-0">{{ tender.text.no_files }}</p>
+        {% else %}
+        <ul class="mb-0">
+            {% for file in tender.files %}<li><a href="{{ file.url }}" download>{{ file.label }}</a> <span class="small text-body-secondary">(<span dir="ltr">{{ file.type }}</span>, {{ file.size|file_size(language) }})</span></li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% if tender.award %}
+        <h3 class="h6 mt-4">{{ tender.text.award }}</h3>
+        <p class="mb-0">{{ tender.award|nl2br }}</p>
+        {% endif %}
+    </div>
+</section>
+{%- endif -%}

@@ -92,6 +92,17 @@ final class PluginQuery implements Query
         return $this->query->count();
     }
 
+    public function countBy(string ...$columns): array
+    {
+        $rows = [];
+        foreach ($this->query->countBy(...$columns) as $row) {
+            $row['count'] = is_numeric($row['count'] ?? null) ? (int) $row['count'] : 0;
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+
     public function insert(array $row): int
     {
         return $this->query->insertGetId($row);

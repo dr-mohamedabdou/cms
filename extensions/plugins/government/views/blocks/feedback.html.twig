@@ -1,0 +1,41 @@
+{#- The government/feedback block (ADR-042): "Was this page helpful?" in two steps, without script. -#}
+{%- set feedback = government_feedback(attrs, language) -%}
+{%- if feedback -%}
+<section class="government-feedback border-top pt-3 mt-4 mb-4" id="{{ feedback.id }}" aria-labelledby="{{ feedback.id }}-heading">
+    <h2 class="h6" id="{{ feedback.id }}-heading">{{ feedback.text.question }}</h2>
+    {% if feedback.notice %}<p class="alert alert-warning py-2" role="alert">{{ feedback.notice }}</p>{% endif %}
+    {% if feedback.step == 'thanks' %}
+    <p class="mb-0" role="status">{{ feedback.text.thanks }}</p>
+    {% elseif feedback.step == 'confirm' %}
+    <form method="post" action="{{ feedback.post }}">
+        <input type="hidden" name="_csrf" value="{{ feedback.csrf }}">
+        <input type="hidden" name="item" value="{{ feedback.item }}">
+        <input type="hidden" name="answer" value="{{ feedback.answer }}">
+        <input type="hidden" name="return" value="{{ feedback.return }}">
+        <p>{{ feedback.text.chosen }} <a href="{{ feedback.action }}#{{ feedback.id }}">{{ feedback.text.change }}</a></p>
+        {% if feedback.reasons is not empty %}
+        <fieldset class="mb-3">
+            <legend class="form-label fs-6">{{ feedback.text.reason }}</legend>
+            {% for reason in feedback.reasons %}
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="reason" id="{{ feedback.id }}-reason-{{ loop.index }}" value="{{ reason.value }}">
+                <label class="form-check-label" for="{{ feedback.id }}-reason-{{ loop.index }}">{{ reason.label }}</label>
+            </div>
+            {% endfor %}
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="reason" id="{{ feedback.id }}-reason-0" value="" checked>
+                <label class="form-check-label" for="{{ feedback.id }}-reason-0">{{ feedback.text.no_reason }}</label>
+            </div>
+        </fieldset>
+        {% endif %}
+        <button type="submit" class="btn btn-primary btn-sm">{{ feedback.text.send }}</button>
+        <p class="small text-body-secondary mt-2 mb-0">{{ feedback.text.privacy }}</p>
+    </form>
+    {% else %}
+    <form method="get" action="{{ feedback.action }}#{{ feedback.id }}" class="d-flex gap-2 flex-wrap">
+        <button type="submit" class="btn btn-outline-primary btn-sm" name="helpful" value="yes">{{ feedback.text.yes }}</button>
+        <button type="submit" class="btn btn-outline-primary btn-sm" name="helpful" value="no">{{ feedback.text.no }}</button>
+    </form>
+    {% endif %}
+</section>
+{%- endif -%}

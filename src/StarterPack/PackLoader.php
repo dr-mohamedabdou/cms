@@ -509,7 +509,7 @@ final readonly class PackLoader
     /**
      * @throws ExtensionException
      */
-    private function menuItems(mixed $items, string $menu, int $depth, PackState $state): void
+    private function menuItems(mixed $items, string $menu, int $depth, PackState $state, ?string $inherited = null): void
     {
         if (!is_array($items) || !array_is_list($items) || count($items) > 100 || $depth > self::MAX_MENU_DEPTH) {
             throw new ExtensionException('packs.error.entry', ['key' => $menu, 'field' => 'items']);
@@ -518,14 +518,16 @@ final readonly class PackLoader
             if (!is_array($item) || array_is_list($item)) {
                 throw new ExtensionException('packs.error.entry', ['key' => $menu, 'field' => 'items']);
             }
-            $this->allowKeys($item, ['type', 'target', 'url', 'label', 'children'], $menu);
+            $this->allowKeys($item, ['type', 'plugin', 'target', 'url', 'label', 'children'], $menu);
+            // An item shown only with a plugin (and its children) may link to that plugin's entries.
+            $plugin = $this->plugin($item) ?? $inherited;
             $type = $item['type'] ?? null;
             if (!is_string($type) || !in_array($type, self::MENU_ITEM_TYPES, true)) {
                 throw new ExtensionException('packs.error.entry', ['key' => $menu, 'field' => 'items.type']);
             }
             match ($type) {
-                'content' => $state->requireRef($item['target'] ?? null, $menu, PackState::CONTENT),
-                'term' => $state->requireRef($item['target'] ?? null, $menu, PackState::TERM),
+                'content' => $state->requireRef($item['target'] ?? null, $menu, PackState::CONTENT, $plugin),
+                'term' => $state->requireRef($item['target'] ?? null, $menu, PackState::TERM, $plugin),
                 'archive' => is_string($item['target'] ?? null) ? null : throw new ExtensionException('packs.error.entry', ['key' => $menu, 'field' => 'items.target']),
                 default => null,
             };
@@ -535,7 +537,7 @@ final readonly class PackLoader
                 }
             }
             if (array_key_exists('children', $item)) {
-                $this->menuItems($item['children'], $menu, $depth + 1, $state);
+                $this->menuItems($item['children'], $menu, $depth + 1, $state, $plugin);
             }
         }
     }

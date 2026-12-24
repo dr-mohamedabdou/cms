@@ -1,0 +1,63 @@
+{#- The government/service_details block (ADR-042): what a visitor needs to apply for a service. -#}
+{%- set service = government_service(attrs.item ?? '', language) -%}
+{%- if service -%}
+<section class="government-service card mb-4" aria-labelledby="{{ service.id }}">
+    <div class="card-body">
+        <h2 class="h5 card-title" id="{{ service.id }}">{{ service.text.heading }}</h2>
+        <dl class="row mb-0">
+            {% if service.code %}<dt class="col-sm-4">{{ service.text.code }}</dt><dd class="col-sm-8" dir="ltr">{{ service.code }}</dd>{% endif %}
+            {% if service.audiences is not empty %}<dt class="col-sm-4">{{ service.text.audience }}</dt><dd class="col-sm-8">{{ service.audiences|join(language == 'ar' ? '، ' : ', ') }}</dd>{% endif %}
+            {% if service.duration %}<dt class="col-sm-4">{{ service.text.duration }}</dt><dd class="col-sm-8">{{ service.duration }}</dd>{% endif %}
+            {% if service.channels is not empty %}<dt class="col-sm-4">{{ service.text.channels }}</dt><dd class="col-sm-8">{{ service.channels|join(language == 'ar' ? '، ' : ', ') }}</dd>{% endif %}
+            {% if service.free %}<dt class="col-sm-4">{{ service.text.fees }}</dt><dd class="col-sm-8">{{ service.text.free }}</dd>{% endif %}
+        </dl>
+        {% if service.apply %}
+        <p class="mt-3 mb-0"><a class="btn btn-primary" href="{{ service.apply }}" rel="noopener" target="_blank">{{ service.text.apply }}<span class="visually-hidden"> ({{ service.text.new_window }})</span></a></p>
+        {% endif %}
+
+        {% if service.steps is not empty %}
+        <h3 class="h6 mt-4">{{ service.text.steps }}</h3>
+        <ol class="mb-0">
+            {% for step in service.steps %}
+            <li class="mb-2"><span class="fw-semibold">{{ step.title }}</span>{% if step.description %}<span class="d-block">{{ step.description|nl2br }}</span>{% endif %}</li>
+            {% endfor %}
+        </ol>
+        {% endif %}
+
+        {% if service.documents is not empty %}
+        <h3 class="h6 mt-4">{{ service.text.documents }}</h3>
+        <ul class="mb-0">
+            {% for document in service.documents %}
+            <li class="mb-1">
+                {% if document.url %}<a href="{{ document.url }}">{{ document.name }}</a>{% else %}{{ document.name }}{% endif %}
+                {% if document.optional %} <span class="badge text-bg-light border">{{ service.text.optional }}</span>{% endif %}
+                {% if document.note %}<span class="d-block small text-body-secondary">{{ document.note }}</span>{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if not service.free %}
+        <h3 class="h6 mt-4" id="{{ service.id }}-fees">{{ service.text.fees }}</h3>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0" aria-labelledby="{{ service.id }}-fees">
+                <thead><tr><th scope="col">{{ service.text.fee }}</th><th scope="col" class="text-end">{{ service.text.amount }}</th></tr></thead>
+                <tbody>
+                    {% for fee in service.fees %}
+                    <tr><th scope="row" class="fw-normal">{{ fee.label }}{% if fee.note %}<span class="d-block small text-body-secondary">{{ fee.note }}</span>{% endif %}</th><td class="text-end text-nowrap">{{ fee.amount }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+        {% if service.phone or service.email %}
+        <h3 class="h6 mt-4">{{ service.text.contact }}</h3>
+        <ul class="list-unstyled mb-0">
+            {% if service.phone %}<li>{{ service.text.phone }}: <a href="tel:{{ service.phone_link }}" dir="ltr">{{ service.phone }}</a></li>{% endif %}
+            {% if service.email %}<li>{{ service.text.email }}: <a href="mailto:{{ service.email }}" dir="ltr">{{ service.email }}</a></li>{% endif %}
+        </ul>
+        {% endif %}
+    </div>
+</section>
+{%- endif -%}

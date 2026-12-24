@@ -349,6 +349,7 @@ final readonly class PackApplier
     private function createMenus(Pack $pack, string $theme, PackReferences $refs, PackReport $report): void
     {
         $locations = $this->themes->chain($theme)?->menuLocations() ?? [];
+        $active = array_keys(array_filter($this->extensions->all('plugin'), static fn($record): bool => $record->isActive()));
         foreach ($pack->menus as $menu) {
             $key = self::string($menu['key'] ?? null);
             /** @var array<string, string> $names */
@@ -376,7 +377,7 @@ final readonly class PackApplier
                     }
                 }
                 $first ??= $record->uuid;
-                $this->addItems($record->uuid, is_array($menu['items'] ?? null) ? $menu['items'] : [], $language, null, $refs);
+                $this->addItems($record->uuid, is_array($menu['items'] ?? null) ? $menu['items'] : [], $language, null, $refs, $active);
                 if ($location !== '') {
                     $this->menus->assign($theme, $location, $language, $record->uuid);
                 }
@@ -387,11 +388,16 @@ final readonly class PackApplier
 
     /**
      * @param array<mixed> $items
+     * @param list<string> $active the active plugins: an item that needs another one is left out, with its children
      */
-    private function addItems(string $menu, array $items, string $language, ?string $parent, PackReferences $refs): void
+    private function addItems(string $menu, array $items, string $language, ?string $parent, PackReferences $refs, array $active): void
     {
         foreach ($items as $item) {
             if (!is_array($item)) {
+                continue;
+            }
+            $plugin = $item['plugin'] ?? null;
+            if (is_string($plugin) && !in_array($plugin, $active, true)) {
                 continue;
             }
             $type = self::string($item['type'] ?? null);
@@ -420,7 +426,7 @@ final readonly class PackApplier
             }
             $added = $this->menus->addItem($menu, $input);
             if (is_array($item['children'] ?? null)) {
-                $this->addItems($menu, $item['children'], $language, $added->uuid, $refs);
+                $this->addItems($menu, $item['children'], $language, $added->uuid, $refs, $active);
             }
         }
     }
