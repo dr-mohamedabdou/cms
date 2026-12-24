@@ -5,7 +5,7 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-24_
 
 ## Current phase
-**Phase 22 (Release 2): Advanced SEO. In progress.**
+**Phase 22 (Release 2): Advanced SEO. Built; awaiting the owner's approval.**
 - Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, Phases 10, 11 and 12 on 2026-12-13, Phases 13, 14, 15 and 16 on 2026-12-21, Phases 17, 18, 19 and 20 on 2026-12-23, and Phase 21 on 2026-12-24 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
 - Phase 22 scope, choices and exit criteria: [ADR-041](DECISIONS.md#adr-041-phase-22-advanced-seo-scope-and-implementation-choices). The owner approved Phase 21 and chose advanced SEO on 2026-12-24: one first-party module with an SEO audit kept current by content events and a daily task (shown as a report), canonical overrides, redirect import and export, verification codes and an FAQ block, with a `seo.head` filter and redirect access added to the plugin API.
 - Phase 21 scope, choices and exit criteria: [ADR-040](DECISIONS.md#adr-040-phase-21-document-management-scope-and-implementation-choices). The owner approved Phase 20 and chose document management on 2026-12-23: one first-party module with documents as a content type (reference, issue date, version, status and replacement), a filterable library block, with term listing, filtering by term and read-only public media added to the plugin API.
@@ -43,7 +43,7 @@ _Last updated: 2026-12-24_
 | 19. Events and jobs (Release 2) | Approved | ADR-038. See the Phase 19 checklist |
 | 20. Staff directory and organization chart (Release 2) | Approved | ADR-039. See the Phase 20 checklist |
 | 21. Document management (Release 2) | Approved | ADR-040. See the Phase 21 checklist |
-| 22. Advanced SEO (Release 2) | **In progress** | Scope recorded in ADR-041. See the Phase 22 checklist |
+| 22. Advanced SEO (Release 2) | **Built, awaiting approval** | ADR-041; see the Phase 22 checklist |
 
 ## Phase 22 checklist
 
@@ -58,7 +58,7 @@ _Last updated: 2026-12-24_
 | FAQ block and `FAQPage` data | Done | `advanced_seo/faq` block, `seo.structured_data` handler. `AdvancedSeoModuleTest`, `specs/advanced-seo.spec.js` |
 | Tests, E2E, performance | Done | `AdvancedSeoPerformanceTest` (`performance` group, 20,000 pages: a check on save 4 ms of 50, a chunk of 200 about 1 s of 5, the report's first page 37 ms and a filtered page 55 ms of 250, with indexes in the report's order). E2E: the FAQ page in English and Arabic at 320 px with axe-core (`specs/advanced-seo.spec.js`), the report, canonical addresses and redirect import in `admin.spec.js`, the Arabic report in `editor.spec.js`, four screens in the admin sweep (full suite: 61 passed locally). `composer check`: 1,111 tests |
 | Documentation | Done | ADR-041 amendments; ADMIN_GUIDE §9h; PLUGIN_DEVELOPMENT §5, capabilities, §12; THEME_DEVELOPMENT; CHANGELOG; CLAUDE.md |
-| Exit criteria 1 to 5 (ADR-041) | Not met | |
+| Exit criteria 1 to 5 (ADR-041) | Met | CI green on 1147a4b: all 15 jobs, MySQL 8.0 and 8.4 and MariaDB 10.6 and 10.11 on PHP 8.3 and 8.4 (1,111 tests each, with the advanced SEO performance test: the report's first page 18 to 45 ms and a filtered page 29 to 122 ms), the core-only job, the modules' kit tests, E2E (61 passed locally). The run on 16504f9 failed the report budget on MySQL 8.0 (241 and 271 ms), fixed in 1147a4b with indexes in the report's order; the same run's content API listing by field took 254 ms on MariaDB 10.6, a Phase 19 budget with little headroom there (241 ms before Phase 22; 236 ms on 1147a4b) |
 
 ## Phase 21 checklist
 
