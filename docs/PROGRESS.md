@@ -50,13 +50,14 @@ _Last updated: 2026-12-24_
 | Item | Status | Evidence |
 |---|---|---|
 | ADR-041 scope | Done | DECISIONS.md |
-| Plugin API: `seo.head` filter, `PluginContext::redirects()` | Not started | |
-| Audit: checks, links, recheck on events, daily task | Not started | |
-| SEO audit report | Not started | |
-| Canonical addresses, redirect import and export, verification codes | Not started | |
-| FAQ block and `FAQPage` data | Not started | |
-| Tests, E2E, performance | Not started | |
-| Documentation | Not started | |
+| Plugin API: `seo.head` and `sitemap.exclude` filters, `PluginContext::redirects()`, `ContentAccess::live()` and `resolvePath()` | Done | `PageSeo` applies `seo.head` (absolute `http(s)` canonical only, robots only tightened, `og:url` follows, no `hreflang` on a moved page); `SitemapBuilder` leaves excluded UUIDs out (at most 1,000); `RedirectAccessService` over `RedirectService` with capability `redirects.manage`, and `RedirectService::createMany()` (at most 1,000 rows, all or none, audited after the commit); `PathInspector`. `PluginSeoTest` (with `live()` and `resolvePath()`), `SitemapTest`. Snapshot regenerated |
+| Core fixes found while building | Done | Listings showed a privileged user the current revision; unpublishing outside the admin and the scheduler's steps left the page cache, search, paths and media usage stale and the scheduler sent no events (`WorkflowService`); a plugin's canonical address leaked to the next render (`FrontendController`). Regression tests in `PluginSeoTest`, `PageCacheTest`, `AdvancedSeoModuleTest` |
+| Audit: checks, links, recheck on events, hourly task | Done | `extensions/plugins/advanced-seo/` (`Checker`, `Auditor`, `Listeners`, `Pass`: a daily pass in chunks of 200 within 10 s a run, linking pages and translations rechecked). `AdvancedSeoModuleTest` (12) |
+| SEO audit report | Done | `AuditReport` (*Problems* and *Information* tables, language and type filters, exports; `advanced_seo.view`). `AdvancedSeoModuleTest`, `AdvancedSeoAuthorizationTest` (5 routes, every role) |
+| Canonical addresses, redirect import and export, verification codes | Done | `CanonicalsPage` (at most 500, audited, cache flushed), `RedirectsPage` (CSV of at most 1,000 rows and 512 KB, refusals by line, `createMany()`), `SettingsPage` and the `theme.head` hook. `AdvancedSeoModuleTest`, the module's kit tests (4) |
+| FAQ block and `FAQPage` data | Done | `advanced_seo/faq` block, `seo.structured_data` handler. `AdvancedSeoModuleTest`, `specs/advanced-seo.spec.js` |
+| Tests, E2E, performance | Done | `AdvancedSeoPerformanceTest` (`performance` group, 20,000 pages: a check on save 4 ms of 50, a chunk of 200 about 1 s of 5, the report's first page 118 ms and a filtered page 135 ms of 250). E2E: the FAQ page in English and Arabic at 320 px with axe-core (`specs/advanced-seo.spec.js`), the report, canonical addresses and redirect import in `admin.spec.js`, the Arabic report in `editor.spec.js`, four screens in the admin sweep (full suite: 61 passed locally). `composer check`: 1,111 tests |
+| Documentation | Done | ADR-041 amendments; ADMIN_GUIDE §9h; PLUGIN_DEVELOPMENT §5, capabilities, §12; THEME_DEVELOPMENT; CHANGELOG; CLAUDE.md |
 | Exit criteria 1 to 5 (ADR-041) | Not met | |
 
 ## Phase 21 checklist
