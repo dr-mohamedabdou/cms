@@ -5,8 +5,9 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-24_
 
 ## Current phase
-**Phase 23 (Release 2): Government portal. Approved on 2026-12-24.** The next Release 2 phase waits for the owner's choice.
+**Phase 24 (Release 2): University module. Scope proposed; waiting for the owner to start building.**
 - Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, Phases 10, 11 and 12 on 2026-12-13, Phases 13, 14, 15 and 16 on 2026-12-21, Phases 17, 18, 19 and 20 on 2026-12-23, and Phases 21, 22 and 23 on 2026-12-24 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
+- Phase 24 scope, choices and exit criteria: [ADR-043](DECISIONS.md#adr-043-phase-24-university-module-scope-and-implementation-choices). The owner approved Phase 23 and chose the university module on 2026-12-24: one first-party module with a programme catalogue (level, academic unit, duration, credits, modes, languages, requirements, tuition, intakes and deadlines), courses with prerequisites and study plans, a programme finder, an application deadlines block, and `EducationalOccupationalProgram` and `Course` structured data.
 - Phase 23 scope, choices and exit criteria: [ADR-042](DECISIONS.md#adr-042-phase-23-government-portal-scope-and-implementation-choices). The owner approved Phase 22 and chose the government portal on 2026-12-24: one first-party module with a structured service catalogue (steps, documents, fees, processing time, channels), a service finder, tenders with date-driven status, a "Was this page helpful?" form with a report and no personal data, and `GovernmentService` structured data.
 - Phase 22 scope, choices and exit criteria: [ADR-041](DECISIONS.md#adr-041-phase-22-advanced-seo-scope-and-implementation-choices). The owner approved Phase 21 and chose advanced SEO on 2026-12-24: one first-party module with an SEO audit kept current by content events and a daily task (shown as a report), canonical overrides, redirect import and export, verification codes and an FAQ block, with a `seo.head` filter and redirect access added to the plugin API.
 - Phase 21 scope, choices and exit criteria: [ADR-040](DECISIONS.md#adr-040-phase-21-document-management-scope-and-implementation-choices). The owner approved Phase 20 and chose document management on 2026-12-23: one first-party module with documents as a content type (reference, issue date, version, status and replacement), a filterable library block, with term listing, filtering by term and read-only public media added to the plugin API.
@@ -46,6 +47,23 @@ _Last updated: 2026-12-24_
 | 21. Document management (Release 2) | Approved | ADR-040. See the Phase 21 checklist |
 | 22. Advanced SEO (Release 2) | Approved | ADR-041. See the Phase 22 checklist |
 | 23. Government portal (Release 2) | Approved | ADR-042. See the Phase 23 checklist |
+| 24. University module (Release 2) | Not started | Scope proposed in ADR-043. See the Phase 24 checklist |
+
+## Phase 24 checklist
+
+| Item | Status | Evidence |
+|---|---|---|
+| ADR-043 scope | Done | DECISIONS.md |
+| Programme catalogue: type, taxonomies, fields, details block, structured data | Not started | |
+| Courses and study plans | Not started | |
+| Programme finder block | Not started | |
+| Application deadlines block and card meta | Not started | |
+| Settings | Not started | |
+| Starter pack (and the engine tests that used its own type) | Not started | |
+| Tests, E2E, performance | Not started | |
+| Documentation | Not started | |
+| Exit criteria 1 to 5 (ADR-043) | Not met | |
+| Owner approval | Pending | |
 
 ## Phase 23 checklist
 
