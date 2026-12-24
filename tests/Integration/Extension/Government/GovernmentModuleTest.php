@@ -322,7 +322,7 @@ final class GovernmentModuleTest extends ExtensionTestCase
         $html = $this->ok($admin->get('/admin/reports/government-feedback'));
         self::assertStringContainsString('Service feedback', $html);
         $csv = (string) $admin->get('/admin/reports/government-feedback/export?format=csv&table=pages')->getBody();
-        $lines = array_map(str_getcsv(...), array_values(array_filter(explode("\n", trim(preg_replace('/^\xEF\xBB\xBF/', '', $csv) ?? '')))));
+        $lines = array_map(static fn(string $line): array => str_getcsv($line, ',', '"', ''), array_values(array_filter(explode("\n", trim(preg_replace('/^\xEF\xBB\xBF/', '', $csv) ?? '')))));
         self::assertSame(['Page', 'Language', 'Answers', 'Yes', 'No', 'Helpful (%)', 'The information is out of date', 'It is hard to understand', 'Information I need is missing', 'I could not apply for the service', 'Type', 'Page ID'], $lines[0]);
         self::assertSame(['Renew a passport', 'en', '4', '1', '3', '25', '0', '2', '0', '0', 'gov_service', $passport], $lines[1], 'Most noes first.');
         self::assertSame(['Pay a fine', 'en', '2', '2', '0', '100', '0', '0', '0', '0', 'gov_service', $fine], $lines[2]);
