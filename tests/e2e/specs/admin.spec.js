@@ -66,6 +66,7 @@ const SCREENS = [
     '/admin/ext/events',
     '/admin/ext/directory',
     '/admin/ext/documents',
+    '/admin/ext/government',
     '/admin/ext/advanced-seo',
     '/admin/ext/advanced-seo/canonicals',
     '/admin/ext/advanced-seo/redirects',
@@ -81,6 +82,7 @@ const SCREENS = [
     '/admin/reports/media',
     '/admin/reports/workflows-review_times',
     '/admin/reports/advanced_seo-seo_audit',
+    '/admin/reports/government-feedback',
     '/admin/settings/api',
     '/account/tokens',
     '/sudo',
@@ -558,7 +560,8 @@ async function pressOn(control) {
 }
 
 test('the SEO audit lists problems, and a canonical address is added and removed with the keyboard (ADR-041)', async () => {
-    await page.goto('/admin/reports/advanced_seo-seo_audit');
+    // Pages only: the government module's sample services and tenders (ADR-042) fill the first page otherwise.
+    await page.goto('/admin/reports/advanced_seo-seo_audit?type=page');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('SEO audit');
     const problems = page.getByRole('table', { name: 'Problems' });
     const sample = problems.getByRole('row').filter({ hasText: '/seo-sample' });

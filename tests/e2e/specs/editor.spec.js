@@ -6,9 +6,12 @@ test('an editor sees an Arabic admin limited to their permissions', async ({ pag
     await expect(page).toHaveURL(/\/admin$/);
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     // The dashboard, the content screens, the media library, menus, widgets,
-    // forms, the review queue, the SEO audit and redirect import (ADR-041); no
-    // user, settings, theme, content-model or review-plan screens.
-    await expect(page.locator('#admin-nav a')).toHaveCount(17);
+    // forms, the review queue, the SEO audit and redirect import (ADR-041),
+    // the service feedback report (ADR-042); no user, settings, theme,
+    // content-model or review-plan screens.
+    await expect(page.locator('#admin-nav a')).toHaveCount(18);
+    await expect(page.locator('#admin-nav a[href="/admin/reports/government-feedback"]')).toHaveCount(1);
+    await expect(page.locator('#admin-nav a[href="/admin/ext/government"]')).toHaveCount(0);
     await expect(page.locator('#admin-nav a[href="/admin/reports/advanced_seo-seo_audit"]')).toHaveCount(1);
     await expect(page.locator('#admin-nav a[href="/admin/ext/advanced-seo/redirects"]')).toHaveCount(1);
     await expect(page.locator('#admin-nav a[href="/admin/ext/advanced-seo/canonicals"]')).toHaveCount(0);
@@ -26,7 +29,8 @@ test('an editor sees an Arabic admin limited to their permissions', async ({ pag
     await expectAccessible(page, 'ar editor dashboard');
 
     // The SEO audit in Arabic (ADR-041).
-    await page.goto('/admin/reports/advanced_seo-seo_audit');
+    // Pages only: the government module's sample services and tenders (ADR-042) fill the first page otherwise.
+    await page.goto('/admin/reports/advanced_seo-seo_audit?type=page');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('تدقيق تحسين محركات البحث');
     await expect(page.getByRole('table', { name: 'المشكلات' })).toContainText('العنوان أقصر من 10 أحرف');
     await expectAccessible(page, 'ar SEO audit');

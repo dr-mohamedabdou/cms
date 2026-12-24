@@ -901,7 +901,7 @@ Format: context → decision → consequences. The status is one of **Proposed**
 - **Consequences:** editors get a worklist of SEO problems that stays current without a crawler or an outside service, and administrators can move a site's old addresses in one import. Plugins can now steer canonical addresses and add robots restrictions, but never lift them; the plugin review must check that canonical addresses point where the site intends.
 
 ### ADR-042: Phase 23 government portal: scope and implementation choices
-- **Status:** Proposed (the owner approved Phase 22 on 2026-12-24 and chose the government portal for Phase 23).
+- **Status:** Accepted for building (the owner approved Phase 22 on 2026-12-24, chose the government portal for Phase 23 and asked to start building it); the phase waits for the owner's approval.
 - **Context:** Release 2 lists a Government Portal module (DEVELOPMENT_ROADMAP.md). The government-portal starter pack has a plain `service` type with four text fields (fee, processing time, requirements, where to apply), and the events, jobs, directory and documents modules cover the rest of a ministry's or municipality's site. What a government site needs most is still missing. Visitors look for a service and need to know who may apply, the steps, the documents to bring, the fees, how long it takes and where to apply. Free text cannot be filtered, compared or described to search engines. Tenders, with their closing dates and documents, are the second most visited list on such sites. Governments also ask whether a service page helped, without collecting personal data.
 - **Decision:**
   - **One module, not core.** `government` (namespace `CmsGovernment\`) is a first-party plugin in `extensions/plugins/government/`, removed by the core-only CI job and using only the public API. It needs no outside service.
@@ -926,6 +926,14 @@ Format: context → decision → consequences. The status is one of **Proposed**
   4. Accessibility: keyboard E2E with axe-core in Arabic and English on a service page with feedback, the finder without JavaScript, the tenders list and the report, at 320 px.
   5. The module uses only the public API, and the core-only job passes without it. The starter pack applies cleanly with and without the module, and activating the module on a site with the old pack's `service` type works. ADMIN_GUIDE, PLUGIN_DEVELOPMENT (if the API changes) and CHANGELOG are updated, and CI is green.
 - **Consequences:** a government site gets a structured service catalogue that visitors can filter and search engines can read, a tenders list that closes itself, and a privacy-respecting measure of which service pages fail their readers. Sites built from the old pack must move their services to the new type by hand or keep the old type; the module does not convert content.
+- **Amendments while building (2026-12-24):**
+  - **Archive at `/service`** (Arabic `/خدمة`), not `/services`: the old pack's `service` type owns `/services`, and the router gives an archive address to the older type, so the new archive would be unreachable on such sites. A *Services* page with the finder may still use the slug `services`, because pages resolve first. The field group is `gov_service_details`, for the same reason (the old pack's `service_details` belongs to its type).
+  - **The feedback question has two steps.** *Yes* and *No* are a GET form (`?helpful=`) that changes nothing; the confirmation step shows the reasons (optional after a no) and posts with the CSRF token. Service pages therefore start no session and stay in the page cache until a visitor answers. An answer is stored as one small `outcome` number (yes, no, or no with a reason), so the report groups on a single narrow column.
+  - **"Online only"** is the channel filter's *Online* choice and the archive's *Online* view, not a separate checkbox.
+  - **Fees are `offers`** in the `GovernmentService` data (a free service gets one `Offer` with price 0), not `termsOfService`, which is meant for a link to terms.
+  - **Tenders get their own `government/tender_details` block**, placed automatically like the service details.
+  - **Report titles come from the module's own `pages` table** (the page's title when last answered), so the report reads no content per row. This needed a plugin API addition: `Query::countBy()` (`GROUP BY` with a count) on a plugin's own tables.
+  - **Starter-pack menu items may name a plugin**, so the pack's *Services* and *Tenders* menu items (and the audiences under them) are left out without the module. The pack's audiences move to the module's `service_audience` taxonomy, with categories added.
 
 ## Approval record
 

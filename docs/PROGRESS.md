@@ -5,7 +5,7 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-24_
 
 ## Current phase
-**Phase 23 (Release 2): Government portal. Scope proposed; waiting for the owner to start building.**
+**Phase 23 (Release 2): Government portal. In progress (the owner asked to start building on 2026-12-24).**
 - Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, Phases 10, 11 and 12 on 2026-12-13, Phases 13, 14, 15 and 16 on 2026-12-21, Phases 17, 18, 19 and 20 on 2026-12-23, and Phases 21 and 22 on 2026-12-24 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
 - Phase 23 scope, choices and exit criteria: [ADR-042](DECISIONS.md#adr-042-phase-23-government-portal-scope-and-implementation-choices). The owner approved Phase 22 and chose the government portal on 2026-12-24: one first-party module with a structured service catalogue (steps, documents, fees, processing time, channels), a service finder, tenders with date-driven status, a "Was this page helpful?" form with a report and no personal data, and `GovernmentService` structured data.
 - Phase 22 scope, choices and exit criteria: [ADR-041](DECISIONS.md#adr-041-phase-22-advanced-seo-scope-and-implementation-choices). The owner approved Phase 21 and chose advanced SEO on 2026-12-24: one first-party module with an SEO audit kept current by content events and a daily task (shown as a report), canonical overrides, redirect import and export, verification codes and an FAQ block, with a `seo.head` filter and redirect access added to the plugin API.
@@ -45,22 +45,23 @@ _Last updated: 2026-12-24_
 | 20. Staff directory and organization chart (Release 2) | Approved | ADR-039. See the Phase 20 checklist |
 | 21. Document management (Release 2) | Approved | ADR-040. See the Phase 21 checklist |
 | 22. Advanced SEO (Release 2) | Approved | ADR-041. See the Phase 22 checklist |
-| 23. Government portal (Release 2) | Not started | Scope proposed in ADR-042. See the Phase 23 checklist |
+| 23. Government portal (Release 2) | In progress | ADR-042. See the Phase 23 checklist |
 
 ## Phase 23 checklist
 
 | Item | Status | Evidence |
 |---|---|---|
-| ADR-042 scope | Done | DECISIONS.md |
-| Service catalogue: type, taxonomies, fields, details block, structured data | Not started | |
-| Service finder block | Not started | |
-| Tenders: type, status from dates, block, card meta | Not started | |
-| Feedback form, report and pruning | Not started | |
-| Settings | Not started | |
-| Starter pack | Not started | |
-| Tests, E2E, performance | Not started | |
-| Documentation | Not started | |
-| Exit criteria 1 to 5 (ADR-042) | Not met | |
+| ADR-042 scope | Done | DECISIONS.md, with the amendments made while building |
+| Plugin API: `Query::countBy()`; starter-pack menu items with `plugin` | Done | `QueryBuilder::countBy()` (1 to 10 quoted columns, none named `count`), `PluginQuery`. `PluginQueryTest::testCountByGroupsTheMatchingRows`; `PackLoader`, `PackApplier` (an item that needs a missing plugin is left out with its children). `StarterPackEngineTest::testAPackAppliesWithoutItsRecommendedModules`. Snapshot regenerated |
+| Service catalogue: type, taxonomies, fields, details block, structured data | Done | `extensions/plugins/government/` (`Schema`, `ServiceView`, `Display`, `government/service_details`): `gov_service` at `/service` (Arabic `/خدمة`), `service_category` (tree), `service_audience`, `gov_service_details`; `GovernmentService` with offers. `GovernmentModuleTest` |
+| Service finder block | Done | `Finder`, `government/service_finder`: code first, text, category with subcategories, audience, channel, paging, ignored bad input. `GovernmentModuleTest`, `specs/government.spec.js` (without JavaScript) |
+| Tenders: type, status from dates, block, card meta | Done | `TenderView`, `Tenders`, `government/tenders` and `government/tender_details`; open, closed, awarded. `GovernmentModuleTest` (with the clock moved on) |
+| Feedback question, report and pruning | Done | `Feedback` (a GET step, then a POST with CSRF; one answer per page and session; 20 an hour per address), `FeedbackStore` (one `outcome` number, no visitor data, two years), `FeedbackReport` (`government.view_feedback`), daily task. `GovernmentModuleTest`, `GovernmentAuthorizationTest` |
+| Settings | Done | `Admin\SettingsPage` (`government.manage`): currency, the question, its reasons. `GovernmentModuleTest`, the module's kit tests (4) |
+| Starter pack | Done | government-portal: services moved to `gov_service` with categories and audiences, two tenders, *Services* and *Tenders* pages and menu items; the pack's `service` type, `audience` taxonomy and field group removed. `Government\StarterPackSamplesTest` (with the module; beside the old pack's type), `ShippedPacksTest`, `StarterPackEngineTest` (without it) |
+| Tests, E2E, performance | In progress | `GovernmentPerformanceTest` (`performance` group, 5,000 services and 100,000 answers, locally): finder pages 11 to 54 ms, the report 127 to 159 ms and its CSV 134 to 163 ms of 250. E2E: `specs/government.spec.js` (3 passed), settings and report in the admin sweep, the editor's menu |
+| Documentation | Done | ADR-042 amendments; ADMIN_GUIDE §9i; PLUGIN_DEVELOPMENT §7 and §9.1; CHANGELOG; CLAUDE.md |
+| Exit criteria 1 to 5 (ADR-042) | Not met | Waiting for the full suite and CI |
 | Owner approval | Pending | |
 
 ## Phase 22 checklist

@@ -236,6 +236,61 @@ $publish($content->create('page', 'en', ['title' => 'Hi', 'slug' => 'seo-sample'
     $paragraph('Read the [old guide](/retired-guide) first.'),
 ]]));
 
+// Services and tenders for specs/government.spec.js (ADR-042): categories,
+// audiences, three services (one in Arabic too), a services page with the
+// finder, an open and a closed tender and a tenders page.
+$civil = $terms->create('service_category', 'en', ['name' => 'Civil records', 'slug' => 'civil-records']);
+$licences = $terms->create('service_category', 'en', ['name' => 'Licences', 'slug' => 'licences']);
+$building = $terms->create('service_category', 'en', ['name' => 'Building', 'slug' => 'building', 'parent' => $licences->uuid]);
+$residents = $terms->create('service_audience', 'en', ['name' => 'Residents', 'slug' => 'residents']);
+$businesses = $terms->create('service_audience', 'en', ['name' => 'Businesses', 'slug' => 'businesses']);
+$civilAr = $terms->create('service_category', 'ar', ['name' => 'الأحوال المدنية', 'slug' => 'الأحوال-المدنية'], $civil->uuid);
+$residentsAr = $terms->create('service_audience', 'ar', ['name' => 'المقيمون', 'slug' => 'المقيمون'], $residents->uuid);
+$service = static function (string $title, string $slug, string $excerpt, array $fields, array $terms) use ($content, $publish): ContentItem {
+    return $publish($content->create('gov_service', 'en', ['title' => $title, 'slug' => $slug, 'excerpt' => $excerpt, 'fields' => $fields, 'terms' => $terms]));
+};
+$renewal = $service('Renew an identity card', 'renew-identity-card', 'Renew your card before it expires.', [
+    'code' => 'CIV-001',
+    'steps' => [['title' => 'Sign in to the portal', 'description' => 'Use your national account.'], ['title' => 'Upload a photo'], ['title' => 'Collect the card']],
+    'documents' => [['name' => 'The current card'], ['name' => 'A police report', 'note' => 'Only if the card was lost', 'optional' => true]],
+    'duration' => 3, 'duration_unit' => 'working_days', 'channels' => ['online', 'centre'],
+    'apply_url' => 'https://services.example.gov/id', 'phone' => '+000 800 000 000',
+], ['service_category' => [$civil->uuid], 'service_audience' => [$residents->uuid]]);
+$service('Apply for a building permit', 'building-permit', 'Permission to build or extend.', [
+    'code' => 'BLD-020',
+    'steps' => [['title' => 'Submit the drawings'], ['title' => 'Book an inspection']],
+    'fees' => [['label' => 'Application', 'amount' => 300], ['label' => 'Inspection', 'amount' => 150.5]],
+    'duration' => 10, 'duration_unit' => 'working_days', 'channels' => ['centre'],
+], ['service_category' => [$building->uuid], 'service_audience' => [$residents->uuid, $businesses->uuid]]);
+$service('Register a business', 'register-business', 'Register a new company.', [
+    'code' => 'BUS-005', 'duration_unit' => 'immediate', 'channels' => ['online'],
+    'fees' => [['label' => 'Registration', 'amount' => 1000]],
+], ['service_category' => [$licences->uuid], 'service_audience' => [$businesses->uuid]]);
+$translation = $content->translate($renewal->uuid, 'ar');
+$publish($content->save($translation->uuid, ['revision' => $translation->revisionCount, 'title' => 'تجديد بطاقة الهوية', 'slug' => 'تجديد-الهوية', 'excerpt' => 'جدّد بطاقتك قبل انتهائها.', 'fields' => [
+    'code' => 'CIV-001',
+    'steps' => [['title' => 'سجّل الدخول إلى البوابة'], ['title' => 'ارفع صورة'], ['title' => 'استلم البطاقة']],
+    'documents' => [['name' => 'البطاقة الحالية']],
+    'duration' => 3, 'duration_unit' => 'working_days', 'channels' => ['online', 'centre'],
+    'apply_url' => 'https://services.example.gov/id',
+], 'terms' => ['service_category' => [$civilAr->uuid], 'service_audience' => [$residentsAr->uuid]]]));
+$finder = $publish($content->create('page', 'en', ['title' => 'Services', 'slug' => 'services', 'blocks' => [
+    ['type' => 'government/service_finder', 'attrs' => ['count' => 20]],
+]]));
+$translation = $content->translate($finder->uuid, 'ar');
+$publish($content->save($translation->uuid, ['revision' => $translation->revisionCount, 'title' => 'الخدمات', 'slug' => 'الخدمات', 'blocks' => [
+    ['type' => 'government/service_finder', 'attrs' => ['count' => 20]],
+]]));
+$day = static fn(string $modify): string => (new DateTimeImmutable('today 12:00', new DateTimeZone('UTC')))->modify($modify)->format('Y-m-d\TH:i:s\Z');
+$publish($content->create('tender', 'en', ['title' => 'Road maintenance', 'slug' => 'road-maintenance', 'excerpt' => 'Resurfacing in the eastern district.', 'fields' => ['reference' => 'T-2026-014', 'issued' => '2026-12-01', 'closes' => $day('+21 days'), 'opening' => $day('+22 days'), 'fee' => 250]]));
+$publish($content->create('tender', 'en', ['title' => 'Cleaning of offices', 'slug' => 'cleaning-offices', 'excerpt' => 'Daily cleaning for two years.', 'fields' => ['reference' => 'T-2026-003', 'issued' => '2026-02-15', 'closes' => $day('-60 days'), 'award' => 'Awarded to Example Facilities Ltd.']]));
+$publish($content->create('page', 'en', ['title' => 'Tenders and bids', 'slug' => 'tenders-and-bids', 'blocks' => [
+    $heading('Open tenders'),
+    ['type' => 'government/tenders', 'attrs' => ['show' => 'open']],
+    $heading('Closed tenders'),
+    ['type' => 'government/tenders', 'attrs' => ['show' => 'closed']],
+]]));
+
 $redirects = $app->make(RedirectService::class);
 $redirects->create(['source' => '/old-about', 'target' => '/about', 'status' => '301']);
 $redirects->create(['source' => '/old-notices', 'status' => '410']);

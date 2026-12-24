@@ -315,7 +315,8 @@ $rows = $context->database()->table('registrations')->where('event_uuid', $uuid)
 
 - Every table name is prefixed `{prefix}p_{slug_with_underscores}_`, so a plugin can reach only its own tables. Core tables cannot be named.
 - `Schema` offers `create`, `alter`, `drop` and `hasTable`. `Table` offers typed columns (`id`, `uuid`, `string`, `text`, `integer`, `bigInteger`, `boolean`, `decimal`, `dateTime` (UTC, microseconds), `date`, `json`), `timestamps()`, `index()`, `unique()` and `dropColumn()`.
-- `Query` offers `select`, `where`, `whereIn`, `whereNull`, `orderBy`, `limit`, `offset`, `get`, `first`, `count`, `insert`, `update` and `delete`. Every value is bound as a parameter. `transaction()` wraps several statements.
+- `Query` offers `select`, `where`, `whereIn`, `whereNull`, `orderBy`, `limit`, `offset`, `get`, `first`, `count`, `countBy`, `insert`, `update` and `delete`. Every value is bound as a parameter. `transaction()` wraps several statements.
+- `countBy('page_id', 'answer')` (since Phase 23, ADR-042) counts the matching rows per distinct combination of 1 to 10 columns, ordered by those columns, and returns each combination's values with an integer `count`; a column may not be named `count`. `limit`, `offset` and `orderBy` do not apply to it. Use it for reports over your own tables, with an index that starts with the `where` columns.
 - Migration files are linted before they run: a migration that names core classes is refused. Migrations run in file-name order and are recorded per plugin (`plugin:{slug}`). Uninstalling without keeping data runs every `down()`.
 - Public identifiers are UUIDs and timestamps are UTC, as in the core (CLAUDE.md rules 4 and 5).
 
@@ -427,7 +428,7 @@ extensions/starter-packs/government-portal/
 | `terms` | `{"taxonomy_key": [{"key": "term:news", "parent": {"$ref": "…"}, "translations": {"en": {"name": "News", "slug": "news"}}}]}` |
 | `media` | `[{"key": "media:logo", "file": "media/logo.png", "alt": {"en": "…"}}]`: PNG, JPEG, WebP or GIF, at most 5 MiB each. |
 | `content`, `sample_content` | Lists of files, each a list of items (below). Sample content can later be moved to the trash in one step. |
-| `menus` | `[{"key": "main", "location": "primary", "name": {"en": "Main"}, "items": [...]}]`. Item types: `content` and `term` (`target` is a reference), `archive` (`target` is a content-type key), `url` and `label` (`url` and `label` as text or per language). Items nest with `children`, up to three levels. |
+| `menus` | `[{"key": "main", "location": "primary", "name": {"en": "Main"}, "items": [...]}]`. Item types: `content` and `term` (`target` is a reference), `archive` (`target` is a content-type key), `url` and `label` (`url` and `label` as text or per language). Items nest with `children`, up to three levels. An item may name a `plugin` (ADR-042): it is left out, with its children, when that plugin is not active, and it and its children may link to that plugin's entries and terms. |
 | `regions` | `{"sidebar": {"en": [blocks], "ar": [blocks]}}` for the regions of the active theme. |
 | `reading` | `front_page` (a reference; without it the front page lists the latest posts) and `per_page`. |
 
