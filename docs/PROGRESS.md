@@ -69,7 +69,7 @@ _Last updated: 2026-12-24_
 | 5. Installation and update on real shared hosting | Blocked: needs a cPanel account | RELEASE_READINESS.md §5 |
 | 6. External penetration test | Blocked: owner to commission | PENTEST_BRIEF.md |
 | 7. Q1, the original specification | Blocked: owner | Open since Phase 1 |
-| CI | Pending | To be recorded after the push |
+| CI | Green | All 15 jobs green on 0c66516, including *Release packages and upgrade from a release candidate* (the final build there uses `--test-build`) and the core-only job. Locally `composer check` passed (1,252 tests) |
 
 ## Phase 25 checklist
 
