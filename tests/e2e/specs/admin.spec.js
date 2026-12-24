@@ -550,6 +550,77 @@ test('every admin screen reflows at 320 px (no sideways page scrolling)', async 
     expect(problems, problems.join('\n')).toEqual([]);
 });
 
+/** Moves to a control with the keyboard and presses Enter. */
+async function pressOn(control) {
+    await tabTo(page, control);
+    await page.keyboard.press('Enter');
+    await page.waitForLoadState();
+}
+
+test('the SEO audit lists problems, and a canonical address is added and removed with the keyboard (ADR-041)', async () => {
+    await page.goto('/admin/reports/advanced_seo-seo_audit');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('SEO audit');
+    const problems = page.getByRole('table', { name: 'Problems' });
+    const sample = problems.getByRole('row').filter({ hasText: '/seo-sample' });
+    await expect(sample.filter({ hasText: 'Title shorter than 10 characters' })).toHaveCount(1);
+    await expect(sample.filter({ hasText: 'Link to an address that does not exist' })).toContainText('/retired-guide');
+    await expectAccessible(page, 'SEO audit (en)');
+
+    await page.goto('/admin/ext/advanced-seo/canonicals');
+    await page.getByLabel('Page', { exact: true }).focus();
+    await page.keyboard.type('/no-such-page');
+    await page.keyboard.press('Tab');
+    await page.keyboard.type('/questions');
+    await page.keyboard.press('Enter');
+    await expect(page.getByLabel('Page', { exact: true })).toHaveAttribute('aria-invalid', 'true');
+    await expectAccessible(page, 'canonical addresses with errors');
+
+    await page.getByLabel('Page', { exact: true }).fill('/seo-sample');
+    await page.getByLabel('Page', { exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status').or(page.getByRole('alert')).filter({ hasText: 'The canonical address was added.' })).toBeVisible();
+    await expect(page.getByRole('row').filter({ hasText: '/seo-sample' })).toContainText('Applied');
+    await expectAccessible(page, 'canonical addresses');
+
+    const visitor = await page.context().browser().newPage();
+    await visitor.goto('/seo-sample');
+    await expect(visitor.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/questions$/);
+    await visitor.close();
+
+    await pressOn(page.getByRole('row').filter({ hasText: '/seo-sample' }).getByRole('button', { name: 'Remove' }));
+    await expect(page.getByText('No page has another canonical address.')).toBeVisible();
+});
+
+test('redirects are imported all or none and exported (ADR-041)', async () => {
+    await page.goto('/admin/ext/advanced-seo/redirects');
+    const upload = async (csv) => {
+        await page.getByLabel('CSV file').setInputFiles({ name: 'redirects.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+        await pressOn(page.getByRole('button', { name: 'Import' }));
+    };
+
+    // The file is read first: a bad status is refused before any redirect is checked.
+    await upload('source,target,status\n/e2e-moved,/contact,301\n/e2e-gone,,200\n');
+    const refused = page.getByRole('alert');
+    await expect(refused).toContainText('Nothing was imported');
+    await expect(refused).toContainText('Line 3: Choose a redirect type.');
+    // Then every row as the redirects manager checks it: a source that already has a redirect.
+    await upload('source,target,status\n/e2e-moved,/contact,301\n/old-about,/contact,301\n');
+    await expect(refused).toContainText('Line 3:');
+    await expect(refused).not.toContainText('Line 2:');
+    await expectAccessible(page, 'redirect import with errors');
+    expect((await page.request.get('/e2e-moved', { maxRedirects: 0 })).status()).toBe(404);
+
+    await upload('source,target,status\n/e2e-moved,/contact,301\n/e2e-gone,,410\n');
+    await expect(page.getByText('The redirects were imported.')).toBeVisible();
+    await expectAccessible(page, 'redirect import');
+    const moved = await page.request.get('/e2e-moved', { maxRedirects: 0 });
+    expect(moved.status()).toBe(301);
+    expect(moved.headers().location).toMatch(/\/contact$/);
+    expect((await page.request.get('/e2e-gone', { maxRedirects: 0 })).status()).toBe(410);
+    const exported = await page.request.get('/admin/ext/advanced-seo/redirects/export');
+    expect(await exported.text()).toContain('/e2e-gone,,410');
+});
+
 test('switching to Arabic from the header and every screen in RTL', async () => {
     await page.goto('/admin');
     await tabTo(page, page.getByRole('button', { name: 'العربية' }));

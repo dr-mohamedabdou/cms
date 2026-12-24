@@ -6,9 +6,12 @@ test('an editor sees an Arabic admin limited to their permissions', async ({ pag
     await expect(page).toHaveURL(/\/admin$/);
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     // The dashboard, the content screens, the media library, menus, widgets,
-    // forms and the review queue; no user, settings, theme, content-model or
-    // review-plan screens.
-    await expect(page.locator('#admin-nav a')).toHaveCount(15);
+    // forms, the review queue, the SEO audit and redirect import (ADR-041); no
+    // user, settings, theme, content-model or review-plan screens.
+    await expect(page.locator('#admin-nav a')).toHaveCount(17);
+    await expect(page.locator('#admin-nav a[href="/admin/reports/advanced_seo-seo_audit"]')).toHaveCount(1);
+    await expect(page.locator('#admin-nav a[href="/admin/ext/advanced-seo/redirects"]')).toHaveCount(1);
+    await expect(page.locator('#admin-nav a[href="/admin/ext/advanced-seo/canonicals"]')).toHaveCount(0);
     await expect(page.locator('#admin-nav a[href="/admin/reports/content_overview"]')).toHaveCount(1);
     await expect(page.locator('#admin-nav a[href="/admin/reports/audit"]')).toHaveCount(0);
     await expect(page.locator('#admin-nav a[href="/admin/ext/forms"]')).toHaveCount(1);
@@ -21,6 +24,12 @@ test('an editor sees an Arabic admin limited to their permissions', async ({ pag
     await expect(page.locator('#admin-nav a[href="/admin/schema/types"]')).toHaveCount(0);
     await expect(page.locator('#admin-nav a[href="/admin/media"]')).toHaveCount(1);
     await expectAccessible(page, 'ar editor dashboard');
+
+    // The SEO audit in Arabic (ADR-041).
+    await page.goto('/admin/reports/advanced_seo-seo_audit');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('تدقيق تحسين محركات البحث');
+    await expect(page.getByRole('table', { name: 'المشكلات' })).toContainText('العنوان أقصر من 10 أحرف');
+    await expectAccessible(page, 'ar SEO audit');
 
     await page.goto('/admin/users');
     expect(page.url()).toMatch(/\/admin\/users$/);
