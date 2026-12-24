@@ -223,9 +223,10 @@ final class ThemeTwigExtension extends AbstractExtension
             $html .= '<meta name="robots" content="' . implode(', ', $robots) . "\">\n";
         }
         if ($c->canonical !== null) {
-            $html .= '<link rel="canonical" href="' . $e($this->site->url($c->canonical)) . "\">\n";
+            $html .= '<link rel="canonical" href="' . $e($c->canonicalUrl ?? $this->site->url($c->canonical)) . "\">\n";
         }
-        if (!$noindex && count($c->alternates) > 1) {
+        // A page whose canonical address is elsewhere (ADR-041) names no alternates of its own.
+        if (!$noindex && $c->canonicalUrl === null && count($c->alternates) > 1) {
             foreach ($c->alternates as $code => $path) {
                 $html .= '<link rel="alternate" hreflang="' . $e($code) . '" href="' . $e($this->site->url($path)) . "\">\n";
             }
@@ -259,7 +260,7 @@ final class ThemeTwigExtension extends AbstractExtension
         if ($description !== '') {
             $html .= $meta('property', 'og:description', $description);
         }
-        $html .= $meta('property', 'og:url', $this->site->url($c->canonical ?? '/'));
+        $html .= $meta('property', 'og:url', $c->canonicalUrl ?? $this->site->url($c->canonical ?? '/'));
         $html .= $meta('property', 'og:locale', $locale($c->language->locale ?? $c->languageCode()));
         foreach (array_keys($c->alternates) as $code) {
             if ($code !== $c->languageCode()) {

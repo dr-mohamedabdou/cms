@@ -28,6 +28,9 @@ final class RenderContext
     public string $title = '';
     public string $description = '';
     public ?string $canonical = null;
+
+    /** An absolute canonical URL set by a plugin (ADR-041), printed instead of $canonical. */
+    public ?string $canonicalUrl = null;
     public bool $noindex = false;
     public bool $nofollow = false;
 

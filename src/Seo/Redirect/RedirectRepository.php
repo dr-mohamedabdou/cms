@@ -57,6 +57,16 @@ final readonly class RedirectRepository
     }
 
     /**
+     * @return list<Redirect> oldest first, for exports
+     */
+    public function page(int $limit, int $offset): array
+    {
+        $rows = $this->db->table('redirects')->select(...self::COLUMNS)->orderBy('id')->limit($limit)->offset($offset)->get();
+
+        return array_map(Redirect::fromRow(...), $rows);
+    }
+
+    /**
      * @param array{source: string, target: ?string, status: int} $values
      */
     public function insert(string $uuidBytes, array $values, ?int $userId): int

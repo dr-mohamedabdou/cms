@@ -31,8 +31,16 @@ final class Filters
      * language, url}, url absolute). Printed escaped by seo_head().
      */
     public const string SEO_STRUCTURED_DATA = 'seo.structured_data';
+    /**
+     * Value: an item page's {canonical: absolute URL, robots: {noindex: bool,
+     * nofollow: bool}}; args: the item ({uuid, type, language, url}, url
+     * absolute). A plugin may replace canonical with another absolute http(s)
+     * URL (anything else is ignored) and may add noindex or nofollow, never
+     * remove them (ADR-041). og:url follows the canonical address.
+     */
+    public const string SEO_HEAD = 'seo.head';
 
-    public const array ALL = [self::SITEMAP_ENTRIES, self::API_CONTENT_RESOURCE, self::CONTENT_RENDER_BLOCKS, self::SEO_STRUCTURED_DATA];
+    public const array ALL = [self::SITEMAP_ENTRIES, self::API_CONTENT_RESOURCE, self::CONTENT_RENDER_BLOCKS, self::SEO_STRUCTURED_DATA, self::SEO_HEAD];
 
     /** In the page's <head>: {{ hook('head') }}. */
     public const string HOOK_HEAD = 'theme.head';

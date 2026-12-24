@@ -515,6 +515,9 @@ final readonly class FrontendController
                 ]);
             }
         }
+        if ($url !== null && $this->filters->has('seo.head')) {
+            $this->headFilter($context, $item, $url);
+        }
         if ($url !== null && $this->filters->has('seo.structured_data')) {
             $added = $this->filters->apply('seo.structured_data', $nodes, ['uuid' => $item->uuid, 'type' => $item->typeKey, 'language' => $item->language, 'url' => $url]);
             if (is_array($added)) {
@@ -527,6 +530,40 @@ final readonly class FrontendController
             }
         }
         $this->structuredData($context, $nodes, $frontPage);
+    }
+
+    /**
+     * Plugins may point the canonical address elsewhere and add robots
+     * restrictions, never lift them (ADR-041).
+     */
+    private function headFilter(RenderContext $context, ContentItem $item, string $url): void
+    {
+        $head = $this->filters->apply('seo.head', ['canonical' => $url, 'robots' => ['noindex' => $context->noindex, 'nofollow' => $context->nofollow]], ['uuid' => $item->uuid, 'type' => $item->typeKey, 'language' => $item->language, 'url' => $url]);
+        if (!is_array($head)) {
+            return;
+        }
+        $canonical = $head['canonical'] ?? $url;
+        if ($canonical !== $url) {
+            if (is_string($canonical) && self::isAbsoluteUrl($canonical)) {
+                $context->canonicalUrl = $canonical;
+            } else {
+                $this->logger->warning('A plugin set an invalid canonical address; it was ignored.', ['item' => $item->uuid]);
+            }
+        }
+        $robots = is_array($head['robots'] ?? null) ? $head['robots'] : [];
+        $context->noindex = $context->noindex || ($robots['noindex'] ?? false) === true;
+        $context->nofollow = $context->nofollow || ($robots['nofollow'] ?? false) === true;
+    }
+
+    /** An absolute http(s) URL with a host, without spaces or control characters, at most 2,000 characters. */
+    private static function isAbsoluteUrl(string $url): bool
+    {
+        if (strlen($url) > 2000 || preg_match('/[\x00-\x20\x7f]/', $url) === 1 || filter_var($url, FILTER_VALIDATE_URL) === false) {
+            return false;
+        }
+        $parts = parse_url($url);
+
+        return is_array($parts) && in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true) && ($parts['host'] ?? '') !== '';
     }
 
     /**

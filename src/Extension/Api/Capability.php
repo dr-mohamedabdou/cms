@@ -54,12 +54,14 @@ final class Capability
     public const string REPORTS = 'reports';
     /** PluginContext::media(): reading public media items (type, size, address, texts). */
     public const string MEDIA_READ = 'media.read';
+    /** PluginContext::redirects(): listing and creating redirects through the core redirects manager, as the acting user. */
+    public const string REDIRECTS_MANAGE = 'redirects.manage';
 
     /** Capabilities this version of the CMS provides. */
     public const array AVAILABLE = [
         self::DATABASE, self::CONTENT_TYPES, self::CONTENT_READ, self::CONTENT_WRITE, self::BLOCKS, self::FIELDS,
         self::ROUTES_PUBLIC, self::ROUTES_API, self::ADMIN_PAGES, self::SETTINGS, self::USERS_READ, self::MAIL_SEND,
-        self::FILESYSTEM_PRIVATE, self::AUDIT_WRITE, self::TWIG_EXTENSIONS, self::SCHEDULER, self::SEARCH_BACKEND, self::WORKFLOW_GUARD, self::NOTIFICATIONS, self::REPORTS, self::MEDIA_READ,
+        self::FILESYSTEM_PRIVATE, self::AUDIT_WRITE, self::TWIG_EXTENSIONS, self::SCHEDULER, self::SEARCH_BACKEND, self::WORKFLOW_GUARD, self::NOTIFICATIONS, self::REPORTS, self::MEDIA_READ, self::REDIRECTS_MANAGE,
     ];
 
     /** Documented capabilities that need features this version does not have yet (ADR-029). */

@@ -1,0 +1,8 @@
+{
+    "slug": "seo-steer",
+    "name": {"en": "SEO steer"},
+    "version": "1.0.0",
+    "autoload": {"psr-4": {"Fixture\\SeoSteer\\": "src/"}},
+    "entry": "Fixture\\SeoSteer\\Plugin",
+    "permissions": ["redirects.manage"]
+}

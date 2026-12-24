@@ -15,6 +15,7 @@ use Cms\Extension\Api\Database\PluginDatabase;
 use Cms\Extension\Api\Http\Responder;
 use Cms\Extension\Api\Http\Visitor;
 use Cms\Extension\Api\MediaAccess;
+use Cms\Extension\Api\RedirectAccess;
 use Cms\Extension\Api\PluginAudit;
 use Cms\Extension\Api\PluginContext;
 use Cms\Extension\Api\PluginFiles;
@@ -24,6 +25,7 @@ use Cms\Extension\Api\UserDirectory;
 use Cms\Extension\Runtime\Services\ContentAccessService;
 use Cms\Extension\Runtime\Services\ContentModelService;
 use Cms\Extension\Runtime\Services\MediaAccessService;
+use Cms\Extension\Runtime\Services\RedirectAccessService;
 use Cms\Extension\Runtime\Services\PluginAuditService;
 use Cms\Extension\Runtime\Services\PluginDatabaseService;
 use Cms\Extension\Runtime\Services\PluginFilesService;
@@ -194,6 +196,11 @@ final class PluginContextImpl implements PluginContext
     public function media(): MediaAccess
     {
         return $this->service(MediaAccess::class, Capability::MEDIA_READ, fn(): MediaAccess => new MediaAccessService($this->app));
+    }
+
+    public function redirects(): RedirectAccess
+    {
+        return $this->service(RedirectAccess::class, Capability::REDIRECTS_MANAGE, fn(): RedirectAccess => new RedirectAccessService($this->app));
     }
 
     public function http(): Responder

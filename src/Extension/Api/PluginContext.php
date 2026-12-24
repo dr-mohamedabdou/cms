@@ -81,6 +81,9 @@ interface PluginContext
     /** Public media items: type, size, address and texts (capability media.read). */
     public function media(): MediaAccess;
 
+    /** The site's redirects, listed and created as the acting user (capability redirects.manage). */
+    public function redirects(): RedirectAccess;
+
     /** Twig rendering and HTTP responses. */
     public function http(): Http\Responder;
 

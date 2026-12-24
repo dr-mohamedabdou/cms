@@ -97,6 +97,33 @@ final readonly class RedirectService
     }
 
     /**
+     * Redirects oldest first, with the total (ADR-041: exports and plugins).
+     *
+     * @return array{total: int, items: list<Redirect>}
+     *
+     * @throws AuthorizationException
+     */
+    public function page(int $offset, int $limit): array
+    {
+        $this->authorizer->authorize(SeoPermissions::REDIRECTS);
+
+        return ['total' => $this->redirects->count(), 'items' => $this->redirects->page(max(1, $limit), max(0, $offset))];
+    }
+
+    /**
+     * Whether a redirect has this source, compared as sources are stored.
+     *
+     * @throws AuthorizationException
+     */
+    public function sourceExists(string $source): bool
+    {
+        $this->authorizer->authorize(SeoPermissions::REDIRECTS);
+        $source = RedirectTarget::normalizePath(rawurldecode(trim($source)));
+
+        return $source !== '' && $this->redirects->findBySource($source) !== null;
+    }
+
+    /**
      * @throws ValidationException
      * @throws AuthorizationException
      */
