@@ -181,6 +181,11 @@ jobs:
           extensions: intl, mbstring, pdo_mysql, sodium, zip, gd, fileinfo
           coverage: none
           tools: composer:v2
+          # The built-in server of PHP 8.3.38 crashed (SIGSEGV in
+          # zend_objects_store_del, called from code with no symbol, as JIT
+          # code has) while saving a page. Run without the JIT, which shared
+          # hosting rarely enables. See PROGRESS, Phase 23.
+          ini-values: opcache.jit=disable, opcache.jit_buffer_size=0
       - run: composer install --no-interaction --no-progress --prefer-dist
         working-directory: .
       - uses: actions/setup-node@v4
@@ -198,8 +203,10 @@ jobs:
           done
           echo "Database did not become ready" >&2
           exit 1
-      # Core dumps of the PHP web server, for the backtrace step below: the
-      # built-in server has crashed (SIGSEGV) while saving a page.
+      # Core dumps of the PHP web server, for the backtrace step below, in
+      # case the built-in server crashes again.
+      - name: Show opcache settings
+        run: php -i | grep -E '^opcache\.(enable|enable_cli|jit|jit_buffer_size) '
       - name: Keep core dumps
         run: sudo sysctl -w kernel.core_pattern=/tmp/core.%e.%p
       - run: ulimit -c unlimited && npx playwright test --trace off
