@@ -83,6 +83,13 @@ The REST API under `/api/v1` lets other systems read (and, if allowed, write) co
 
 *System → Extensions* (Super Administrators) lists plugins and themes. Plugins run with the full rights of the site's code: install only plugins you trust, from their authors. Disabling a plugin stops it, but its files stay on the server; *Uninstall* and then deleting the folder removes it. Whether packages can be uploaded from the admin is set in `config/security.php` (`extensions.install_mode`, default: only files placed on the server by hand). If a plugin breaks the site, turn on safe mode, which loads no plugins: create an empty file named `safe-mode` in the `storage/` folder with your host's file manager (or run `php bin/cms safe-mode on`), fix or remove the plugin, then delete the file (`php bin/cms safe-mode off`).
 
+**Extensions from a registry (Phase 25).** A registry is a signed list of reviewed plugins and themes, kept by its operator; this site trusts one only when its public key is added to `config/security.php` (`extensions.registries`, see [MARKETPLACE.md](MARKETPLACE.md) §6). None is configured by default. *System → Extensions* then has three tabs:
+- **Installed**: each plugin shows the registry it is listed in and whether an update exists. A red or yellow notice means the registry withdrew your version (with the reason and, for a security problem, what to do) or the key that signed it was revoked: update or uninstall it. The site does not remove it for you. *Files differ* means the files on the server match no listed version: someone changed them, or the package came from elsewhere.
+- **Browse**: search the listed packages. A package's page shows each version with what it needs, the capabilities it asks for and when it was reviewed. *Install* or *Update* asks for your password again (Super Administrators only, and only when the install policy is `signed_only` or `any`). Before anything changes, the package is checked against the registry: its size, checksum and vendor signature. An update takes a database backup first (you can turn this off), keeps the old version and puts it back if the update fails. If the new version asks for more capabilities, the plugin is deactivated until you activate it again and grant them.
+- **Registries**: when each registry was last refreshed, and why the last attempt was refused if it was. *Refresh* fetches them now (the site also does this daily). A server without internet access can be kept current by uploading `index.json` and `index.json.sig` here, and a package's zip with *Install* or *Update*.
+
+The dashboard's *Extension updates* box and the health check *Extension registries* show the same updates and notices. A registry reviews and signs what it lists; that shows who published a package and that it was looked at, not that it is safe.
+
 *System → Starter packs* applies a ready-made structure (content types, menus, pages and sample content) for a blog, a business, a corporate site, a government portal or a university. A pack is applied once; its sample content can be removed later.
 
 ## 9a. Forms
@@ -264,6 +271,9 @@ Where the host gives you a shell (or a cron job, for one-off commands), `php bin
 | `content:reindex` | Rebuild the content field index and relations |
 | `extension:list` | List the plugins on disk and their state |
 | `extension:sync` | Rebuild storage/extensions/plugins.json from the extensions table |
+| `extensions:install` | Install a plugin or theme listed by a registry (`--release`, `--theme`, `--file`) |
+| `extensions:refresh` | Fetch and verify the registry indexes (all, or one by name) |
+| `extensions:update` | Update a plugin or theme from a registry (`--release`, `--theme`, `--file`, `--no-backup`) |
 | `identity:show` | Show the installation identity, clone status and license status (JSON) |
 | `install:lock` | Restore storage/installed.lock for an installed site |
 | `integrity:check` | Compare the core and the installed extensions with their recorded checksums |

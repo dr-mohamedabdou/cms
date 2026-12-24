@@ -88,8 +88,42 @@ $copy($root . '/extensions/plugins/government', $site . '/extensions/plugins/gov
 $copy($root . '/extensions/plugins/university', $site . '/extensions/plugins/university');
 $php = escapeshellarg(PHP_BINARY);
 $run("{$php} bin/cms install --config=" . escapeshellarg($site . '/install.json') . ' --no-interaction');
-// The development upload policy, so the upload form is part of the accessibility sweep.
-file_put_contents($site . '/config/security.php', "<?php\n\nreturn ['extensions' => ['install_mode' => 'any']];\n");
+// A registry (ADR-044) built with the operator tools and throwaway keys made here, outside the web
+// root, for the marketplace tests in specs/admin.spec.js: sample-notes 1.0.0 and 1.1.0, signed, reviewed and listed.
+$registry = $site . '/registry';
+$keys = $site . '/registry-keys';
+mkdir($keys, 0o700, true);
+$tool = static fn(string $script, string $arguments): string => "{$php} " . escapeshellarg($root . '/tools/marketplace/' . $script) . ' ' . $arguments;
+$run($tool('keygen.php', '--out=' . escapeshellarg($keys . '/vendor.key') . ' --key-id=e2e-vendor'));
+$run($tool('keygen.php', '--out=' . escapeshellarg($keys . '/registry.key') . ' --key-id=e2e-registry'));
+$run($tool('registry.php', 'init --dir=' . escapeshellarg($registry) . ' --name=e2e'));
+$publicKey = static function (string $file): string {
+    $key = json_decode((string) file_get_contents($file), true, 4, JSON_THROW_ON_ERROR);
+    if (!is_array($key) || !is_string($key['public_key'] ?? null)) {
+        fwrite(STDERR, "Not a key file: {$file}\n");
+        exit(1);
+    }
+
+    return $key['public_key'];
+};
+$run($tool('registry.php', 'vendor --dir=' . escapeshellarg($registry) . " --key-id=e2e-vendor --vendor='CMS examples' --public-key=" . escapeshellarg($publicKey($keys . '/vendor.key'))));
+foreach (['1.0.0', '1.1.0'] as $version) {
+    $source = "{$site}/registry-src/{$version}/sample-notes";
+    $copy($root . '/examples/plugins/sample-notes', $source);
+    $manifest = (string) file_get_contents($source . '/plugin.json');
+    file_put_contents($source . '/plugin.json', (string) preg_replace('/"version":\s*"[^"]*"/', '"version": "' . $version . '"', $manifest, 1));
+    $zip = "{$site}/registry-src/sample-notes-{$version}.zip";
+    $run($tool('sign-package.php', '--key-file=' . escapeshellarg($keys . '/vendor.key') . ' --type=plugin --source=' . escapeshellarg($source) . ' --out=' . escapeshellarg($zip)));
+    $run($tool('review.php', '--package=' . escapeshellarg($zip) . ' --out=' . escapeshellarg($site . '/registry-src')) . ' > /dev/null');
+    $run($tool('registry.php', 'add --dir=' . escapeshellarg($registry) . ' --package=' . escapeshellarg($zip) . ' --review=' . escapeshellarg("{$site}/registry-src/sample-notes-{$version}.review.json")));
+}
+$run($tool('registry.php', 'build --dir=' . escapeshellarg($registry) . ' --key-file=' . escapeshellarg($keys . '/registry.key')));
+// The development upload policy, so the upload form is part of the accessibility sweep; the registry is trusted by its key.
+file_put_contents($site . '/config/security.php', '<?php' . "\n\nreturn " . var_export(['extensions' => [
+    'install_mode' => 'any',
+    'registries' => ['e2e' => ['index' => $registry . '/index.json', 'public_key' => $publicKey($keys . '/registry.key')]],
+]], true) . ";\n");
+$run("{$php} bin/cms extensions:refresh --no-interaction");
 $run("{$php} bin/cms user:create editor@example.test --name='Nadia Editor' --role=editor --locale=ar --password-env=E2E_ADMIN_PASSWORD --no-interaction");
 // An administrator without the super administrator's two-step requirement, for specs/forms.spec.js.
 $run("{$php} bin/cms user:create admin@example.test --name='Omar Admin' --role=administrator --locale=en --password-env=E2E_ADMIN_PASSWORD --no-interaction");

@@ -500,6 +500,17 @@ Plugins and themes are distributed the same way (ADR-029).
 - **After an upload:** a plugin still has to be installed and activated, and those steps check it again. A theme appears under *Appearance → Themes*. Each upload is audited (`extension.plugin.uploaded` or `extension.theme.uploaded`) with its checksum, signature status and the policy in force.
 - **Server requirement:** uploads need the PHP `zip` extension. Without it the screen says so, and packages can still be placed on the server.
 
+### 10.1 Publishing through a registry (Phase 25, ADR-044)
+
+A registry lists signed, reviewed packages; sites that trust it see your updates and security notices. See [MARKETPLACE.md](MARKETPLACE.md) for the formats.
+
+1. Make a key once and give its public key to the registry operator: `php tools/marketplace/keygen.php --out=/secure/acme.key --key-id=acme-2027`. Keep the key file off any repository.
+2. For each version, raise `version` in `plugin.json`, then sign: `php tools/marketplace/sign-package.php --key-file=/secure/acme.key --type=plugin --source=acme-gallery --out=acme-gallery-1.2.0.zip`.
+3. Run the review yourself before you send it: `php tools/marketplace/review.php --package=acme-gallery-1.2.0.zip --previous=acme-gallery-1.1.0.zip`. Request every capability you use, and only those; use the plugin API rather than raw PHP for files, HTTP, mail and the request, and the scan stays quiet. The operator decides about any finding left.
+4. The operator lists the version. A version cannot be replaced once listed: fix a mistake with a new version, and ask the operator to withdraw the bad one (with an advisory if it is a security problem).
+
+Sites update in place, so **write migrations that are safe to run before the new code is live**: if anything fails after them, the old code is put back with the migrated tables. Add columns and tables rather than renaming or dropping them in the same version. A new capability deactivates the plugin on update until an administrator grants it, so list new capabilities in your release notes.
+
 ## 11. Listing content by field (ADR-038)
 
 `$context->content()->query($type, $language, $where, $sort, $limit, $offset)` (capability `content.read`) returns live, public items of one type in the content API representation, with the `total`. Only fields marked *indexed* in a field group can be used; any other key, or a value of the wrong kind, throws `ValidationException`.

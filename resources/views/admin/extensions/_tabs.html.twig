@@ -1,0 +1,14 @@
+{# Tabs of System → Extensions (ADR-044). Expects "tab": installed, browse or registries. #}
+<nav aria-label="{{ i18n.t('marketplace.tabs') }}">
+    <ul class="nav nav-tabs mb-4">
+        {% for item in [
+            {key: 'installed', path: '/admin/extensions', label: 'marketplace.tab.installed'},
+            {key: 'browse', path: '/admin/extensions/marketplace', label: 'marketplace.tab.browse'},
+            {key: 'registries', path: '/admin/extensions/marketplace/registries', label: 'marketplace.tab.registries'},
+        ] %}
+        <li class="nav-item">
+            <a class="nav-link{% if tab == item.key %} active{% endif %}" href="{{ base_path }}{{ item.path }}"{% if tab == item.key %} aria-current="page"{% endif %}>{{ i18n.t(item.label) }}</a>
+        </li>
+        {% endfor %}
+    </ul>
+</nav>

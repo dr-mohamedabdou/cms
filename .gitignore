@@ -16,4 +16,5 @@
 .DS_Store
 .deptrac.cache
 /.cms-update/
+/extensions/.cms-marketplace/
 /build/

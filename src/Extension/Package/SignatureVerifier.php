@@ -8,7 +8,8 @@ namespace Cms\Extension\Package;
  * Checks a package's signature.json:
  * {"key_id": "...", "algorithm": "ed25519", "signature": "<base64>"} over
  * PackageChecksum::signedMessage(). A missing file is "unsigned"; a file that
- * is malformed, names an unknown key or does not verify is "invalid".
+ * is malformed, names an unknown or revoked key or does not verify is
+ * "invalid".
  *
  * @internal
  */
@@ -17,6 +18,18 @@ final readonly class SignatureVerifier
     public function __construct(private TrustedKeys $keys) {}
 
     public function verify(string $directory, string $type, string $slug, string $version, string $checksum): SignatureStatus
+    {
+        return self::verifyWith($this->keys->all(), $this->keys->revoked(), $directory, $type, $slug, $version, $checksum);
+    }
+
+    /**
+     * Checks a signature against the given keys only (a registry's vendor
+     * keys, ADR-044).
+     *
+     * @param array<string, string> $keys key id => raw public key
+     * @param array<string, string> $revoked key id => reason
+     */
+    public static function verifyWith(array $keys, array $revoked, string $directory, string $type, string $slug, string $version, string $checksum): SignatureStatus
     {
         $file = rtrim($directory, '/') . '/' . PackageChecksum::SIGNATURE_FILE;
         if (!is_file($file)) {
@@ -30,7 +43,10 @@ final readonly class SignatureVerifier
             return new SignatureStatus(SignatureStatus::INVALID, null, 'malformed');
         }
         $keyId = $data['key_id'];
-        $key = $this->keys->all()[$keyId] ?? null;
+        if (array_key_exists($keyId, $revoked)) {
+            return new SignatureStatus(SignatureStatus::INVALID, $keyId, 'revoked_key');
+        }
+        $key = $keys[$keyId] ?? null;
         if ($key === null || $key === '') {
             return new SignatureStatus(SignatureStatus::INVALID, $keyId, 'untrusted_key');
         }

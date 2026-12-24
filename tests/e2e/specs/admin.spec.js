@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectAccessible, reflowProblem, seriousViolations, signInWithKeyboard, tabTo, totp } from './helpers.js';
+import { PASSWORD, expectAccessible, reflowProblem, seriousViolations, signInWithKeyboard, tabTo, totp } from './helpers.js';
 
 /*
  * The super administrator's journey, keyboard only: sign in, enrol in
@@ -63,6 +63,9 @@ const SCREENS = [
     '/admin/redirects?q=old',
     '/admin/extensions',
     '/admin/extensions/upload',
+    '/admin/extensions/marketplace',
+    '/admin/extensions/marketplace/registries',
+    '/admin/extensions/marketplace/plugin/sample-notes',
     '/admin/ext/events',
     '/admin/ext/directory',
     '/admin/ext/documents',
@@ -559,6 +562,101 @@ async function pressOn(control) {
     await page.keyboard.press('Enter');
     await page.waitForLoadState();
 }
+
+// The plugin marketplace (ADR-044): server/prepare.php builds a registry with
+// the operator tools and throwaway keys, listing sample-notes 1.0.0 and 1.1.0.
+// The super administrator finds it, installs 1.0.0 and updates it to 1.1.0,
+// and refreshes the registry. The Arabic pass is the RTL sweep below.
+/** Moves focus to a control and presses Enter, as a keyboard user does. */
+async function pressFocused(control) {
+    await control.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForLoadState();
+}
+
+/** Submits a form that needs sudo mode, confirming the password if asked. */
+async function withSudo(submit) {
+    await submit();
+    if (page.url().includes('/sudo')) {
+        await page.locator('#password').fill(PASSWORD);
+        await pressFocused(page.locator('main button[type="submit"]').first());
+        await submit();
+    }
+}
+
+test('a listed plugin is found and its versions are shown (ADR-044)', async () => {
+    await page.goto('/admin/extensions');
+    await pressFocused(page.getByRole('navigation', { name: 'Extension sections' }).getByRole('link', { name: 'Browse' }));
+    await expect(page).toHaveURL(/\/admin\/extensions\/marketplace$/);
+    await expectAccessible(page, 'marketplace');
+
+    const search = page.getByRole('search');
+    await search.getByLabel('Search').fill('notes');
+    await search.getByLabel('Type').selectOption('plugin');
+    await pressFocused(search.getByRole('button', { name: 'Filter' }));
+    await expect(page).toHaveURL(/q=notes/);
+    const card = page.locator('section.card', { hasText: 'Sample notes' });
+    await expect(card).toBeVisible();
+    await search.getByLabel('Search').fill('no such package');
+    await pressFocused(search.getByRole('button', { name: 'Filter' }));
+    await expect(page.getByText('No packages match.')).toBeVisible();
+
+    await page.goto('/admin/extensions/marketplace/plugin/sample-notes');
+    await expect(page.locator('h1')).toHaveText('Sample notes');
+    await expect(page.locator('tbody th[scope="row"]')).toHaveText(['1.1.0', '1.0.0']);
+    await expectAccessible(page, 'marketplace package');
+});
+
+test('a plugin is installed and then updated from a registry, with the keyboard (ADR-044)', async () => {
+    await page.goto('/admin/extensions/marketplace/plugin/sample-notes');
+    const install = async () => {
+        await page.locator('#version').selectOption('1.0.0');
+        await pressFocused(page.getByRole('button', { name: 'Install Sample notes' }));
+    };
+    await withSudo(install);
+    await expect(page).toHaveURL(/\/admin\/extensions$/);
+    await expect(page.getByRole('status').filter({ hasText: 'sample-notes 1.0.0 was installed.' })).toBeVisible();
+    await expectAccessible(page, 'extensions after install');
+
+    // The update is offered on the browse screen and on the package's page.
+    await page.goto('/admin/extensions/marketplace');
+    await expect(page.getByRole('heading', { name: 'Updates available' })).toBeVisible();
+    await pressFocused(page.getByRole('link', { name: 'Review the update of Sample notes' }));
+    await expect(page.getByRole('heading', { name: 'Update', exact: true })).toBeVisible();
+    await expect(page.getByLabel('Back up the database first')).toBeChecked();
+    await expectAccessible(page, 'marketplace update');
+    await withSudo(async () => {
+        await pressFocused(page.getByRole('button', { name: 'Update Sample notes' }));
+    });
+    await expect(page.getByRole('status').filter({ hasText: 'sample-notes was updated from 1.0.0 to 1.1.0.' })).toBeVisible();
+
+    await page.goto('/admin/extensions/marketplace/plugin/sample-notes');
+    await expect(page.getByText('The installed version is the newest one this site can use.')).toBeVisible();
+});
+
+test('the registries screen refreshes the index (ADR-044)', async () => {
+    await page.goto('/admin/extensions/marketplace/registries');
+    await expect(page.locator('main')).toContainText('e2e');
+    await expectAccessible(page, 'registries');
+    await withSudo(async () => {
+        await pressFocused(page.getByRole('button', { name: 'Refresh all registries' }));
+    });
+    await expect(page.getByRole('status').filter({ hasText: 'The registry index was refreshed.' })).toBeVisible();
+});
+
+test('the marketplace screens reflow at 320 px (ADR-044)', async () => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    const problems = [];
+    for (const path of ['/admin/extensions/marketplace', '/admin/extensions/marketplace/plugin/sample-notes', '/admin/extensions/marketplace/registries']) {
+        await page.goto(path);
+        const problem = await reflowProblem(page, path);
+        if (problem !== null) {
+            problems.push(problem);
+        }
+    }
+    await page.setViewportSize({ width: 1280, height: 720 });
+    expect(problems, problems.join('\n')).toEqual([]);
+});
 
 test('the SEO audit lists problems, and a canonical address is added and removed with the keyboard (ADR-041)', async () => {
     // Pages only: the government module's sample services and tenders (ADR-042) fill the first page otherwise.

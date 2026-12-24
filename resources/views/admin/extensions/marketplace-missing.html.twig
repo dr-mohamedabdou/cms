@@ -1,0 +1,6 @@
+{% extends 'admin/layout.html.twig' %}
+{% block content %}
+{% include 'admin/extensions/_tabs.html.twig' %}
+<p>{{ i18n.t('marketplace.missing.text') }}</p>
+<p><a href="{{ base_path }}/admin/extensions/marketplace">{{ i18n.t('marketplace.back') }}</a></p>
+{% endblock %}

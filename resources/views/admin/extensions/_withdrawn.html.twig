@@ -1,0 +1,14 @@
+{# One installed extension a registry withdrew or whose key it revoked. Expects "row" (MarketplaceController::installedRow) and optionally "heading_level" (3). #}
+<div class="alert {{ row.level == 'error' ? 'alert-danger' : 'alert-warning' }} py-2 mb-2">
+    {% set level = heading_level ?? 3 %}
+    <h{{ level }} class="h6 mb-1">{{ i18n.t(row.revoked_key is not null ? 'marketplace.notice.revoked' : 'marketplace.notice.withdrawn', {name: row.name, version: row.version}) }}</h{{ level }}>
+    {% if row.revoked_key is not null %}
+    <p class="mb-0 small" dir="auto">{{ row.revoked_key }}</p>
+    {% endif %}
+    {% if row.yank %}
+    {% if row.yank.severity %}<p class="mb-1 small"><span class="badge text-bg-danger">{{ i18n.t('marketplace.severity.' ~ row.yank.severity) }}</span></p>{% endif %}
+    <p class="mb-1 small" dir="auto">{{ row.yank.text }}</p>
+    {% if row.yank.fixed_in %}<p class="mb-0 small">{{ i18n.t('marketplace.fixed_in', {version: row.yank.fixed_in}) }}</p>{% endif %}
+    {% endif %}
+    <p class="mb-0 small"><a href="{{ base_path }}/admin/extensions/marketplace/{{ row.type }}/{{ row.slug }}">{{ i18n.t('marketplace.notice.open', {name: row.name}) }}</a></p>
+</div>

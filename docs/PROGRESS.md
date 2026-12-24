@@ -5,7 +5,7 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-24_
 
 ## Current phase
-**Phase 25 (Release 2): Plugin marketplace architecture. Scope proposed; waiting for the owner to start building.**
+**Phase 25 (Release 2): Plugin marketplace architecture. Built; awaiting the owner's approval.**
 - Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, Phases 10, 11 and 12 on 2026-12-13, Phases 13, 14, 15 and 16 on 2026-12-21, Phases 17, 18, 19 and 20 on 2026-12-23, and Phases 21, 22, 23 and 24 on 2026-12-24 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
 - Phase 25 scope, choices and exit criteria: [ADR-044](DECISIONS.md#adr-044-phase-25-plugin-marketplace-architecture-scope-and-implementation-choices). The owner approved Phase 24 and chose the plugin marketplace architecture on 2026-12-24: a signed registry format with vendor keys vouched for by a pinned registry key, a review tool for registry operators, and an update feed on each site with in-place updates, yanked versions and advisories, all working offline. No hosted service and no project-held keys.
 - Phase 24 scope, choices and exit criteria: [ADR-043](DECISIONS.md#adr-043-phase-24-university-module-scope-and-implementation-choices). The owner approved Phase 23 and chose the university module on 2026-12-24: one first-party module with a programme catalogue (level, academic unit, duration, credits, modes, languages, requirements, tuition, intakes and deadlines), courses with prerequisites and study plans, a programme finder, an application deadlines block, and `EducationalOccupationalProgram` and `Course` structured data.
@@ -49,22 +49,23 @@ _Last updated: 2026-12-24_
 | 22. Advanced SEO (Release 2) | Approved | ADR-041. See the Phase 22 checklist |
 | 23. Government portal (Release 2) | Approved | ADR-042. See the Phase 23 checklist |
 | 24. University module (Release 2) | Approved | ADR-043. See the Phase 24 checklist |
-| 25. Plugin marketplace architecture (Release 2) | Not started | Scope proposed in ADR-044. See the Phase 25 checklist |
+| 25. Plugin marketplace architecture (Release 2) | In progress (built, awaiting approval) | ADR-044. See the Phase 25 checklist |
 
 ## Phase 25 checklist
 
 | Item | Status | Evidence |
 |---|---|---|
-| ADR-044 scope | Done | DECISIONS.md |
-| Registry format, schema and `docs/MARKETPLACE.md` | Not started | |
-| Review tool and its sample corpus | Not started | |
-| Vendor and registry key, signing and registry tools | Not started | |
-| Site: registries config, index fetch and import, verification, serial | Not started | |
-| Site: updates, browse, yanked versions and advisories (admin, dashboard, health) | Not started | |
-| Site: install and in-place update with rollback (CLI and admin) | Not started | |
-| Tests, E2E | Not started | |
-| Documentation | Not started | |
-| Exit criteria 1 to 6 (ADR-044) | Not met | |
+| ADR-044 scope | Done | DECISIONS.md, with the amendments made while building |
+| Registry format, schema and `docs/MARKETPLACE.md` | Done | `src/Extension/Marketplace/` (`IndexParser`, `IndexWriter`, `IndexSignature`, `RegistryIndex` and its parts); `resources/schemas/registry-index.schema.json`; MARKETPLACE.md §2 and §3. `IndexFormatTest` (round trip, 22 malformed indexes, draft serial, size, signature bound to the bytes, the name and the key), `IndexSchemaTest` (the writer's output is valid, the schema's patterns are the parser's) |
+| Review tool and its sample corpus | Done | `tools/marketplace/review.php`, `lib/PackageReviewer.php`, `lib/ReviewReport.php`: 19 rules, accepted reasons, comparison with the previous version, JSON and Markdown reports. `PackageReviewerTest` (28: the corpus `tests/Fixtures/marketplace/review-corpus.json`, package-level findings, a hostile archive, acceptances, every first-party module passing with no findings) |
+| Vendor and registry keys, signing and registry tools | Done | `keygen.php`, `sign-package.php`, `registry.php` (`init`, `vendor`, `revoke`, `add`, `yank`, `build`), `lib/RegistryWorkspace.php`. Used by `MarketplaceTestCase` for every integration test and by the E2E site (`server/prepare.php`, throwaway keys). No real key exists |
+| Site: registries config, index fetch and import, verification, serial | Done | `RegistryConfig`, `HttpRegistryTransport` (HTTPS, 10 s, no redirects), `RegistryService`, `RegistryRepository`, table `extension_registries`, `extensions:refresh`, daily task `extensions.registries`, `TrustedKeys` (vendor keys from registries; revocation by ID and key bytes). `RegistryRefreshTest` (10: tampered index, wrong key, wrong name, lower serial, same serial with other bytes, malformed, offline import, local path, revoked key in `trusted_keys`, a site key that only shares the ID) |
+| Site: updates, browse, withdrawn versions and advisories (admin, dashboard, health) | Done | `ExtensionUpdates`, `InstalledStatus`, `MarketplaceController` (Browse, package page, Registries), `MarketplaceWidget`, `MarketplaceHealthCheck`, the *Installed* tab. `MarketplaceStatusTest` (6), `MarketplaceAdminTest` (5) |
+| Site: install and in-place update with rollback (CLI and admin) | Done | `MarketplaceInstaller`, `extensions:install` and `extensions:update`, `PluginManager::upgrade()` deactivating on new capabilities. `MarketplaceInstallTest` (13: archive, checksum, capability, signature, vendor key and revocation mismatches, withdrawn, incompatible and unlisted versions, downgrades, backup and the previous copy, new capabilities, dependents, a failing `upgrade()` putting the old files back, an uploaded package, remote fetches), `MarketplaceStatusTest` (the commands) |
+| Authorization and audit | Done | Ten routes under `/admin/extensions/marketplace`, all `extensions.manage`, the changes behind a recent password; `AuthorizationMatrixTest` (`registry` placeholder). Audit: `extension.registry.accepted` and `.refused`, `extension.marketplace.installed` and `.updated` with registry, vendor key, SHA-256, checksum, versions and backup (`MarketplaceInstallTest`, `RegistryRefreshTest`) |
+| Tests, E2E | Done locally | PHPUnit: 35 marketplace integration tests and 56 unit tests (format, schema, review). E2E: 4 tests in `specs/admin.spec.js` (find, install 1.0.0 and update to 1.1.0 with the keyboard, refresh, 320 px, axe-core) and the three screens in the admin sweep in English and Arabic (RTL) and at 320 px; full suite 71 passed locally. A separate spec with its own super administrator first broke `workflows.spec.js`: one more sign-in exceeded the 20 per address in 15 minutes, so the tests use admin.spec.js's session |
+| Documentation | Done | MARKETPLACE.md (new); SECURITY §8.2; ADMIN_GUIDE §9 and §12; PLUGIN_DEVELOPMENT §10.1; DATABASE_SCHEMA §5.9; ADR-044 amendments; CHANGELOG; CLAUDE.md |
+| Exit criteria 1 to 6 (ADR-044) | Met locally | CI pending |
 | Owner approval | Pending | |
 
 ## Phase 24 checklist

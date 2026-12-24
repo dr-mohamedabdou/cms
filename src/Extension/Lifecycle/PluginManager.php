@@ -196,7 +196,10 @@ final readonly class PluginManager
 
     /**
      * Upgrades an installed plugin to the newer version found on disk: its new
-     * migrations, then upgrade(). An active plugin stays active.
+     * migrations, then upgrade(). An active plugin stays active unless the new
+     * version requests capabilities that were not granted (ADR-044): then it
+     * is deactivated, and activating it again grants them. Such an upgrade is
+     * refused while active plugins require this one.
      *
      * @throws ExtensionException
      */
@@ -212,6 +215,11 @@ final readonly class PluginManager
         $this->checkRequirements($manifest, $record->isActive());
         [$checksum, $signature] = $this->verify($manifest);
         $this->checkMigrationsCapability($manifest);
+        $added = array_values(array_diff($manifest->capabilities, $record->granted));
+        $deactivate = $record->isActive() && $added !== [];
+        if ($deactivate && ($dependents = $this->activeDependents($slug)) !== []) {
+            throw new ExtensionException('extensions.error.capabilities_required_by', ['plugin' => $slug, 'plugins' => implode(', ', $dependents), 'capabilities' => implode(', ', $added)]);
+        }
         $loaded = $this->instantiate($manifest, $manifest->capabilities);
 
         try {
@@ -235,7 +243,9 @@ final readonly class PluginManager
             'permissions_requested' => json_encode($manifest->capabilities, JSON_THROW_ON_ERROR),
             'updated_at' => $this->clock->now(),
         ];
-        if ($record->isActive()) {
+        if ($deactivate) {
+            $values['status'] = ExtensionRecord::INACTIVE;
+        } elseif ($record->isActive()) {
             $values['permissions_granted'] = json_encode($manifest->capabilities, JSON_THROW_ON_ERROR);
             $this->permissions->register($loaded->registration->permissions, 'plugin:' . $slug);
             $this->publishAssets($manifest);
@@ -245,7 +255,11 @@ final readonly class PluginManager
             $this->syncState();
         }
         $upgraded = $this->record($slug);
-        $this->audit->record('extension.plugin.upgraded', 'extension', 'plugin:' . $slug, $this->auditContext($upgraded) + ['from' => $record->version]);
+        $this->audit->record('extension.plugin.upgraded', 'extension', 'plugin:' . $slug, $this->auditContext($upgraded) + ['from' => $record->version]
+            + ($deactivate ? ['deactivated_for_capabilities' => $added] : []));
+        if ($deactivate) {
+            $this->app->make(PluginRuntime::class)->dispatch(Events::EXTENSION_DEACTIVATED, ['type' => 'plugin', 'slug' => $slug, 'version' => $upgraded->version]);
+        }
 
         return $upgraded;
     }

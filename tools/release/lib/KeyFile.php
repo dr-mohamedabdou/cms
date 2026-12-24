@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Cms\Tools\Release;
 
 /**
- * A release signing key on disk (ADR-031): JSON with the key id, the
- * algorithm, the public key and the secret key, base64, mode 0600.
+ * An Ed25519 signing key on disk: a release key (ADR-031), or a vendor's
+ * or registry's key for the marketplace tools (ADR-044). JSON with the key
+ * id, the algorithm, the public key and the secret key, base64, mode 0600.
  * Development tooling only; never shipped, and the production key is never
  * committed or given to CI.
  */
@@ -57,7 +58,7 @@ final readonly class KeyFile
         $json = is_file($path) ? file_get_contents($path) : false;
         $data = is_string($json) ? json_decode($json, true) : null;
         if (!is_array($data) || ($data['algorithm'] ?? null) !== 'ed25519') {
-            throw new \RuntimeException($path . ' is not a release key file.');
+            throw new \RuntimeException($path . ' is not an Ed25519 key file.');
         }
         $keyId = $data['key_id'] ?? null;
         $public = is_string($data['public_key'] ?? null) ? base64_decode($data['public_key'], true) : false;

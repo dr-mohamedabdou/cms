@@ -1,0 +1,55 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+{% include 'admin/extensions/_tabs.html.twig' %}
+<p class="text-body-secondary">{{ i18n.t('marketplace.registries.intro') }}</p>
+{% for name in invalid %}
+<div class="alert alert-danger" role="alert">{{ i18n.t('marketplace.registries.invalid', {registry: name}) }}</div>
+{% endfor %}
+{% if registries is empty %}
+<div class="alert alert-info" role="status">{{ i18n.t('marketplace.none_configured') }}</div>
+{% else %}
+<p>{{ f.action(i18n, base_path, csrf_field, csrf_token, '/admin/extensions/marketplace/registries/refresh', 'marketplace.registries.refresh', 'primary') }}</p>
+<ul class="list-unstyled">
+    {% for registry in registries %}
+    <li class="mb-4">
+        <section class="card" aria-labelledby="registry-{{ registry.name }}">
+            <div class="card-body">
+                <h2 class="h5 card-title" id="registry-{{ registry.name }}"><code dir="ltr">{{ registry.name }}</code></h2>
+                <dl class="row small mb-0">
+                    <dt class="col-sm-4">{{ i18n.t('marketplace.registries.location') }}</dt><dd class="col-sm-8 text-break" dir="ltr">{{ registry.location }}</dd>
+                    <dt class="col-sm-4">{{ i18n.t('marketplace.registries.fingerprint') }}</dt><dd class="col-sm-8"><code dir="ltr">{{ registry.fingerprint }}</code></dd>
+                    <dt class="col-sm-4">{{ i18n.t('marketplace.registries.serial') }}</dt><dd class="col-sm-8">{{ registry.serial is null ? i18n.t('marketplace.registries.no_index') : fmt.number(registry.serial) }}</dd>
+                    {% if registry.built %}<dt class="col-sm-4">{{ i18n.t('marketplace.registries.built') }}</dt><dd class="col-sm-8"><time datetime="{{ fmt.iso(registry.built) }}">{{ fmt.dateTime(registry.built) }}</time></dd>{% endif %}
+                    {% if registry.accepted %}<dt class="col-sm-4">{{ i18n.t('marketplace.registries.accepted') }}</dt><dd class="col-sm-8"><time datetime="{{ fmt.iso(registry.accepted) }}">{{ fmt.dateTime(registry.accepted) }}</time> ({{ i18n.t('marketplace.registries.source.' ~ registry.source) }})</dd>{% endif %}
+                    {% if registry.attempted %}<dt class="col-sm-4">{{ i18n.t('marketplace.registries.attempted') }}</dt><dd class="col-sm-8"><time datetime="{{ fmt.iso(registry.attempted) }}">{{ fmt.dateTime(registry.attempted) }}</time></dd>{% endif %}
+                    <dt class="col-sm-4">{{ i18n.t('marketplace.registries.contents') }}</dt><dd class="col-sm-8">{{ i18n.t('marketplace.registries.counts', {packages: registry.packages, vendors: registry.vendors}) }}</dd>
+                </dl>
+                {% if registry.error %}
+                <div class="alert alert-danger py-2 mt-3 mb-0">
+                    <h3 class="h6 mb-1">{{ i18n.t('marketplace.registries.last_error') }}</h3>
+                    <p class="mb-0 small">{{ i18n.t(registry.error.key, registry.error.params) }}</p>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <form method="post" action="{{ base_path }}/admin/extensions/marketplace/registries/{{ registry.name }}/import" enctype="multipart/form-data" class="row g-2 align-items-end">
+                    {{ f.csrf(csrf_field, csrf_token) }}
+                    <p class="col-12 small mb-0" id="import-hint-{{ registry.name }}">{{ i18n.t('marketplace.registries.import_hint', {size: max_size|file_size(i18n.locale)}) }}</p>
+                    <div class="col-md-5">
+                        <label class="form-label small" for="index-{{ registry.name }}">{{ i18n.t('marketplace.registries.index_file') }}</label>
+                        <input class="form-control form-control-sm" type="file" id="index-{{ registry.name }}" name="index" accept=".json,application/json" aria-describedby="import-hint-{{ registry.name }}">
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small" for="signature-{{ registry.name }}">{{ i18n.t('marketplace.registries.signature_file') }}</label>
+                        <input class="form-control form-control-sm" type="file" id="signature-{{ registry.name }}" name="signature" accept=".sig">
+                    </div>
+                    <div class="col-md-2"><button type="submit" class="btn btn-outline-primary btn-sm">{{ i18n.t('marketplace.registries.import', {registry: registry.name}) }}</button></div>
+                </form>
+            </div>
+        </section>
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

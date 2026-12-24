@@ -10,6 +10,7 @@ use Cms\Contracts\I18n\TranslatorInterface;
 use Cms\Extension\ExtensionException;
 use Cms\Extension\ExtensionRepository;
 use Cms\Extension\Lifecycle\PluginManager;
+use Cms\Extension\Marketplace\ExtensionUpdates;
 use Cms\Extension\Package\InstallPolicy;
 use Cms\Extension\Package\PackageArchive;
 use Cms\Extension\Package\PackageUploader;
@@ -39,12 +40,32 @@ final readonly class ExtensionController
         private TranslatorInterface $translator,
         private PackageUploader $uploader,
         private Paths $paths,
+        private ExtensionUpdates $updates,
     ) {}
 
     public function index(ServerRequestInterface $request): ResponseInterface
     {
         $locale = $this->page->locale($request);
         $records = $this->records->all('plugin');
+        $listed = [];
+        foreach ($this->updates->all() as $status) {
+            if ($status->type !== 'plugin') {
+                continue;
+            }
+            $yank = $status->yank();
+            $listed[$status->slug] = [
+                'type' => 'plugin',
+                'slug' => $status->slug,
+                'name' => $status->package?->label($locale) ?? $status->slug,
+                'version' => $status->version,
+                'registry' => $status->registry,
+                'update' => $status->update?->version,
+                'differs' => $status->differs,
+                'revoked_key' => $status->revokedKey,
+                'level' => $status->level(),
+                'yank' => $yank === null ? null : ['reason' => $yank->reason, 'severity' => $yank->severity, 'text' => $yank->text($locale), 'fixed_in' => $yank->fixedIn],
+            ];
+        }
         $list = [];
         foreach ($this->discovery->all() as $slug => $found) {
             $manifest = $found['manifest'];
@@ -65,6 +86,7 @@ final readonly class ExtensionController
                 'modified' => $record === null ? false : ($this->plugins->isModified($record) ?? false),
                 'last_error' => $record === null ? null : $record->lastError,
                 'files_missing' => false,
+                'registry' => $listed[$slug] ?? null,
                 'errors' => array_map(fn(array $error): string => $this->translator->translate($error[0], $error[1], $locale), $found['errors']),
             ];
         }
@@ -73,12 +95,13 @@ final readonly class ExtensionController
                 'slug' => $slug, 'valid' => false, 'name' => $slug, 'description' => '', 'author' => '', 'version' => '',
                 'installed_version' => $record->version, 'status' => $record->status, 'signature' => $record->signatureStatus,
                 'capabilities' => [], 'upgradable' => false, 'modified' => false, 'last_error' => $record->lastError,
-                'files_missing' => true, 'errors' => [],
+                'files_missing' => true, 'errors' => [], 'registry' => $listed[$slug] ?? null,
             ];
         }
 
         return $this->page->render($request, 'admin/extensions/index.html.twig', [
             'page_title' => 'extensions.title',
+            'tab' => 'installed',
             'plugins' => $list,
             'policy' => $this->policy->mode(),
             'install_allowed' => $this->policy->allowsInstall(),

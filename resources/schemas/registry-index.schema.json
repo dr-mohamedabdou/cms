@@ -1,0 +1,103 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://cms.invalid/schemas/registry-index-1.json",
+    "title": "Extension registry index, format 1 (ADR-044)",
+    "description": "index.json of an extension registry. Sites accept it only with index.json.sig signed by the registry key they pin, and only with a serial not lower than the last accepted one. IndexParser is the reference: where this schema and the parser differ, the parser decides. See docs/MARKETPLACE.md.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["format", "registry", "serial", "built_at", "vendors", "packages"],
+    "properties": {
+        "format": {"const": 1},
+        "registry": {"$ref": "#/$defs/name"},
+        "serial": {"type": "integer", "minimum": 1},
+        "built_at": {"$ref": "#/$defs/time"},
+        "vendors": {
+            "type": "object",
+            "maxProperties": 500,
+            "propertyNames": {"$ref": "#/$defs/keyId"},
+            "additionalProperties": {"$ref": "#/$defs/vendor"}
+        },
+        "packages": {"type": "array", "maxItems": 5000, "items": {"$ref": "#/$defs/package"}}
+    },
+    "$defs": {
+        "name": {"type": "string", "maxLength": 64, "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},
+        "keyId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,95}$"},
+        "time": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "constraint": {"type": "string", "pattern": "^[0-9A-Za-z.*^~<>=!|, -]{1,100}$"},
+        "text": {"type": "string", "minLength": 1},
+        "localized": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["en"],
+            "properties": {"en": {"$ref": "#/$defs/text"}, "ar": {"$ref": "#/$defs/text"}}
+        },
+        "vendor": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["vendor", "public_key", "revoked"],
+            "properties": {
+                "vendor": {"type": "string", "minLength": 1, "maxLength": 200},
+                "public_key": {"description": "Ed25519 public key, 32 bytes, base64.", "type": "string", "pattern": "^[A-Za-z0-9+/]{43}=$"},
+                "revoked": {"type": "boolean"},
+                "revoked_reason": {"type": "string", "maxLength": 500}
+            }
+        },
+        "package": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "slug", "name", "summary", "vendor", "versions"],
+            "properties": {
+                "type": {"enum": ["plugin", "theme"]},
+                "slug": {"type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},
+                "name": {"$ref": "#/$defs/localized"},
+                "summary": {"$ref": "#/$defs/localized"},
+                "vendor": {"type": "string", "minLength": 1, "maxLength": 200},
+                "homepage": {"type": "string", "maxLength": 300, "pattern": "^https://"},
+                "versions": {"type": "array", "minItems": 1, "maxItems": 50, "items": {"$ref": "#/$defs/version"}}
+            }
+        },
+        "version": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["version", "released_at", "download", "size", "archive_sha256", "checksum", "key_id", "requires", "capabilities", "review"],
+            "properties": {
+                "version": {"type": "string", "pattern": "^\\d{1,5}\\.\\d{1,5}\\.\\d{1,5}(?:-[0-9A-Za-z.-]{1,40})?$"},
+                "released_at": {"$ref": "#/$defs/time"},
+                "download": {"description": "Path of the package zip, relative to the folder of index.json; no '..'.", "type": "string", "pattern": "^(?:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}/){0,8}[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}\\.zip$"},
+                "size": {"type": "integer", "minimum": 1, "maximum": 20971520},
+                "archive_sha256": {"$ref": "#/$defs/sha256"},
+                "checksum": {"description": "PackageChecksum of the extracted files, as signed by the vendor.", "$ref": "#/$defs/sha256"},
+                "key_id": {"description": "A key of vendors.", "$ref": "#/$defs/keyId"},
+                "requires": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["cms", "php"],
+                    "properties": {"cms": {"$ref": "#/$defs/constraint"}, "php": {"$ref": "#/$defs/constraint"}}
+                },
+                "capabilities": {"type": "array", "maxItems": 50, "items": {"type": "string", "pattern": "^[a-z][a-z0-9]*(?:[._][a-z0-9]+)*$"}},
+                "review": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["reviewed_at", "report_sha256", "findings_accepted"],
+                    "properties": {
+                        "reviewed_at": {"$ref": "#/$defs/time"},
+                        "report_sha256": {"$ref": "#/$defs/sha256"},
+                        "findings_accepted": {"type": "integer", "minimum": 0}
+                    }
+                },
+                "yanked": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["reason"],
+                    "properties": {
+                        "reason": {"type": "string", "minLength": 1, "maxLength": 500},
+                        "severity": {"enum": ["low", "medium", "high", "critical"]},
+                        "advisory": {"$ref": "#/$defs/localized"},
+                        "fixed_in": {"type": "string"}
+                    }
+                }
+            }
+        }
+    }
+}

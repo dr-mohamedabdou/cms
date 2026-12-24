@@ -1,0 +1,91 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block title %}{{ package.name }}{% endblock %}
+{% block content %}
+{% include 'admin/extensions/_tabs.html.twig' %}
+<p><a href="{{ base_path }}/admin/extensions/marketplace">{{ i18n.t('marketplace.back') }}</a></p>
+{% if package.summary %}<p dir="auto">{{ package.summary }}</p>{% endif %}
+<dl class="row small">
+    <dt class="col-sm-3">{{ i18n.t('marketplace.field.type') }}</dt><dd class="col-sm-9">{{ i18n.t('marketplace.kind.' ~ package.type) }} · <code dir="ltr">{{ package.slug }}</code></dd>
+    <dt class="col-sm-3">{{ i18n.t('marketplace.field.vendor') }}</dt><dd class="col-sm-9" dir="auto">{{ package.vendor }}</dd>
+    <dt class="col-sm-3">{{ i18n.t('marketplace.field.registry') }}</dt><dd class="col-sm-9"><code dir="ltr">{{ registry }}</code></dd>
+    {% if package.homepage %}<dt class="col-sm-3">{{ i18n.t('marketplace.field.homepage') }}</dt><dd class="col-sm-9"><a href="{{ package.homepage }}" rel="noopener noreferrer" dir="ltr">{{ package.homepage }}</a></dd>{% endif %}
+    <dt class="col-sm-3">{{ i18n.t('marketplace.field.installed') }}</dt><dd class="col-sm-9">{{ installed ? installed.version : i18n.t('marketplace.not_installed') }}</dd>
+</dl>
+{% if installed and installed.differs %}<div class="alert alert-warning py-2">{{ i18n.t('marketplace.differs') }}</div>{% endif %}
+{% if installed and (installed.yank or installed.revoked_key is not null) %}{% set row = installed %}{% set heading_level = 2 %}{% include 'admin/extensions/_withdrawn.html.twig' %}{% endif %}
+<div class="alert alert-info small" role="note">{{ i18n.t('marketplace.trust_notice') }}</div>
+
+<section class="mb-4" aria-labelledby="action-title">
+    <h2 class="h5" id="action-title">{{ i18n.t('marketplace.action.' ~ action) }}</h2>
+    {% if not allowed %}
+    <p>{{ i18n.t('marketplace.policy_notice', {policy: i18n.t('extensions.policy.' ~ policy)}) }}</p>
+    {% elseif choices is empty %}
+    <p>{{ i18n.t(action == 'update' ? 'marketplace.up_to_date' : 'marketplace.no_suitable_version') }}</p>
+    {% else %}
+    <form method="post" action="{{ base_path }}/admin/extensions/marketplace/{{ package.type }}/{{ package.slug }}/{{ action }}" enctype="multipart/form-data" class="card card-body" data-confirm="{{ i18n.t('marketplace.confirm.' ~ action, {name: package.name}) }}">
+        {{ f.csrf(csrf_field, csrf_token) }}
+        <div class="mb-3">
+            <label class="form-label" for="version">{{ i18n.t('marketplace.field.version') }}</label>
+            <select class="form-select" id="version" name="version">
+                {% for choice in choices %}<option value="{{ choice }}">{{ choice }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="package">{{ i18n.t('marketplace.field.package') }}</label>
+            <input class="form-control" type="file" id="package" name="package" accept=".zip,application/zip" aria-describedby="package-hint">
+            <div class="form-text" id="package-hint">{{ i18n.t('marketplace.field.package_hint', {size: max_size|file_size(i18n.locale)}) }}</div>
+        </div>
+        {% if action == 'update' and package.type == 'plugin' %}
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" name="backup" value="1" id="backup" checked aria-describedby="backup-hint">
+            <label class="form-check-label" for="backup">{{ i18n.t('marketplace.field.backup') }}</label>
+            <div class="form-text mt-0" id="backup-hint">{{ i18n.t('marketplace.field.backup_hint') }}</div>
+        </div>
+        {% endif %}
+        <div><button type="submit" class="btn btn-primary">{{ i18n.t('marketplace.submit.' ~ action, {name: package.name}) }}</button></div>
+    </form>
+    {% endif %}
+</section>
+
+<section aria-labelledby="versions-title">
+    <h2 class="h5" id="versions-title">{{ i18n.t('marketplace.versions') }}</h2>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">{{ i18n.t('marketplace.field.version') }}</th>
+                    <th scope="col">{{ i18n.t('marketplace.field.released') }}</th>
+                    <th scope="col">{{ i18n.t('marketplace.field.requires') }}</th>
+                    <th scope="col">{{ i18n.t('marketplace.field.capabilities') }}</th>
+                    <th scope="col">{{ i18n.t('marketplace.field.review') }}</th>
+                    <th scope="col">{{ i18n.t('marketplace.field.status') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for version in versions %}
+                <tr>
+                    <th scope="row" dir="ltr">{{ version.version }}</th>
+                    <td><time datetime="{{ fmt.iso(version.released) }}">{{ fmt.date(version.released) }}</time></td>
+                    <td class="small"><span dir="ltr">CMS {{ version.requires_cms }}</span><br><span dir="ltr">PHP {{ version.requires_php }}</span></td>
+                    <td class="small">
+                        {% if version.capabilities is empty %}{{ i18n.t('marketplace.no_capabilities') }}{% else %}
+                        <ul class="list-unstyled mb-0">{% for capability in version.capabilities %}<li>{{ i18n.t('extensions.capability.' ~ capability|replace({'.': '_'})) }} <code dir="ltr">{{ capability }}</code></li>{% endfor %}</ul>
+                        {% endif %}
+                    </td>
+                    <td class="small"><time datetime="{{ fmt.iso(version.reviewed) }}">{{ fmt.date(version.reviewed) }}</time>{% if version.findings_accepted > 0 %}<br>{{ i18n.t('marketplace.findings_accepted', {count: version.findings_accepted}) }}{% endif %}</td>
+                    <td class="small">
+                        {% if version.installed %}<span class="badge text-bg-primary">{{ i18n.t('marketplace.status.installed') }}</span>{% endif %}
+                        {% if version.yank %}
+                        <span class="badge text-bg-danger">{{ i18n.t('marketplace.status.withdrawn') }}</span>
+                        {% if version.yank.severity %}<span class="badge text-bg-warning">{{ i18n.t('marketplace.severity.' ~ version.yank.severity) }}</span>{% endif %}
+                        <div dir="auto">{{ version.yank.text }}</div>
+                        {% elseif not version.compatible %}<span class="badge text-bg-secondary">{{ i18n.t('marketplace.status.incompatible') }}</span>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as f %}
+{% block content %}
+{% include 'admin/extensions/_tabs.html.twig' %}
+<p class="text-body-secondary">{{ i18n.t('marketplace.intro') }}</p>
+{% if not configured %}
+<div class="alert alert-info" role="status">{{ i18n.t('marketplace.none_configured') }}</div>
+{% elseif not has_index %}
+<div class="alert alert-warning" role="status">{{ i18n.t('marketplace.no_index') }} <a href="{{ base_path }}/admin/extensions/marketplace/registries">{{ i18n.t('marketplace.tab.registries') }}</a></div>
+{% endif %}
+{% if not allowed %}
+<div class="alert alert-info" role="status">{{ i18n.t('marketplace.policy_notice', {policy: i18n.t('extensions.policy.' ~ policy)}) }}</div>
+{% endif %}
+
+{% if notices is not empty %}
+<section class="mb-4" aria-labelledby="notices-title">
+    <h2 class="h5" id="notices-title">{{ i18n.t('marketplace.notices') }}</h2>
+    {% for row in notices %}{% include 'admin/extensions/_withdrawn.html.twig' %}{% endfor %}
+</section>
+{% endif %}
+
+{% if updates is not empty %}
+<section class="mb-4" aria-labelledby="updates-title">
+    <h2 class="h5" id="updates-title">{{ i18n.t('marketplace.updates') }}</h2>
+    <ul class="list-group">
+        {% for row in updates %}
+        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>{{ row.name }} <span class="text-body-secondary small">{{ i18n.t('marketplace.update_from_to', {from: row.version, to: row.update}) }}</span></span>
+            <a class="btn btn-outline-primary btn-sm" href="{{ base_path }}/admin/extensions/marketplace/{{ row.type }}/{{ row.slug }}">{{ i18n.t('marketplace.review_update', {name: row.name}) }}</a>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+<section aria-labelledby="browse-title">
+    <h2 class="h5" id="browse-title">{{ i18n.t('marketplace.packages') }}</h2>
+    <form method="get" action="{{ base_path }}/admin/extensions/marketplace" class="row g-2 align-items-end mb-3" role="search">
+        <div class="col-sm-6 col-lg-4">
+            <label class="form-label" for="q">{{ i18n.t('marketplace.search') }}</label>
+            <input class="form-control" type="search" id="q" name="q" value="{{ search }}" maxlength="100">
+        </div>
+        <div class="col-sm-4 col-lg-3">
+            <label class="form-label" for="kind">{{ i18n.t('marketplace.kind') }}</label>
+            <select class="form-select" id="kind" name="kind">
+                <option value="">{{ i18n.t('marketplace.kind.all') }}</option>
+                <option value="plugin"{% if kind == 'plugin' %} selected{% endif %}>{{ i18n.t('marketplace.kind.plugin') }}</option>
+                <option value="theme"{% if kind == 'theme' %} selected{% endif %}>{{ i18n.t('marketplace.kind.theme') }}</option>
+            </select>
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-outline-primary">{{ i18n.t('marketplace.filter') }}</button></div>
+    </form>
+    {% if packages is empty %}
+    <p>{{ i18n.t('marketplace.empty') }}</p>
+    {% else %}
+    <p class="small text-body-secondary" role="status">{{ i18n.t('marketplace.count', {count: pagination.total}) }}</p>
+    <ul class="list-unstyled row row-cols-1 row-cols-lg-2 g-3">
+        {% for package in packages %}
+        <li class="col">
+            <section class="card h-100" aria-labelledby="pkg-{{ package.type }}-{{ package.slug }}">
+                <div class="card-body">
+                    <h3 class="h6 card-title" id="pkg-{{ package.type }}-{{ package.slug }}">
+                        <a href="{{ base_path }}/admin/extensions/marketplace/{{ package.type }}/{{ package.slug }}" dir="auto">{{ package.name }}</a>
+                        <span class="badge text-bg-secondary ms-1">{{ i18n.t('marketplace.kind.' ~ package.type) }}</span>
+                        {% if package.installed %}<span class="badge text-bg-primary ms-1">{{ i18n.t('marketplace.installed_badge', {version: package.installed}) }}</span>{% endif %}
+                        {% if package.update %}<span class="badge text-bg-info ms-1">{{ i18n.t('marketplace.update_badge', {version: package.update}) }}</span>{% endif %}
+                        {% if package.withdrawn %}<span class="badge text-bg-danger ms-1">{{ i18n.t('marketplace.withdrawn_badge') }}</span>{% endif %}
+                    </h3>
+                    <p class="small text-body-secondary mb-2"><span dir="auto">{{ package.vendor }}</span> · <code dir="ltr">{{ package.slug }}</code>{% if package.latest %} · {{ i18n.t('extensions.version', {version: package.latest.version}) }}{% endif %}</p>
+                    {% if package.summary %}<p class="card-text small" dir="auto">{{ package.summary }}</p>{% endif %}
+                    {% if package.latest %}
+                    <p class="small mb-0">{{ i18n.t('marketplace.reviewed_on') }} <time datetime="{{ fmt.iso(package.latest.reviewed) }}">{{ fmt.date(package.latest.reviewed) }}</time></p>
+                    {% else %}
+                    <p class="small mb-0">{{ i18n.t('marketplace.no_suitable_version') }}</p>
+                    {% endif %}
+                </div>
+            </section>
+        </li>
+        {% endfor %}
+    </ul>
+    {{ f.pagination(i18n, fmt, base_path, '/admin/extensions/marketplace', pagination) }}
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,6 +1,7 @@
 {% extends 'admin/layout.html.twig' %}
 {% import 'admin/_macros.html.twig' as f %}
 {% block content %}
+{% include 'admin/extensions/_tabs.html.twig' %}
 <p class="text-body-secondary">{{ i18n.t('extensions.intro') }}</p>
 <div class="alert alert-info" role="status">
     <p class="mb-1">{{ i18n.t('extensions.policy.' ~ policy) }}</p>
@@ -29,6 +30,14 @@
                 </p>
                 {% if plugin.description %}<p class="card-text">{{ plugin.description }}</p>{% endif %}
                 {% if plugin.signature %}<p class="small mb-2">{{ i18n.t('extensions.signature.' ~ plugin.signature) }}</p>{% endif %}
+                {% if plugin.registry and plugin.registry.registry %}
+                <p class="small mb-2">
+                    {{ i18n.t('marketplace.listed_in', {registry: plugin.registry.registry}) }}
+                    {% if plugin.registry.update %} · <a href="{{ base_path }}/admin/extensions/marketplace/plugin/{{ plugin.slug }}">{{ i18n.t('marketplace.update_available', {version: plugin.registry.update, name: plugin.name}) }}</a>{% endif %}
+                </p>
+                {% if plugin.registry.differs %}<div class="alert alert-warning py-2 mb-2">{{ i18n.t('marketplace.differs') }}</div>{% endif %}
+                {% endif %}
+                {% if plugin.registry and (plugin.registry.yank or plugin.registry.revoked_key is not null) %}{% set row = plugin.registry %}{% include 'admin/extensions/_withdrawn.html.twig' %}{% endif %}
                 {% if plugin.capabilities is not empty %}
                 <h3 class="h6">{{ i18n.t('extensions.capabilities') }}</h3>
                 <ul class="small">

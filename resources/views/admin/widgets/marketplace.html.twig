@@ -1,0 +1,23 @@
+{% if not widget.configured %}
+<p class="mb-2">{{ i18n.t('marketplace.widget.none') }}</p>
+<a href="{{ base_path }}/admin/extensions/marketplace/registries">{{ i18n.t('marketplace.widget.open_registries') }}</a>
+{% else %}
+{% if widget.notices is not empty %}
+<ul class="list-unstyled mb-2">
+    {% for row in widget.notices %}
+    <li class="{{ row.level == 'error' ? 'text-danger' : 'text-warning-emphasis' }} fw-semibold">
+        <a class="link-danger" href="{{ base_path }}/admin/extensions/marketplace/{{ row.type }}/{{ row.slug }}">{{ i18n.t(row.revoked ? 'marketplace.widget.revoked' : (row.security ? 'marketplace.widget.security' : 'marketplace.widget.withdrawn'), {slug: row.slug, version: row.version}) }}</a>
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% if widget.updates is not empty %}
+<p class="mb-1">{{ i18n.t('marketplace.widget.updates', {count: widget.updates|length}) }}</p>
+<ul class="small mb-2">
+    {% for row in widget.updates %}<li><a href="{{ base_path }}/admin/extensions/marketplace/{{ row.type }}/{{ row.slug }}">{{ i18n.t('marketplace.update_from_to_named', {slug: row.slug, from: row.version, to: row.update}) }}</a></li>{% endfor %}
+</ul>
+{% elseif widget.notices is empty %}
+<p class="mb-2">{{ i18n.t('marketplace.widget.current') }}</p>
+{% endif %}
+<a href="{{ base_path }}/admin/extensions/marketplace">{{ i18n.t('marketplace.widget.open') }}</a>
+{% endif %}

@@ -51,6 +51,7 @@
         "psr-4": {
             "Cms\\Tests\\": "tests/",
             "Cms\\Testing\\": "packages/testing/src/",
+            "Cms\\Tools\\Marketplace\\": "tools/marketplace/lib/",
             "Cms\\Tools\\Release\\": "tools/release/lib/"
         }
     },
