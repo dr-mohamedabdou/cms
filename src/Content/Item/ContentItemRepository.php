@@ -183,10 +183,10 @@ final readonly class ContentItemRepository
             $item = ContentItem::fromRow($row);
             $result[$item->translationGroup][$item->language] = $item;
         }
-        foreach ($result as &$items) {
+        foreach ($result as $group => $items) {
             ksort($items, SORT_STRING);
+            $result[$group] = $items;
         }
-        unset($items);
 
         return $result;
     }
