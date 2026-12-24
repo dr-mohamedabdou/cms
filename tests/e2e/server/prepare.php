@@ -80,6 +80,8 @@ $copy($root . '/extensions/plugins/jobs', $site . '/extensions/plugins/jobs');
 $copy($root . '/extensions/plugins/directory', $site . '/extensions/plugins/directory');
 // The document management module (ADR-040).
 $copy($root . '/extensions/plugins/documents', $site . '/extensions/plugins/documents');
+// The advanced SEO module (ADR-041).
+$copy($root . '/extensions/plugins/advanced-seo', $site . '/extensions/plugins/advanced-seo');
 $php = escapeshellarg(PHP_BINARY);
 $run("{$php} bin/cms install --config=" . escapeshellarg($site . '/install.json') . ' --no-interaction');
 // The development upload policy, so the upload form is part of the accessibility sweep.
@@ -94,8 +96,9 @@ $run("{$php} bin/cms user:create writer@example.test --name='Rami Writer' --role
 $run("{$php} bin/cms user:create reviewer@example.test --name='Lina Reviewer' --role=editor --locale=en --password-env=E2E_ADMIN_PASSWORD --no-interaction");
 $run("{$php} bin/cms plugin:install workflows --no-interaction");
 $run("{$php} bin/cms plugin:activate workflows --no-interaction");
-// The events, jobs, directory and documents modules, for specs/events-jobs.spec.js, specs/directory.spec.js and specs/documents.spec.js.
-foreach (['events', 'jobs', 'directory', 'documents'] as $module) {
+// The events, jobs, directory, documents and advanced SEO modules, for specs/events-jobs.spec.js,
+// specs/directory.spec.js, specs/documents.spec.js and specs/advanced-seo.spec.js.
+foreach (['events', 'jobs', 'directory', 'documents', 'advanced-seo'] as $module) {
     $run("{$php} bin/cms plugin:install {$module} --no-interaction");
     $run("{$php} bin/cms plugin:activate {$module} --no-interaction");
 }

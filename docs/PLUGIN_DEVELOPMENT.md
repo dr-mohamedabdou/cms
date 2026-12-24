@@ -61,7 +61,7 @@ The plugin folder is outside the web root, so its PHP files cannot be requested 
 |---|---|
 | `database` | Own tables through `$context->database()` and migrations (§7) |
 | `content.types` | `$context->contentModel()`: own content types, taxonomies and field groups (`defineFieldGroup()`, ADR-038; a plugin's groups apply to its own types only) |
-| `content.read` / `content.write` | `$context->content()`: items in the REST API representation, still subject to the acting user's permissions; with `content.read` also `types()`, `outline()` (§6b), `tree()` and `terms()` (§11) |
+| `content.read` / `content.write` | `$context->content()`: items in the REST API representation, still subject to the acting user's permissions; with `content.read` also `types()`, `outline()` (§6b), `tree()` and `terms()` (§11), `live()` and `resolvePath()` (§12) |
 | `blocks` / `fields` | `$registrar->block()`, `$registrar->pattern()` and `$registrar->field()` (§6) |
 | `routes.public` / `routes.api` | Public routes under `/{slug}…`, REST routes under `/api/v1/ext/{slug}…`; `routes.public` also grants `$context->visitor()` |
 | `admin.pages` | Admin pages under `/admin/ext/{slug}…` and admin menu entries |
@@ -76,6 +76,7 @@ The plugin folder is outside the web root, so its PHP files cannot be requested 
 | `workflow.guard` | `$registrar->transitionGuard()`: allow, refuse or hold content workflow steps (§6b, since Phase 16) |
 | `notifications` | `$context->notifications()`: admin notifications to users, optionally by e-mail (§6b, since Phase 16) |
 | `reports` | `$registrar->report()`: a report under *Reports*, with the core's screen, chart, exports and audit (§6c, since Phase 17) |
+| `redirects.manage` | `$context->redirects()`: list, look up and create the site's redirects through the core redirects manager, as the acting user, who needs the `redirects.manage` permission (§12, since Phase 22) |
 | `media.read` | `$context->media()->find($uuid, $language)`: a **public** media item's `kind`, `extension`, `mime`, `size`, absolute `url`, `title`, `alt`, `width` and `height`; private and unknown items give `null` (§11, since Phase 21) |
 
 Administrators review the requested capabilities at activation and grant them as a whole. A method that needs a capability the plugin does not hold throws `CapabilityNotGrantedException`. **These are API boundaries, not a sandbox** (SECURITY.md §8.1).
@@ -182,8 +183,10 @@ Events are delivered after the core has made the change, as `Cms\Extension\Api\E
 | Filter (`Filters::…`) | Value and arguments |
 |---|---|
 | `sitemap.entries` | List of `{loc, lastmod, alternates}`; argument: the language. Entries must be URLs of this site. |
+| `sitemap.exclude` | A list of item UUIDs to leave out of the sitemaps in every language (at most 1,000 are used; anything that is not a UUID is ignored); no arguments (ADR-041). Only items leave: the home page and archives stay. |
 | `api.content.resource` | The REST representation of an item (array) |
 | `content.render.blocks` | The blocks about to be rendered (the stored block array); arguments: the language, and the item (`{uuid, type, language}`) when the blocks are the body of the item whose page is shown, otherwise `null` (ADR-038). Blocks a plugin adds are rendered by their block types, like stored blocks. |
+| `seo.head` | `{canonical, robots: {noindex, nofollow}}` for an item's page, `canonical` absolute; argument: the item (`{uuid, type, language, url}`). A plugin may set `canonical` to another absolute `http(s)` address (anything else is ignored and logged; `og:url` follows it and the page then lists no `hreflang` alternates) and may set `noindex` or `nofollow` to `true`; it cannot turn either off (ADR-041). |
 | `seo.structured_data` | The schema.org nodes of an item's page (a list of arrays, after the core's breadcrumbs and article); argument: the item (`{uuid, type, language, url}`, `url` absolute). Values that are not nodes are dropped; `seo_head()` prints the graph escaped (ADR-038). |
 
 A filter handler receives the value, the plugin's `PluginContext`, then the arguments: `blocks(array $blocks, PluginContext $context, string $language, ?array $item)`.
@@ -530,3 +533,15 @@ $policies = $context->content()->query('document', 'en', ['taxonomy:document_cat
 **Keeping a field out of search.** A field whose `config` has `"search": false` is not added to the site search index (ADR-039), for values such as contact details that a site may choose to hide.
 
 The first-party `events`, `jobs`, `directory` and `documents` modules (`extensions/plugins/events/`, `extensions/plugins/jobs/`, `extensions/plugins/directory/`, `extensions/plugins/documents/`) are worked examples: a content type with field groups and archive views (THEME_DEVELOPMENT.md), blocks that call `query()`, the `content.render.blocks` and `seo.structured_data` filters, the `theme.card_meta` hook, a transition guard (`events`) and a public route that returns iCalendar files. `directory` adds a hierarchical type read with `tree()`, a people block with a GET search form (`visitor()->query()`, `query()` with `$search`), an `api.content.resource` filter that removes hidden fields, and a stylesheet linked from the `theme.head` hook. `documents` adds a hierarchical taxonomy, a library block whose search form filters by category (with `terms()` and `taxonomy:`), year and status, and download links labelled through `media()`.
+
+## 12. SEO: live items, addresses, redirects and canonical addresses (ADR-041)
+
+**Live items.** `$context->content()->live($uuid)` (capability `content.read`) returns an item as visitors see it, in the content API representation with its published revision, whoever acts, or `null` when it is not live and public (a draft, scheduled, restricted, trashed or unknown item). `find()` follows the acting user's permissions and shows an editor the current revision; use `live()` to judge what the public site shows. Listings (`latest()`, `query()`, `tree()`) always show the published revision.
+
+**Resolving an address.** `resolvePath($path)` says what a site path leads to, as the public site would serve it, without counting a redirect's hit: `status` is `ok` (a live page, an archive or a route), `redirect` (with `target`), `gone` (a 410 redirect), `unavailable` (an item that is not live and public, with its UUID in `item`) or `missing`. The query and fragment are ignored.
+
+**Redirects.** `$context->redirects()` (capability `redirects.manage`) returns `RedirectAccess`: `list($offset, $limit)` (oldest first, at most 500 a call, with the `total`), `exists($source)`, `create($source, $target, $status)` and `createMany($rows)`. Everything goes through the core redirects manager: the acting user needs the `redirects.manage` permission, and the core's validation, loop protection and audit entry apply. `createMany()` takes at most 1,000 rows and is all or none: rows are checked against the stored redirects and the rows before them, and when any is refused nothing is stored or audited and the `ValidationException`'s keys are `{row index}.{field}`. Use it for imports: the audit log keeps its entries even when a surrounding transaction rolls back, so creating rows one by one inside your own transaction would leave entries for redirects that were never kept.
+
+**Canonical addresses and sitemaps.** The `seo.head` filter (§5) moves an item page's canonical address and adds robots restrictions; `sitemap.exclude` leaves items out of the sitemaps, for instance pages whose canonical address is elsewhere.
+
+The first-party `advanced-seo` module (`extensions/plugins/advanced-seo/`) is the worked example: an audit kept current by content event listeners and completed by an hourly task that works in chunks within a time budget, a report with two tables, canonical addresses through `seo.head` and `sitemap.exclude`, a CSV import through `createMany()`, a `theme.head` hook that prints escaped meta tags, and a block whose questions become `FAQPage` structured data.

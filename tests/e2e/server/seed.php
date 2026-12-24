@@ -218,6 +218,24 @@ $publish($content->save($translation->uuid, ['revision' => $translation->revisio
     ['type' => 'documents/library', 'attrs' => ['count' => 20, 'include_old' => true]],
 ]]));
 
+// Pages for specs/advanced-seo.spec.js (ADR-041): questions as FAQ blocks,
+// in English and Arabic, and a page the SEO audit finds problems on.
+$faq = static fn(string $question, string $answer): array => ['type' => 'advanced_seo/faq', 'attrs' => ['question' => $question, 'answer' => $answer, 'level' => '3']];
+$questions = $publish($content->create('page', 'en', ['title' => 'Frequently asked questions', 'slug' => 'questions', 'seo' => ['description' => 'Answers to the questions residents ask most about permits, fees and opening hours.'], 'blocks' => [
+    $heading('Permits'),
+    $faq('How long does a permit take?', 'Usually **ten** working days. See the [contact](/contact) page for urgent cases.'),
+    $faq('Can I apply online?', 'Yes, for most permits.'),
+]]));
+$translation = $content->translate($questions->uuid, 'ar');
+$publish($content->save($translation->uuid, ['revision' => $translation->revisionCount, 'title' => 'الأسئلة الشائعة', 'slug' => 'الأسئلة-الشائعة', 'blocks' => [
+    $heading('التصاريح'),
+    $faq('كم يستغرق إصدار التصريح؟', 'عادةً **عشرة** أيام عمل.'),
+    $faq('هل يمكنني التقديم عبر الإنترنت؟', 'نعم، لمعظم التصاريح.'),
+]]));
+$publish($content->create('page', 'en', ['title' => 'Hi', 'slug' => 'seo-sample', 'blocks' => [
+    $paragraph('Read the [old guide](/retired-guide) first.'),
+]]));
+
 $redirects = $app->make(RedirectService::class);
 $redirects->create(['source' => '/old-about', 'target' => '/about', 'status' => '301']);
 $redirects->create(['source' => '/old-notices', 'status' => '410']);
