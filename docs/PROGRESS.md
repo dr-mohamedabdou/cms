@@ -5,8 +5,9 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-24_
 
 ## Current phase
-**Phase 24 (Release 2): University module. Approved on 2026-12-24. The next phase is not chosen yet.**
+**Phase 25 (Release 2): Plugin marketplace architecture. Scope proposed; waiting for the owner to start building.**
 - Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, Phases 10, 11 and 12 on 2026-12-13, Phases 13, 14, 15 and 16 on 2026-12-21, Phases 17, 18, 19 and 20 on 2026-12-23, and Phases 21, 22, 23 and 24 on 2026-12-24 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
+- Phase 25 scope, choices and exit criteria: [ADR-044](DECISIONS.md#adr-044-phase-25-plugin-marketplace-architecture-scope-and-implementation-choices). The owner approved Phase 24 and chose the plugin marketplace architecture on 2026-12-24: a signed registry format with vendor keys vouched for by a pinned registry key, a review tool for registry operators, and an update feed on each site with in-place updates, yanked versions and advisories, all working offline. No hosted service and no project-held keys.
 - Phase 24 scope, choices and exit criteria: [ADR-043](DECISIONS.md#adr-043-phase-24-university-module-scope-and-implementation-choices). The owner approved Phase 23 and chose the university module on 2026-12-24: one first-party module with a programme catalogue (level, academic unit, duration, credits, modes, languages, requirements, tuition, intakes and deadlines), courses with prerequisites and study plans, a programme finder, an application deadlines block, and `EducationalOccupationalProgram` and `Course` structured data.
 - Phase 23 scope, choices and exit criteria: [ADR-042](DECISIONS.md#adr-042-phase-23-government-portal-scope-and-implementation-choices). The owner approved Phase 22 and chose the government portal on 2026-12-24: one first-party module with a structured service catalogue (steps, documents, fees, processing time, channels), a service finder, tenders with date-driven status, a "Was this page helpful?" form with a report and no personal data, and `GovernmentService` structured data.
 - Phase 22 scope, choices and exit criteria: [ADR-041](DECISIONS.md#adr-041-phase-22-advanced-seo-scope-and-implementation-choices). The owner approved Phase 21 and chose advanced SEO on 2026-12-24: one first-party module with an SEO audit kept current by content events and a daily task (shown as a report), canonical overrides, redirect import and export, verification codes and an FAQ block, with a `seo.head` filter and redirect access added to the plugin API.
@@ -48,6 +49,23 @@ _Last updated: 2026-12-24_
 | 22. Advanced SEO (Release 2) | Approved | ADR-041. See the Phase 22 checklist |
 | 23. Government portal (Release 2) | Approved | ADR-042. See the Phase 23 checklist |
 | 24. University module (Release 2) | Approved | ADR-043. See the Phase 24 checklist |
+| 25. Plugin marketplace architecture (Release 2) | Not started | Scope proposed in ADR-044. See the Phase 25 checklist |
+
+## Phase 25 checklist
+
+| Item | Status | Evidence |
+|---|---|---|
+| ADR-044 scope | Done | DECISIONS.md |
+| Registry format, schema and `docs/MARKETPLACE.md` | Not started | |
+| Review tool and its sample corpus | Not started | |
+| Vendor and registry key, signing and registry tools | Not started | |
+| Site: registries config, index fetch and import, verification, serial | Not started | |
+| Site: updates, browse, yanked versions and advisories (admin, dashboard, health) | Not started | |
+| Site: install and in-place update with rollback (CLI and admin) | Not started | |
+| Tests, E2E | Not started | |
+| Documentation | Not started | |
+| Exit criteria 1 to 6 (ADR-044) | Not met | |
+| Owner approval | Pending | |
 
 ## Phase 24 checklist
 
