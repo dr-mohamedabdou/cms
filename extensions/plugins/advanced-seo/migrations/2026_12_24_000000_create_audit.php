@@ -41,8 +41,12 @@ return new class extends PluginMigration {
             $table->string('severity', 16);
             $table->string('detail', 500)->default('');
             $table->index(['item']);
-            $table->index(['severity', 'kind']);
-            $table->index(['severity', 'language', 'type']);
+            // In the report's order (finding, title), so a page of it reads
+            // only its own rows, with or without the filters.
+            $table->index(['severity', 'kind', 'title', 'id']);
+            $table->index(['severity', 'language', 'type', 'kind', 'title', 'id']);
+            $table->index(['severity', 'language', 'kind', 'title', 'id']);
+            $table->index(['severity', 'type', 'kind', 'title', 'id']);
         });
         $schema->create('links', function (Table $table): void {
             $table->id();
