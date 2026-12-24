@@ -5,8 +5,9 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-24_
 
 ## Current phase
-**Phase 22 (Release 2): Advanced SEO. Approved on 2026-12-24.** The next Release 2 phase waits for the owner's choice.
+**Phase 23 (Release 2): Government portal. Scope proposed; waiting for the owner to start building.**
 - Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, Phases 10, 11 and 12 on 2026-12-13, Phases 13, 14, 15 and 16 on 2026-12-21, Phases 17, 18, 19 and 20 on 2026-12-23, and Phases 21 and 22 on 2026-12-24 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
+- Phase 23 scope, choices and exit criteria: [ADR-042](DECISIONS.md#adr-042-phase-23-government-portal-scope-and-implementation-choices). The owner approved Phase 22 and chose the government portal on 2026-12-24: one first-party module with a structured service catalogue (steps, documents, fees, processing time, channels), a service finder, tenders with date-driven status, a "Was this page helpful?" form with a report and no personal data, and `GovernmentService` structured data.
 - Phase 22 scope, choices and exit criteria: [ADR-041](DECISIONS.md#adr-041-phase-22-advanced-seo-scope-and-implementation-choices). The owner approved Phase 21 and chose advanced SEO on 2026-12-24: one first-party module with an SEO audit kept current by content events and a daily task (shown as a report), canonical overrides, redirect import and export, verification codes and an FAQ block, with a `seo.head` filter and redirect access added to the plugin API.
 - Phase 21 scope, choices and exit criteria: [ADR-040](DECISIONS.md#adr-040-phase-21-document-management-scope-and-implementation-choices). The owner approved Phase 20 and chose document management on 2026-12-23: one first-party module with documents as a content type (reference, issue date, version, status and replacement), a filterable library block, with term listing, filtering by term and read-only public media added to the plugin API.
 - Phase 20 scope, choices and exit criteria: [ADR-039](DECISIONS.md#adr-039-phase-20-staff-directory-and-organization-chart-scope-and-implementation-choices). The owner approved Phase 19 and chose the staff directory and organization chart on 2026-12-23: one first-party module with people and departments as content types, a searchable people block and an organization chart, with GET input for blocks, text search in `query()` and public trees added to the plugin API.
@@ -44,6 +45,23 @@ _Last updated: 2026-12-24_
 | 20. Staff directory and organization chart (Release 2) | Approved | ADR-039. See the Phase 20 checklist |
 | 21. Document management (Release 2) | Approved | ADR-040. See the Phase 21 checklist |
 | 22. Advanced SEO (Release 2) | Approved | ADR-041. See the Phase 22 checklist |
+| 23. Government portal (Release 2) | Not started | Scope proposed in ADR-042. See the Phase 23 checklist |
+
+## Phase 23 checklist
+
+| Item | Status | Evidence |
+|---|---|---|
+| ADR-042 scope | Done | DECISIONS.md |
+| Service catalogue: type, taxonomies, fields, details block, structured data | Not started | |
+| Service finder block | Not started | |
+| Tenders: type, status from dates, block, card meta | Not started | |
+| Feedback form, report and pruning | Not started | |
+| Settings | Not started | |
+| Starter pack | Not started | |
+| Tests, E2E, performance | Not started | |
+| Documentation | Not started | |
+| Exit criteria 1 to 5 (ADR-042) | Not met | |
+| Owner approval | Pending | |
 
 ## Phase 22 checklist
 
