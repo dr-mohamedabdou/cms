@@ -12,6 +12,7 @@ test('an editor sees an Arabic admin limited to their permissions', async ({ pag
     await expect(page.locator('#admin-nav a')).toHaveCount(18);
     await expect(page.locator('#admin-nav a[href="/admin/reports/government-feedback"]')).toHaveCount(1);
     await expect(page.locator('#admin-nav a[href="/admin/ext/government"]')).toHaveCount(0);
+    await expect(page.locator('#admin-nav a[href="/admin/ext/university"]')).toHaveCount(0);
     await expect(page.locator('#admin-nav a[href="/admin/reports/advanced_seo-seo_audit"]')).toHaveCount(1);
     await expect(page.locator('#admin-nav a[href="/admin/ext/advanced-seo/redirects"]')).toHaveCount(1);
     await expect(page.locator('#admin-nav a[href="/admin/ext/advanced-seo/canonicals"]')).toHaveCount(0);

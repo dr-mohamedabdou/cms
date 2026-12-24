@@ -961,6 +961,14 @@ Format: context → decision → consequences. The status is one of **Proposed**
   3. Authorization: every module route declares its permission, the module has its own authorization matrix, and the settings refuse users without `university.manage`.
   4. Accessibility: keyboard E2E with axe-core in Arabic and English on a programme page with its study plan, the finder without JavaScript, the deadlines block and a course page, at 320 px.
   5. The module uses only the public API, and the core-only job passes without it. The starter pack applies cleanly with and without the module, and activating the module on a site with the old pack's `program` type works. ADMIN_GUIDE, PLUGIN_DEVELOPMENT (if the API changes) and CHANGELOG are updated, and CI is green.
+- **Amendments while building (2026-12-24):**
+  - **A duration in semesters has no `timeToComplete`.** Years give `PnY` and months `PnM`; a semester's length differs between universities, so ISO 8601 cannot state it exactly. The page still shows "8 semesters".
+  - **The study plan shows live courses only**, at most 120 per plan, each looked up with `live()`; a draft or restricted course is left out, and a period without live courses says so. With 120 courses the page takes about 170 ms uncached, within the budget, so no batch lookup was added to the public API.
+  - **Programme cards read the item's terms.** A theme's list entry carries fields but not terms, so the card hook looks the programme up with `live()` for its level.
+  - **Shared fields.** Code, duration, credits, modes, languages, intakes, deadline, the application link, e-mail and telephone are not translatable: every translation shares them, so a translation saved without them empties them for all.
+  - **Reserved addresses.** The programme archive is `/programme` and the course archive `/courses` (Arabic `/المقررات`); no page may use those slugs. The pack's *Programmes* page is `/study` (Arabic `/الدراسة`).
+  - **A starter-pack date for date fields.** `{"$day": "+60 days"}` gives a calendar date (`YYYY-MM-DD`) counted from the day the pack is applied, since `$date` gives a date and time and date fields refuse a time. The pack uses it so its sample deadlines stay ahead (one has passed on purpose).
+  - **No plugin tables.** The module stores everything as content, fields and terms; its settings are the plugin settings.
 - **Consequences:** a university site gets a programme catalogue that prospective students can filter and search engines can read, study plans built from real course pages, and deadlines that stop showing once they pass. Sites built from the old pack must move their programmes to the new type by hand or keep the old type; the module does not convert content. With this phase every module on the Release 2 list is built; the plugin marketplace architecture remains.
 
 ## Approval record

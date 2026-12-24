@@ -291,6 +291,61 @@ $publish($content->create('page', 'en', ['title' => 'Tenders and bids', 'slug' =
     ['type' => 'government/tenders', 'attrs' => ['show' => 'closed']],
 ]]));
 
+// Programmes and courses for specs/university.spec.js (ADR-043): a faculty
+// with a department, two levels, four courses, three programmes (one with a
+// passed deadline, one in Arabic too), and a Study page with the deadlines
+// and the finder.
+$engineering = $terms->create('academic_unit', 'en', ['name' => 'Faculty of Engineering', 'slug' => 'engineering']);
+$civilDept = $terms->create('academic_unit', 'en', ['name' => 'Civil Engineering', 'slug' => 'civil', 'parent' => $engineering->uuid]);
+$businessUnit = $terms->create('academic_unit', 'en', ['name' => 'Faculty of Business', 'slug' => 'business']);
+$bachelor = $terms->create('study_level', 'en', ['name' => 'Bachelor', 'slug' => 'bachelor']);
+$master = $terms->create('study_level', 'en', ['name' => 'Master', 'slug' => 'master']);
+$engineeringAr = $terms->create('academic_unit', 'ar', ['name' => 'كلية الهندسة', 'slug' => 'الهندسة'], $engineering->uuid);
+$bachelorAr = $terms->create('study_level', 'ar', ['name' => 'البكالوريوس', 'slug' => 'البكالوريوس'], $bachelor->uuid);
+$course = static fn(string $title, string $slug, array $fields): ContentItem => $publish($content->create('uni_course', 'en', ['title' => $title, 'slug' => $slug, 'fields' => $fields]));
+$calculus = $course('Calculus I', 'calculus-1', ['code' => 'MATH 101', 'credits' => 3, 'lecture_hours' => 3]);
+$statics = $course('Statics', 'statics', ['code' => 'CE 201', 'credits' => 3, 'lecture_hours' => 2, 'practical_hours' => 2, 'prerequisites' => [$calculus->uuid]]);
+$accounting = $course('Managerial Accounting', 'managerial-accounting', ['code' => 'MBA 501', 'credits' => 3]);
+$strategy = $course('Strategic Management', 'strategic-management', ['code' => 'MBA 502', 'credits' => 3, 'prerequisites' => [$accounting->uuid]]);
+$date = static fn(string $modify): string => (new DateTimeImmutable('today', new DateTimeZone('UTC')))->modify($modify)->format('Y-m-d');
+$programme = static fn(string $title, string $slug, string $excerpt, array $fields, array $terms): ContentItem => $publish($content->create('uni_programme', 'en', ['title' => $title, 'slug' => $slug, 'excerpt' => $excerpt, 'fields' => $fields, 'terms' => $terms]));
+$civilProgramme = $programme('BSc Civil Engineering', 'civil-engineering', 'Design the infrastructure of tomorrow.', [
+    'code' => 'BSC-CE', 'award' => 'Bachelor of Science in Civil Engineering', 'duration' => 4, 'duration_unit' => 'years', 'credits' => 136,
+    'modes' => ['full_time'], 'languages' => ['en'], 'intakes' => ['09'], 'deadline' => $date('+40 days'),
+    'requirements' => [['requirement' => 'Secondary school certificate', 'note' => 'Science stream']],
+    'outcomes' => [['outcome' => 'Site engineer']],
+    'tuition' => [['label' => 'Tuition', 'amount' => 1200, 'period' => 'credit']],
+    'apply_url' => 'https://apply.example.edu/civil', 'email' => 'admissions@example.edu',
+    'study_plan' => [['period' => 'Year 1', 'courses' => [$calculus->uuid]], ['period' => 'Year 2', 'courses' => [$statics->uuid]]],
+], ['academic_unit' => [$civilDept->uuid], 'study_level' => [$bachelor->uuid]]);
+$programme('Master of Business Administration', 'mba', 'An evening programme for working professionals.', [
+    'code' => 'MBA', 'award' => 'Master of Business Administration', 'duration' => 2, 'duration_unit' => 'years', 'credits' => 42,
+    'modes' => ['evening', 'part_time'], 'languages' => ['en', 'ar'], 'intakes' => ['01', '09'], 'deadline' => $date('+20 days'),
+    'apply_url' => 'https://apply.example.edu/mba',
+    'study_plan' => [['period' => 'Semester 1', 'courses' => [$accounting->uuid]], ['period' => 'Semester 2', 'courses' => [$strategy->uuid]]],
+], ['academic_unit' => [$businessUnit->uuid], 'study_level' => [$master->uuid]]);
+$programme('BSc Surveying', 'surveying', 'Measure and map the land.', [
+    'code' => 'BSC-SV', 'duration' => 8, 'duration_unit' => 'semesters', 'modes' => ['full_time'], 'languages' => ['ar'], 'deadline' => $date('-5 days'),
+    'apply_url' => 'https://apply.example.edu/surveying',
+], ['academic_unit' => [$engineering->uuid], 'study_level' => [$bachelor->uuid]]);
+$translation = $content->translate($civilProgramme->uuid, 'ar');
+$publish($content->save($translation->uuid, ['revision' => $translation->revisionCount, 'title' => 'بكالوريوس الهندسة المدنية', 'slug' => 'الهندسة-المدنية', 'excerpt' => 'صمّم البنية التحتية للمستقبل.', 'fields' => [
+    'code' => 'BSC-CE', 'award' => 'بكالوريوس العلوم في الهندسة المدنية', 'duration' => 4, 'duration_unit' => 'years', 'credits' => 136,
+    // The values every translation shares are sent again, or this save would empty them.
+    'modes' => ['full_time'], 'languages' => ['en'], 'intakes' => ['09'], 'deadline' => $date('+40 days'),
+    'apply_url' => 'https://apply.example.edu/civil', 'email' => 'admissions@example.edu',
+    'study_plan' => [['period' => 'السنة الأولى', 'courses' => [$calculus->uuid]]],
+], 'terms' => ['academic_unit' => [$engineeringAr->uuid], 'study_level' => [$bachelorAr->uuid]]]));
+$studyBlocks = static fn(string $deadlines, string $find): array => [
+    $heading($deadlines),
+    ['type' => 'university/deadlines', 'attrs' => ['count' => 5]],
+    $heading($find),
+    ['type' => 'university/programme_finder', 'attrs' => ['count' => 20]],
+];
+$study = $publish($content->create('page', 'en', ['title' => 'Study', 'slug' => 'study', 'blocks' => $studyBlocks('Application deadlines', 'Find a programme')]));
+$translation = $content->translate($study->uuid, 'ar');
+$publish($content->save($translation->uuid, ['revision' => $translation->revisionCount, 'title' => 'الدراسة', 'slug' => 'الدراسة', 'blocks' => $studyBlocks('مواعيد التقديم', 'ابحث عن برنامج')]));
+
 $redirects = $app->make(RedirectService::class);
 $redirects->create(['source' => '/old-about', 'target' => '/about', 'status' => '301']);
 $redirects->create(['source' => '/old-notices', 'status' => '410']);

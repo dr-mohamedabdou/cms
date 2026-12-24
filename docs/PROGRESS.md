@@ -5,7 +5,7 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-24_
 
 ## Current phase
-**Phase 24 (Release 2): University module. Scope proposed; waiting for the owner to start building.**
+**Phase 24 (Release 2): University module. In progress: built and tested locally; CI pending.**
 - Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, Phases 10, 11 and 12 on 2026-12-13, Phases 13, 14, 15 and 16 on 2026-12-21, Phases 17, 18, 19 and 20 on 2026-12-23, and Phases 21, 22 and 23 on 2026-12-24 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
 - Phase 24 scope, choices and exit criteria: [ADR-043](DECISIONS.md#adr-043-phase-24-university-module-scope-and-implementation-choices). The owner approved Phase 23 and chose the university module on 2026-12-24: one first-party module with a programme catalogue (level, academic unit, duration, credits, modes, languages, requirements, tuition, intakes and deadlines), courses with prerequisites and study plans, a programme finder, an application deadlines block, and `EducationalOccupationalProgram` and `Course` structured data.
 - Phase 23 scope, choices and exit criteria: [ADR-042](DECISIONS.md#adr-042-phase-23-government-portal-scope-and-implementation-choices). The owner approved Phase 22 and chose the government portal on 2026-12-24: one first-party module with a structured service catalogue (steps, documents, fees, processing time, channels), a service finder, tenders with date-driven status, a "Was this page helpful?" form with a report and no personal data, and `GovernmentService` structured data.
@@ -47,22 +47,22 @@ _Last updated: 2026-12-24_
 | 21. Document management (Release 2) | Approved | ADR-040. See the Phase 21 checklist |
 | 22. Advanced SEO (Release 2) | Approved | ADR-041. See the Phase 22 checklist |
 | 23. Government portal (Release 2) | Approved | ADR-042. See the Phase 23 checklist |
-| 24. University module (Release 2) | Not started | Scope proposed in ADR-043. See the Phase 24 checklist |
+| 24. University module (Release 2) | In progress | ADR-043. See the Phase 24 checklist |
 
 ## Phase 24 checklist
 
 | Item | Status | Evidence |
 |---|---|---|
-| ADR-043 scope | Done | DECISIONS.md |
-| Programme catalogue: type, taxonomies, fields, details block, structured data | Not started | |
-| Courses and study plans | Not started | |
-| Programme finder block | Not started | |
-| Application deadlines block and card meta | Not started | |
-| Settings | Not started | |
-| Starter pack (and the engine tests that used its own type) | Not started | |
-| Tests, E2E, performance | Not started | |
-| Documentation | Not started | |
-| Exit criteria 1 to 5 (ADR-043) | Not met | |
+| ADR-043 scope | Done | DECISIONS.md, with the amendments made while building |
+| Programme catalogue: type, taxonomies, fields, details block, structured data | Done | `extensions/plugins/university/` (`Schema`, `ProgrammeView`, `Display`, `university/programme_details`): `uni_programme` at `/programme` (Arabic `/برنامج`), `academic_unit` (tree), `study_level`, `uni_programme_details`; `EducationalOccupationalProgram` with tuition as offers. `UniversityModuleTest` |
+| Courses and study plans | Done | `CourseView`, `university/course_details` and `university/study_plan` (live courses only, at most 120, a total per period); `uni_course` at `/courses` with prerequisites; `Course` structured data. `UniversityModuleTest` |
+| Programme finder block | Done | `Finder`, `university/programme_finder`: code first, text, unit with its sub-units, level, mode, language, paging, ignored bad input, no drafts or restricted items. `UniversityModuleTest`, `specs/university.spec.js` (without JavaScript) |
+| Application deadlines block and card meta | Done | `Deadlines`, `university/deadlines` (today or later, soonest first, by level); closed programmes lose the apply link; card meta for programmes and courses. `UniversityModuleTest` (with the clock moved on) |
+| Settings | Done | `Admin\SettingsPage` (`university.manage`): currency, whether tuition is shown. `UniversityModuleTest`, `UniversityAuthorizationTest`, the module's kit tests (4) |
+| Starter pack (and the engine tests that used its own type) | Done | university: programmes moved to `uni_programme` with study plans, six courses, faculties with a department, levels, a *Programmes* page at `/study` and its menu item; the pack's `program` type, `faculty` taxonomy and field group removed. `{"$day": "+N days"}` for date fields (`PackState`, `PackReferences`). `University\StarterPackSamplesTest` (with the module; beside the old pack's type), `ShippedPacksTest`, `StarterPackEngineTest` (its first test now writes its own pack) |
+| Tests, E2E, performance | In progress | `UniversityPerformanceTest` (`performance` group, 5,000 programmes, 20,000 courses, 200 units) locally: finder pages 14 to 88 ms, deadlines 65 ms, a programme with 120 courses 173 ms, a course 11 ms, all of 250. E2E: `specs/university.spec.js` (3 tests) passes locally; settings in the admin sweep, the editor's menu. CI not yet run |
+| Documentation | Done | ADR-043 amendments; ADMIN_GUIDE §9j; PLUGIN_DEVELOPMENT §9 (`$day`); CHANGELOG; CLAUDE.md |
+| Exit criteria 1 to 5 (ADR-043) | Not met | Waiting for CI |
 | Owner approval | Pending | |
 
 ## Phase 23 checklist

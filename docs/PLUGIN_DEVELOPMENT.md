@@ -451,7 +451,7 @@ A content item:
 
 Blocks use the stored block format: `{"type": "paragraph", "attrs": {"text": "…"}}`. `status` is `published` (the default) or `draft`.
 
-Content for a module's type names the module with `"plugin": "events"` (ADR-038). When that plugin is not active the item is skipped and the report notes it once, so the pack still applies. Only entries of the same plugin may reference such an item (a department's parent, a person's department, ADR-039), since they are skipped together; a core entry or another plugin's entry may not. A field value may be a date counted from the day the pack is applied, in the site's time zone, `{"$date": "+21 days 10:00"}` (`+` or `-`, up to 999 days, an optional 24-hour time), so sample events stay in the future.
+Content for a module's type names the module with `"plugin": "events"` (ADR-038). When that plugin is not active the item is skipped and the report notes it once, so the pack still applies. Only entries of the same plugin may reference such an item (a department's parent, a person's department, ADR-039), since they are skipped together; a core entry or another plugin's entry may not. A field value may be a date counted from the day the pack is applied, in the site's time zone, `{"$date": "+21 days 10:00"}` (`+` or `-`, up to 999 days, an optional 24-hour time), so sample events stay in the future. A date field takes a calendar date instead, `{"$day": "+60 days"}` (`YYYY-MM-DD`, ADR-043).
 
 A term in `terms` may name a plugin in the same way (ADR-040), for the categories of a module's own taxonomy: it is skipped when the plugin is not active, and only that plugin's terms (as parent) and entries may refer to it.
 

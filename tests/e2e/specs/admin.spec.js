@@ -67,6 +67,7 @@ const SCREENS = [
     '/admin/ext/directory',
     '/admin/ext/documents',
     '/admin/ext/government',
+    '/admin/ext/university',
     '/admin/ext/advanced-seo',
     '/admin/ext/advanced-seo/canonicals',
     '/admin/ext/advanced-seo/redirects',
