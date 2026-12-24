@@ -59,7 +59,7 @@ final class StarterPackSamplesTest extends ExtensionTestCase
         self::assertStringContainsString('https://services.example.gov/business-licence', $service);
         $arabic = $this->html('/ar/' . rawurlencode('خدمة') . '/' . rawurlencode('تجديد-الهوية'));
         self::assertStringContainsString('بطاقة الهوية الحالية', $arabic);
-        self::assertStringContainsString('٣ أيام عمل', $arabic);
+        self::assertMatchesRegularExpression('/[3٣] أيام عمل/u', $arabic, 'The digit follows the ICU version.');
 
         $tenders = $this->html('/tenders-and-bids');
         $open = strpos($tenders, 'Maintenance of municipal roads');
