@@ -246,6 +246,7 @@ interface Cms\Extension\Api\ContentAccess
     public function find(string $uuid): ?array
     public function latest(string $type, string $language, int $limit = 10): array
     public function live(string $uuid): ?array
+    public function liveMany(array $uuids): array
     public function outline(string $type, string $language, int $limit = 200): array
     public function query(string $type, string $language, array $where = [], string $sort = '-published', int $limit = 10, int $offset = 0, string $search = ''): array
     public function resolvePath(string $path): array

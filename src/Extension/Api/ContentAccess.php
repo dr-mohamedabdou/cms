@@ -31,6 +31,20 @@ interface ContentAccess
     public function live(string $uuid): ?array;
 
     /**
+     * Several live, public items as visitors see them, in one lookup
+     * (ADR-043): at most 200 UUIDs, keyed by UUID in the order asked. Items
+     * that are unknown or not live and public are left out, as live() would
+     * return null for them.
+     *
+     * @param list<string> $uuids
+     *
+     * @return array<string, array<string, mixed>>
+     *
+     * @throws \InvalidArgumentException when more than 200 UUIDs are given
+     */
+    public function liveMany(array $uuids): array;
+
+    /**
      * What a site path (as written in content, such as "/about" or
      * "/ar/عن?x=1#top"; the query and fragment are ignored) leads to on the
      * public site (ADR-041), without counting redirect hits: "status" is

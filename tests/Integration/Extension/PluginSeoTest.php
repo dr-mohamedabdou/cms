@@ -175,6 +175,14 @@ final class PluginSeoTest extends ExtensionTestCase
         $draft = $this->page('Draft', 'en', ['slug' => 'draft'])->uuid;
         self::assertNull($gateway->live($draft));
         self::assertNull($gateway->live('not-a-uuid'));
+
+        // liveMany() (ADR-043): one lookup, keyed in the order asked, with what live() would return null for left out.
+        $about = $this->publish('about');
+        $many = $gateway->liveMany([$about, $draft, 'not-a-uuid', $page]);
+        self::assertSame([$about, $page], array_keys($many));
+        self::assertSame('Policy', $many[$page]['title'] ?? null, 'The published revision, not the draft change.');
+        self::assertEquals($gateway->live($about), $many[$about], 'The same view as live() gives.');
+        self::assertSame([], $gateway->liveMany([]));
     }
 
     public function testPathsAreResolvedAsThePublicSiteWouldServeThem(): void

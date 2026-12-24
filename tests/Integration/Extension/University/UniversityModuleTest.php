@@ -314,6 +314,16 @@ final class UniversityModuleTest extends ExtensionTestCase
         self::assertSame(403, $editor->get('/admin/ext/university')->getStatusCode());
     }
 
+    public function testLiveManyTakesAtMost200Uuids(): void
+    {
+        $content = $this->service(\Cms\Extension\Runtime\PluginRuntime::class)->context('university')->content();
+        $course = $this->course('Calculus I', ['code' => 'MATH 101']);
+        self::assertSame([$course], array_keys($content->liveMany([strtoupper($course), $course])), 'UUIDs are matched without case, once each.');
+
+        $this->expectException(\InvalidArgumentException::class);
+        $content->liveMany(array_fill(0, 201, $course));
+    }
+
     /**
      * @param array<string, mixed> $values
      */

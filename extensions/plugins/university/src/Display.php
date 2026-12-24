@@ -106,7 +106,14 @@ final class Display
         $programme = ProgrammeView::from($item);
         $language = self::language($context, $language ?? $programme->language);
         $t = new Texts($context, $language);
-        $content = $context->content();
+        // One lookup for the plan's courses: the first 200 distinct ones are enough for the 120 shown.
+        $uuids = [];
+        foreach ($programme->plan as $row) {
+            foreach ($row['courses'] as $courseUuid) {
+                $uuids[$courseUuid] = true;
+            }
+        }
+        $live = $context->content()->liveMany(array_slice(array_keys($uuids), 0, 200));
         $periods = [];
         $shown = 0;
         $index = 0;
@@ -117,7 +124,7 @@ final class Display
                 if ($shown >= self::MAX_PLAN_COURSES) {
                     break 2;
                 }
-                $found = $content->live($courseUuid);
+                $found = $live[$courseUuid] ?? null;
                 if ($found === null || ($found['type'] ?? null) !== Schema::COURSE) {
                     continue;
                 }
@@ -173,9 +180,8 @@ final class Display
         $language = self::language($context, $language ?? $course->language);
         $t = new Texts($context, $language);
         $prerequisites = [];
-        foreach ($course->prerequisites as $prerequisite) {
-            $found = $context->content()->live($prerequisite);
-            if ($found !== null && ($found['type'] ?? null) === Schema::COURSE) {
+        foreach ($context->content()->liveMany($course->prerequisites) as $found) {
+            if (($found['type'] ?? null) === Schema::COURSE) {
                 $view = CourseView::from($found);
                 $prerequisites[] = ['code' => $view->code, 'title' => $view->title, 'url' => self::url($context, $view->url)];
             }
@@ -402,9 +408,8 @@ final class Display
             $node['numberOfCredits'] = floor($course->credits) === $course->credits ? (int) $course->credits : $course->credits;
         }
         $prerequisites = [];
-        foreach ($course->prerequisites as $uuid) {
-            $found = $context->content()->live($uuid);
-            if ($found !== null && ($found['type'] ?? null) === Schema::COURSE) {
+        foreach ($context->content()->liveMany($course->prerequisites) as $found) {
+            if (($found['type'] ?? null) === Schema::COURSE) {
                 $view = CourseView::from($found);
                 $prerequisite = ['@type' => 'Course', 'name' => $view->title, 'url' => $context->site()->url($view->url)];
                 if ($view->code !== '') {

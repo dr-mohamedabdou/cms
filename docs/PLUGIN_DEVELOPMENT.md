@@ -61,7 +61,7 @@ The plugin folder is outside the web root, so its PHP files cannot be requested 
 |---|---|
 | `database` | Own tables through `$context->database()` and migrations (§7) |
 | `content.types` | `$context->contentModel()`: own content types, taxonomies and field groups (`defineFieldGroup()`, ADR-038; a plugin's groups apply to its own types only) |
-| `content.read` / `content.write` | `$context->content()`: items in the REST API representation, still subject to the acting user's permissions; with `content.read` also `types()`, `outline()` (§6b), `tree()` and `terms()` (§11), `live()` and `resolvePath()` (§12) |
+| `content.read` / `content.write` | `$context->content()`: items in the REST API representation, still subject to the acting user's permissions; with `content.read` also `types()`, `outline()` (§6b), `tree()` and `terms()` (§11), `live()`, `liveMany()` and `resolvePath()` (§12) |
 | `blocks` / `fields` | `$registrar->block()`, `$registrar->pattern()` and `$registrar->field()` (§6) |
 | `routes.public` / `routes.api` | Public routes under `/{slug}…`, REST routes under `/api/v1/ext/{slug}…`; `routes.public` also grants `$context->visitor()` |
 | `admin.pages` | Admin pages under `/admin/ext/{slug}…` and admin menu entries |
@@ -537,7 +537,7 @@ The first-party `events`, `jobs`, `directory` and `documents` modules (`extensio
 
 ## 12. SEO: live items, addresses, redirects and canonical addresses (ADR-041)
 
-**Live items.** `$context->content()->live($uuid)` (capability `content.read`) returns an item as visitors see it, in the content API representation with its published revision, whoever acts, or `null` when it is not live and public (a draft, scheduled, restricted, trashed or unknown item). `find()` follows the acting user's permissions and shows an editor the current revision; use `live()` to judge what the public site shows. Listings (`latest()`, `query()`, `tree()`) always show the published revision.
+**Live items.** `$context->content()->live($uuid)` (capability `content.read`) returns an item as visitors see it, in the content API representation with its published revision, whoever acts, or `null` when it is not live and public (a draft, scheduled, restricted, trashed or unknown item). `find()` follows the acting user's permissions and shows an editor the current revision; use `live()` to judge what the public site shows. Listings (`latest()`, `query()`, `tree()`) always show the published revision. `liveMany($uuids)` (since Phase 24, ADR-043) looks up to 200 items in one go, as a study plan's courses or a list of related items: it returns the live, public ones keyed by UUID in the order asked and leaves out those `live()` would return `null` for; more than 200 UUIDs throw `InvalidArgumentException`.
 
 **Resolving an address.** `resolvePath($path)` says what a site path leads to, as the public site would serve it, without counting a redirect's hit: `status` is `ok` (a live page, an archive or a route), `redirect` (with `target`), `gone` (a 410 redirect), `unavailable` (an item that is not live and public, with its UUID in `item`) or `missing`. The query and fragment are ignored.
 

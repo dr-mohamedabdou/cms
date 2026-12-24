@@ -57,6 +57,42 @@ final readonly class ContentItemRepository
     }
 
     /**
+     * Items by UUID in one query, in the order of $uuids; unknown or malformed
+     * UUIDs are left out.
+     *
+     * @param list<string> $uuids
+     *
+     * @return list<ContentItem>
+     */
+    public function findManyByUuid(array $uuids): array
+    {
+        $bytes = [];
+        foreach (array_unique($uuids) as $uuid) {
+            try {
+                $bytes[$uuid] = IdGenerator::uuidToBytes($uuid);
+            } catch (\InvalidArgumentException) {
+                continue;
+            }
+        }
+        if ($bytes === []) {
+            return [];
+        }
+        $found = [];
+        foreach ($this->db->select($this->select() . ' WHERE i.`uuid` IN (' . implode(', ', array_fill(0, count($bytes), '?')) . ')', array_values($bytes)) as $row) {
+            $item = ContentItem::fromRow($row);
+            $found[$item->uuid] = $item;
+        }
+        $list = [];
+        foreach (array_keys($bytes) as $uuid) {
+            if (isset($found[$uuid])) {
+                $list[] = $found[$uuid];
+            }
+        }
+
+        return $list;
+    }
+
+    /**
      * Items by id in one query, in the order of $ids; missing ids are left out.
      *
      * @param list<int> $ids

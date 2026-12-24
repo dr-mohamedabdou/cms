@@ -23,6 +23,13 @@ interface ContentGatewayInterface
     public function live(string $uuid): ?array;
 
     /**
+     * @param list<string> $uuids
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function liveMany(array $uuids): array;
+
+    /**
      * @return array{status: string, item: ?string, target: ?string}
      */
     public function resolvePath(string $path): array;

@@ -102,6 +102,26 @@ final class ContentResource
         return $this->many([$item], true)[0] ?? null;
     }
 
+    /**
+     * Live, public items as visitors see them, keyed by UUID in the order
+     * asked; items that are unknown or not live and public are left out.
+     *
+     * @param list<string> $uuids
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function presentLiveMany(array $uuids): array
+    {
+        $valid = array_values(array_filter($uuids, static fn(string $uuid): bool => preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/D', $uuid) === 1));
+        $items = array_values(array_filter($this->items->findManyByUuid($valid), $this->isPublic(...)));
+        $result = [];
+        foreach ($this->many($items, true) as $i => $view) {
+            $result[$items[$i]->uuid] = $view;
+        }
+
+        return $result;
+    }
+
     public function find(string $uuid): ?ContentItem
     {
         if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/D', $uuid) !== 1) {

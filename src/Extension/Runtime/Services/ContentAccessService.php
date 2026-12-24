@@ -40,6 +40,16 @@ final readonly class ContentAccessService implements ContentAccess
         return $this->gateway()->live(strtolower($uuid));
     }
 
+    public function liveMany(array $uuids): array
+    {
+        $this->require($this->read, Capability::CONTENT_READ);
+        if (count($uuids) > 200) {
+            throw new \InvalidArgumentException('liveMany() takes at most 200 UUIDs.');
+        }
+
+        return $uuids === [] ? [] : $this->gateway()->liveMany(array_values(array_unique(array_map(strtolower(...), $uuids))));
+    }
+
     public function resolvePath(string $path): array
     {
         $this->require($this->read, Capability::CONTENT_READ);

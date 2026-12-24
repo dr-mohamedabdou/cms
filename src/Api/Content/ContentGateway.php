@@ -41,6 +41,11 @@ final readonly class ContentGateway implements ContentGatewayInterface
         return $this->resource->presentLive($uuid);
     }
 
+    public function liveMany(array $uuids): array
+    {
+        return $this->resource->presentLiveMany($uuids);
+    }
+
     public function resolvePath(string $path): array
     {
         return $this->paths->inspect($path);
