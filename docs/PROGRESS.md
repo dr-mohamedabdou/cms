@@ -2,11 +2,11 @@
 
 This is the honest status of the project. **Never mark an unfinished feature as complete.** Status values: `Not started`, `In progress`, `Blocked`, `Complete` (Complete means implementation, validation, authorization, error handling, migrations, tests and docs are all done, and CI is green).
 
-_Last updated: 2026-12-23_
+_Last updated: 2026-12-24_
 
 ## Current phase
-**Phase 21 (Release 2): Document management. In progress.**
-- Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, Phases 10, 11 and 12 on 2026-12-13, Phases 13, 14, 15 and 16 on 2026-12-21, and Phases 17, 18, 19 and 20 on 2026-12-23 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
+**Phase 21 (Release 2): Document management. Approved on 2026-12-24.** The next Release 2 phase waits for the owner's choice.
+- Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, Phases 10, 11 and 12 on 2026-12-13, Phases 13, 14, 15 and 16 on 2026-12-21, Phases 17, 18, 19 and 20 on 2026-12-23, and Phase 21 on 2026-12-24 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
 - Phase 21 scope, choices and exit criteria: [ADR-040](DECISIONS.md#adr-040-phase-21-document-management-scope-and-implementation-choices). The owner approved Phase 20 and chose document management on 2026-12-23: one first-party module with documents as a content type (reference, issue date, version, status and replacement), a filterable library block, with term listing, filtering by term and read-only public media added to the plugin API.
 - Phase 20 scope, choices and exit criteria: [ADR-039](DECISIONS.md#adr-039-phase-20-staff-directory-and-organization-chart-scope-and-implementation-choices). The owner approved Phase 19 and chose the staff directory and organization chart on 2026-12-23: one first-party module with people and departments as content types, a searchable people block and an organization chart, with GET input for blocks, text search in `query()` and public trees added to the plugin API.
 - Phase 19 scope, choices and exit criteria: [ADR-038](DECISIONS.md#adr-038-phase-19-events-and-jobs-scope-and-implementation-choices). The owner approved Phase 18 and chose events and jobs on 2026-12-23: two first-party modules on content types, with listing by field, item context for plugin filters and structured data added to the plugin API.
@@ -41,7 +41,7 @@ _Last updated: 2026-12-23_
 | 18. Developer SDK (Release 2) | **In progress** (owner-approved) | All five ADR-037 exit criteria met and CI green (9071646, 15 jobs). Approved 2026-12-23. Not marked Complete: the Arabic strings the generators write are not natively reviewed, and a plugin kept in its own repository (a Composer path repository to a CMS checkout) is documented but not tested. |
 | 19. Events and jobs (Release 2) | Approved | ADR-038. See the Phase 19 checklist |
 | 20. Staff directory and organization chart (Release 2) | Approved | ADR-039. See the Phase 20 checklist |
-| 21. Document management (Release 2) | **In progress** | Scope recorded in ADR-040. See the Phase 21 checklist |
+| 21. Document management (Release 2) | Approved | ADR-040. See the Phase 21 checklist |
 
 ## Phase 21 checklist
 
@@ -55,7 +55,7 @@ _Last updated: 2026-12-23_
 | Tests, E2E, performance | Done | `DocumentsPerformanceTest` (`performance` group): 20,000 documents in 100 categories; first page, page 500, a category with its subcategories, a year, in force, a whole reference, a text search, every filter and a document page, best of three under 250 ms (locally 7 to 89 ms on MariaDB). `specs/documents.spec.js` (3: reference, status, category and year by keyboard without JavaScript; library, document with download and JSON-LD, superseded notice and the Arabic library and document with axe-core; no overflow at 320 px with axe); `/admin/ext/documents` in the admin sweep (full suite: 58 passed locally) |
 | Documentation | Done | ADR-040 amendments; PLUGIN_DEVELOPMENT §9, §11; THEME_DEVELOPMENT; ADMIN_GUIDE §9g; CHANGELOG; CLAUDE.md |
 | Exit criteria 1 to 5 (ADR-040) | Met | CI green on 0d49798: all 15 jobs, MySQL 8.0 and 8.4 and MariaDB 10.6 and 10.11 on PHP 8.3 and 8.4 (with the documents performance test), the core-only job, the modules' kit tests, E2E (58 passed locally; the run on ddbc42e failed once on an unrelated axe-core timing race, fixed in 0d49798 by waiting for the page's load). `composer check`: 1,087 tests |
-| Owner approval | Pending | |
+| Owner approval | Done | 2026-12-24 ("Approve Phase 21") |
 
 ## Phase 20 checklist
 
