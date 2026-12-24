@@ -4,8 +4,8 @@
     "ar": "جامعة (مبسطة)"
   },
   "description": {
-    "en": "A university site: a programme catalogue by faculty with degree, duration and credits, admissions, research and news.",
-    "ar": "موقع جامعي: دليل البرامج حسب الكلية بالدرجة والمدة والساعات المعتمدة، والقبول، والبحث العلمي، والأخبار."
+    "en": "A university site: a programme catalogue by faculty and level with study plans, courses, application deadlines and a programme finder, admissions, research and news.",
+    "ar": "موقع جامعي: دليل البرامج حسب الكلية والمستوى بخطط دراسية ومقررات ومواعيد تقديم وأداة للبحث عن البرامج، والقبول، والبحث العلمي، والأخبار."
   },
   "version": "1.0.0",
   "requires": {
@@ -19,6 +19,7 @@
   "plugins": {
     "required": [],
     "recommended": [
+      "university",
       "events",
       "jobs",
       "directory",
@@ -32,9 +33,6 @@
     ],
     "default": "en"
   },
-  "content_types": "content/types.json",
-  "taxonomies": "content/taxonomies.json",
-  "field_groups": "content/fields.json",
   "terms": "content/terms.json",
   "content": [
     "content/pages.json"

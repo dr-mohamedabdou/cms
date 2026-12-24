@@ -1,11 +1,227 @@
 [
   {
-    "key": "program:civil-engineering",
-    "type": "program",
+    "key": "course:math101",
+    "type": "uni_course",
+    "plugin": "university",
+    "translations": {
+      "en": {
+        "title": "Calculus I",
+        "slug": "calculus-1",
+        "excerpt": "Limits, derivatives and their uses.",
+        "fields": {
+          "code": "MATH 101",
+          "credits": 3,
+          "lecture_hours": 3,
+          "practical_hours": 0
+        }
+      },
+      "ar": {
+        "title": "التفاضل والتكامل 1",
+        "slug": "التفاضل-والتكامل-1",
+        "excerpt": "النهايات والمشتقات وتطبيقاتها.",
+        "fields": {
+          "code": "MATH 101",
+          "credits": 3,
+          "lecture_hours": 3,
+          "practical_hours": 0
+        }
+      }
+    }
+  },
+  {
+    "key": "course:phys101",
+    "type": "uni_course",
+    "plugin": "university",
+    "translations": {
+      "en": {
+        "title": "General Physics",
+        "slug": "general-physics",
+        "excerpt": "Mechanics, heat and waves, with laboratory work.",
+        "fields": {
+          "code": "PHYS 101",
+          "credits": 4,
+          "lecture_hours": 3,
+          "practical_hours": 2
+        }
+      },
+      "ar": {
+        "title": "الفيزياء العامة",
+        "slug": "الفيزياء-العامة",
+        "excerpt": "الميكانيكا والحرارة والموجات، مع عمل مخبري.",
+        "fields": {
+          "code": "PHYS 101",
+          "credits": 4,
+          "lecture_hours": 3,
+          "practical_hours": 2
+        }
+      }
+    }
+  },
+  {
+    "key": "course:ce201",
+    "type": "uni_course",
+    "plugin": "university",
+    "translations": {
+      "en": {
+        "title": "Statics",
+        "slug": "statics",
+        "excerpt": "Forces and moments on structures in equilibrium.",
+        "fields": {
+          "code": "CE 201",
+          "credits": 3,
+          "lecture_hours": 3,
+          "practical_hours": 0,
+          "prerequisites": [
+            {
+              "$ref": "course:math101"
+            },
+            {
+              "$ref": "course:phys101"
+            }
+          ]
+        }
+      },
+      "ar": {
+        "title": "الاستاتيكا",
+        "slug": "الاستاتيكا",
+        "excerpt": "القوى والعزوم على المنشآت المتزنة.",
+        "fields": {
+          "code": "CE 201",
+          "credits": 3,
+          "lecture_hours": 3,
+          "practical_hours": 0,
+          "prerequisites": [
+            {
+              "$ref": "course:math101"
+            },
+            {
+              "$ref": "course:phys101"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "key": "course:ce301",
+    "type": "uni_course",
+    "plugin": "university",
+    "translations": {
+      "en": {
+        "title": "Structural Analysis",
+        "slug": "structural-analysis",
+        "excerpt": "Beams, frames and trusses under load.",
+        "fields": {
+          "code": "CE 301",
+          "credits": 4,
+          "lecture_hours": 3,
+          "practical_hours": 2,
+          "prerequisites": [
+            {
+              "$ref": "course:ce201"
+            }
+          ]
+        }
+      },
+      "ar": {
+        "title": "التحليل الإنشائي",
+        "slug": "التحليل-الإنشائي",
+        "excerpt": "الكمرات والإطارات والجمالونات تحت الأحمال.",
+        "fields": {
+          "code": "CE 301",
+          "credits": 4,
+          "lecture_hours": 3,
+          "practical_hours": 2,
+          "prerequisites": [
+            {
+              "$ref": "course:ce201"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "key": "course:mba501",
+    "type": "uni_course",
+    "plugin": "university",
+    "translations": {
+      "en": {
+        "title": "Managerial Accounting",
+        "slug": "managerial-accounting",
+        "excerpt": "Costs, budgets and decisions.",
+        "fields": {
+          "code": "MBA 501",
+          "credits": 3,
+          "lecture_hours": 3,
+          "practical_hours": 0
+        }
+      },
+      "ar": {
+        "title": "المحاسبة الإدارية",
+        "slug": "المحاسبة-الإدارية",
+        "excerpt": "التكاليف والموازنات واتخاذ القرار.",
+        "fields": {
+          "code": "MBA 501",
+          "credits": 3,
+          "lecture_hours": 3,
+          "practical_hours": 0
+        }
+      }
+    }
+  },
+  {
+    "key": "course:mba502",
+    "type": "uni_course",
+    "plugin": "university",
+    "translations": {
+      "en": {
+        "title": "Strategic Management",
+        "slug": "strategic-management",
+        "excerpt": "Competition, strategy and its execution.",
+        "fields": {
+          "code": "MBA 502",
+          "credits": 3,
+          "lecture_hours": 3,
+          "practical_hours": 0,
+          "prerequisites": [
+            {
+              "$ref": "course:mba501"
+            }
+          ]
+        }
+      },
+      "ar": {
+        "title": "الإدارة الاستراتيجية",
+        "slug": "الإدارة-الاستراتيجية",
+        "excerpt": "المنافسة والاستراتيجية وتنفيذها.",
+        "fields": {
+          "code": "MBA 502",
+          "credits": 3,
+          "lecture_hours": 3,
+          "practical_hours": 0,
+          "prerequisites": [
+            {
+              "$ref": "course:mba501"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "key": "programme:civil-engineering",
+    "type": "uni_programme",
+    "plugin": "university",
     "terms": {
-      "faculty": [
+      "academic_unit": [
         {
-          "$ref": "term:engineering"
+          "$ref": "term:civil"
+        }
+      ],
+      "study_level": [
+        {
+          "$ref": "term:bachelor"
         }
       ]
     },
@@ -23,10 +239,89 @@
         ],
         "excerpt": "Design and build the infrastructure of tomorrow.",
         "fields": {
-          "degree": "Bachelor of Science",
-          "duration": "5 years",
-          "study_language": "English",
-          "credits": 160
+          "code": "BSC-CE",
+          "duration": 5,
+          "duration_unit": "years",
+          "credits": 160,
+          "modes": [
+            "full_time"
+          ],
+          "languages": [
+            "en"
+          ],
+          "intakes": [
+            "09"
+          ],
+          "deadline": {
+            "$day": "+60 days"
+          },
+          "apply_url": "https://apply.example.edu/civil-engineering",
+          "email": "admissions@example.edu",
+          "phone": "+000 800 000 001",
+          "award": "Bachelor of Science in Civil Engineering",
+          "campus": "Main campus",
+          "accreditation": "Sample accreditation: an example only",
+          "requirements": [
+            {
+              "requirement": "Secondary school certificate",
+              "note": "Science stream, 85% or higher"
+            },
+            {
+              "requirement": "An English language test"
+            }
+          ],
+          "outcomes": [
+            {
+              "outcome": "Site engineer"
+            },
+            {
+              "outcome": "Structural designer"
+            },
+            {
+              "outcome": "Project planner"
+            }
+          ],
+          "tuition": [
+            {
+              "label": "Tuition",
+              "amount": 1200,
+              "period": "credit"
+            },
+            {
+              "label": "Registration",
+              "amount": 500,
+              "period": "total"
+            }
+          ],
+          "study_plan": [
+            {
+              "period": "Year 1",
+              "courses": [
+                {
+                  "$ref": "course:math101"
+                },
+                {
+                  "$ref": "course:phys101"
+                }
+              ]
+            },
+            {
+              "period": "Year 2",
+              "courses": [
+                {
+                  "$ref": "course:ce201"
+                }
+              ]
+            },
+            {
+              "period": "Year 3",
+              "courses": [
+                {
+                  "$ref": "course:ce301"
+                }
+              ]
+            }
+          ]
         }
       },
       "ar": {
@@ -42,21 +337,106 @@
         ],
         "excerpt": "صمّم وابنِ البنية التحتية للمستقبل.",
         "fields": {
-          "degree": "بكالوريوس العلوم",
-          "duration": "5 سنوات",
-          "study_language": "الإنجليزية",
-          "credits": 160
+          "code": "BSC-CE",
+          "duration": 5,
+          "duration_unit": "years",
+          "credits": 160,
+          "modes": [
+            "full_time"
+          ],
+          "languages": [
+            "en"
+          ],
+          "intakes": [
+            "09"
+          ],
+          "deadline": {
+            "$day": "+60 days"
+          },
+          "apply_url": "https://apply.example.edu/civil-engineering",
+          "email": "admissions@example.edu",
+          "phone": "+000 800 000 001",
+          "award": "بكالوريوس العلوم في الهندسة المدنية",
+          "campus": "الحرم الرئيسي",
+          "accreditation": "اعتماد نموذجي: مثال فقط",
+          "requirements": [
+            {
+              "requirement": "شهادة الثانوية العامة",
+              "note": "القسم العلمي، بنسبة 85% أو أعلى"
+            },
+            {
+              "requirement": "اختبار في اللغة الإنجليزية"
+            }
+          ],
+          "outcomes": [
+            {
+              "outcome": "مهندس موقع"
+            },
+            {
+              "outcome": "مصمم إنشائي"
+            },
+            {
+              "outcome": "مخطط مشاريع"
+            }
+          ],
+          "tuition": [
+            {
+              "label": "الرسوم الدراسية",
+              "amount": 1200,
+              "period": "credit"
+            },
+            {
+              "label": "التسجيل",
+              "amount": 500,
+              "period": "total"
+            }
+          ],
+          "study_plan": [
+            {
+              "period": "السنة الأولى",
+              "courses": [
+                {
+                  "$ref": "course:math101"
+                },
+                {
+                  "$ref": "course:phys101"
+                }
+              ]
+            },
+            {
+              "period": "السنة الثانية",
+              "courses": [
+                {
+                  "$ref": "course:ce201"
+                }
+              ]
+            },
+            {
+              "period": "السنة الثالثة",
+              "courses": [
+                {
+                  "$ref": "course:ce301"
+                }
+              ]
+            }
+          ]
         }
       }
     }
   },
   {
-    "key": "program:mba",
-    "type": "program",
+    "key": "programme:mba",
+    "type": "uni_programme",
+    "plugin": "university",
     "terms": {
-      "faculty": [
+      "academic_unit": [
         {
           "$ref": "term:business"
+        }
+      ],
+      "study_level": [
+        {
+          "$ref": "term:master"
         }
       ]
     },
@@ -74,10 +454,68 @@
         ],
         "excerpt": "An evening programme for working professionals.",
         "fields": {
-          "degree": "Master",
-          "duration": "2 years",
-          "study_language": "English",
-          "credits": 42
+          "code": "MBA",
+          "duration": 2,
+          "duration_unit": "years",
+          "credits": 42,
+          "modes": [
+            "evening",
+            "part_time"
+          ],
+          "languages": [
+            "en",
+            "ar"
+          ],
+          "intakes": [
+            "01",
+            "09"
+          ],
+          "deadline": {
+            "$day": "+30 days"
+          },
+          "apply_url": "https://apply.example.edu/mba",
+          "award": "Master of Business Administration",
+          "requirements": [
+            {
+              "requirement": "A bachelor's degree"
+            },
+            {
+              "requirement": "Two years of work experience"
+            }
+          ],
+          "outcomes": [
+            {
+              "outcome": "Manager"
+            },
+            {
+              "outcome": "Consultant"
+            }
+          ],
+          "tuition": [
+            {
+              "label": "Tuition",
+              "amount": 45000,
+              "period": "total"
+            }
+          ],
+          "study_plan": [
+            {
+              "period": "Semester 1",
+              "courses": [
+                {
+                  "$ref": "course:mba501"
+                }
+              ]
+            },
+            {
+              "period": "Semester 2",
+              "courses": [
+                {
+                  "$ref": "course:mba502"
+                }
+              ]
+            }
+          ]
         }
       },
       "ar": {
@@ -93,21 +531,85 @@
         ],
         "excerpt": "برنامج مسائي للمهنيين العاملين.",
         "fields": {
-          "degree": "ماجستير",
-          "duration": "سنتان",
-          "study_language": "الإنجليزية",
-          "credits": 42
+          "code": "MBA",
+          "duration": 2,
+          "duration_unit": "years",
+          "credits": 42,
+          "modes": [
+            "evening",
+            "part_time"
+          ],
+          "languages": [
+            "en",
+            "ar"
+          ],
+          "intakes": [
+            "01",
+            "09"
+          ],
+          "deadline": {
+            "$day": "+30 days"
+          },
+          "apply_url": "https://apply.example.edu/mba",
+          "award": "ماجستير إدارة الأعمال",
+          "requirements": [
+            {
+              "requirement": "درجة البكالوريوس"
+            },
+            {
+              "requirement": "خبرة عملية لمدة سنتين"
+            }
+          ],
+          "outcomes": [
+            {
+              "outcome": "مدير"
+            },
+            {
+              "outcome": "مستشار"
+            }
+          ],
+          "tuition": [
+            {
+              "label": "الرسوم الدراسية",
+              "amount": 45000,
+              "period": "total"
+            }
+          ],
+          "study_plan": [
+            {
+              "period": "الفصل الأول",
+              "courses": [
+                {
+                  "$ref": "course:mba501"
+                }
+              ]
+            },
+            {
+              "period": "الفصل الثاني",
+              "courses": [
+                {
+                  "$ref": "course:mba502"
+                }
+              ]
+            }
+          ]
         }
       }
     }
   },
   {
-    "key": "program:arabic-literature",
-    "type": "program",
+    "key": "programme:arabic-literature",
+    "type": "uni_programme",
+    "plugin": "university",
     "terms": {
-      "faculty": [
+      "academic_unit": [
         {
           "$ref": "term:arts"
+        }
+      ],
+      "study_level": [
+        {
+          "$ref": "term:bachelor"
         }
       ]
     },
@@ -125,10 +627,36 @@
         ],
         "excerpt": "Study the language, its literature and its heritage.",
         "fields": {
-          "degree": "Bachelor of Arts",
-          "duration": "4 years",
-          "study_language": "Arabic",
-          "credits": 132
+          "code": "BA-AL",
+          "duration": 8,
+          "duration_unit": "semesters",
+          "credits": 132,
+          "modes": [
+            "full_time"
+          ],
+          "languages": [
+            "ar"
+          ],
+          "intakes": [
+            "09"
+          ],
+          "deadline": {
+            "$day": "-10 days"
+          },
+          "award": "Bachelor of Arts in Arabic Language and Literature",
+          "requirements": [
+            {
+              "requirement": "Secondary school certificate"
+            }
+          ],
+          "outcomes": [
+            {
+              "outcome": "Teacher"
+            },
+            {
+              "outcome": "Editor"
+            }
+          ]
         }
       },
       "ar": {
@@ -144,11 +672,120 @@
         ],
         "excerpt": "ادرس اللغة وآدابها وتراثها.",
         "fields": {
-          "degree": "بكالوريوس الآداب",
-          "duration": "4 سنوات",
-          "study_language": "العربية",
-          "credits": 132
+          "code": "BA-AL",
+          "duration": 8,
+          "duration_unit": "semesters",
+          "credits": 132,
+          "modes": [
+            "full_time"
+          ],
+          "languages": [
+            "ar"
+          ],
+          "intakes": [
+            "09"
+          ],
+          "deadline": {
+            "$day": "-10 days"
+          },
+          "award": "بكالوريوس الآداب في اللغة العربية وآدابها",
+          "requirements": [
+            {
+              "requirement": "شهادة الثانوية العامة"
+            }
+          ],
+          "outcomes": [
+            {
+              "outcome": "معلم"
+            },
+            {
+              "outcome": "محرر"
+            }
+          ]
         }
+      }
+    }
+  },
+  {
+    "key": "page:programmes",
+    "type": "page",
+    "plugin": "university",
+    "translations": {
+      "en": {
+        "title": "Programmes",
+        "slug": "study",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "Search our programmes by name or code, or narrow the list by faculty, level, study mode and language. Sample programmes: the application links go to example addresses."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2,
+              "text": "Application deadlines"
+            }
+          },
+          {
+            "type": "university/deadlines",
+            "attrs": {
+              "count": 5
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2,
+              "text": "Find a programme"
+            }
+          },
+          {
+            "type": "university/programme_finder",
+            "attrs": {
+              "count": 20
+            }
+          }
+        ]
+      },
+      "ar": {
+        "title": "البرامج",
+        "slug": "الدراسة",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "text": "ابحث في برامجنا بالاسم أو الرمز، أو ضيّق القائمة حسب الكلية والمستوى ونمط الدراسة ولغتها. برامج نموذجية: روابط التقديم تشير إلى عناوين تجريبية."
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2,
+              "text": "مواعيد التقديم"
+            }
+          },
+          {
+            "type": "university/deadlines",
+            "attrs": {
+              "count": 5
+            }
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2,
+              "text": "ابحث عن برنامج"
+            }
+          },
+          {
+            "type": "university/programme_finder",
+            "attrs": {
+              "count": 20
+            }
+          }
+        ]
       }
     }
   },

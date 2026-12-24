@@ -23,15 +23,33 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 final class StarterPackEngineTest extends StarterPackTestCase
 {
+    /**
+     * A pack's own type, taxonomy and field group, with an item in both
+     * languages: its translations are linked and each keeps its own fields
+     * and terms.
+     */
     public function testItemsGetTheirFieldsTermsTranslationsAndSettings(): void
     {
-        $this->shipped('university');
+        $this->writePack('catalogue', [
+            'pack.json' => self::manifest('catalogue', ['content_types' => 'types.json', 'taxonomies' => 'taxonomies.json', 'field_groups' => 'fields.json', 'terms' => 'terms.json', 'sample_content' => ['samples.json']]),
+            'types.json' => [['key' => 'program', 'name' => ['en' => 'Programme', 'ar' => 'برنامج'], 'name_plural' => ['en' => 'Programmes', 'ar' => 'البرامج'], 'url_base' => ['en' => 'programmes', 'ar' => 'البرامج'], 'supports' => ['title', 'excerpt', 'blocks', 'revisions', 'taxonomies'], 'hierarchical' => false, 'workflow' => 'editorial', 'routable' => true, 'has_archive' => true]],
+            'taxonomies.json' => [['key' => 'faculty', 'name' => ['en' => 'Faculties', 'ar' => 'الكليات'], 'url_base' => ['en' => 'faculty', 'ar' => 'كلية'], 'types' => ['program'], 'hierarchical' => true]],
+            'fields.json' => [['key' => 'program_details', 'name' => ['en' => 'Programme details', 'ar' => 'تفاصيل البرنامج'], 'types' => ['program'], 'position' => 'sidebar', 'fields' => [
+                ['key' => 'degree', 'type' => 'text', 'label' => ['en' => 'Degree', 'ar' => 'الدرجة العلمية']],
+                ['key' => 'credits', 'type' => 'number', 'label' => ['en' => 'Credit hours', 'ar' => 'الساعات المعتمدة'], 'translatable' => false],
+            ]]],
+            'terms.json' => ['faculty' => [['key' => 'term:engineering', 'translations' => ['en' => ['name' => 'Engineering', 'slug' => 'engineering'], 'ar' => ['name' => 'الهندسة', 'slug' => 'الهندسة']]]]],
+            'samples.json' => [['key' => 'program:civil', 'type' => 'program', 'terms' => ['faculty' => [['$ref' => 'term:engineering']]], 'translations' => [
+                'en' => ['title' => 'BSc Civil Engineering', 'slug' => 'civil-engineering', 'fields' => ['degree' => 'Bachelor of Science', 'credits' => 160]],
+                'ar' => ['title' => 'بكالوريوس الهندسة المدنية', 'slug' => 'الهندسة-المدنية', 'fields' => ['degree' => 'بكالوريوس العلوم', 'credits' => 160]],
+            ]]],
+        ]);
 
-        $this->packs()->apply('university', true);
+        $this->packs()->apply('catalogue', true);
 
         $items = $this->service(ContentItemRepository::class);
         $programs = [];
-        foreach ($items->uuidsWithSourceTag('starter-pack:university:sample') as $uuid) {
+        foreach ($items->uuidsWithSourceTag('starter-pack:catalogue:sample') as $uuid) {
             $item = $items->findByUuid($uuid);
             if ($item !== null && $item->typeKey === 'program') {
                 $programs[$item->language . ':' . $item->slug] = $item;
@@ -100,9 +118,10 @@ final class StarterPackEngineTest extends StarterPackTestCase
             ]],
             'groups.json' => [['key' => 'post_when', 'name' => ['en' => 'When', 'ar' => 'الموعد'], 'types' => ['post'], 'position' => 'main', 'fields' => [
                 ['key' => 'when', 'type' => 'datetime', 'label' => ['en' => 'When', 'ar' => 'الموعد']],
+                ['key' => 'day', 'type' => 'date', 'label' => ['en' => 'Day', 'ar' => 'اليوم']],
             ]]],
             'c.json' => [
-                ['key' => 'post:a', 'type' => 'post', 'translations' => ['en' => ['title' => 'Dated', 'fields' => ['when' => ['$date' => '+3 days 10:30']]]]],
+                ['key' => 'post:a', 'type' => 'post', 'translations' => ['en' => ['title' => 'Dated', 'fields' => ['when' => ['$date' => '+3 days 10:30'], 'day' => ['$day' => '+60 days']]]]],
                 ['key' => 'event:b', 'type' => 'event', 'plugin' => 'events', 'terms' => ['event_category' => [['$ref' => 'term:keynotes']]], 'translations' => ['en' => ['title' => 'Event']]],
                 ['key' => 'job:c', 'type' => 'job', 'plugin' => 'events', 'translations' => ['en' => ['title' => 'Job']]],
                 // An entry of the same plugin may refer to it: both are skipped together (ADR-039).
@@ -121,7 +140,11 @@ final class StarterPackEngineTest extends StarterPackTestCase
         $item = $items->findByUuid($uuids[0]);
         self::assertNotNull($item);
         $expected = $this->clock()->now()->setTimezone(new \DateTimeZone('UTC'))->setTime(10, 30)->modify('+3 days')->format('Y-m-d\TH:i:s\Z');
-        self::assertSame($expected, $this->service(ContentService::class)->currentRevision($item)?->fields['when'] ?? null);
+        $revision = $this->service(ContentService::class)->currentRevision($item);
+        self::assertNotNull($revision);
+        $fields = $revision->fields;
+        self::assertSame($expected, $fields['when'] ?? null);
+        self::assertSame($this->clock()->now()->setTimezone(new \DateTimeZone('UTC'))->modify('+60 days')->format('Y-m-d'), $fields['day'] ?? null, 'A $day value is a calendar date, as date fields take it.');
     }
 
     public function testAFailureLeavesNothingBehind(): void
@@ -264,6 +287,9 @@ final class StarterPackEngineTest extends StarterPackTestCase
         ]]], 'packs.error.entry'];
         yield 'bad plugin slug' => [['pack.json' => self::manifest('bad', ['content' => ['c.json']]), 'c.json' => [
             ['key' => 'event:a', 'type' => 'event', 'plugin' => 'Events!', 'translations' => ['en' => ['title' => 'A']]],
+        ]], 'packs.error.entry'];
+        yield 'relative day with a time' => [['pack.json' => self::manifest('bad', ['content' => ['c.json']]), 'c.json' => [
+            ['key' => 'page:a', 'type' => 'page', 'translations' => ['en' => ['title' => 'A', 'fields' => ['when' => ['$day' => '+3 days 10:00']]]]],
         ]], 'packs.error.entry'];
         yield 'bad relative date' => [['pack.json' => self::manifest('bad', ['content' => ['c.json']]), 'c.json' => [
             ['key' => 'page:a', 'type' => 'page', 'translations' => ['en' => ['title' => 'A', 'fields' => ['when' => ['$date' => 'next tuesday']]]]],

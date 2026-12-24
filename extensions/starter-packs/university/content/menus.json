@@ -18,8 +18,11 @@
         }
       },
       {
-        "type": "archive",
-        "target": "program",
+        "type": "content",
+        "plugin": "university",
+        "target": {
+          "$ref": "page:programmes"
+        },
         "label": {
           "en": "Programmes",
           "ar": "البرامج"

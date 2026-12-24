@@ -170,7 +170,7 @@ final class UniversityPerformanceTest extends ExtensionTestCase
             $deadline = $today->modify(($i % 200) - 100 . ' days');
             $plan = [];
             for ($p = 0; $p < 12; ++$p) {
-                $plan[] = ['period' => 'Semester ' . ($p + 1), 'courses' => array_slice($courses, ($i * 7 + $p * 10) % (self::COURSES - 10) , 10)];
+                $plan[] = ['period' => 'Semester ' . ($p + 1), 'courses' => array_slice($courses, ($i * 7 + $p * 10) % (self::COURSES - 10), 10)];
             }
             if ($i === 1234) {
                 // The timed programme's plan holds courses 0 to 119, in order.

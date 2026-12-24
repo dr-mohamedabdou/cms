@@ -8,7 +8,8 @@ namespace Cms\StarterPack;
  * UUIDs of what a pack has created so far, by key and language, so that
  * `{"$ref": "key"}` values can be replaced while the pack is applied, and
  * `{"$date": "+14 days 10:00"}` values with a local date and time counted
- * from $today (the site's current day).
+ * from $today (the site's current day), and `{"$day": "+60 days"}` values
+ * with a local calendar date.
  *
  * @internal
  */
@@ -68,6 +69,9 @@ final class PackReferences
         }
         if (count($value) === 1 && is_string($value['$date'] ?? null)) {
             return $this->date($value['$date']);
+        }
+        if (count($value) === 1 && is_string($value['$day'] ?? null)) {
+            return $this->today->setTime(0, 0)->modify((int) $value['$day'] . ' days')->format('Y-m-d');
         }
         $resolved = [];
         foreach ($value as $index => $child) {

@@ -1,41 +1,91 @@
 {
-  "faculty": [
+  "academic_unit": [
     {
       "key": "term:engineering",
+      "plugin": "university",
       "translations": {
         "en": {
-          "name": "Engineering",
+          "name": "Faculty of Engineering",
           "slug": "engineering"
         },
         "ar": {
-          "name": "الهندسة",
+          "name": "كلية الهندسة",
           "slug": "الهندسة"
         }
       }
     },
     {
-      "key": "term:business",
+      "key": "term:civil",
+      "plugin": "university",
+      "parent": {
+        "$ref": "term:engineering"
+      },
       "translations": {
         "en": {
-          "name": "Business",
+          "name": "Department of Civil Engineering",
+          "slug": "civil-engineering"
+        },
+        "ar": {
+          "name": "قسم الهندسة المدنية",
+          "slug": "الهندسة-المدنية"
+        }
+      }
+    },
+    {
+      "key": "term:business",
+      "plugin": "university",
+      "translations": {
+        "en": {
+          "name": "Faculty of Business",
           "slug": "business"
         },
         "ar": {
-          "name": "إدارة الأعمال",
+          "name": "كلية إدارة الأعمال",
           "slug": "إدارة-الأعمال"
         }
       }
     },
     {
       "key": "term:arts",
+      "plugin": "university",
       "translations": {
         "en": {
-          "name": "Arts and Humanities",
+          "name": "Faculty of Arts and Humanities",
           "slug": "arts"
         },
         "ar": {
-          "name": "الآداب والعلوم الإنسانية",
+          "name": "كلية الآداب والعلوم الإنسانية",
           "slug": "الآداب"
+        }
+      }
+    }
+  ],
+  "study_level": [
+    {
+      "key": "term:bachelor",
+      "plugin": "university",
+      "translations": {
+        "en": {
+          "name": "Bachelor",
+          "slug": "bachelor"
+        },
+        "ar": {
+          "name": "البكالوريوس",
+          "slug": "البكالوريوس"
+        }
+      }
+    },
+    {
+      "key": "term:master",
+      "plugin": "university",
+      "translations": {
+        "en": {
+          "name": "Master",
+          "slug": "master"
+        },
+        "ar": {
+          "name": "الماجستير",
+          "slug": "الماجستير"
         }
       }
     }

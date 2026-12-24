@@ -30,6 +30,9 @@ final class PackState
     /** `{"$date": "+14 days 10:00"}`: days from the day the pack is applied, and a local time. */
     public const string DATE = '/^[+-]\d{1,3} days?(?: (?:[01]\d|2[0-3]):[0-5]\d)?$/D';
 
+    /** `{"$day": "+60 days"}`: a calendar date (`YYYY-MM-DD`) counted from the day the pack is applied, for date fields. */
+    public const string DAY = '/^[+-]\d{1,3} days?$/D';
+
     /** @var array<string, string> key => kind */
     private array $keys = [];
 
@@ -91,6 +94,13 @@ final class PackState
         if (array_key_exists('$date', $value)) {
             if (count($value) !== 1 || !is_string($value['$date']) || preg_match(self::DATE, $value['$date']) !== 1) {
                 throw new ExtensionException('packs.error.entry', ['key' => $where, 'field' => '$date']);
+            }
+
+            return;
+        }
+        if (array_key_exists('$day', $value)) {
+            if (count($value) !== 1 || !is_string($value['$day']) || preg_match(self::DAY, $value['$day']) !== 1) {
+                throw new ExtensionException('packs.error.entry', ['key' => $where, 'field' => '$day']);
             }
 
             return;
