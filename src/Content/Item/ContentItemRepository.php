@@ -174,11 +174,19 @@ final readonly class ContentItemRepository
             return [];
         }
         $result = array_fill_keys($groups, []);
-        $sql = $this->select() . ' WHERE i.`translation_group_uuid` IN (' . implode(', ', array_fill(0, count($groups), '?')) . ') ORDER BY i.`language_code`';
+        // Items first (STRAIGHT_JOIN): the optimizer may otherwise start from
+        // the content types and read every item of each type, about 100 ms
+        // with 50,000 items, where the groups' unique index finds the rows at
+        // once. The rows are put in language order here, not by a sort.
+        $sql = $this->select(itemsFirst: true) . ' WHERE i.`translation_group_uuid` IN (' . implode(', ', array_fill(0, count($groups), '?')) . ')';
         foreach ($this->db->select($sql, array_map(IdGenerator::uuidToBytes(...), $groups)) as $row) {
             $item = ContentItem::fromRow($row);
             $result[$item->translationGroup][$item->language] = $item;
         }
+        foreach ($result as &$items) {
+            ksort($items, SORT_STRING);
+        }
+        unset($items);
 
         return $result;
     }
@@ -341,9 +349,10 @@ final readonly class ContentItemRepository
         );
     }
 
-    private function select(): string
+    /** @param bool $itemsFirst join in the order written (STRAIGHT_JOIN), starting from the items */
+    private function select(bool $itemsFirst = false): string
     {
-        return 'SELECT i.*, t.`key` AS type_key, p.`uuid` AS parent_uuid, u.`display_name` AS owner_name'
+        return 'SELECT ' . ($itemsFirst ? 'STRAIGHT_JOIN ' : '') . 'i.*, t.`key` AS type_key, p.`uuid` AS parent_uuid, u.`display_name` AS owner_name'
             . ' FROM ' . $this->db->quoteTable(self::TABLE) . ' i'
             . ' JOIN ' . $this->db->quoteTable('content_types') . ' t ON t.`id` = i.`content_type_id`'
             . ' LEFT JOIN ' . $this->db->quoteTable(self::TABLE) . ' p ON p.`id` = i.`parent_id`'

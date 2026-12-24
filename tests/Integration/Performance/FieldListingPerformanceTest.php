@@ -113,5 +113,6 @@ final class FieldListingPerformanceTest extends ContentTestCase
                 [$key, $from, $firstId, $offset, $firstId, $postType],
             );
         }
+        $this->refreshStatistics('content_field_index');
     }
 }

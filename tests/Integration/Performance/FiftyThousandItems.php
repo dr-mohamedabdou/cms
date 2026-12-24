@@ -117,8 +117,23 @@ trait FiftyThousandItems
             );
         });
         self::assertIsInt($firstId);
+        $this->refreshStatistics('content_items', 'url_paths');
 
         return $firstId;
+    }
+
+    /**
+     * Brings the tables' index statistics up to date, as InnoDB does by
+     * itself in the background once a tenth of a table has changed. Measured
+     * straight after a bulk insert, the optimizer may still hold the
+     * statistics of an almost empty table and choose plans a live site
+     * would not.
+     */
+    protected function refreshStatistics(string ...$tables): void
+    {
+        foreach ($tables as $table) {
+            $this->db->select('ANALYZE TABLE ' . $this->db->quoteTable($table));
+        }
     }
 
     /**
