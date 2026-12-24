@@ -31,6 +31,9 @@ final class ReleaseBuilder
     /** Path segments the update archive reader accepts (Cms\Extension\Package\PackageArchive). */
     private const string SEGMENTS = '#^[A-Za-z0-9_][A-Za-z0-9_.\-]{0,127}(/[A-Za-z0-9_][A-Za-z0-9_.\-]{0,127})*$#D';
 
+    /** The marker docs/SECURITY.md keeps until the owner sets the address. */
+    public const string DISCLOSURE_PLACEHOLDER = 'DISCLOSURE-ADDRESS-PENDING';
+
     public const string VERSION = '/^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}(-[0-9A-Za-z.]{1,24})?$/D';
 
     /** @var \Closure(string): void */
@@ -62,9 +65,34 @@ final class ReleaseBuilder
     }
 
     /**
+     * What stops a final (non-prerelease) version from being published
+     * (ADR-045): the vulnerability disclosure address must replace the
+     * placeholder in docs/SECURITY.md, and the shipped
+     * resources/security/release-keys.json must trust the key that signs the
+     * build, or sites could not verify its updates.
+     *
+     * @return list<string>
+     */
+    public static function publicationProblems(string $source, KeyFile $key): array
+    {
+        $problems = [];
+        $security = @file_get_contents($source . '/docs/SECURITY.md');
+        if (!is_string($security) || str_contains($security, self::DISCLOSURE_PLACEHOLDER)) {
+            $problems[] = 'docs/SECURITY.md §14 still has no vulnerability disclosure address (' . self::DISCLOSURE_PLACEHOLDER . ').';
+        }
+        $keys = json_decode((string) @file_get_contents($source . '/resources/security/release-keys.json'), true);
+        $shipped = is_array($keys) && is_array($keys['keys'] ?? null) ? $keys['keys'] : [];
+        if (($shipped[$key->keyId] ?? null) !== base64_encode($key->publicKey)) {
+            $problems[] = sprintf('resources/security/release-keys.json does not trust the signing key "%s" with its public key.', $key->keyId);
+        }
+
+        return $problems;
+    }
+
+    /**
      * @return array{install: string, update: string, sums: string, signature: string}
      */
-    public function build(string $source, string $version, string $from, KeyFile $key, string $output, bool $allowDirty = false): array
+    public function build(string $source, string $version, string $from, KeyFile $key, string $output, bool $allowDirty = false, bool $testBuild = false): array
     {
         foreach (['version' => $version, 'from' => $from] as $name => $value) {
             if (preg_match(self::VERSION, $value) !== 1) {
@@ -73,6 +101,12 @@ final class ReleaseBuilder
         }
         if (version_compare($from, $version, '>=')) {
             throw new \InvalidArgumentException('--from must be older than --version.');
+        }
+        if (!$testBuild && !str_contains($version, '-')) {
+            $problems = self::publicationProblems($source, $key);
+            if ($problems !== []) {
+                throw new \RuntimeException("A final version cannot be built yet:\n- " . implode("\n- ", $problems) . "\n(Use --test-build only for throwaway builds that are never published.)");
+            }
         }
         if (!$allowDirty && $this->git($source, ['status', '--porcelain', '--untracked-files=no']) !== '') {
             throw new \RuntimeException('The checkout has uncommitted changes (use --allow-dirty only for tests).');

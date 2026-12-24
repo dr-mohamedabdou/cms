@@ -79,6 +79,43 @@ final class ReleaseBuilderTest extends TestCase
         }
     }
 
+    public function testAFinalVersionWaitsForTheDisclosureAddressAndTheShippedKey(): void
+    {
+        $key = KeyFile::generate($this->root . '/release.key', 'cms-2027');
+        $source = $this->root . '/source';
+        mkdir($source . '/docs', 0o777, true);
+        mkdir($source . '/resources/security', 0o777, true);
+        file_put_contents($source . '/docs/SECURITY.md', "## 14. Reporting vulnerabilities\nSend reports to " . ReleaseBuilder::DISCLOSURE_PLACEHOLDER . ".\n");
+        file_put_contents($source . '/resources/security/release-keys.json', '{"keys": {}}');
+
+        $problems = ReleaseBuilder::publicationProblems($source, $key);
+        self::assertCount(2, $problems);
+        self::assertStringContainsString('disclosure address', $problems[0]);
+        self::assertStringContainsString('"cms-2027"', $problems[1]);
+
+        // Another key under the same id is not enough.
+        $other = KeyFile::generate($this->root . '/other.key', 'cms-2027');
+        file_put_contents($source . '/docs/SECURITY.md', "## 14. Reporting vulnerabilities\nSend reports to security@example.org.\n");
+        file_put_contents($source . '/resources/security/release-keys.json', (string) json_encode(['keys' => ['cms-2027' => base64_encode($other->publicKey)]]));
+        self::assertCount(1, ReleaseBuilder::publicationProblems($source, $key));
+
+        file_put_contents($source . '/resources/security/release-keys.json', (string) json_encode(['keys' => ['cms-2027' => base64_encode($key->publicKey)]]));
+        self::assertSame([], ReleaseBuilder::publicationProblems($source, $key));
+    }
+
+    public function testAFinalVersionSignedByAnUnshippedKeyIsRefused(): void
+    {
+        // A throwaway key is never in the shipped release-keys.json.
+        $key = KeyFile::generate($this->root . '/release.key', 'cms-test');
+        try {
+            $this->builder()->build(dirname(__DIR__, 3), '1.0.0', '0.0.0', $key, $this->root . '/out', true);
+            self::fail('A final version was built.');
+        } catch (\RuntimeException $e) {
+            self::assertStringContainsString('A final version cannot be built yet', $e->getMessage());
+            self::assertSame([], glob($this->root . '/out/*') ?: [], 'Refused before any output');
+        }
+    }
+
     public function testAReleaseIsBuiltSignedAndVerified(): void
     {
         $key = KeyFile::generate($this->root . '/release.key', 'cms-test');
@@ -135,7 +172,7 @@ final class ReleaseBuilderTest extends TestCase
     public function testTamperingOrAnUntrustedKeyIsDetected(): void
     {
         $key = KeyFile::generate($this->root . '/release.key', 'cms-test');
-        $result = $this->builder()->build(dirname(__DIR__, 3), '0.9.0', '0.0.0', $key, $this->root . '/out', true);
+        $result = $this->builder()->build(dirname(__DIR__, 3), '0.9.0', '0.0.0', $key, $this->root . '/out', true, testBuild: true);
         $other = KeyFile::generate($this->root . '/other.key', 'cms-test');
 
         self::assertSame(['The signature over SHA256SUMS is invalid.'], ReleaseVerifier::verify($this->root . '/out', [$other->keyId => $other->publicKey]));

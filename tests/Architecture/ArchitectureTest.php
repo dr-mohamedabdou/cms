@@ -62,6 +62,8 @@ final class ArchitectureTest extends TestCase
         self::assertSame([
             // Management API v1: authenticated by request signatures (or the pairing code), not by users.
             'DELETE /api/manage/v1/pairing',
+            // The site's own vulnerability contact (RFC 9116, ADR-045).
+            'GET /.well-known/security.txt',
             'GET /api/manage/v1/backups',
             'GET /api/manage/v1/health',
             'GET /api/manage/v1/identity',

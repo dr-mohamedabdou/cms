@@ -49,6 +49,17 @@ final class HttpKernelTest extends TestCase
         self::assertMatchesRegularExpression('/^[0-9A-HJKMNP-TV-Z]{26}$/', $response->getHeaderLine('X-Request-Id'));
     }
 
+    public function testSecurityTxtIsServedOnlyOnceAContactIsConfigured(): void
+    {
+        self::assertSame(404, $this->request($this->app(), 'GET', '/.well-known/security.txt')->getStatusCode());
+
+        $app = $this->app(['security' => ['disclosure' => ['contact' => ['mailto:security@example.org'], 'expires' => '2099-12-31']]]);
+        $response = $this->request($app, 'GET', '/.well-known/security.txt');
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame('text/plain; charset=UTF-8', $response->getHeaderLine('Content-Type'));
+        self::assertStringStartsWith("Contact: mailto:security@example.org\nExpires: 2100-01-01T00:00:00Z\n", (string) $response->getBody());
+    }
+
     public function testSecurityHeadersAreAddedToEveryResponse(): void
     {
         $app = $this->app();

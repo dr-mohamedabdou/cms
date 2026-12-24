@@ -50,6 +50,6 @@ git -C "$final_tree" add database/migrations
 git -C "$final_tree" -c user.name=ci -c user.email=ci@example.invalid commit --quiet -m "Upgrade probe migration (CI only)"
 
 php "$repo/tools/release/build.php" --version=1.0.0-rc.1 --key-file="$work/throwaway.key" --out="$work/rc" $composer_option
-php "$repo/tools/release/build.php" --source="$final_tree" --version=1.0.0 --from=1.0.0-rc.1 --key-file="$work/throwaway.key" --out="$work/final" $composer_option
+php "$repo/tools/release/build.php" --source="$final_tree" --version=1.0.0 --from=1.0.0-rc.1 --key-file="$work/throwaway.key" --out="$work/final" --test-build $composer_option
 
 UPGRADE_EXPECT_MIGRATIONS=1 "$repo/tools/release/upgrade-test.sh" "$work/rc" "$work/final" "$work/throwaway.key"

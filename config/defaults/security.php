@@ -13,6 +13,18 @@ return [
         'hsts_max_age' => 0,
         'hsts_include_subdomains' => false,
     ],
+    // This site's /.well-known/security.txt (RFC 9116): where to report a
+    // vulnerability in this site. Nothing is published until a contact and an
+    // expiry date are set; after the expiry date it disappears. Contacts are
+    // mailto:, https:// or tel: addresses; the other entries are optional.
+    'disclosure' => [
+        'contact' => [],
+        'expires' => '', // YYYY-MM-DD, at most a year ahead is advised
+        'encryption' => '', // https:// address of a public PGP key
+        'policy' => '',
+        'acknowledgments' => '',
+        'preferred_languages' => '', // for example "en, ar"
+    ],
     'extensions' => [
         // disabled | filesystem_only | signed_only | any  (SECURITY.md §8.2)
         'install_mode' => 'filesystem_only',

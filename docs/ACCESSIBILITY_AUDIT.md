@@ -17,6 +17,7 @@ Every check below runs in the CI job `accessibility` (Playwright with Chromium a
 | Sign-in screens | Sign-in, forgotten password, sign-in with errors, the two-step challenge with and without an error (`admin.spec.js`), accepting an invitation, setting a new password and that form with errors, in English and Arabic | axe-core; `dir` | `public.spec.js` |
 | Default theme | Every page type (front page, page, post, archive, search with and without results, password form, 404), in English and Arabic | axe-core; `lang`, `dir`, one `<h1>`, one `<main>` | `theme.spec.js` |
 | Default theme, keyboard | Skip link, submenus (Enter, Tab, Escape returns focus), language switcher, search, unlocking a protected page | Keyboard alone | `theme.spec.js` |
+| Release 2 modules (Phases 13 to 25) | The editor's rich text, drag and drop and patterns; forms (builder, public form and its errors, submissions); search; review queue and plans; reports and the chart; events and vacancies; staff directory and organization chart; document library; advanced SEO; government services, finder, tenders and feedback; university programmes, courses and finder; the marketplace screens | axe-core on each page and state, in Arabic where the module has public pages; keyboard paths for the builders and finders; 320 px checks for the directory, documents, advanced SEO, government and university pages | `markup.spec.js`, `forms.spec.js`, `search.spec.js`, `workflows.spec.js`, `reports.spec.js`, `events-jobs.spec.js`, `directory.spec.js`, `documents.spec.js`, `advanced-seo.spec.js`, `government.spec.js`, `university.spec.js`, `admin.spec.js` |
 | Reflow (WCAG 1.4.10) | Every admin screen in English and every public page type in both languages, at 320 CSS px | The page does not scroll sideways (a data table may scroll inside its own container, which the criterion allows) | `admin.spec.js`, `theme.spec.js` |
 | Visual regression | Main theme page types in both directions and at a 390 px mobile width | Screenshots compared with approved baselines | `theme.spec.js` |
 
@@ -52,7 +53,7 @@ Earlier phases found and fixed their own issues (contrast of outline buttons, co
 
 ## 3. Manual checks (to be done by a person before release)
 
-Not done. Record the date, the browser and assistive technology, and the result of each line. Lines 1 to 13 for the default theme are in TESTING_STRATEGY.md §7.2; the same checks apply to the administration:
+Not done. This is blocker 4 of RELEASE_READINESS.md. Record the date, the browser and assistive technology, and the result of each line. Lines 1 to 13 for the default theme are in TESTING_STRATEGY.md §7.2; the same checks apply to the administration:
 
 | # | Check | en | ar |
 |---|---|---|---|
@@ -71,7 +72,15 @@ Not done. Record the date, the browser and assistive technology, and the result 
 | 13 | Mixed text: English inside Arabic screens (e-mail addresses, URLs, code) reads in the right order | ☐ | ☐ |
 | 14 | The web installer, including its error states and the token field | ☐ | ☐ |
 | 15 | The backup restore confirmation, a media folder and a field group form | ☐ | ☐ |
-| 16 | A native Arabic speaker has reviewed every Arabic string of the administration | — | ☐ |
+| 16 | A native Arabic speaker has reviewed every Arabic string of the administration (RELEASE_READINESS.md §3) | — | ☐ |
+| 17 | The rich-text editor: formatting buttons announce their state, links can be added and removed, and patterns can be inserted without a mouse | ☐ | ☐ |
+| 18 | The form builder and a public form: field errors and the sent message are announced; the honeypot field is never reached or read | ☐ | ☐ |
+| 19 | The review queue and a review: the item's state and the reviewer's decision are announced | ☐ | ☐ |
+| 20 | Reports: the chart has a text alternative or table that carries the same data; filters can be used without a mouse | ☐ | ☐ |
+| 21 | The public finders (directory, documents, government services, university programmes): filters are labelled, the result count is announced after filtering, and paging keeps focus in a sensible place | ☐ | ☐ |
+| 22 | The organization chart can be read as a nested list by a screen reader | ☐ | ☐ |
+| 23 | The government feedback question and the events calendar download are usable with a screen reader | ☐ | ☐ |
+| 24 | The marketplace screens: install and update confirmations (with sudo) are announced, and errors are read | ☐ | ☐ |
 
 ## 4. Limits
 

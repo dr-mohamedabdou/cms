@@ -32,6 +32,7 @@ final class FrontendServiceProvider implements ServiceProviderInterface, RoutePr
     public function routes(RouteCollector $routes): void
     {
         $routes->get('/robots.txt', RobotsController::class, permission: Route::PUBLIC, name: 'robots');
+        $routes->get(SecurityTxt::PATH, SecurityTxtController::class, permission: Route::PUBLIC, name: 'security_txt');
         $routes->get('/sitemap.xml', [SitemapController::class, 'index'], permission: Route::PUBLIC, name: 'sitemap');
         $routes->get('/sitemaps/{language:[a-z]{2,3}(?:-[a-z0-9]{2,8})?}-{page:[1-9][0-9]{0,5}}.xml', [SitemapController::class, 'file'], permission: Route::PUBLIC, name: 'sitemap.file');
         // POST unlocks a password-protected item at its own address.

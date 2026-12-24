@@ -243,6 +243,7 @@ Go through the post-installation checklist in INSTALLATION.md §6, then:
 - Make every administrator use two-step verification.
 - Review the *Audit log* from time to time, and run *Verify*.
 - Keep the site updated, and remove plugins and themes you do not use.
+- Tell people where to report a security problem with your site. Set `disclosure` in `config/security.php`, for example `'disclosure' => ['contact' => ['mailto:security@example.org'], 'expires' => '2027-12-31', 'preferred_languages' => 'ar, en']`. The site then serves `/.well-known/security.txt` (RFC 9116). Contacts are `mailto:`, `https://` or `tel:` addresses; `encryption`, `policy` and `acknowledgments` take `https://` addresses. The file disappears after the expiry date, so renew it before then; a malformed entry gives an error on that address only. Flaws in the CMS itself go to the address in SECURITY.md §14.
 - Never put the project's folders other than `public/` inside the web root (INSTALLATION.md §2). The installer refuses to continue when they can be reached from the web. After a move, the web-root health check reports the same problem the next time an administrator opens the dashboard or *System → Health*; you can also check by hand that `/config/app.php` and `/storage/` are not served.
 
 ## 12. Console commands

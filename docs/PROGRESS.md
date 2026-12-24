@@ -5,7 +5,7 @@ This is the honest status of the project. **Never mark an unfinished feature as 
 _Last updated: 2026-12-24_
 
 ## Current phase
-**Release 2 is built: Phase 25 (plugin marketplace architecture) was approved on 2026-12-24. The next phase waits for the owner's choice.**
+**Release 1.0.0 readiness (ADR-045): the code-side work is done; 1.0.0 waits for the owner-held blockers.** Release 2 is built (Phase 25 was approved on 2026-12-24). On 2026-12-24 the owner chose to clear the 1.0 blockers, with 1.0.0 containing everything built. See the *Release 1.0 readiness* checklist and [RELEASE_READINESS.md](RELEASE_READINESS.md).
 - Phases 1 to 5 were approved on 2026-12-06, Phases 6 and 7 on 2026-12-07, Phases 8 and 9 on 2026-12-12, Phases 10, 11 and 12 on 2026-12-13, Phases 13, 14, 15 and 16 on 2026-12-21, Phases 17, 18, 19 and 20 on 2026-12-23, and Phases 21, 22, 23, 24 and 25 on 2026-12-24 (see the [approval record](DECISIONS.md#approval-record)). Phase 12 ended Release 1; 1.0.0 is not tagged until the owner clears the release blockers in the Phase 12 checklist.
 - Phase 25 scope, choices and exit criteria: [ADR-044](DECISIONS.md#adr-044-phase-25-plugin-marketplace-architecture-scope-and-implementation-choices). The owner approved Phase 24 and chose the plugin marketplace architecture on 2026-12-24: a signed registry format with vendor keys vouched for by a pinned registry key, a review tool for registry operators, and an update feed on each site with in-place updates, yanked versions and advisories, all working offline. No hosted service and no project-held keys.
 - Phase 24 scope, choices and exit criteria: [ADR-043](DECISIONS.md#adr-043-phase-24-university-module-scope-and-implementation-choices). The owner approved Phase 23 and chose the university module on 2026-12-24: one first-party module with a programme catalogue (level, academic unit, duration, credits, modes, languages, requirements, tuition, intakes and deadlines), courses with prerequisites and study plans, a programme finder, an application deadlines block, and `EducationalOccupationalProgram` and `Course` structured data.
@@ -50,6 +50,26 @@ _Last updated: 2026-12-24_
 | 23. Government portal (Release 2) | Approved | ADR-042. See the Phase 23 checklist |
 | 24. University module (Release 2) | Approved | ADR-043. See the Phase 24 checklist |
 | 25. Plugin marketplace architecture (Release 2) | Approved | ADR-044. See the Phase 25 checklist |
+| 1.0.0 readiness | Blocked: owner-held items | ADR-045. Code-side work done; see the *Release 1.0 readiness* checklist |
+
+## Release 1.0 readiness checklist
+
+| Item | Status | Evidence / notes |
+|---|---|---|
+| ADR-045: 1.0.0 ships Releases 1 and 2; guards; handover | Done | Owner chose "Clear 1.0 blockers" on 2026-12-24, with everything built in 1.0.0 and the disclosure address left as a placeholder |
+| Security review of the Release 2 code | Done (internal review) | SECURITY_REVIEW.md addendum: pattern search, output encoding, exports, public writes, bounded input, rich content, marketplace; the security suites pass (165 tests, 2,387 assertions) and `composer audit` reports no advisories. No new finding |
+| Per-site `/.well-known/security.txt` | Done | `Frontend\SecurityTxt` and `SecurityTxtController`, `security.disclosure` in `config/defaults/security.php`; `SecurityTxtTest` (full file, no contact, expiry day, nine malformed cases) and `HttpKernelTest` (404 by default, served once configured); ADMIN_GUIDE §11 |
+| Release builder guard for final versions | Done | `ReleaseBuilder::publicationProblems()`; `ReleaseBuilderTest` (placeholder, missing key, another key under the same id, all clear; a final build with an unshipped key is refused before any output); `--test-build` in `ci-upgrade.sh`; RELEASING.md §3 |
+| Arabic review export | Done | `tools/i18n/review-export.php`: 2,803 strings (core 2,080, theme 4, modules 719); `ReviewExportTest` (rows, gaps, formula cells, the shipped catalogues have no gaps) |
+| Handover documents | Done | RELEASE_READINESS.md (one section per blocker), PENTEST_BRIEF.md, ACCESSIBILITY_AUDIT.md (Release 2 coverage row, manual lines 17 to 24) |
+| 1. Disclosure address in SECURITY.md §14 | Blocked: owner to provide | Placeholder `DISCLOSURE-ADDRESS-PENDING`; the builder refuses a final version until it is replaced |
+| 2. Production release key | Blocked: owner to generate | `release-keys.json` is empty; the builder refuses a final version until it holds the signing key |
+| 3. Native Arabic review | Blocked: needs a native reviewer | RELEASE_READINESS.md §3 |
+| 4. Manual accessibility and screen-reader checks | Blocked: needs a tester | ACCESSIBILITY_AUDIT.md §3 (24 lines), TESTING_STRATEGY.md §7.2 |
+| 5. Installation and update on real shared hosting | Blocked: needs a cPanel account | RELEASE_READINESS.md §5 |
+| 6. External penetration test | Blocked: owner to commission | PENTEST_BRIEF.md |
+| 7. Q1, the original specification | Blocked: owner | Open since Phase 1 |
+| CI | Pending | To be recorded after the push |
 
 ## Phase 25 checklist
 

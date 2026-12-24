@@ -207,4 +207,13 @@ Vendor signing keys are rotated by shipping a new key signed by the old key (key
 - Vulnerability disclosure: `SECURITY` contact plus a coordinated disclosure policy (to be published with 1.0).
 
 ## 14. Reporting vulnerabilities
-Before public release, a disclosure address and PGP key will be added here. Until then, report security issues privately to the repository owner.
+<!-- The owner replaces the marker below with the address before 1.0.0. tools/release/build.php refuses to build a final version while the marker is here (ADR-045). -->
+**Address: DISCLOSURE-ADDRESS-PENDING.** Until the owner publishes it here, report security issues privately to the repository owner, not in a public issue.
+
+When the address is set, this section also says:
+
+- what to include: the version (`php bin/cms --version`, or *System → Updates* in the administration), the steps to reproduce, and what an attacker gains;
+- that reports are acknowledged within 5 working days, and that a fix is coordinated with the reporter before any details are published;
+- where the PGP key is, if one is offered.
+
+This address is for vulnerabilities in the CMS itself. A site that runs the CMS publishes its own contact for problems with that site in `/.well-known/security.txt`, set in `config/security.php` under `disclosure` (ADMIN_GUIDE.md).

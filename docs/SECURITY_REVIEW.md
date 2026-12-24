@@ -46,6 +46,21 @@ No critical or high findings were open at the end of the review.
 | V13 API | Pass | Bearer tokens only, with cookies ignored, so the API needs no CSRF protection. Scopes, per-token rate limits and a write switch (off by default). Unknown properties are refused. No CORS headers are sent. |
 | V14 Configuration | Pass | Secure defaults: extensions `filesystem_only`, API writes off, the management API needs pairing, and `log://` mail is refused in production. Dependencies are pinned by `composer.lock` and audited. The release package excludes tests, tools and development files (`ReleaseBuilderTest`). |
 
+## Addendum: Release 2 code (2026-12-24)
+
+1.0.0 also ships Release 2 (ADR-045), about 32,500 lines added since this review (`efcd03f..HEAD` in `src/`, the modules, `public/` and the admin templates). The same method was applied to it:
+
+- **Pattern search** over the changed PHP and JavaScript: no `eval`, `unserialize` or process launch; string-built SQL only with quoted identifiers, placeholders and integer limits; one `|raw` in all templates (the admin preview, unchanged).
+- **Output encoding in the modules:** every module renders through auto-escaped Twig. The PHP that builds HTML (the events and vacancies card meta) escapes each value. The iCalendar export escapes TEXT values per RFC 5545 and drops control characters. Search snippets escape text before marking matches.
+- **Exports:** the report CSV and the form-submission CSV prefix cells that a spreadsheet would run as formulas; download file names are reduced to safe characters; `nosniff` and `no-store` are set.
+- **Public writes:** forms and government feedback take anonymous POSTs with a per-address rate limit (`Visitor::attempt()`), a honeypot and a minimum time for forms, and a `return` path limited to a local path (no `//`, backslash or whitespace), so there is no open redirect. Form e-mail takes a reply-to address only after `FILTER_VALIDATE_EMAIL`, and values never reach a mail header.
+- **Bounded input:** search queries (100 characters, 10 words, 1,000 results), field filters (10 conditions, 50 values), visitor query values (200 characters) and request bodies are capped.
+- **Rich content:** `html` blocks need `content.html_raw` (`HtmlBlockGuard`, enforced in the services, so the API and plugins meet the same rule) and are sanitized on save and render. Link fields accept only https, http, mailto, tel and site paths.
+- **Marketplace (ADR-044):** indexes and packages are signature-checked before any change; downloads stop at the size limit while streaming, follow no redirects and stay inside the registry's base; `install_mode` still defaults to `filesystem_only`.
+- **Tests:** the authorization matrices of the core and of each module, `MaliciousUploadTest`, `SignedRequestTest`, `PackageVerifierTest` and the sanitizer tests pass (165 tests, 2,387 assertions); `composer audit` reports no advisories.
+
+**No new finding.** One related change: sites can now publish `/.well-known/security.txt` (RFC 9116) from `security.disclosure` in `config/security.php`, and the release builder refuses a final version until the vendor disclosure address and the production key are in place (RELEASE_READINESS.md).
+
 ## Not covered by this review
 
 - An external penetration test (owner-held release blocker).
