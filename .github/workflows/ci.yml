@@ -198,9 +198,25 @@ jobs:
           done
           echo "Database did not become ready" >&2
           exit 1
-      - run: npx playwright test --trace off
+      # Core dumps of the PHP web server, for the backtrace step below: the
+      # built-in server has crashed (SIGSEGV) while saving a page.
+      - name: Keep core dumps
+        run: sudo sysctl -w kernel.core_pattern=/tmp/core.%e.%p
+      - run: ulimit -c unlimited && npx playwright test --trace off
         env:
           CI: '1'
+      - name: Backtrace of a crashed PHP server
+        if: failure()
+        run: |
+          ls /tmp/core.* 2>/dev/null || { echo "No core dump."; exit 0; }
+          sudo apt-get install -y -qq gdb > /dev/null
+          php -v
+          # Debug symbols, when the package source offers them.
+          sudo apt-get install -y -qq "php$(php -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;')-cli-dbgsym" > /dev/null 2>&1 || echo "No debug symbols package."
+          for core in /tmp/core.*; do
+            echo "== $core"
+            sudo gdb -batch -ex 'bt 60' -ex 'info sharedlibrary' "$(command -v php)" "$core" 2>&1 | grep -v '^\[New LWP' | head -150
+          done
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
