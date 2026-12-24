@@ -1,0 +1,15 @@
+{
+    "slug": "university",
+    "name": {"en": "University programmes", "ar": "البرامج الجامعية"},
+    "description": {
+        "en": "A programme catalogue for universities and colleges: each programme's level, faculty, award, duration, credits, study modes, languages, entry requirements, tuition, intakes and application deadline, courses with prerequisites and study plans built from them, a programme finder, upcoming application deadlines and structured data for search engines.",
+        "ar": "دليل برامج للجامعات والكليات: مستوى كل برنامج وكليته ودرجته ومدته وساعاته المعتمدة وأنماط الدراسة ولغاتها وشروط القبول والرسوم الدراسية ومواعيد الالتحاق وآخر موعد للتقديم، مع مقررات ومتطلباتها السابقة وخطط دراسية مبنية منها، وأداة للبحث عن البرامج، ومواعيد التقديم القادمة، وبيانات منظمة لمحركات البحث."
+    },
+    "version": "1.0.0",
+    "requires": {"cms": ">=0.1", "php": ">=8.3"},
+    "autoload": {"psr-4": {"CmsUniversity\\": "src/"}},
+    "entry": "CmsUniversity\\Plugin",
+    "permissions": ["admin.pages", "content.types", "content.read", "blocks", "routes.public", "settings", "twig.extensions"],
+    "license": "proprietary",
+    "author": {"name": "CMS project"}
+}

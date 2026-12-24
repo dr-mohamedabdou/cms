@@ -1,0 +1,25 @@
+{#- The university/course_details block (ADR-043): a course's code, hours and prerequisites. -#}
+{%- set course = university_course(attrs.item ?? '', language) -%}
+{%- if course -%}
+<section class="university-course card mb-4" aria-labelledby="{{ course.id }}">
+    <div class="card-body">
+        <h2 class="h5 card-title" id="{{ course.id }}">{{ course.text.heading }}</h2>
+        <dl class="row mb-0">
+            {% if course.code %}<dt class="col-sm-5">{{ course.text.code }}</dt><dd class="col-sm-7" dir="ltr">{{ course.code }}</dd>{% endif %}
+            {% if course.credits %}<dt class="col-sm-5">{{ course.text.credits }}</dt><dd class="col-sm-7">{{ course.credits }}</dd>{% endif %}
+            {% if course.lecture %}<dt class="col-sm-5">{{ course.text.lecture }}</dt><dd class="col-sm-7">{{ course.lecture }}</dd>{% endif %}
+            {% if course.practical %}<dt class="col-sm-5">{{ course.text.practical }}</dt><dd class="col-sm-7">{{ course.practical }}</dd>{% endif %}
+            <dt class="col-sm-5">{{ course.text.prerequisites }}</dt>
+            {% if course.prerequisites is empty %}
+            <dd class="col-sm-7">{{ course.text.none }}</dd>
+            {% else %}
+            <dd class="col-sm-7">
+                <ul class="list-unstyled mb-0">
+                    {% for prerequisite in course.prerequisites %}<li><a href="{{ prerequisite.url }}">{% if prerequisite.code %}<span dir="ltr">{{ prerequisite.code }}</span> {% endif %}{{ prerequisite.title }}</a></li>{% endfor %}
+                </ul>
+            </dd>
+            {% endif %}
+        </dl>
+    </div>
+</section>
+{%- endif -%}

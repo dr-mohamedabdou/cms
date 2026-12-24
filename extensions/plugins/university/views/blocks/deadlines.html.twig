@@ -1,0 +1,16 @@
+{#- The university/deadlines block (ADR-043): application deadlines still ahead, soonest first. -#}
+{%- set list = university_deadlines(attrs, language) -%}
+<div class="university-deadlines mb-4">
+    {% if list.programmes is empty %}
+    <p class="text-body-secondary mb-0">{{ list.text.empty }}</p>
+    {% else %}
+    <ul class="list-unstyled mb-0" aria-label="{{ list.text.list }}">
+        {% for programme in list.programmes %}
+        <li class="py-2{% if not loop.last %} border-bottom{% endif %}">
+            <a class="fw-semibold" href="{{ programme.url }}">{{ programme.title }}</a>
+            <span class="d-block small text-body-secondary">{% if programme.level %}{{ programme.level }} · {% endif %}{{ list.text.deadline }}: <time datetime="{{ programme.deadline_iso }}">{{ programme.deadline }}</time></span>
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</div>

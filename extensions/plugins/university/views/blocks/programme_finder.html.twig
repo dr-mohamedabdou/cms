@@ -1,0 +1,76 @@
+{#- The university/programme_finder block (ADR-043): search, results and pages, all plain GET links. -#}
+{%- set finder = university_finder(attrs, language) -%}
+<div class="university-finder mb-4">
+    <form class="university-finder-form mb-3" method="get" action="{{ finder.form.action }}" role="search" aria-label="{{ finder.text.search }}">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-6 col-lg-4">
+                <label class="form-label" for="{{ finder.id }}-text">{{ finder.text.text }}</label>
+                <input class="form-control" type="search" id="{{ finder.id }}-text" name="q" value="{{ finder.form.text }}" maxlength="100" autocomplete="off" aria-describedby="{{ finder.id }}-text-hint">
+                <div class="form-text" id="{{ finder.id }}-text-hint">{{ finder.text.text_hint }}</div>
+            </div>
+            {% if finder.form.units is not empty %}
+            <div class="col-md-6 col-lg-4">
+                <label class="form-label" for="{{ finder.id }}-unit">{{ finder.text.unit }}</label>
+                <select class="form-select" id="{{ finder.id }}-unit" name="unit">
+                    <option value="">{{ finder.text.any_unit }}</option>
+                    {% for unit in finder.form.units %}<option value="{{ unit.uuid }}"{% if unit.uuid == finder.form.unit %} selected{% endif %}>{{ unit.label }}</option>{% endfor %}
+                </select>
+            </div>
+            {% endif %}
+            {% if finder.form.levels is not empty %}
+            <div class="col-sm-6 col-lg-4">
+                <label class="form-label" for="{{ finder.id }}-level">{{ finder.text.level }}</label>
+                <select class="form-select" id="{{ finder.id }}-level" name="level">
+                    <option value="">{{ finder.text.any_level }}</option>
+                    {% for level in finder.form.levels %}<option value="{{ level.uuid }}"{% if level.uuid == finder.form.level %} selected{% endif %}>{{ level.label }}</option>{% endfor %}
+                </select>
+            </div>
+            {% endif %}
+            <div class="col-sm-6 col-lg-4">
+                <label class="form-label" for="{{ finder.id }}-mode">{{ finder.text.mode }}</label>
+                <select class="form-select" id="{{ finder.id }}-mode" name="mode">
+                    <option value="">{{ finder.text.any_mode }}</option>
+                    {% for mode in finder.form.modes %}<option value="{{ mode.value }}"{% if mode.value == finder.form.mode %} selected{% endif %}>{{ mode.label }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <label class="form-label" for="{{ finder.id }}-language">{{ finder.text.language }}</label>
+                <select class="form-select" id="{{ finder.id }}-language" name="lang">
+                    <option value="">{{ finder.text.any_language }}</option>
+                    {% for option in finder.form.languages %}<option value="{{ option.value }}"{% if option.value == finder.form.language %} selected{% endif %}>{{ option.label }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-12 d-flex gap-2 flex-wrap">
+                <button class="btn btn-primary" type="submit">{{ finder.text.submit }}</button>
+                {% if finder.form.filtered %}<a class="btn btn-link" href="{{ finder.form.action }}">{{ finder.text.clear }}</a>{% endif %}
+            </div>
+        </div>
+    </form>
+    <p class="text-body-secondary" role="status">{{ finder.programmes is empty ? finder.text.empty : finder.text.results }}</p>
+    {% if finder.programmes is not empty %}
+    <ul class="list-unstyled mb-0" aria-label="{{ finder.text.list }}">
+        {% for programme in finder.programmes %}
+        <li class="university-finder-entry py-3{% if not loop.last %} border-bottom{% endif %}">
+            <a class="fw-semibold" href="{{ programme.url }}">{{ programme.title }}</a>
+            <ul class="list-inline small text-body-secondary mb-1">
+                {% if programme.code %}<li class="list-inline-item"><span class="visually-hidden">{{ finder.text.code }}: </span><span dir="ltr">{{ programme.code }}</span></li>{% endif %}
+                {% if programme.level %}<li class="list-inline-item"><span class="visually-hidden">{{ finder.text.programme_level }}: </span>{{ programme.level }}</li>{% endif %}
+                {% if programme.duration %}<li class="list-inline-item"><span class="visually-hidden">{{ finder.text.duration }}: </span>{{ programme.duration }}</li>{% endif %}
+                {% if programme.modes %}<li class="list-inline-item"><span class="visually-hidden">{{ finder.text.modes }}: </span>{{ programme.modes }}</li>{% endif %}
+                {% if programme.deadline %}<li class="list-inline-item">{{ finder.text.apply_by }}: {{ programme.deadline }}</li>{% endif %}
+            </ul>
+            {% if programme.excerpt %}<p class="mb-0">{{ programme.excerpt }}</p>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+    {% if finder.pages > 1 %}
+    <nav class="mt-3" aria-label="{{ finder.text.pages }}">
+        <ul class="pagination flex-wrap mb-0">
+            {% if finder.previous %}<li class="page-item"><a class="page-link" href="{{ finder.previous }}" rel="prev">{{ finder.text.previous }}</a></li>{% endif %}
+            <li class="page-item active" aria-current="page"><span class="page-link">{{ finder.text.page }}</span></li>
+            {% if finder.next %}<li class="page-item"><a class="page-link" href="{{ finder.next }}" rel="next">{{ finder.text.next }}</a></li>{% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>

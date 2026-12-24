@@ -1,0 +1,13 @@
+{#- The university module's settings (ADR-043). -#}
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
+{% block content %}
+{{ ui.errors(i18n, errors, {currency: 'university.settings.currency'}) }}
+<p>{{ i18n.t('university.settings.intro') }}</p>
+<form method="post" action="{{ base_path }}/admin/ext/university" novalidate>
+    {{ ui.csrf(csrf_field, csrf_token) }}
+    {{ ui.field(i18n, values, errors, 'currency', 'university.settings.currency', 'text', {maxlength: 3, autocomplete: 'off', dir: 'ltr'}, 'university.settings.currency_hint') }}
+    {{ ui.checkbox(i18n, values, 'show_tuition', 'university.settings.show_tuition', 'university.settings.show_tuition_hint') }}
+    <button type="submit" class="btn btn-primary">{{ i18n.t('university.save') }}</button>
+</form>
+{% endblock %}

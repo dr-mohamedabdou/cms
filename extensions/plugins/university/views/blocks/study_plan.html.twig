@@ -1,0 +1,25 @@
+{#- The university/study_plan block (ADR-043): one table for each year or semester. -#}
+{%- set plan = university_study_plan(attrs.item ?? '', language) -%}
+{%- if plan -%}
+<section class="university-plan mb-4" aria-labelledby="{{ plan.id }}">
+    <h2 class="h4" id="{{ plan.id }}">{{ plan.text.heading }}</h2>
+    {% for period in plan.periods %}
+    <h3 class="h6 mt-3" id="{{ period.id }}">{{ period.period }}</h3>
+    {% if period.courses is empty %}
+    <p class="text-body-secondary">{{ plan.text.none }}</p>
+    {% else %}
+    <div class="table-responsive">
+        <table class="table table-sm" aria-labelledby="{{ period.id }}">
+            <thead><tr><th scope="col">{{ plan.text.code }}</th><th scope="col">{{ plan.text.course }}</th><th scope="col" class="text-end">{{ plan.text.credits }}</th></tr></thead>
+            <tbody>
+                {% for course in period.courses %}
+                <tr><td class="text-nowrap" dir="ltr">{{ course.code }}</td><th scope="row" class="fw-normal"><a href="{{ course.url }}">{{ course.title }}</a></th><td class="text-end">{{ course.credits }}</td></tr>
+                {% endfor %}
+            </tbody>
+            <tfoot><tr><th scope="row" colspan="2">{{ plan.text.total }}</th><td class="text-end fw-semibold">{{ period.total }}</td></tr></tfoot>
+        </table>
+    </div>
+    {% endif %}
+    {% endfor %}
+</section>
+{%- endif -%}

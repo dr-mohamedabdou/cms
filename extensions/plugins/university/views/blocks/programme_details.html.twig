@@ -1,0 +1,66 @@
+{#- The university/programme_details block (ADR-043): what a prospective student needs to choose and apply. -#}
+{%- set programme = university_programme(attrs.item ?? '', language) -%}
+{%- if programme -%}
+<section class="university-programme card mb-4" aria-labelledby="{{ programme.id }}">
+    <div class="card-body">
+        <h2 class="h5 card-title" id="{{ programme.id }}">{{ programme.text.heading }}</h2>
+        <dl class="row mb-0">
+            {% if programme.award %}<dt class="col-sm-4">{{ programme.text.award }}</dt><dd class="col-sm-8">{{ programme.award }}</dd>{% endif %}
+            {% if programme.code %}<dt class="col-sm-4">{{ programme.text.code }}</dt><dd class="col-sm-8" dir="ltr">{{ programme.code }}</dd>{% endif %}
+            {% if programme.level %}<dt class="col-sm-4">{{ programme.text.level }}</dt><dd class="col-sm-8">{{ programme.level }}</dd>{% endif %}
+            {% if programme.unit %}<dt class="col-sm-4">{{ programme.text.unit }}</dt><dd class="col-sm-8">{{ programme.unit }}</dd>{% endif %}
+            {% if programme.duration %}<dt class="col-sm-4">{{ programme.text.duration }}</dt><dd class="col-sm-8">{{ programme.duration }}</dd>{% endif %}
+            {% if programme.credits %}<dt class="col-sm-4">{{ programme.text.credits }}</dt><dd class="col-sm-8">{{ programme.credits }}</dd>{% endif %}
+            {% if programme.modes %}<dt class="col-sm-4">{{ programme.text.modes }}</dt><dd class="col-sm-8">{{ programme.modes }}</dd>{% endif %}
+            {% if programme.languages %}<dt class="col-sm-4">{{ programme.text.languages }}</dt><dd class="col-sm-8">{{ programme.languages }}</dd>{% endif %}
+            {% if programme.campus %}<dt class="col-sm-4">{{ programme.text.campus }}</dt><dd class="col-sm-8">{{ programme.campus }}</dd>{% endif %}
+            {% if programme.accreditation %}<dt class="col-sm-4">{{ programme.text.accreditation }}</dt><dd class="col-sm-8">{{ programme.accreditation }}</dd>{% endif %}
+        </dl>
+
+        {% if programme.requirements is not empty %}
+        <h3 class="h6 mt-4">{{ programme.text.requirements }}</h3>
+        <ul class="mb-0">
+            {% for row in programme.requirements %}
+            <li class="mb-1">{{ row.requirement }}{% if row.note %}<span class="d-block small text-body-secondary">{{ row.note }}</span>{% endif %}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if programme.outcomes is not empty %}
+        <h3 class="h6 mt-4">{{ programme.text.outcomes }}</h3>
+        <ul class="mb-0">
+            {% for outcome in programme.outcomes %}<li>{{ outcome }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if programme.tuition is not empty %}
+        <h3 class="h6 mt-4" id="{{ programme.id }}-tuition">{{ programme.text.tuition }}</h3>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0" aria-labelledby="{{ programme.id }}-tuition">
+                <thead><tr><th scope="col">{{ programme.text.fee }}</th><th scope="col" class="text-end">{{ programme.text.amount }}</th></tr></thead>
+                <tbody>
+                    {% for fee in programme.tuition %}
+                    <tr><th scope="row" class="fw-normal">{{ fee.label }}</th><td class="text-end text-nowrap">{{ fee.amount }}{% if fee.period %} <span class="text-body-secondary">{{ fee.period }}</span>{% endif %}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+        {% if programme.intakes or programme.deadline or programme.apply or programme.email or programme.phone %}
+        <h3 class="h6 mt-4">{{ programme.text.how_to_apply }}</h3>
+        <dl class="row mb-0">
+            {% if programme.intakes %}<dt class="col-sm-4">{{ programme.text.intakes }}</dt><dd class="col-sm-8">{{ programme.intakes }}</dd>{% endif %}
+            {% if programme.deadline %}<dt class="col-sm-4">{{ programme.text.deadline }}</dt><dd class="col-sm-8"><time datetime="{{ programme.deadline_iso }}">{{ programme.deadline }}</time></dd>{% endif %}
+            {% if programme.email %}<dt class="col-sm-4">{{ programme.text.email }}</dt><dd class="col-sm-8"><a href="mailto:{{ programme.email }}" dir="ltr">{{ programme.email }}</a></dd>{% endif %}
+            {% if programme.phone %}<dt class="col-sm-4">{{ programme.text.phone }}</dt><dd class="col-sm-8"><a href="tel:{{ programme.phone_link }}" dir="ltr">{{ programme.phone }}</a></dd>{% endif %}
+        </dl>
+        {% if programme.closed %}
+        <p class="alert alert-secondary mt-3 mb-0" role="note">{{ programme.text.closed }}</p>
+        {% elseif programme.apply %}
+        <p class="mt-3 mb-0"><a class="btn btn-primary" href="{{ programme.apply }}" rel="noopener" target="_blank">{{ programme.text.apply }}<span class="visually-hidden"> ({{ programme.text.new_window }})</span></a></p>
+        {% endif %}
+        {% endif %}
+    </div>
+</section>
+{%- endif -%}
