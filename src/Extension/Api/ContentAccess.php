@@ -22,7 +22,34 @@ interface ContentAccess
     public function find(string $uuid): ?array;
 
     /**
-     * Live, public items of a type in a language, newest first.
+     * A live, public item exactly as visitors see it (ADR-041): its
+     * published revision, whoever acts. Null for an unknown item or one
+     * that is not live and public.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function live(string $uuid): ?array;
+
+    /**
+     * What a site path (as written in content, such as "/about" or
+     * "/ar/عن?x=1#top"; the query and fragment are ignored) leads to on the
+     * public site (ADR-041), without counting redirect hits: "status" is
+     * "ok" (a live, public item, a home, archive, term or search page, a
+     * plugin's or the core's own route, or a public file directory),
+     * "redirect" ("target" is where a managed redirect or a changed address
+     * sends it), "gone" (a 410 redirect), "unavailable" (an item that is not
+     * live and public: a draft, scheduled, archived, restricted or trashed
+     * item) or "missing" (nothing, or not a site path). "item" is the item's
+     * UUID for "ok" and "unavailable" items, otherwise null.
+     *
+     * @return array{status: string, item: ?string, target: ?string}
+     */
+    public function resolvePath(string $path): array;
+
+    /**
+     * Live, public items of a type in a language, newest first. Listings
+     * (latest(), query(), tree()) show each item as visitors see it, its
+     * published revision, whoever acts (ADR-041).
      *
      * @return list<array<string, mixed>>
      */

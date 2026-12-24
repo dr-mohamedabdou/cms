@@ -46,6 +46,9 @@ final class ContentResource
      */
     private array $prefetched = ['revisions' => [], 'seo' => [], 'terms' => [], 'translations' => []];
 
+    /** While set, items are presented as visitors see them, whoever acts (ADR-041). */
+    private bool $publicView = false;
+
     public function __construct(
         private readonly ContentItemRepository $items,
         private readonly ContentTypeRepository $typeRepository,
@@ -63,7 +66,7 @@ final class ContentResource
     /** Whether the actor may read items that are not live and public. */
     public function privileged(): bool
     {
-        return $this->access->canView();
+        return !$this->publicView && $this->access->canView();
     }
 
     /** Whether the actor may read $item. */
@@ -84,6 +87,21 @@ final class ContentResource
         return $type !== null && $type->isRoutable && !$item->isTrashed() && $item->visibility === 'public' && $item->isLive($this->clock->now());
     }
 
+    /**
+     * A live, public item as visitors see it (ADR-041), whoever acts; null otherwise.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function presentLive(string $uuid): ?array
+    {
+        $item = preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/D', $uuid) === 1 ? $this->items->findByUuid($uuid) : null;
+        if ($item === null || !$this->isPublic($item)) {
+            return null;
+        }
+
+        return $this->many([$item], true)[0] ?? null;
+    }
+
     public function find(string $uuid): ?ContentItem
     {
         if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/D', $uuid) !== 1) {
@@ -102,10 +120,20 @@ final class ContentResource
     /**
      * @param list<ContentItem> $items
      *
+     * @param bool $publicView present the published revision and public fields only, whoever acts
+     *
      * @return list<array<string, mixed>>
      */
-    public function many(array $items): array
+    public function many(array $items, bool $publicView = false): array
     {
+        if ($publicView && !$this->publicView) {
+            $this->publicView = true;
+            try {
+                return $this->many($items);
+            } finally {
+                $this->publicView = false;
+            }
+        }
         $this->urls->prime($items);
         $privileged = $this->privileged();
         $revisionIds = [];

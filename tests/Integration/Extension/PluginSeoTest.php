@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Cms\Tests\Integration\Extension;
 
+use Cms\Content\Item\TrashService;
 use Cms\Content\Workflow\WorkflowService;
 use Cms\Contracts\Auth\AuthorizationException;
 use Cms\Contracts\Validation\ValidationException;
 use Cms\Extension\Api\CapabilityNotGrantedException;
 use Cms\Extension\Runtime\PluginRuntime;
+use Cms\Extension\Runtime\Services\ContentGatewayInterface;
 use Cms\Foundation\Paths;
 use Cms\Seo\Redirect\RedirectService;
 use Cms\Tests\Support\ThemeFixtures;
@@ -122,14 +124,66 @@ final class PluginSeoTest extends ExtensionTestCase
         $this->service(PluginRuntime::class)->context('seo-steer')->redirects();
     }
 
+    public function testLiveItemsAndListingsShowThePublishedRevisionWhoeverActs(): void
+    {
+        $page = $this->publish('policy');
+        $this->actAs(null);
+        $this->content()->save($page, ['title' => 'Policy (draft change)', 'revision' => 1]);
+        $gateway = $this->service(ContentGatewayInterface::class);
+        self::assertSame('Policy (draft change)', $gateway->find($page)['title'] ?? null, 'find() shows an editor the current revision.');
+        self::assertSame('Policy', $gateway->live($page)['title'] ?? null);
+        self::assertSame(['Policy'], array_column($gateway->query('page', 'en', [], '-published', 10, 0)['items'], 'title'), 'Regression: listings never show a draft title.');
+        self::assertSame(['Policy'], array_column($gateway->latest('page', 'en', 5), 'title'));
+        self::assertSame(['Policy'], array_column($gateway->tree('page', 'en', null, 2), 'title'));
+
+        $draft = $this->page('Draft', 'en', ['slug' => 'draft'])->uuid;
+        self::assertNull($gateway->live($draft));
+        self::assertNull($gateway->live('not-a-uuid'));
+    }
+
+    public function testPathsAreResolvedAsThePublicSiteWouldServeThem(): void
+    {
+        $gateway = $this->service(ContentGatewayInterface::class);
+        $live = $this->publish('about');
+        $this->actAs(null);
+        $draft = $this->page('Draft', 'en', ['slug' => 'draft'])->uuid;
+        $trashed = $this->publish('old-news');
+        $this->service(TrashService::class)->trash($trashed);
+        $moved = $this->publish('before');
+        $this->actAs(null);
+        $this->content()->save($moved, ['slug' => 'after', 'revision' => 1]);
+        $redirects = $this->service(PluginRuntime::class)->context('seo-steer')->redirects();
+        $redirects->create('/promo', '/about', 302);
+        $redirects->create('/closed', null, 410);
+        $redirects->create('/about-us', '/about', 301);
+
+        $status = static fn(string $path): string => $gateway->resolvePath($path)['status'];
+        foreach (['/', '/about', '/about/', '/about?x=1#top', '/search', '/admin', '/admin/content', '/assets/site.css', '/sitemap.xml'] as $path) {
+            self::assertSame('ok', $status($path), $path);
+        }
+        self::assertSame(['status' => 'ok', 'item' => $live, 'target' => null], $gateway->resolvePath('/about'));
+        self::assertSame(['status' => 'unavailable', 'item' => $draft, 'target' => null], $gateway->resolvePath('/draft'));
+        self::assertSame('unavailable', $status('/old-news'));
+        self::assertSame(['status' => 'redirect', 'item' => null, 'target' => '/after'], $gateway->resolvePath('/before'));
+        self::assertSame(['status' => 'redirect', 'item' => null, 'target' => '/about'], $gateway->resolvePath('/promo'));
+        self::assertSame('gone', $status('/closed'));
+        foreach (['/nothing-here', 'about', 'https://example.org/about', '//example.org', '', "/a\nb", '/' . str_repeat('a', 3000)] as $path) {
+            self::assertSame('missing', $status($path), $path);
+        }
+        $hits = $redirects->list()['items'];
+        self::assertSame([0, 0, 0], array_column($hits, 'hits'), 'Resolving counts no redirect hits.');
+    }
+
     /**
      * @param array<string, string> $seo
      */
-    private function publish(string $slug, array $seo = []): void
+    private function publish(string $slug, array $seo = []): string
     {
         $this->actAs(null);
         $page = $this->page(ucfirst($slug), 'en', ['slug' => $slug, 'seo' => $seo]);
         $this->service(WorkflowService::class)->apply($page->uuid, 'publish');
+
+        return $page->uuid;
     }
 
     private function html(string $path): string

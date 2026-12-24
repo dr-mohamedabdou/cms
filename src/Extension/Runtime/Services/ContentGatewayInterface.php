@@ -18,6 +18,16 @@ interface ContentGatewayInterface
     public function find(string $uuid): ?array;
 
     /**
+     * @return array<string, mixed>|null
+     */
+    public function live(string $uuid): ?array;
+
+    /**
+     * @return array{status: string, item: ?string, target: ?string}
+     */
+    public function resolvePath(string $path): array;
+
+    /**
      * @return list<array<string, mixed>>
      */
     public function latest(string $type, string $language, int $limit): array;

@@ -33,6 +33,20 @@ final readonly class ContentAccessService implements ContentAccess
         return $this->gateway()->find($uuid);
     }
 
+    public function live(string $uuid): ?array
+    {
+        $this->require($this->read, Capability::CONTENT_READ);
+
+        return $this->gateway()->live(strtolower($uuid));
+    }
+
+    public function resolvePath(string $path): array
+    {
+        $this->require($this->read, Capability::CONTENT_READ);
+
+        return $this->gateway()->resolvePath($path);
+    }
+
     public function latest(string $type, string $language, int $limit = 10): array
     {
         $this->require($this->read, Capability::CONTENT_READ);
