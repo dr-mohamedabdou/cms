@@ -95,6 +95,30 @@ final class PageCacheTest extends ContentTestCase
         self::assertSame(0, $this->cache()->count(), 'A successful change in the administration clears the cache.');
     }
 
+    public function testUnpublishingClearsTheCacheHoweverItHappens(): void
+    {
+        // Regression (ADR-041): a transition outside the administration, or the
+        // scheduler, left unpublished pages in the cache, still served to visitors.
+        $this->clock()->set('2026-12-06 10:00:00');
+        $about = $this->published($this->page('About us', 'en', ['slug' => 'about']));
+        $this->published($this->page('Winter offer', 'en', ['slug' => 'offer', 'unpublish_at' => '2026-12-07T10:00']));
+        $this->client()->get('/about');
+        $this->client()->get('/offer');
+        self::assertSame(2, $this->cache()->count());
+
+        $this->actAs(null);
+        $this->service(WorkflowService::class)->apply($about->uuid, 'unpublish');
+        self::assertSame(0, $this->cache()->count(), 'Unpublishing clears the cache.');
+        self::assertSame(404, $this->client()->get('/about')->getStatusCode());
+
+        $this->client()->get('/offer');
+        self::assertSame(1, $this->cache()->count());
+        $this->clock()->set('2026-12-07 11:00:00');
+        self::assertSame(['published' => 0, 'unpublished' => 1], $this->service(WorkflowService::class)->runSchedule());
+        self::assertSame(0, $this->cache()->count(), 'The scheduler\'s unpublishing clears the cache.');
+        self::assertSame(404, $this->client()->get('/offer')->getStatusCode());
+    }
+
     public function testEntriesExpireAndTheCacheCanBeTurnedOff(): void
     {
         $this->published($this->page('About us', 'en', ['slug' => 'about']));

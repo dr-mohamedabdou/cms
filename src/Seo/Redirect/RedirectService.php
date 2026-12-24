@@ -27,6 +27,9 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  */
 final readonly class RedirectService
 {
+    /** The most redirects createMany() takes at once. */
+    public const int MAX_BATCH = 1000;
+
     public function __construct(
         private RedirectRepository $redirects,
         private RedirectChain $chain,
@@ -59,6 +62,55 @@ final readonly class RedirectService
         $this->events->dispatch(new RedirectsChanged($redirect->source));
 
         return $redirect;
+    }
+
+    /**
+     * Creates several redirects, all or none (ADR-041: imports). Each row is
+     * checked as create() checks it, against the redirects stored and the
+     * rows before it; when any row is refused nothing is stored or audited,
+     * and the ValidationException's keys are "{row index}.{field}".
+     *
+     * @param list<array<string, mixed>> $rows
+     *
+     * @return list<Redirect>
+     *
+     * @throws ValidationException
+     * @throws AuthorizationException
+     */
+    public function createMany(array $rows): array
+    {
+        $this->authorizer->authorize(SeoPermissions::REDIRECTS);
+        if (count($rows) > self::MAX_BATCH) {
+            throw ValidationException::single('rows', 'validation.redirect.too_many');
+        }
+        $created = $this->db->transaction(function () use ($rows): array {
+            $created = [];
+            $errors = [];
+            foreach ($rows as $index => $input) {
+                try {
+                    $values = $this->normalize($input, null);
+                    $this->redirects->insert($this->ids->uuidBytes(), $values, $this->userId());
+                    $created[] = $this->redirects->findBySource($values['source']) ?? throw new \LogicException('A redirect was not stored.');
+                } catch (ValidationException $e) {
+                    foreach ($e->errors as $field => $error) {
+                        $errors[$index . '.' . $field] = $error;
+                    }
+                }
+            }
+            if ($errors !== []) {
+                throw new ValidationException($errors);
+            }
+
+            return $created;
+        });
+        foreach ($created as $redirect) {
+            $this->audit->record('redirect.created', 'redirect', $redirect->uuid, ['source' => mb_substr($redirect->source, 0, 191), 'status' => $redirect->status]);
+        }
+        if ($created !== []) {
+            $this->events->dispatch(new RedirectsChanged($created[0]->source));
+        }
+
+        return $created;
     }
 
     /**

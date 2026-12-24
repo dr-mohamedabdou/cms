@@ -1,0 +1,6 @@
+{#- The advanced_seo/faq block (ADR-041): a question and its answer. -#}
+{%- set level = attrs.level in ['2', '3', '4'] ? attrs.level : '2' -%}
+<section class="advanced-seo-faq mb-4">
+    <h{{ level }} class="h5">{{ attrs.question }}</h{{ level }}>
+    <p>{{ attrs.answer|inline_markup }}</p>
+</section>

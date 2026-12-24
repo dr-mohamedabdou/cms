@@ -127,6 +127,7 @@ final readonly class FrontendController
         $context = $this->renderer->context();
         $code = $context->languageCode();
         $context->canonical = $this->urls->home($code);
+        $context->canonicalUrl = null;
         foreach (array_keys($this->languages->languages()) as $language) {
             $context->alternates[$language] = $this->urls->home($language);
         }
@@ -166,6 +167,7 @@ final readonly class FrontendController
         $context->title = $frontPage ? '' : (is_string($view['title']) ? $view['title'] : $item->title);
         $context->description = is_string($view['excerpt']) ? $view['excerpt'] : '';
         $context->canonical = $this->urls->item($item);
+        $context->canonicalUrl = null;
         $context->noindex = $item->visibility !== 'public';
         if ($item->visibility === 'public' && is_array($view['translations'])) {
             foreach ($view['translations'] as $translation) {
@@ -189,6 +191,7 @@ final readonly class FrontendController
         $code = $context->languageCode();
         $context->title = $type->plural($code);
         $context->canonical = $this->urls->archive($type, $code);
+        $context->canonicalUrl = null;
         foreach (array_keys($this->languages->languages()) as $language) {
             $url = $this->urls->archive($type, $language);
             if ($url !== null) {
@@ -259,6 +262,7 @@ final readonly class FrontendController
         $context->title = $term->name;
         $context->description = $term->description;
         $context->canonical = $this->urls->term($term);
+        $context->canonicalUrl = null;
         foreach ($this->taxonomies->termTranslations($term->translationGroup) as $language => $translation) {
             $url = $this->urls->term($translation);
             if ($url !== null && $this->languages->language($language) !== null) {
@@ -291,6 +295,7 @@ final readonly class FrontendController
         $context->title = $query;
         $context->noindex = true;
         $context->canonical = $this->urls->search($code);
+        $context->canonicalUrl = null;
         $types = [];
         foreach ($this->types->all() as $type) {
             if ($type->isRoutable) {
@@ -452,6 +457,7 @@ final readonly class FrontendController
         $context->item = null;
         $context->noindex = true;
         $context->canonical = null;
+        $context->canonicalUrl = null;
         $context->alternates = [];
         $context->image = null;
         $context->structuredData = [];

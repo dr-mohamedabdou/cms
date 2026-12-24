@@ -36,6 +36,13 @@ final readonly class RedirectAccessService implements RedirectAccess
         return self::view($this->service()->create(['source' => $source, 'target' => $target ?? '', 'status' => (string) $status]));
     }
 
+    public function createMany(array $rows): array
+    {
+        $input = array_map(static fn(array $row): array => ['source' => $row['source'], 'target' => $row['target'] ?? '', 'status' => (string) $row['status']], $rows);
+
+        return array_map(self::view(...), $this->service()->createMany($input));
+    }
+
     private function service(): RedirectService
     {
         return $this->app->make(RedirectService::class);

@@ -9,6 +9,7 @@ use Cms\Content\Workflow\WorkflowService;
 use Cms\Contracts\Auth\AuthorizationException;
 use Cms\Contracts\Validation\ValidationException;
 use Cms\Extension\Api\CapabilityNotGrantedException;
+use Cms\Extension\Api\RedirectAccess;
 use Cms\Extension\Runtime\PluginRuntime;
 use Cms\Extension\Runtime\Services\ContentGatewayInterface;
 use Cms\Foundation\Paths;
@@ -39,6 +40,10 @@ final class PluginSeoTest extends ExtensionTestCase
         self::assertStringContainsString('<link rel="canonical" href="https://origin.example/story?id=7">', $html);
         self::assertStringContainsString('<meta property="og:url" content="https://origin.example/story?id=7">', $html);
         self::assertStringNotContainsString('noindex', $html);
+
+        // Regression: the moved address stayed on the next page rendered in the same process.
+        $this->publish('plain');
+        self::assertMatchesRegularExpression('#<link rel="canonical" href="https?://[^"]+/plain">#', $this->html('/plain'));
     }
 
     public function testAnAddressThatIsNotAnAbsoluteHttpUrlIsIgnored(): void
@@ -98,6 +103,37 @@ final class PluginSeoTest extends ExtensionTestCase
             self::assertSame('validation.redirect.loop', $e->errors['target'] ?? null);
         }
         self::assertSame(3, $this->service(RedirectService::class)->page(0, 10)['total']);
+    }
+
+    public function testSeveralRedirectsAreCreatedAllOrNone(): void
+    {
+        $redirects = $this->service(PluginRuntime::class)->context('seo-steer')->redirects();
+        $this->publish('target-page');
+        $before = $this->db->table('audit_log')->where('action', 'redirect.created')->count();
+        try {
+            $redirects->createMany([
+                ['source' => '/one', 'target' => '/target-page', 'status' => 301],
+                ['source' => '/two', 'target' => '/three', 'status' => 301],
+                ['source' => '/three', 'target' => '/two', 'status' => 301],
+                ['source' => '/one', 'target' => '/target-page', 'status' => 302],
+            ]);
+            self::fail('A loop between rows and a repeated source are refused.');
+        } catch (ValidationException $e) {
+            self::assertSame(['2.target' => 'validation.redirect.loop', '3.source' => 'validation.redirect.source_taken'], array_intersect_key($e->errors, ['2.target' => 1, '3.source' => 1]));
+            self::assertArrayNotHasKey('0.source', $e->errors);
+        }
+        self::assertSame(0, $redirects->list()['total'], 'Nothing is stored.');
+        self::assertSame($before, $this->db->table('audit_log')->where('action', 'redirect.created')->count(), 'Nor audited.');
+
+        $created = $redirects->createMany([['source' => '/one', 'target' => '/target-page', 'status' => 301], ['source' => '/gone', 'target' => null, 'status' => 410]]);
+        self::assertSame(['/one', '/gone'], array_column($created, 'source'));
+        self::assertSame($before + 2, $this->db->table('audit_log')->where('action', 'redirect.created')->count());
+        try {
+            $redirects->createMany(array_fill(0, RedirectAccess::MAX_BATCH + 1, ['source' => '/x', 'target' => '/y', 'status' => 301]));
+            self::fail('At most MAX_BATCH rows.');
+        } catch (ValidationException $e) {
+            self::assertSame(['rows' => 'validation.redirect.too_many'], $e->errors);
+        }
     }
 
     public function testRedirectsNeedTheUsersPermissionAndThePluginsCapability(): void

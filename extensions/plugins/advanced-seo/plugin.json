@@ -1,0 +1,15 @@
+{
+    "slug": "advanced-seo",
+    "name": {"en": "Advanced SEO", "ar": "تحسين محركات البحث المتقدم"},
+    "description": {
+        "en": "An SEO audit of every published page (titles, descriptions, headings, image texts, broken links, thin pages and missing translations) kept current as content changes, canonical addresses, redirect import and export, search engine verification codes and an FAQ block with structured data.",
+        "ar": "تدقيق لتحسين محركات البحث في كل صفحة منشورة (العناوين والأوصاف والعناوين الفرعية ونصوص الصور والروابط المعطلة والصفحات القصيرة والترجمات الناقصة) يبقى محدّثًا مع تغيّر المحتوى، وعناوين أساسية، واستيراد عمليات إعادة التوجيه وتصديرها، ورموز التحقق لمحركات البحث، وقالب أسئلة شائعة مع بيانات منظمة."
+    },
+    "version": "1.0.0",
+    "requires": {"cms": ">=0.1", "php": ">=8.3"},
+    "autoload": {"psr-4": {"CmsAdvancedSeo\\": "src/"}},
+    "entry": "CmsAdvancedSeo\\Plugin",
+    "permissions": ["database", "admin.pages", "content.read", "blocks", "settings", "scheduler", "reports", "media.read", "redirects.manage", "audit.write"],
+    "license": "proprietary",
+    "author": {"name": "CMS project"}
+}

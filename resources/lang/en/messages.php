@@ -1199,6 +1199,7 @@ return [
     'validation.seo.robots' => 'Use comment lines (starting with #) or lines such as “Disallow: /path”.',
     'validation.redirect.unknown' => 'That redirect does not exist.',
     'validation.redirect.status' => 'Choose a redirect type.',
+    'validation.redirect.too_many' => 'Create at most 1,000 redirects at once.',
     'validation.redirect.source' => 'Enter a path that starts with /, without a domain, query string or spaces.',
     'validation.redirect.source_taken' => 'There is already a redirect from this address.',
     'validation.redirect.source_root' => 'The home page cannot be redirected.',

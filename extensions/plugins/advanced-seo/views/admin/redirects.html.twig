@@ -1,0 +1,32 @@
+{#- Redirect import and export (ADR-041). -#}
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
+{% block content %}
+{% if errors is not empty %}
+<div class="alert alert-danger" role="alert" aria-labelledby="import-errors-title" tabindex="-1" id="error-summary">
+    <h2 class="h6" id="import-errors-title">{{ i18n.t('advanced-seo.import.refused') }}</h2>
+    <ul class="mb-0">
+        {% for error in errors %}
+        <li>{% if error.line > 0 %}{{ i18n.t('advanced-seo.import.line', {line: error.line}) }} {% endif %}{{ i18n.t(error.message) }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+<h2 class="h5">{{ i18n.t('advanced-seo.export.title') }}</h2>
+<p>{{ i18n.t('advanced-seo.export.intro', {count: total}) }}</p>
+<p><a class="btn btn-outline-primary" href="{{ base_path }}/admin/ext/advanced-seo/redirects/export" download>{{ i18n.t('advanced-seo.export.button') }}</a></p>
+<h2 class="h5 mt-4">{{ i18n.t('advanced-seo.import.title') }}</h2>
+<p>{{ i18n.t('advanced-seo.import.intro', {max: max_rows}) }}</p>
+<pre class="bg-body-tertiary p-2 border rounded" dir="ltr"><code>source,target,status
+/old-page,/new-page,301
+/closed-offer,,410</code></pre>
+<form method="post" action="{{ base_path }}/admin/ext/advanced-seo/redirects" enctype="multipart/form-data" novalidate>
+    {{ ui.csrf(csrf_field, csrf_token) }}
+    <div class="mb-3">
+        <label class="form-label" for="file">{{ i18n.t('advanced-seo.import.file') }}</label>
+        <input class="form-control" type="file" id="file" name="file" accept=".csv,text/csv" required aria-describedby="file-hint">
+        <div class="form-text" id="file-hint">{{ i18n.t('advanced-seo.import.file_hint') }}</div>
+    </div>
+    <button type="submit" class="btn btn-primary">{{ i18n.t('advanced-seo.import.button') }}</button>
+</form>
+{% endblock %}

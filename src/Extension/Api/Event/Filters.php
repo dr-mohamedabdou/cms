@@ -16,6 +16,12 @@ final class Filters
      * Entries a plugin adds must be URLs of this site.
      */
     public const string SITEMAP_ENTRIES = 'sitemap.entries';
+    /**
+     * Value: a list of item UUIDs to leave out of the sitemaps, in every
+     * language (at most 1,000 are used); args: none (ADR-041). Only items
+     * are left out, never the home page or archives.
+     */
+    public const string SITEMAP_EXCLUDE = 'sitemap.exclude';
     /** Value: the API representation of an item (array); args: none. */
     public const string API_CONTENT_RESOURCE = 'api.content.resource';
     /**
@@ -40,7 +46,7 @@ final class Filters
      */
     public const string SEO_HEAD = 'seo.head';
 
-    public const array ALL = [self::SITEMAP_ENTRIES, self::API_CONTENT_RESOURCE, self::CONTENT_RENDER_BLOCKS, self::SEO_STRUCTURED_DATA, self::SEO_HEAD];
+    public const array ALL = [self::SITEMAP_ENTRIES, self::SITEMAP_EXCLUDE, self::API_CONTENT_RESOURCE, self::CONTENT_RENDER_BLOCKS, self::SEO_STRUCTURED_DATA, self::SEO_HEAD];
 
     /** In the page's <head>: {{ hook('head') }}. */
     public const string HOOK_HEAD = 'theme.head';

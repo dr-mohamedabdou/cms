@@ -1,0 +1,45 @@
+{#- Canonical addresses (ADR-041). -#}
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
+{% block content %}
+{{ ui.errors(i18n, errors, {page: 'advanced-seo.canonical.page', target: 'advanced-seo.canonical.target'}) }}
+<p>{{ i18n.t('advanced-seo.canonical.intro') }}</p>
+{% if mappings is empty %}
+<p>{{ i18n.t('advanced-seo.canonical.empty') }}</p>
+{% else %}
+<div class="table-responsive">
+<table class="table align-middle bg-body">
+    <caption class="visually-hidden">{{ i18n.t('advanced-seo.canonical.title') }}</caption>
+    <thead>
+        <tr>
+            <th scope="col">{{ i18n.t('advanced-seo.canonical.page') }}</th>
+            <th scope="col">{{ i18n.t('advanced-seo.canonical.target') }}</th>
+            <th scope="col">{{ i18n.t('advanced-seo.canonical.state') }}</th>
+            <th scope="col"><span class="visually-hidden">{{ i18n.t('advanced-seo.actions') }}</span></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for mapping in mappings %}
+        <tr>
+            <th scope="row"><span dir="auto">{{ mapping.title }}</span>{% if mapping.path %}<br><code dir="ltr">{{ mapping.path }}</code>{% endif %}</th>
+            <td>{% if mapping.target_title %}<span dir="auto">{{ mapping.target_title }}</span><br>{% endif %}<code dir="ltr" class="text-break">{{ mapping.target }}</code></td>
+            <td>{{ mapping.live ? i18n.t('advanced-seo.canonical.applied') : i18n.t('advanced-seo.canonical.not_applied') }}</td>
+            <td>{{ ui.action(i18n, base_path, csrf_field, csrf_token, '/admin/ext/advanced-seo/canonicals/' ~ mapping.item ~ '/delete', 'advanced-seo.canonical.delete', 'outline-danger', 'advanced-seo.canonical.delete_confirm') }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endif %}
+<h2 class="h5 mt-4">{{ i18n.t('advanced-seo.canonical.add') }}</h2>
+{% if full %}
+<p>{{ i18n.t('advanced-seo.canonical.full') }}</p>
+{% else %}
+<form method="post" action="{{ base_path }}/admin/ext/advanced-seo/canonicals" novalidate>
+    {{ ui.csrf(csrf_field, csrf_token) }}
+    {{ ui.field(i18n, values, errors, 'page', 'advanced-seo.canonical.page', 'text', {maxlength: 1000, dir: 'ltr', required: 'required'}, 'advanced-seo.canonical.page_hint') }}
+    {{ ui.field(i18n, values, errors, 'target', 'advanced-seo.canonical.target', 'text', {maxlength: 2000, dir: 'ltr', required: 'required'}, 'advanced-seo.canonical.target_hint') }}
+    <button type="submit" class="btn btn-primary">{{ i18n.t('advanced-seo.canonical.add') }}</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -320,7 +320,7 @@ final class Cms\Extension\Api\Event\Events
     const string SETTINGS_CHANGED = 'settings.changed'
     const string USER_LOGIN = 'user.login'
 final class Cms\Extension\Api\Event\Filters
-    const array ALL = ['sitemap.entries', 'api.content.resource', 'content.render.blocks', 'seo.structured_data', 'seo.head']
+    const array ALL = ['sitemap.entries', 'sitemap.exclude', 'api.content.resource', 'content.render.blocks', 'seo.structured_data', 'seo.head']
     const string API_CONTENT_RESOURCE = 'api.content.resource'
     const string CONTENT_RENDER_BLOCKS = 'content.render.blocks'
     const array HOOKS = ['theme.head', 'theme.body_end', 'theme.card_meta']
@@ -330,6 +330,7 @@ final class Cms\Extension\Api\Event\Filters
     const string SEO_HEAD = 'seo.head'
     const string SEO_STRUCTURED_DATA = 'seo.structured_data'
     const string SITEMAP_ENTRIES = 'sitemap.entries'
+    const string SITEMAP_EXCLUDE = 'sitemap.exclude'
 final readonly class Cms\Extension\Api\Event\PluginEvent
     public function __construct(public readonly string $name, public readonly array $payload)
     public function string(string $key): string
@@ -422,8 +423,10 @@ interface Cms\Extension\Api\PluginSettings
     public function get(string $key): mixed
     public function save(array $values): void
 interface Cms\Extension\Api\RedirectAccess
+    const int MAX_BATCH = 1000
     const int MAX_LIMIT = 500
     public function create(string $source, ?string $target, int $status): array
+    public function createMany(array $rows): array
     public function exists(string $source): bool
     public function list(int $offset = 0, int $limit = 100): array
 interface Cms\Extension\Api\UserDirectory

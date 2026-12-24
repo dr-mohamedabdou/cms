@@ -1199,6 +1199,7 @@ return [
     'validation.seo.robots' => 'استخدم أسطر تعليق (تبدأ بـ #) أو أسطرًا مثل «Disallow: /path».',
     'validation.redirect.unknown' => 'إعادة التوجيه هذه غير موجودة.',
     'validation.redirect.status' => 'اختر نوع إعادة التوجيه.',
+    'validation.redirect.too_many' => 'أنشئ 1000 إعادة توجيه على الأكثر في المرة الواحدة.',
     'validation.redirect.source' => 'أدخل مسارًا يبدأ بـ / دون اسم نطاق أو سلسلة استعلام أو مسافات.',
     'validation.redirect.source_taken' => 'توجد إعادة توجيه من هذا العنوان بالفعل.',
     'validation.redirect.source_root' => 'لا يمكن إعادة توجيه الصفحة الرئيسية.',

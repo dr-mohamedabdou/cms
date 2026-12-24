@@ -7,6 +7,7 @@ namespace Cms\Tests\Integration\Seo;
 use Cms\Content\Item\ContentItem;
 use Cms\Content\Item\TrashService;
 use Cms\Content\Workflow\WorkflowService;
+use Cms\Events\FilterRegistry;
 use Cms\Foundation\Uid\IdGenerator;
 use Cms\Frontend\RobotsController;
 use Cms\Frontend\SitemapController;
@@ -99,6 +100,19 @@ final class SitemapTest extends ContentTestCase
                 self::assertSame($expected, $fromPage, $loc);
             }
         }
+    }
+
+    public function testPluginsLeaveItemsOutOfTheSitemaps(): void
+    {
+        $about = $this->published($this->page('About us', 'en', ['slug' => 'about']));
+        $arabic = $this->translated($about, 'من نحن', 'من-نحن');
+        $this->published($this->page('Contact', 'en', ['slug' => 'contact']));
+        $this->service(FilterRegistry::class)->add(SitemapBuilder::EXCLUDE, static fn(array $excluded): array => [...$excluded, strtoupper($arabic->uuid), 'not-a-uuid', 42]);
+
+        $sitemaps = $this->sitemaps();
+        self::assertSame(['http://localhost/', 'http://localhost/news', 'http://localhost/about', 'http://localhost/contact'], array_keys($sitemaps['en']));
+        self::assertSame([], $sitemaps['en']['http://localhost/about']['alternates'], 'A left-out translation is no alternate either.');
+        self::assertSame(['http://localhost/ar', 'http://localhost/ar/akhbar'], array_keys($sitemaps['ar']));
     }
 
     public function testTheFrontPageIsListedAsTheHomePage(): void

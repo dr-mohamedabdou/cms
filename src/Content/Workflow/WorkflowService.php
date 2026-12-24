@@ -134,7 +134,8 @@ final readonly class WorkflowService
             $this->items->update($item->id, $values);
             $this->event($item, $transition->key, $item->status, $values['status'], $comment, $item->currentRevisionId);
             $updated = $this->items->findById($item->id) ?? throw new \LogicException('The item vanished.');
-            if (isset($values['published_revision_id'])) {
+            // Any change of state re-indexes: listings, search, paths and the page cache follow it.
+            if (isset($values['published_revision_id']) || $values['status'] !== $item->status) {
                 $this->indexer->index($updated);
             }
             if ($context !== null) {
@@ -173,31 +174,42 @@ final readonly class WorkflowService
         $now = $this->clock->now();
         $published = 0;
         foreach ($this->items->dueForPublish($now, $limit) as $id) {
-            $done = $this->db->transaction(function () use ($id, $now): bool {
+            $done = $this->db->transaction(function () use ($id, $now): ?ContentItem {
                 $item = $this->items->findById($id, true);
                 if ($item === null || $item->status !== ContentStatus::SCHEDULED || $item->publishAt === null || $item->publishAt > $now) {
-                    return false;
+                    return null;
                 }
                 $this->items->update($id, ['status' => ContentStatus::PUBLISHED, 'published_at' => $item->publishedAt ?? $item->publishAt, 'updated_at' => $now]);
                 $this->event($item, 'scheduled_publish', ContentStatus::SCHEDULED, ContentStatus::PUBLISHED, '', $item->publishedRevisionId);
+                $this->indexer->index($this->items->findById($id) ?? $item);
 
-                return true;
+                return $item;
             });
-            $published += $done ? 1 : 0;
+            if ($done !== null) {
+                $published++;
+                $this->events->dispatch(new DomainEvent('content.item.published', ['uuid' => $done->uuid, 'type' => $done->typeKey, 'language' => $done->language]));
+            }
         }
         $unpublished = 0;
         foreach ($this->items->dueForUnpublish($now, $limit) as $id) {
-            $done = $this->db->transaction(function () use ($id, $now): bool {
+            $done = $this->db->transaction(function () use ($id, $now): ?ContentItem {
                 $item = $this->items->findById($id, true);
                 if ($item === null || $item->unpublishAt === null || $item->unpublishAt > $now || !in_array($item->status, [ContentStatus::PUBLISHED, ContentStatus::SCHEDULED], true)) {
-                    return false;
+                    return null;
                 }
                 $this->items->update($id, ['status' => ContentStatus::DRAFT, 'unpublish_at' => null, 'updated_at' => $now]);
                 $this->event($item, 'scheduled_unpublish', $item->status, ContentStatus::DRAFT, '', $item->publishedRevisionId);
+                $this->indexer->index($this->items->findById($id) ?? $item);
 
-                return true;
+                return $item;
             });
-            $unpublished += $done ? 1 : 0;
+            if ($done !== null) {
+                $unpublished++;
+                // A scheduled item was live once its publish time had passed.
+                if ($done->status === ContentStatus::PUBLISHED || ($done->publishAt !== null && $done->publishAt <= $now)) {
+                    $this->events->dispatch(new DomainEvent('content.item.unpublished', ['uuid' => $done->uuid, 'type' => $done->typeKey, 'language' => $done->language]));
+                }
+            }
         }
         if ($published + $unpublished > 0) {
             $this->audit->record('content.schedule_run', null, null, ['published' => $published, 'unpublished' => $unpublished]);

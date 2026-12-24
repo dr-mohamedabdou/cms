@@ -1,0 +1,24 @@
+{#- The advanced SEO module's settings (ADR-041): verification codes. -#}
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
+{% block content %}
+{{ ui.errors(i18n, errors, {verify_google: 'advanced-seo.settings.google', verify_bing: 'advanced-seo.settings.bing', verify_yandex: 'advanced-seo.settings.yandex'}) }}
+<p>{{ i18n.t('advanced-seo.settings.intro') }}</p>
+<form method="post" action="{{ base_path }}/admin/ext/advanced-seo" novalidate>
+    {{ ui.csrf(csrf_field, csrf_token) }}
+    <fieldset class="mb-3">
+        <legend class="h5">{{ i18n.t('advanced-seo.settings.verification') }}</legend>
+        <p class="form-text mt-0">{{ i18n.t('advanced-seo.settings.verification_hint') }}</p>
+        {{ ui.field(i18n, values, errors, 'verify_google', 'advanced-seo.settings.google', 'text', {maxlength: 100, dir: 'ltr', autocomplete: 'off', spellcheck: 'false'}) }}
+        {{ ui.field(i18n, values, errors, 'verify_bing', 'advanced-seo.settings.bing', 'text', {maxlength: 100, dir: 'ltr', autocomplete: 'off', spellcheck: 'false'}) }}
+        {{ ui.field(i18n, values, errors, 'verify_yandex', 'advanced-seo.settings.yandex', 'text', {maxlength: 100, dir: 'ltr', autocomplete: 'off', spellcheck: 'false'}) }}
+    </fieldset>
+    <button type="submit" class="btn btn-primary">{{ i18n.t('advanced-seo.save') }}</button>
+</form>
+<h2 class="h5 mt-4">{{ i18n.t('advanced-seo.settings.more') }}</h2>
+<ul>
+    <li><a href="{{ base_path }}/admin/reports/advanced_seo-seo_audit">{{ i18n.t('advanced-seo.report.title') }}</a></li>
+    <li><a href="{{ base_path }}/admin/ext/advanced-seo/canonicals">{{ i18n.t('advanced-seo.menu.canonicals') }}</a></li>
+    <li><a href="{{ base_path }}/admin/ext/advanced-seo/redirects">{{ i18n.t('advanced-seo.menu.redirects') }}</a></li>
+</ul>
+{% endblock %}

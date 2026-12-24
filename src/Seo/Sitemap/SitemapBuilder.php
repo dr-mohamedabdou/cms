@@ -30,6 +30,10 @@ final readonly class SitemapBuilder
     public const string XHTML = 'http://www.w3.org/1999/xhtml';
     /** The plugin filter that adds entries (Cms\Extension\Api\Event\Filters::SITEMAP_ENTRIES). */
     public const string FILTER = 'sitemap.entries';
+    /** The plugin filter that leaves items out (Cms\Extension\Api\Event\Filters::SITEMAP_EXCLUDE, ADR-041). */
+    public const string EXCLUDE = 'sitemap.exclude';
+    /** Items a plugin may leave out; more are ignored. */
+    public const int MAX_EXCLUDED = 1000;
 
     public function __construct(
         private Connection $db,
@@ -48,9 +52,19 @@ final readonly class SitemapBuilder
      */
     public function files(): array
     {
+        return $this->filesExcluding($this->excluded());
+    }
+
+    /**
+     * @param list<string> $excluded item UUIDs as bytes
+     *
+     * @return array<string, int>
+     */
+    private function filesExcluding(array $excluded): array
+    {
         $files = [];
         foreach (array_keys($this->languages->languages()) as $code) {
-            $total = count($this->fixedEntries($code)) + $this->countItems($code);
+            $total = count($this->fixedEntries($code)) + $this->countItems($code, $excluded);
             $files[$code] = max(1, (int) ceil($total / self::PER_FILE));
         }
 
@@ -74,13 +88,14 @@ final readonly class SitemapBuilder
      */
     public function fileXml(string $language, int $page): ?string
     {
-        $files = $this->files();
+        $excluded = $this->excluded();
+        $files = $this->filesExcluding($excluded);
         if (!isset($files[$language]) || $page < 1 || $page > $files[$language]) {
             return null;
         }
         $default = $this->languages->defaultLanguage();
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="' . self::NS . '" xmlns:xhtml="' . self::XHTML . '">' . "\n";
-        foreach ($this->entries($language, $page) as $entry) {
+        foreach ($this->entriesExcluding($language, $page, $excluded) as $entry) {
             $xml .= '<url><loc>' . self::e($this->site->url($entry['path'])) . '</loc>';
             if ($entry['lastmod'] !== null) {
                 $xml .= '<lastmod>' . $entry['lastmod']->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z') . '</lastmod>';
@@ -109,6 +124,37 @@ final readonly class SitemapBuilder
      */
     public function entries(string $language, int $page): array
     {
+        return $this->entriesExcluding($language, $page, $this->excluded());
+    }
+
+    /**
+     * Item UUIDs (as bytes) that plugins leave out of the sitemaps.
+     *
+     * @return list<string>
+     */
+    private function excluded(): array
+    {
+        if (!$this->filters->has(self::EXCLUDE)) {
+            return [];
+        }
+        $value = $this->filters->apply(self::EXCLUDE, []);
+        $excluded = [];
+        foreach (is_array($value) ? $value : [] as $uuid) {
+            if (is_string($uuid) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/Di', $uuid) === 1) {
+                $excluded[strtolower($uuid)] = IdGenerator::uuidToBytes(strtolower($uuid));
+            }
+        }
+
+        return array_slice(array_values($excluded), 0, self::MAX_EXCLUDED);
+    }
+
+    /**
+     * @param list<string> $excluded
+     *
+     * @return list<array{path: string, lastmod: ?\DateTimeImmutable, alternates: array<string, string>}>
+     */
+    private function entriesExcluding(string $language, int $page, array $excluded): array
+    {
         $fixed = $this->fixedEntries($language);
         $offset = ($page - 1) * self::PER_FILE;
         $entries = array_slice($fixed, $offset, self::PER_FILE);
@@ -117,9 +163,9 @@ final readonly class SitemapBuilder
         if ($limit <= 0) {
             return $entries;
         }
-        $rows = $this->itemRows($language, $limit, $itemOffset);
+        $rows = $this->itemRows($language, $limit, $itemOffset, $excluded);
         $groups = array_values(array_unique(array_map(static fn(array $r): string => $r['group'], $rows)));
-        $alternates = $this->groupAlternates($groups);
+        $alternates = $this->groupAlternates($groups, $excluded);
         foreach ($rows as $row) {
             $entries[] = ['path' => $row['url'], 'lastmod' => $row['lastmod'], 'alternates' => $alternates[$row['group']] ?? [$language => $row['url']]];
         }
@@ -219,19 +265,24 @@ final readonly class SitemapBuilder
         return $row === null || !Row::bool($row, 'noindex');
     }
 
-    private function countItems(string $language): int
+    /**
+     * @param list<string> $excluded
+     */
+    private function countItems(string $language, array $excluded): int
     {
-        [$sql, $bindings] = $this->itemQuery([$language]);
+        [$sql, $bindings] = $this->itemQuery([$language], $excluded);
 
         return Row::scalarInt($this->db->scalar('SELECT COUNT(*) ' . $sql, $bindings));
     }
 
     /**
+     * @param list<string> $excluded
+     *
      * @return list<array{group: string, url: string, lastmod: \DateTimeImmutable}>
      */
-    private function itemRows(string $language, int $limit, int $offset): array
+    private function itemRows(string $language, int $limit, int $offset, array $excluded): array
     {
-        [$sql, $bindings] = $this->itemQuery([$language]);
+        [$sql, $bindings] = $this->itemQuery([$language], $excluded);
         $rows = [];
         foreach ($this->db->select('SELECT i.`translation_group_uuid` AS grp, i.`language_code` AS lang, i.`updated_at`, p.`path` ' . $sql . ' ORDER BY i.`id` LIMIT ' . $limit . ' OFFSET ' . $offset, $bindings) as $row) {
             $rows[] = [
@@ -248,15 +299,16 @@ final readonly class SitemapBuilder
      * Listed translations of each group: group => language => URL.
      *
      * @param list<string> $groups
+     * @param list<string> $excluded
      *
      * @return array<string, array<string, string>>
      */
-    private function groupAlternates(array $groups): array
+    private function groupAlternates(array $groups, array $excluded): array
     {
         if ($groups === []) {
             return [];
         }
-        [$sql, $bindings] = $this->itemQuery(array_keys($this->languages->languages()));
+        [$sql, $bindings] = $this->itemQuery(array_keys($this->languages->languages()), $excluded);
         $sql .= ' AND i.`translation_group_uuid` IN (' . implode(', ', array_fill(0, count($groups), '?')) . ')';
         array_push($bindings, ...array_map(IdGenerator::uuidToBytes(...), $groups));
         $alternates = [];
@@ -279,10 +331,11 @@ final readonly class SitemapBuilder
      * not the front page (the home page stands for it).
      *
      * @param list<string> $languages
+     * @param list<string> $excluded item UUIDs as bytes, left out (ADR-041)
      *
      * @return array{0: string, 1: list<mixed>}
      */
-    private function itemQuery(array $languages): array
+    private function itemQuery(array $languages, array $excluded = []): array
     {
         $sql = 'FROM ' . $this->db->quoteTable('content_items') . ' i'
             . ' JOIN ' . $this->db->quoteTable('content_types') . ' t ON t.`id` = i.`content_type_id` AND t.`is_routable` = 1'
@@ -296,6 +349,10 @@ final readonly class SitemapBuilder
         if ($front !== '') {
             $sql .= ' AND i.`translation_group_uuid` <> ?';
             $bindings[] = IdGenerator::uuidToBytes($front);
+        }
+        if ($excluded !== []) {
+            $sql .= ' AND i.`uuid` NOT IN (' . implode(', ', array_fill(0, count($excluded), '?')) . ')';
+            array_push($bindings, ...$excluded);
         }
 
         return [$sql, $bindings];
