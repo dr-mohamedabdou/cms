@@ -207,13 +207,20 @@ Vendor signing keys are rotated by shipping a new key signed by the old key (key
 - Vulnerability disclosure: `SECURITY` contact plus a coordinated disclosure policy (to be published with 1.0).
 
 ## 14. Reporting vulnerabilities
-<!-- The owner replaces the marker below with the address before 1.0.0. tools/release/build.php refuses to build a final version while the marker is here (ADR-045). -->
-**Address: DISCLOSURE-ADDRESS-PENDING.** Until the owner publishes it here, report security issues privately to the repository owner, not in a public issue.
+Report a vulnerability in the CMS privately through GitHub: open <https://github.com/dr-mohamedabdou/cms/security/advisories/new>, or choose *Report a vulnerability* on the repository's *Security* tab. **Do not open a public issue, discussion or pull request about it.**
 
-When the address is set, this section also says:
+Please include:
 
-- what to include: the version (`php bin/cms --version`, or *System → Updates* in the administration), the steps to reproduce, and what an attacker gains;
-- that reports are acknowledged within 5 working days, and that a fix is coordinated with the reporter before any details are published;
-- where the PGP key is, if one is offered.
+- the version (`php bin/cms --version`, or *System → Updates* in the administration) and, if it matters, the PHP version, the database and the web server;
+- the steps to reproduce, with a proof of concept if you have one;
+- what an attacker gains, and what they need first (an account, a role, a setting).
 
-This address is for vulnerabilities in the CMS itself. A site that runs the CMS publishes its own contact for problems with that site in `/.well-known/security.txt`, set in `config/security.php` under `disclosure` (ADMIN_GUIDE.md).
+What happens next:
+
+- the report is acknowledged within 5 working days;
+- it is confirmed or declined, with reasons, and a fix is prepared in a private fork of the advisory;
+- the fix is released, and the advisory published, on a date agreed with the reporter, who is credited unless they ask not to be. Details are not published before a fixed version is available.
+
+No PGP key is offered: GitHub's private reports are visible only to the reporter and the maintainers.
+
+This channel is for vulnerabilities in the CMS itself. A site that runs the CMS publishes its own contact for problems with that site in `/.well-known/security.txt`, set in `config/security.php` under `disclosure` (ADMIN_GUIDE.md).

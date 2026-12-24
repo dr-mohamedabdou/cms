@@ -4,7 +4,7 @@
 
 | # | Blocker | Who | Status |
 |---|---|---|---|
-| 1 | Vulnerability disclosure address | Owner | Open: placeholder in SECURITY.md §14; the release build refuses a final version until it is replaced |
+| 1 | Vulnerability disclosure channel | Owner | Chosen 2026-12-24: GitHub private vulnerability reporting, written into SECURITY.md §14. Open until the owner switches it on in the repository's settings |
 | 2 | Production release key | Owner | Open: `resources/security/release-keys.json` is empty; the release build refuses a final version until it holds the signing key |
 | 3 | Native Arabic review | A native Arabic speaker | Open: the export tool is ready (§3) |
 | 4 | Manual accessibility and screen-reader checks | A tester with NVDA and VoiceOver | Open: the script is ACCESSIBILITY_AUDIT.md §3 |
@@ -12,17 +12,22 @@
 | 6 | External penetration test | A security firm the owner commissions | Open: the brief is PENTEST_BRIEF.md |
 | 7 | Q1: the original specification | Owner | Open since Phase 1 (ARCHITECTURE_REVIEW.md): supply it, or record that the addendum governs alone |
 
-Recommended order: 1 and 2 first, then build `1.0.0-rc.1` (a prerelease build is not blocked), then run 3 to 6 against the release candidate, then fix and build 1.0.0.
+Recommended order: 1 (switch reporting on) and 2 first, then build `1.0.0-rc.1` (a prerelease build is not blocked), then run 3 to 6 against the release candidate, then fix and build 1.0.0.
 
-## 1. Disclosure address
+## 1. Disclosure channel
 
-1. Choose an address that reaches you, and is still read in two years, such as `security@` on your domain. Optionally, publish a PGP key.
-2. In `docs/SECURITY.md` §14, replace `DISCLOSURE-ADDRESS-PENDING` with the address, remove the HTML comment, and turn the "When the address is set" list into plain statements.
-3. Commit. `php tools/release/build.php` no longer reports the disclosure problem.
+The owner chose GitHub's private vulnerability reporting on 2026-12-24, with no PGP key. SECURITY.md §14 tells reporters to use it, and GitHub shows that file as the repository's security policy.
 
-**Done when:** SECURITY.md §14 names the address, and a test message to it arrived.
+1. On GitHub, open the repository's *Settings → Security* (*Code security* on some accounts) and switch on *Private vulnerability reporting*. Only a repository administrator can do this.
+2. Under *Settings → Notifications* on your account, make sure security alerts reach you by e-mail, so that a report is not missed.
+3. Check: the repository's *Security* tab shows *Report a vulnerability*, and `https://github.com/dr-mohamedabdou/cms/security/advisories/new` opens the form.
+4. Keep the commitments in §14: acknowledge within 5 working days, and publish only once a fixed version is out.
 
-This address is for flaws in the CMS. Each site that runs the CMS can publish its own contact in `/.well-known/security.txt` (ADMIN_GUIDE.md §11). Set this on your own sites too.
+**Done when:** step 3 passes. If the repository moves to another account or organization, update the address in §14 in the same change.
+
+The release builder's check (no `DISCLOSURE-ADDRESS-PENDING` in SECURITY.md) now passes; it cannot see whether reporting is switched on, so that stays a manual check in RELEASING.md §4.
+
+This channel is for flaws in the CMS. Each site that runs the CMS can publish its own contact in `/.well-known/security.txt` (ADMIN_GUIDE.md §11). Set this on your own sites too.
 
 ## 2. Production release key
 
@@ -81,5 +86,5 @@ Send PENTEST_BRIEF.md to the firm. It names the scope, the test site, the accoun
 When 1 to 7 are done:
 
 1. Update CHANGELOG (the Unreleased section becomes 1.0.0 with its date) and RELEASING.md §4's checklist.
-2. `php tools/release/build.php --version=1.0.0 --from=1.0.0-rc.2 --key-file=/secure/cms-release.key`. The builder refuses a final version while the disclosure placeholder is in SECURITY.md or `release-keys.json` does not trust the signing key.
+2. `php tools/release/build.php --version=1.0.0 --from=1.0.0-rc.2 --key-file=/secure/cms-release.key`. The builder refuses a final version while `release-keys.json` does not trust the signing key (or if the disclosure placeholder ever returns to SECURITY.md).
 3. Follow RELEASING.md §4: staging install and update, tag, publish.

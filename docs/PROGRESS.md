@@ -62,7 +62,7 @@ _Last updated: 2026-12-24_
 | Release builder guard for final versions | Done | `ReleaseBuilder::publicationProblems()`; `ReleaseBuilderTest` (placeholder, missing key, another key under the same id, all clear; a final build with an unshipped key is refused before any output); `--test-build` in `ci-upgrade.sh`; RELEASING.md §3 |
 | Arabic review export | Done | `tools/i18n/review-export.php`: 2,803 strings (core 2,080, theme 4, modules 719); `ReviewExportTest` (rows, gaps, formula cells, the shipped catalogues have no gaps) |
 | Handover documents | Done | RELEASE_READINESS.md (one section per blocker), PENTEST_BRIEF.md, ACCESSIBILITY_AUDIT.md (Release 2 coverage row, manual lines 17 to 24) |
-| 1. Disclosure address in SECURITY.md §14 | Blocked: owner to provide | Placeholder `DISCLOSURE-ADDRESS-PENDING`; the builder refuses a final version until it is replaced |
+| 1. Disclosure channel in SECURITY.md §14 | Blocked: owner to switch on private reporting | Owner chose GitHub private vulnerability reporting, no PGP key, on 2026-12-24; SECURITY.md §14 written (what to include, 5-working-day acknowledgement, coordinated publication), so the builder's placeholder check passes. On 2026-12-24 the repository's API reported private reporting as **not enabled**; RELEASE_READINESS.md §1 has the steps |
 | 2. Production release key | Blocked: owner to generate | `release-keys.json` is empty; the builder refuses a final version until it holds the signing key |
 | 3. Native Arabic review | Blocked: needs a native reviewer | RELEASE_READINESS.md §3 |
 | 4. Manual accessibility and screen-reader checks | Blocked: needs a tester | ACCESSIBILITY_AUDIT.md §3 (24 lines), TESTING_STRATEGY.md §7.2 |
@@ -290,7 +290,7 @@ _Last updated: 2026-12-24_
 | External penetration test | Blocked: owner to commission | |
 | Production release key | Blocked: owner to generate (`tools/release/keygen.php`) | |
 | Native Arabic review, screen-reader test, real shared hosting trial | Blocked: need people and hosting | |
-| Security disclosure address (and optional PGP key) in SECURITY.md §14 | Blocked: owner to provide | SECURITY.md says one will be added before public release |
+| Security disclosure address (and optional PGP key) in SECURITY.md §14 | Blocked: owner to switch on private reporting | Moved to the *Release 1.0 readiness* checklist, item 1: GitHub private reporting chosen, no PGP key |
 | Exit criterion: all quality gates met | Met in CI (owner to confirm) | All 14 CI jobs green on efcd03f: style, PHPStan max, deptrac, `composer audit`, the 8-job database matrix (including the 50k-item performance budgets and query-count tests), core-only, E2E with axe-core and reflow, release packaging and upgrade from a release candidate, Apache with mod_php and real SMTP, Docker |
 | Exit criterion: no open critical or high issues | Met for the internal review only | SECURITY_REVIEW.md: no finding open that was not fixed, accepted or deferred with a reason (SR-09 fixed). The external penetration test, which may find more, is owner-held |
 | Exit criterion: CHANGELOG and docs complete | Nearly met | CHANGELOG Unreleased covers every phase; docs reviewed as in the documentation row above. Open: the security disclosure address (owner) and a full paragraph-by-paragraph read of ARCHITECTURE and PLUGIN_DEVELOPMENT |

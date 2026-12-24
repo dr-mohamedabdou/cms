@@ -37,7 +37,7 @@ On a clean checkout of the commit to release, with Composer and network access:
 php tools/release/build.php --version=1.0.0 --from=1.0.0-rc.1 --key-file=/secure/offline/cms-release.key
 ```
 
-**A final version** (one without a suffix such as `-rc.1`) **is refused** until docs/SECURITY.md §14 has the disclosure address in place of `DISCLOSURE-ADDRESS-PENDING` and `resources/security/release-keys.json` holds the signing key's public key (ADR-045): a release whose sites cannot verify its next update, or whose readers cannot report a flaw, must not go out. Prereleases are not checked. `--test-build` skips the check for throwaway builds that are never published, such as the upgrade test's.
+**A final version** (one without a suffix such as `-rc.1`) **is refused** while docs/SECURITY.md §14 still holds the placeholder `DISCLOSURE-ADDRESS-PENDING` (it now names GitHub private reporting) or until `resources/security/release-keys.json` holds the signing key's public key (ADR-045): a release whose sites cannot verify its next update, or whose readers cannot report a flaw, must not go out. Prereleases are not checked. `--test-build` skips the check for throwaway builds that are never published, such as the upgrade test's.
 
 `--from` is the oldest installed version the update package accepts (default `0.0.0`: any). `--out` changes the output folder, `--composer` the Composer binary, and `--source` builds another checkout (such as a git worktree). Composer must install from dist archives (the default `--prefer-dist`): source checkouts bring test fixtures whose file names the updater refuses, and the build stops if it meets one.
 
@@ -53,6 +53,7 @@ It checks the signature over `SHA256SUMS` with the keys in `resources/security/r
 
 - [ ] CI is green on the release commit, including the *Release packages and upgrade from a release candidate* job.
 - [ ] `CHANGELOG.md`: the Unreleased section becomes the version, with its date.
+- [ ] GitHub private vulnerability reporting is switched on, and the repository's *Security* tab offers *Report a vulnerability* (SECURITY.md §14; the builder cannot check this).
 - [ ] The owner-held release blockers in ADR-031 and RELEASE_READINESS.md are cleared, each with its evidence in PROGRESS.md: external penetration test (critical and high findings fixed), production release key, native review of the Arabic texts, screen-reader testing, an installation and an update on real cPanel shared hosting, and Q1.
 - [ ] Install `cms-X.zip` on a staging host by following INSTALLATION.md, and apply `cms-update-X.zip` to a staging copy of the previous release.
 - [ ] Tag the commit (`vX`) and publish the four files together.
