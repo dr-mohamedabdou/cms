@@ -246,7 +246,7 @@ final class AdvancedSeoModuleTest extends ExtensionTestCase
             ["source,target,status\n/a,/hours,301\n/taken,/hours,301\n", 'Line 3:'],
             ["source,target,status\n/x,/y,301\n/y,/x,301\n", 'Line 3:'],
             ["source,target,status\n", 'The file has no redirects.'],
-            ["source,target,status\n" . implode("", array_map(static fn(int $n): string => "/many-" . $n . ",/hours,301\n", range(1, 1001))), "more than 1,000"],
+            ["source,target,status\n" . implode('', array_map(static fn(int $n): string => '/many-' . $n . ",/hours,301\n", range(1, 1001))), 'more than 1,000'],
             ["\xff\xfe", 'not UTF-8'],
         ] as [$csv, $message]) {
             $response = $this->import($client, $csv);
