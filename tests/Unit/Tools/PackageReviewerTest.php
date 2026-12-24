@@ -134,7 +134,12 @@ final class PackageReviewerTest extends TestCase
 
     public function testTheFirstPartyModulesPassWithNoFindings(): void
     {
-        foreach (glob(self::ROOT . '/extensions/plugins/*', GLOB_ONLYDIR) ?: [] as $directory) {
+        $modules = glob(self::ROOT . '/extensions/plugins/*', GLOB_ONLYDIR) ?: [];
+        if ($modules === []) {
+            // CI's core-only job removes the modules.
+            self::markTestSkipped('The first-party modules are not in this checkout.');
+        }
+        foreach ($modules as $directory) {
             $zip = $this->scratch . '/' . basename($directory) . '.zip';
             PackageZip::create($directory, basename($directory), $zip);
             $report = PackageReviewer::review($zip, null, [], new \DateTimeImmutable('2026-12-24 10:00:00'));

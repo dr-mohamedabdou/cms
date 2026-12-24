@@ -65,7 +65,8 @@ _Last updated: 2026-12-24_
 | Authorization and audit | Done | Ten routes under `/admin/extensions/marketplace`, all `extensions.manage`, the changes behind a recent password; `AuthorizationMatrixTest` (`registry` placeholder). Audit: `extension.registry.accepted` and `.refused`, `extension.marketplace.installed` and `.updated` with registry, vendor key, SHA-256, checksum, versions and backup (`MarketplaceInstallTest`, `RegistryRefreshTest`) |
 | Tests, E2E | Done locally | PHPUnit: 35 marketplace integration tests and 56 unit tests (format, schema, review). E2E: 4 tests in `specs/admin.spec.js` (find, install 1.0.0 and update to 1.1.0 with the keyboard, refresh, 320 px, axe-core) and the three screens in the admin sweep in English and Arabic (RTL) and at 320 px; full suite 71 passed locally. A separate spec with its own super administrator first broke `workflows.spec.js`: one more sign-in exceeded the 20 per address in 15 minutes, so the tests use admin.spec.js's session |
 | Documentation | Done | MARKETPLACE.md (new); SECURITY §8.2; ADMIN_GUIDE §9 and §12; PLUGIN_DEVELOPMENT §10.1; DATABASE_SCHEMA §5.9; ADR-044 amendments; CHANGELOG; CLAUDE.md |
-| Exit criteria 1 to 6 (ADR-044) | Met locally | CI pending |
+| CI | In progress | On acd9b2e, 14 of 15 jobs were green: 1,234 tests on each of the 8 PHP and database jobs (the Phase 17 report budget held there: 249 to 283 ms on MySQL 8.0 for 500; locally it once took 555 ms on a busy container and 398 ms on a re-run), the E2E job, the release and Apache jobs. The core-only job failed: it removes the modules, so `PackageReviewerTest`'s review of the first-party modules asserted nothing and was flagged risky. The test now skips without the modules |
+| Exit criteria 1 to 6 (ADR-044) | Met locally | CI on the fix pending |
 | Owner approval | Pending | |
 
 ## Phase 24 checklist
